@@ -73,10 +73,10 @@ describe("StatDelta", () => {
   });
 
   it.each([
-    [0.1, "up-is-good", "positive", "text-success"],
+    [0.1, "up-is-good", "positive", "text-(--success-text,var(--success))"],
     [-0.1, "up-is-good", "negative", "text-destructive"],
     [0.1, "down-is-good", "negative", "text-destructive"],
-    [-0.1, "down-is-good", "positive", "text-success"],
+    [-0.1, "down-is-good", "positive", "text-(--success-text,var(--success))"],
     [0, "up-is-good", "neutral", "text-muted-foreground"],
   ] as const)(
     "value=%s direction=%s renders tone %s",
@@ -101,7 +101,9 @@ describe("StatDelta", () => {
       </StatDelta>
     );
     // Fell, and falling is good here: green, but with a DOWN arrow.
-    expect(screen.getByTestId("d")).toHaveClass("text-success");
+    expect(screen.getByTestId("d")).toHaveClass(
+      "text-(--success-text,var(--success))"
+    );
     expect(container.querySelector("svg")).toHaveClass("lucide-arrow-down");
   });
 
@@ -134,7 +136,7 @@ describe("StatDelta", () => {
     );
     const el = screen.getByTestId("d");
     expect(el).toHaveAttribute("data-tone", "warning");
-    expect(el).toHaveClass("text-warning");
+    expect(el).toHaveClass("text-(--warning-text,var(--warning))");
   });
 
   // Colour alone fails WCAG 1.4.1, so the direction is also in the a11y tree.

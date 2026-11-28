@@ -136,6 +136,8 @@ const ALLOWED: Record<string, string> = {
   "theme-audit.ts\tformatAudit\tAA_TEXT": NUMBER,
   "theme-audit.ts\tformatAudit\tfailed": NUMBER,
   "theme-audit.ts\tformatAudit\tmark": CONSTANT,
+  "theme-audit.ts\tformatAudit\tnote": CONSTANT,
+  "theme-audit.ts\tformatAudit\tr.fallback": CONSTANT,
   "theme-audit.ts\tformatAudit\tr.mode.padEnd(5)": CONSTANT,
   "theme-audit.ts\tformatAudit\tr.pair.padEnd(42)": CONSTANT,
   "theme-audit.ts\tformatAudit\tr.ratio.toFixed(2)": NUMBER,

@@ -415,10 +415,12 @@ describe("coexisting with shadcn/tailwind.css", () => {
  * project has, and Open in v0 loads no base.css at all. Every base.css token
  * a component reads therefore carries its default inline, so a missing
  * token degrades to today's value instead of `z-index: auto` (a modal under
- * the page) or no transition at all.
+ * the page) or no transition at all. The status text tokens
+ * (`--success-text`, `--warning-text`) fall back to their fill, so an older
+ * theme paints what it painted before instead of losing the colour.
  */
 const TOKEN_READ =
-  /(?:\(|var\()--((?:z|duration|ease|ks-control)-[a-z-]+)(,)?/g;
+  /(?:\(|var\()--((?:z|duration|ease|ks-control)-[a-z-]+|(?:success|warning)-text)(,)?/g;
 
 describe("component token fallbacks", () => {
   it("gives every base.css token a component reads an inline default", () => {
@@ -435,6 +437,18 @@ describe("component token fallbacks", () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  it("registers the status text utilities with the fill as fallback", () => {
+    // A theme installed before the text tokens declares only the fill, so
+    // `text-success-text` has to resolve to it in both modes. A literal
+    // fallback would be one mode's colour in the other.
+    expect(css).toContain(
+      "--color-success-text: var(--success-text, var(--success));"
+    );
+    expect(css).toContain(
+      "--color-warning-text: var(--warning-text, var(--warning));"
+    );
   });
 });
 

@@ -44,7 +44,7 @@ Zero is neutral rather than positive, because "unchanged" isn't an improvement. 
 
 ### Tones
 
-`positive` is `text-success`, `neutral` is `text-muted-foreground`, and `negative` is **`text-destructive`**, not `text-warning`. A metric that got worse is bad news, and `--warning` means caution or an approaching threshold. Keeping one meaning per color stops readers from learning to ignore amber.
+`positive` is the `--success-text` color, `neutral` is `text-muted-foreground`, and `negative` is **`text-destructive`**, not `text-warning`. A metric that got worse is bad news, and `--warning` means caution or an approaching threshold. Keeping one meaning per color stops readers from learning to ignore amber. `positive` and `warning` paint the text tokens, not the fills: on white, `text-success` measures 3.22:1 and `text-warning` 2.15:1, under the 4.5:1 that text needs.
 
 For a number that is a caution state, set the tone yourself:
 

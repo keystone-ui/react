@@ -32,6 +32,14 @@ const RAW_PALETTE = new RegExp(
 const OKLCH_STATUS_MIX =
   /color-mix\(in_oklch,var\(--(?:success|warning|destructive|info)\)/;
 
+/**
+ * `text-success` / `text-warning` (and `fill-`), with or without an opacity,
+ * but not `-foreground` or `-text`. See "never paints the success or warning
+ * fill as text".
+ */
+const FILL_AS_TEXT = /\b(?:text|fill)-(?:success|warning)(?![-\w])/;
+const COMMENT_LINE = /^\s*(?:\/\/|\*)/;
+
 /** Files allowed to use palette colours, each with its reason. */
 const ALLOWED = new Set([
   // Badge's colour variants are an explicit, documented palette.
@@ -87,17 +95,50 @@ describe("status colour", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("never paints the success or warning fill as text", () => {
+    // `--success` and `--warning` are tuned as fills: as text on white they
+    // are 3.22:1 and 2.15:1. Text and icons take `text-success-text` /
+    // `text-warning-text`, which apps/docs/tests/palette.test.ts holds to AA
+    // on every surface. A following `-` is excluded so
+    // `text-success-foreground` (text on the fill) and `text-success-text`
+    // itself stay allowed.
+    const offenders: string[] = [];
+    for (const file of readdirSync(SRC_DIR)) {
+      if (!SOURCE_FILE.test(file) || file.includes(".test.")) {
+        continue;
+      }
+      const lines = readFileSync(join(SRC_DIR, file), "utf-8").split("\n");
+      lines.forEach((line, i) => {
+        // Comments may name the class they warn against.
+        if (COMMENT_LINE.test(line)) {
+          return;
+        }
+        const match = FILL_AS_TEXT.exec(line);
+        if (match) {
+          offenders.push(`${file}:${i + 1} ${match[0]}`);
+        }
+      });
+    }
+    expect(offenders).toEqual([]);
+    // Guards the regex itself.
+    expect(FILL_AS_TEXT.test('"*:[svg]:text-warning"')).toBe(true);
+    expect(FILL_AS_TEXT.test('"text-success-text"')).toBe(false);
+    expect(FILL_AS_TEXT.test('"text-success-foreground"')).toBe(false);
+    expect(FILL_AS_TEXT.test('"text-(--success-text,var(--success))"')).toBe(
+      false
+    );
+  });
+
   it.each([
-    ["success", "success"],
-    ["warning", "warning"],
-    ["error", "destructive"],
-    ["info", "info"],
-  ] as const)("Alert %s draws from the --%s token", (variant, token) => {
+    ["success", "success", "(--success-text,var(--success))"],
+    ["warning", "warning", "(--warning-text,var(--warning))"],
+    ["error", "destructive", "destructive"],
+    ["info", "info", "info"],
+  ] as const)("Alert %s draws from the --%s token", (variant, token, icon) => {
     const classes = alertVariants({ variant }).split(" ");
     expect(classes).toContain(`bg-${token}/10`);
-    expect(classes).toContain(`*:[svg]:text-${token}`);
-    // Text stays neutral: the status tokens are tuned as fills, and
-    // text-warning on a 10% tint is under 2:1.
+    expect(classes).toContain(`*:[svg]:text-${icon}`);
+    // Text stays neutral; the icon and border carry the tone.
     expect(classes).toContain("text-card-foreground");
     expect(classes.some((c) => c.startsWith("dark:"))).toBe(false);
   });

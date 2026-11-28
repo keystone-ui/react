@@ -41,9 +41,9 @@ Use semantic tokens. Never raw Tailwind colors in component or app code.
 </div>
 ```
 
-For status indicators, prefer `Badge` variants or semantic tokens. Badge's status tones are `success`, `warning`, `info` and `error`, solid by default; `appearance="soft"` gives a tinted fill with a border for dense lists. An existing `variant="destructive"` Badge now draws solid red by default. Prefer `variant="error"`. Add `appearance="soft"` for the tinted look, which now has a border, a slightly deeper red in light mode and a slightly fainter tint in dark mode. For status indicators styled outside Badge, use the semantic utilities: `text-success` / `bg-success`, `text-warning` / `bg-warning`, `text-info` / `bg-info`, `text-destructive`, and `text-muted-foreground` for neutral. Never reach for `text-emerald-600` or `text-amber-500` — and never pair a status token with a `dark:` override, since the tokens already re-step for a dark surface.
+For status indicators, prefer `Badge` variants or semantic tokens. Badge's status tones are `success`, `warning`, `info` and `error`, solid by default; `appearance="soft"` gives a tinted fill with a border for dense lists. An existing `variant="destructive"` Badge now draws solid red by default. Prefer `variant="error"`. Add `appearance="soft"` for the tinted look, which now has a border, a slightly deeper red in light mode and a slightly fainter tint in dark mode. For status indicators styled outside Badge, use the semantic utilities: `text-success-text` / `bg-success`, `text-warning-text` / `bg-warning`, `text-info` / `bg-info`, `text-destructive`, and `text-muted-foreground` for neutral. Never reach for `text-emerald-600` or `text-amber-500` — and never pair a status token with a `dark:` override, since the tokens already re-step for a dark surface.
 
-Note `--success-foreground` and `--warning-foreground` are deliberately **dark** rather than near-white: near-white measures 3.10:1 on the success green and 1.97:1 on the warning amber, both WCAG failures. Use `text-success-foreground` / `text-warning-foreground` on a filled chip, never `text-white`.
+Note `--success-foreground` and `--warning-foreground` are deliberately **dark** rather than near-white: near-white measures 3.10:1 on the success green and 1.97:1 on the warning amber, both WCAG failures. Use `text-success-foreground` / `text-warning-foreground` on a filled chip, never `text-white`. For status text on the page, a card or a popover, use `text-success-text` / `text-warning-text`: `text-success` and `text-warning` measure 3.22:1 and 2.15:1 on white.
 
 For charts, use `--chart-1` … `--chart-5` (`bg-chart-1`, `fill-chart-3`). Five slots is a decision, not a starting point — the ramp separates by lightness so it survives colour blindness, and adding hues erodes that. Resolve a series' colour through one shared helper so the legend swatch and the mark cannot disagree.
 
@@ -237,7 +237,7 @@ Tailwind v4 changed the default cursor. Always set it explicitly on interactive 
 <Badge variant="secondary">+20.1%</Badge>
 <Badge variant="success">Paid</Badge>
 <Badge variant="error" appearance="soft">Failed</Badge>
-<span className="text-success">+20.1%</span>
+<span className="text-success-text">+20.1%</span>
 <span className="text-destructive">-3.2%</span>
 
 // Conditional: cn(), not template literal

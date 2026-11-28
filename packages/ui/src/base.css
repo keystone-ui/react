@@ -70,8 +70,8 @@
    To use a different derivation, declare your own @theme inline after
    importing this file. Doing it deliberately is fine; the hazard was
    doing it by copy-paste. */
-/* --info is the one status colour registered here rather than in the app's
-   theme block. It arrived after 1.0.0-beta.8, when every installed theme had
+/* --info is registered here rather than in the app's theme block, as the
+   status text tokens below are. It arrived after 1.0.0-beta.8, when every installed theme had
    already been copied without it, and a utility whose --color-* is missing is
    simply not generated — the info Alert and Toast would lose their colour
    with no error. The fallback is the light value; declare --info in :root and
@@ -80,6 +80,23 @@
 @theme inline {
   --color-info: var(--info, oklch(0.546 0.245 262.881));
   --color-info-foreground: var(--info-foreground, oklch(0.97 0.014 254.604));
+}
+
+/* Status colour as text or an icon on the page, a card or a popover:
+   `text-success-text`, `text-warning-text`. --success and --warning are
+   tuned as fills, and as text on white they fall under AA (3.22 and 2.15).
+   Registered here for the same reason as --info: every installed theme
+   predates them. The fallback is the fill token, not a literal, so a theme
+   without the text token paints exactly what it painted before, in both
+   modes; a dark-green literal would fail on a dark page. --info and
+   --destructive clear AA as text already and have no text token.
+   Keystone's own components read the tokens with the same fallback inline,
+   `text-(--success-text,var(--success))`, so a component installed from the
+   registry onto a base.css older than this registration keeps its colour.
+   Do not copy this registration into an app's @theme inline. */
+@theme inline {
+  --color-success-text: var(--success-text, var(--success));
+  --color-warning-text: var(--warning-text, var(--warning));
 }
 
 @theme inline {

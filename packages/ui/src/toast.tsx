@@ -375,9 +375,9 @@ const TOAST_ICONS: Record<string, ReactNode> = {
 // ---------------------------------------------------------------------------
 
 const TYPE_CLASSES: Record<string, string> = {
-  success: "[&_[data-slot=toast-icon]]:text-success",
+  success: "[&_[data-slot=toast-icon]]:text-(--success-text,var(--success))",
   error: "[&_[data-slot=toast-icon]]:text-destructive",
-  warning: "[&_[data-slot=toast-icon]]:text-warning",
+  warning: "[&_[data-slot=toast-icon]]:text-(--warning-text,var(--warning))",
   info: "[&_[data-slot=toast-icon]]:text-info",
 };
 

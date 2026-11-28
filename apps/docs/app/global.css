@@ -126,6 +126,12 @@
   --warning-foreground: oklch(0.279 0.077 45.635);
   --info: oklch(0.546 0.245 262.881);
   --info-foreground: oklch(0.97 0.014 254.604);
+  /* Status colour as text or an icon on the page, a card or a popover.
+   * The fills above are tuned for a filled chip, and as text on white
+   * they fall under AA (success 3.22, warning 2.15). --info and
+   * --destructive need no text token: they clear AA as they are. */
+  --success-text: oklch(0.527 0.154 150.069);
+  --warning-text: oklch(0.536 0.163 48.998);
 
   /* Sidebar surface. Keystone ships no sidebar -- consumers install shadcn's
    * -- but it reads these tokens, so declaring them is what makes an imported
@@ -196,6 +202,8 @@
     --warning-foreground: oklch(0.279 0.077 45.635);
     --info: oklch(0.707 0.165 254.624);
     --info-foreground: oklch(0.282 0.091 267.935);
+    --success-text: oklch(0.723 0.19 149.579);
+    --warning-text: oklch(0.828 0.189 84.429);
 
     /* The seven sidebar aliases are inherited from :root; only this one has a
      * different formula in dark. */

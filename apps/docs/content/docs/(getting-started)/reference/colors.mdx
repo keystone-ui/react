@@ -20,6 +20,19 @@ Every color token comes in a background and foreground pair. The background toke
 | `card` | `bg-card` | `text-card-foreground` | Card surfaces |
 | `popover` | `bg-popover` | `text-popover-foreground` | Popup surfaces |
 
+## Status tokens
+
+Status tones have a fill, a foreground for text on the fill, and a color for status text or an icon on the page, a card or a popover:
+
+| Token | Fill class | Text on the fill | Text on the page | Purpose |
+| --- | --- | --- | --- | --- |
+| `success` | `bg-success` | `text-success-foreground` | `text-success-text` | Positive change, completion |
+| `warning` | `bg-warning` | `text-warning-foreground` | `text-warning-text` | Caution, an approaching limit |
+| `info` | `bg-info` | `text-info-foreground` | `text-info` | Neutral notices |
+| `destructive` | `bg-destructive` | `text-destructive-foreground` | `text-destructive` | Errors, danger |
+
+The success and warning fills are too light to be text: on white, `text-success` measures 3.22:1 and `text-warning` 2.15:1, under the 4.5:1 that normal text needs. `--success-text` and `--warning-text` are darker in light mode (4.94:1 and 5.47:1) and match the fills in dark mode. Info and destructive clear 4.5:1 as they are, so one token serves both jobs.
+
 ## Border tokens
 
 These tokens color borders, form controls and focus rings:

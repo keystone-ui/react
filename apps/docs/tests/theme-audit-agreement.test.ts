@@ -33,7 +33,7 @@ describe("keystoneui audit --theme", () => {
 
   it("audits every pair in both modes", () => {
     for (const mode of MODES) {
-      expect(results.filter((r) => r.mode === mode).length).toBe(11);
+      expect(results.filter((r) => r.mode === mode).length).toBe(13);
     }
   });
 
@@ -61,5 +61,43 @@ describe("keystoneui audit --theme", () => {
       }
     }
     expect(drift).toEqual([]);
+  });
+
+  // A theme installed before --success-text / --warning-text paints the
+  // fill as text (base.css falls back to it); the audit must report that
+  // ratio, which is the one palette.test.ts measured before the text tokens.
+  it("agrees with culori on the fill a theme without text tokens paints", () => {
+    const old = readFileSync(GLOBAL_CSS, "utf-8").replace(
+      /\s*--(?:success|warning)-text:[^;]+;/g,
+      ""
+    );
+    const oldResults = auditTheme(readThemeTokens(old));
+    const drift: string[] = [];
+    for (const mode of MODES) {
+      for (const tone of ["success", "warning"]) {
+        const r = oldResults.find(
+          (x) => x.mode === mode && x.pair === `${tone}-text on background`
+        );
+        const expected = renderedContrast(
+          reference[mode][tone],
+          reference[mode].background
+        );
+        if (
+          r?.fallback !== tone ||
+          r.ratio === null ||
+          Math.abs(r.ratio - expected) > TOLERANCE
+        ) {
+          drift.push(`${mode} ${tone}: ${r?.ratio} vs ${expected.toFixed(2)}`);
+        }
+      }
+    }
+    expect(drift).toEqual([]);
+  });
+
+  it("measures the text tokens, not the fills, when they are declared", () => {
+    for (const r of results.filter((x) => x.pair.includes("-text on"))) {
+      expect(r.fallback, `${r.mode} ${r.pair}`).toBeUndefined();
+      expect(r.status, `${r.mode} ${r.pair}`).toBe("pass");
+    }
   });
 });

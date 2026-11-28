@@ -80,6 +80,8 @@ The `@theme inline` block maps each token to a Tailwind color, so `--primary` be
 
 `--info` and `--info-foreground` are not in this block: `base.css` registers them, with the light values as a fallback. Don't copy that registration into your own `@theme inline`. Declare `--info` in both `:root` and `.dark`, or the info `Alert` and `Toast` keep the light-mode blue in dark mode.
 
+`--success-text` and `--warning-text` are not in this block either. `base.css` registers them as `text-success-text` and `text-warning-text`, and falls back to `--success` and `--warning` when they aren't declared. A theme without them paints success and warning text in the fill color, which measures 3.22:1 and 2.15:1 on white in light mode. Declare both tokens in `:root` and `.dark` to bring that text up to 4.5:1.
+
 ## Light values
 
 The `:root` block holds the light mode values and `--radius`:
@@ -116,6 +118,8 @@ The `:root` block holds the light mode values and `--radius`:
   --warning-foreground: oklch(0.279 0.077 45.635);
   --info: oklch(0.546 0.245 262.881);
   --info-foreground: oklch(0.97 0.014 254.604);
+  --success-text: oklch(0.527 0.154 150.069);
+  --warning-text: oklch(0.536 0.163 48.998);
   --sidebar: color-mix(in oklch, var(--background) 97%, var(--foreground));
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -169,6 +173,8 @@ The `.dark` block redefines the colors for dark mode. Always define both `:root`
   --warning-foreground: oklch(0.279 0.077 45.635);
   --info: oklch(0.707 0.165 254.624);
   --info-foreground: oklch(0.282 0.091 267.935);
+  --success-text: oklch(0.723 0.19 149.579);
+  --warning-text: oklch(0.828 0.189 84.429);
   --sidebar: var(--card);
   --chart-1: oklch(0.65 0.16 258);
   --chart-2: oklch(0.74 0.14 150);

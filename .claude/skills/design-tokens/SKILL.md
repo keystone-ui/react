@@ -22,7 +22,7 @@ Component runtime CSS (animations, transitions, hover gating) is in `packages/ui
 
 ### Status tones
 
-Use `text-success` / `bg-success` and `text-warning` / `bg-warning` rather than raw palette colors, and never add a `dark:` override — both tokens re-step for a dark surface already.
+Use `text-success-text` / `bg-success` and `text-warning-text` / `bg-warning` rather than raw palette colors (`--success-text` / `--warning-text` are the text and icon colour; the fills are under AA as text on white), and never add a `dark:` override — both tokens re-step for a dark surface already.
 
 `--success-foreground` and `--warning-foreground` are both **dark**, unlike the near-white foregrounds of the neutral and primary surfaces. Near-white measures 3.10:1 on the success green and 1.97:1 on the warning amber — both WCAG failures. Dark text gives 4.60 and 6.97. Do not "fix" these for symmetry; `apps/docs/tests/palette.test.ts` measures them.
 

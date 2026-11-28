@@ -84,6 +84,53 @@ function destructiveFailures(
     .map(([pair, ratio]) => `${pair}: ${ratio.toFixed(2)}`);
 }
 
+/**
+ * Every status tone a component paints as text or as an icon, measured as a
+ * browser paints it, on each surface it can sit on.
+ *
+ * The colour is resolved the way `base.css` resolves the utility:
+ * `text-success-text` is `var(--success-text, var(--success))`, so a token
+ * set without the text token is measured on its fill colour -- which is
+ * exactly what an app on an older theme paints. `--info` and `--destructive`
+ * have no text token: they are dark enough to be text as they are.
+ *
+ *   - status text (StatDelta, the docs' inline figures) and Toast's icon
+ *     on the page, a card and a popover: AA for normal text, 4.5;
+ *   - Alert's icon on its own 10% tint over a card: non-text contrast
+ *     (WCAG 1.4.11), 3.
+ */
+const STATUS_TEXT = {
+  destructive: "destructive",
+  info: "info",
+  success: "success-text",
+  warning: "warning-text",
+} as const;
+
+/** WCAG 1.4.11 non-text contrast, for an icon. */
+const NON_TEXT = 3;
+
+function statusTextFailures(
+  tokens: Record<string, string>,
+  surfaces: readonly string[] = ["background", "card", "popover"]
+): string[] {
+  const failures: string[] = [];
+  for (const [tone, textToken] of Object.entries(STATUS_TEXT)) {
+    const text = tokens[textToken] ?? tokens[tone];
+    for (const surface of surfaces) {
+      const ratio = renderedContrast(text, tokens[surface]);
+      if (ratio < AA) {
+        failures.push(`${tone} text on ${surface}: ${ratio.toFixed(2)}`);
+      }
+    }
+    const tint = over(tokens[tone], 0.1, tokens.card);
+    const iconRatio = renderedContrast(text, tint);
+    if (iconRatio < NON_TEXT) {
+      failures.push(`${tone} Alert icon on its tint: ${iconRatio.toFixed(2)}`);
+    }
+  }
+  return failures;
+}
+
 const chartRamp = (mode: Mode) =>
   [1, 2, 3, 4, 5].map((slot) => appTokens[mode][`chart-${slot}`]);
 
@@ -222,6 +269,16 @@ describe("status tones", () => {
     }
   );
 
+  // Status colour read as text: StatDelta, Toast and Alert icons, the
+  // docs' inline figures. Measured as painted on white: success 4.94,
+  // warning 5.47, info 5.26, destructive 5.30; as an Alert icon on its tint,
+  // 4.41 / 5.06 / 4.55 / 4.42. Dark on the page: 8.73 / 11.58 / 7.54 / 6.88.
+  // Before the text tokens, light success was 3.22 and warning 2.15 (2.87
+  // and 1.98 as Alert icons).
+  it.each(MODES)("status text clears AA on every surface in %s", (mode) => {
+    expect(statusTextFailures(appTokens[mode])).toEqual([]);
+  });
+
   // The reason --warning-foreground is dark rather than near-white like the
   // neutral and primary foregrounds. Near-white on amber-500 is about 1.9:1. The sample is
   // light mode's destructive-foreground in both modes: dark mode's is a dark
@@ -268,6 +325,10 @@ describe("theme legibility", () => {
     return item.cssVars as Record<Mode, Record<string, string>>;
   };
 
+  const styleTokens = readJson<RegistryItem>(
+    join(REPO_ROOT, "packages", "ui", "registry", "default.json")
+  ).cssVars as Record<Mode, Record<string, string>>;
+
   const cases = THEME_NAMES.flatMap((name) =>
     MODES.map((mode) => [name, mode] as const)
   );
@@ -310,6 +371,16 @@ describe("theme legibility", () => {
       expect(destructiveFailures(themeTokens(name)[mode])).toEqual([]);
     }
   );
+
+  // Status tones are style-only (the theme items do not carry them), so a
+  // consumer's tokens are the style item's with the theme's surfaces on top.
+  // Light surfaces are white in every theme, so light matches the figures
+  // above. Dark minimum as painted, on stone's card: success 7.68, warning
+  // 10.19, info 6.63, destructive 6.05.
+  it.each(cases)("%s/%s: status text clears AA", (name, mode) => {
+    const tokens = { ...styleTokens[mode], ...themeTokens(name)[mode] };
+    expect(statusTextFailures(tokens)).toEqual([]);
+  });
 
   // Body text. Measured minimum: 15.6 -- comfortably AAA, and worth pinning
   // so a future theme cannot quietly ship at 5.
@@ -355,7 +426,7 @@ describe("theme legibility", () => {
 // Theme builder output
 // ---------------------------------------------------------------------------
 
-describe("theme builder destructive", () => {
+describe("theme builder status colour", () => {
   // The builder and the /r/theme/<code> route both serve resolveThemeVars, so
   // a theme generated per request carries the same destructive pair as the
   // registry themes. Checked against every base, since the surfaces differ.
@@ -363,19 +434,23 @@ describe("theme builder destructive", () => {
     MODES.map((mode) => [base, mode] as const)
   );
 
-  it.each(cases)("%s/%s: destructive clears AA", (base, mode) => {
-    const { darkVars, lightVars } = resolveThemeVars({
-      base,
-      font: "geist",
-      primaryC: 0.006,
-      primaryH: 285.885,
-      primaryL: 0.21,
-      radius: "default",
-    });
-    const vars = mode === "light" ? lightVars : { ...lightVars, ...darkVars };
-    const tokens = Object.fromEntries(
-      Object.entries(vars).map(([name, value]) => [name.slice(2), value])
-    );
-    expect(destructiveFailures(tokens)).toEqual([]);
-  });
+  it.each(cases)(
+    "%s/%s: destructive and status text clear AA",
+    (base, mode) => {
+      const { darkVars, lightVars } = resolveThemeVars({
+        base,
+        font: "geist",
+        primaryC: 0.006,
+        primaryH: 285.885,
+        primaryL: 0.21,
+        radius: "default",
+      });
+      const vars = mode === "light" ? lightVars : { ...lightVars, ...darkVars };
+      const tokens = Object.fromEntries(
+        Object.entries(vars).map(([name, value]) => [name.slice(2), value])
+      );
+      expect(destructiveFailures(tokens)).toEqual([]);
+      expect(statusTextFailures(tokens)).toEqual([]);
+    }
+  );
 });

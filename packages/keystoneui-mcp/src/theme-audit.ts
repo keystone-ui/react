@@ -29,7 +29,20 @@ export const TEXT_PAIRS: readonly (readonly [string, string])[] = [
   ["success-foreground", "success"],
   ["warning-foreground", "warning"],
   ["info-foreground", "info"],
+  ["success-text", "background"],
+  ["warning-text", "background"],
 ];
+
+/**
+ * Text tokens a theme may predate, and what paints in their place.
+ * `base.css` registers `text-success-text` as
+ * `var(--success-text, var(--success))`, so a theme without the text token
+ * paints the fill colour as text; the audit measures that, not nothing.
+ */
+export const TEXT_FALLBACKS: Readonly<Record<string, string>> = {
+  "success-text": "success",
+  "warning-text": "warning",
+};
 
 export const AA_TEXT = 4.5;
 
@@ -158,6 +171,8 @@ export function contrastRatio(fg: string, bg: string): number | null {
 }
 
 export interface PairResult {
+  /** The token measured in place of a missing text token, if any. */
+  fallback?: string;
   mode: Mode;
   pair: string;
   ratio: number | null;
@@ -175,13 +190,16 @@ export function auditTheme(tokens: Tokens): PairResult[] {
   const results: PairResult[] = [];
   for (const mode of ["light", "dark"] as const) {
     for (const [fg, bg] of TEXT_PAIRS) {
-      const fgValue = tokens[mode][fg];
+      const fallback =
+        tokens[mode][fg] === undefined ? TEXT_FALLBACKS[fg] : undefined;
+      const fgValue = tokens[mode][fallback ?? fg];
       const bgValue = tokens[mode][bg];
       if (!(fgValue && bgValue)) {
         continue;
       }
       const ratio = contrastRatio(fgValue, bgValue);
       results.push({
+        ...(fallback && { fallback }),
         mode,
         pair: `${fg} on ${bg}`,
         ratio,
@@ -200,7 +218,10 @@ export function formatAudit(file: string, results: PairResult[]): string {
     const mark = { fail: "✖", pass: "✔", skip: "–" }[r.status];
     const ratio =
       r.ratio === null ? "needs a browser" : `${r.ratio.toFixed(2)}:1`;
-    return `${mark} ${r.mode.padEnd(5)} ${r.pair.padEnd(42)} ${ratio}`;
+    const note = r.fallback
+      ? ` (not declared; measured --${r.fallback}, which paints instead)`
+      : "";
+    return `${mark} ${r.mode.padEnd(5)} ${r.pair.padEnd(42)} ${ratio}${note}`;
   });
   const failed = results.filter((r) => r.status === "fail").length;
   return [

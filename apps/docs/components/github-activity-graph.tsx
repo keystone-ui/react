@@ -134,12 +134,12 @@ export async function GitHubActivityGraph() {
         <h1 className="font-bold text-4xl tracking-tight">Changelog</h1>
         <p className="text-muted-foreground">
           We&apos;re shipping a lot,{" "}
-          <span className="font-medium text-success tabular-nums">
+          <span className="font-medium text-success-text tabular-nums">
             {totalCommits.toLocaleString()} commit
             {totalCommits === 1 ? "" : "s"}
           </span>{" "}
           and{" "}
-          <span className="font-medium text-success tabular-nums">
+          <span className="font-medium text-success-text tabular-nums">
             {prCount.toLocaleString()} PR{prCount === 1 ? "" : "s"}
           </span>{" "}
           in the past year.

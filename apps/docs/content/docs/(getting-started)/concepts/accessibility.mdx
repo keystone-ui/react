@@ -98,9 +98,14 @@ palette achieves; it doesn't claim compliance with a standard.
   near-white, because near-white text on the amber `--warning` fill measures
   about 1.9:1. Success, warning and info foregrounds
   measure at least 4.5:1 on their fills in both modes.
-- **Destructive falls short.** `--destructive-foreground` on `--destructive`
-  measures 4.47:1 in light mode and 2.63:1 in dark mode, below 4.5:1. The test
-  records the shortfall and stops it from getting worse.
+- **Status text has its own tokens.** The success and warning fills measure
+  3.22:1 and 2.15:1 as text on white, so StatDelta, Toast's icon and Alert's
+  icon paint `--success-text` and `--warning-text` instead: 4.94:1 and
+  5.47:1 in light mode. Info, destructive and every dark-mode status color
+  clear 4.5:1 on the page, a card and a popover, in every shipped theme and
+  every theme the builder makes.
+- **Destructive clears AA.** The destructive Button label measures at least
+  4.5:1 on its fill, at rest and on hover, in both modes and every theme.
 - **Theme text clears AA.** In every shipped theme, `--muted-foreground`
   clears 4.5:1 on the page and on cards, and `--primary-foreground` clears it
   on `--primary`.
