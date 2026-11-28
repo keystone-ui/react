@@ -44,7 +44,7 @@ export function UiStrings({ children }: { children: ReactNode }) {
 
 <Step>Wrap your app once.</Step>
 
-Render `UiStrings` inside your translation library's provider, around everything that uses Keystone UI components. Keys you leave out stay English.
+Render `UiStrings` around everything that uses Keystone UI components. Keys you leave out stay English.
 
 </Steps>
 
@@ -53,7 +53,7 @@ Render `UiStrings` inside your translation library's provider, around everything
 A component copied from the registry reads the copied `strings.tsx`, and `strings.tsx` changes in every release that teaches another component to read it. When you add a component newer than your copy:
 
 1. Keep your translations in the provider's `strings` prop, not in `strings.tsx`.
-2. Refresh the standalone Keystone `strings` item, or accept the update for that file when the CLI offers it.
+2. Refresh the standalone Keystone `strings` item, or accept the update for that file.
 3. Review the diff and merge any local edits.
 
 If an agent runs the update, it follows the skill's existing approval rule for `--overwrite`. A component or multi-item install with that flag can replace other customized files.

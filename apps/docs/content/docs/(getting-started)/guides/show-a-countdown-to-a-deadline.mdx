@@ -28,7 +28,7 @@ Set `target` in an effect or an event handler, never during render. For a deadli
 
 <Step>Serialize the deadline for a prerendered page.</Step>
 
-A prerendered page passes a serialized deadline: epoch milliseconds, or a `Date` made from them. Computing the deadline while the page renders would give the server and the client different values.
+A prerendered page passes a serialized deadline: epoch milliseconds, or a `Date` made from them.
 
 <Step>Enforce the deadline on the server.</Step>
 
@@ -49,11 +49,11 @@ Each Countdown builds several `Intl` formatters on every render, and each `anima
 
 ## Let readers hide a countdown
 
-A countdown that isn't essential to the task needs a way to pause, stop or hide it ([WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)). For example, render it behind a toggle the reader can switch off.
+For a countdown that isn't essential to the task, consider a way to pause, stop or hide it ([WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)).
 
 ## Check that it works
 
-Load the page with JavaScript off: the countdown shows `--` in every value. With JavaScript on, it shows the live value after hydration and no hydration warning appears in the console. If it stays on `--`, the target is a string or an invalid value; the development warning names it.
+Load the page with JavaScript off: the countdown shows `--` in every value. With JavaScript on, it shows the live value after hydration. If it stays on `--`, check that the target is a `Date` or epoch milliseconds: a string or an invalid value renders pending and logs a warning in development.
 
 ## Related
 
