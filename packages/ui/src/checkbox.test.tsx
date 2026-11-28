@@ -3,6 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import { Checkbox } from "./checkbox";
 
+const WHITESPACE = /\s+/;
+const DARK_CHECKED_BG = /^dark:(?:data-checked|aria-checked):bg-/;
+
 describe("Checkbox", () => {
   test("renders correctly", () => {
     render(<Checkbox data-testid="checkbox" />);
@@ -110,5 +113,18 @@ describe("Checkbox", () => {
     // Base UI renders a hidden input for form submission
     const hiddenInput = document.querySelector('input[name="my-checkbox"]');
     expect(hiddenInput).toBeInTheDocument();
+  });
+});
+
+describe("Checkbox invalid and checked", () => {
+  // Tailwind sorts dark: after the plain variants, so any dark-mode checked
+  // background would beat aria-invalid:data-checked:bg-destructive and paint
+  // an invalid, checked box with the primary fill in dark mode.
+  test("has no dark-mode checked background that outranks the invalid fill", () => {
+    render(<Checkbox aria-invalid="true" defaultChecked />);
+    const classes = screen.getByRole("checkbox").className.split(WHITESPACE);
+    const darkCheckedBg = classes.filter((c) => DARK_CHECKED_BG.test(c));
+    expect(darkCheckedBg).toEqual([]);
+    expect(classes).toContain("aria-invalid:data-checked:bg-destructive");
   });
 });
