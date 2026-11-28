@@ -16,9 +16,9 @@ export const docs = defineDocs({
     // llms.txt, and ranked first in search for "button".
     files: ["**/*.{md,mdx}", "!**/_*.{md,mdx}"],
     // The Diátaxis job a page does (apps/docs/WRITING.md). Search tags
-    // pages by it. Optional until every page declares one.
+    // pages by it, and a page without one fails the build.
     schema: frontmatterSchema.extend({
-      contentType: z.enum(CONTENT_TYPES).optional(),
+      contentType: z.enum(CONTENT_TYPES),
     }),
   },
 });
