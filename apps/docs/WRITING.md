@@ -149,7 +149,7 @@ Watch for patterns that read as machine-written:
 - "here" or a bare URL as link text
 - a missing or unknown `contentType`
 
-Existing pages are recorded in `scripts/docs-prose-baseline.json`. A page can only lower its counts; run `node scripts/lint-docs-prose.mjs --update-baseline` after fixing one. Legitimate exceptions go in `scripts/docs-prose-allowlist.json` with a reason.
+Every page is at zero findings, so `scripts/docs-prose-baseline.json` is empty and any finding fails CI. The baseline mechanism stays for a future rule: add the rule, record today's findings with `--update-baseline --allow-increase`, and the counts can then only go down. Legitimate exceptions go in `scripts/docs-prose-allowlist.json` with a reason.
 
 ## Moving a page
 
