@@ -1,265 +1,95 @@
 {
-  "blocks/admin-01.mdx": {
-    "banned-word": 4,
+  "components/accordion.mdx": {
     "content-type": 1,
-    "em-dash": 92,
-    "rhetorical-question": 1,
-    "unit-spacing": 1
-  },
-  "blocks/bet-slip-01.mdx": {
-    "content-type": 1,
-    "em-dash": 5
-  },
-  "blocks/betting-panel-01.mdx": {
-    "content-type": 1
-  },
-  "blocks/betting-panel-02.mdx": {
-    "content-type": 1
-  },
-  "blocks/betting-panel-03.mdx": {
-    "content-type": 1
-  },
-  "blocks/betting-panel-04.mdx": {
-    "content-type": 1
-  },
-  "blocks/bottom-nav-01.mdx": {
-    "banned-word": 2,
-    "content-type": 1
-  },
-  "blocks/category-nav-01.mdx": {
-    "content-type": 1
-  },
-  "blocks/dashboard-01.mdx": {
-    "content-type": 1,
-    "em-dash": 13
-  },
-  "blocks/profile-dropdown-01.mdx": {
-    "content-type": 1
-  },
-  "blocks/settings-01.mdx": {
-    "content-type": 1,
-    "em-dash": 4
-  },
-  "blocks/signin-01.mdx": {
-    "content-type": 1
-  },
-  "blocks/signin-02.mdx": {
-    "content-type": 1
-  },
-  "blocks/signin-03.mdx": {
-    "content-type": 1
-  },
-  "blocks/signin-04.mdx": {
-    "content-type": 1
-  },
-  "blocks/signup-01.mdx": {
-    "content-type": 1
-  },
-  "blocks/signup-02.mdx": {
-    "content-type": 1
-  },
-  "blocks/signup-03.mdx": {
-    "content-type": 1
-  },
-  "blocks/signup-04.mdx": {
-    "content-type": 1
-  },
-  "blocks/signup-05.mdx": {
-    "content-type": 1
-  },
-  "blocks/tickets-01.mdx": {
-    "content-type": 1,
-    "em-dash": 5
-  },
-  "blocks/users-01.mdx": {
-    "content-type": 1,
-    "em-dash": 16
-  },
-  "components/alert-dialog.mdx": {
-    "content-type": 1,
-    "heading-case": 2
-  },
-  "components/alert.mdx": {
-    "content-type": 1,
-    "heading-case": 3
-  },
-  "components/aspect-ratio.mdx": {
-    "content-type": 1
-  },
-  "components/badge.mdx": {
-    "content-type": 1,
-    "heading-case": 3
-  },
-  "components/breadcrumb.mdx": {
-    "content-type": 1,
-    "heading-case": 2
-  },
-  "components/button.mdx": {
-    "content-type": 1,
-    "heading-case": 8
-  },
-  "components/card.mdx": {
-    "banned-word": 1,
-    "content-type": 1,
-    "em-dash": 6,
-    "heading-case": 3
-  },
-  "components/checkbox.mdx": {
-    "content-type": 1,
-    "heading-case": 2
-  },
-  "components/circular-progress.mdx": {
-    "content-type": 1,
-    "em-dash": 1,
     "heading-case": 1
   },
-  "components/combobox.mdx": {
-    "content-type": 1,
-    "em-dash": 3,
-    "heading-case": 7
-  },
-  "components/command.mdx": {
+  "components/avatar.mdx": {
     "content-type": 1,
     "heading-case": 2
   },
-  "components/date-input.mdx": {
+  "components/button-group.mdx": {
+    "content-type": 1,
+    "heading-case": 2
+  },
+  "components/calendar.mdx": {
     "banned-word": 1,
-    "content-type": 1,
-    "heading-case": 3
-  },
-  "components/date-picker.mdx": {
-    "content-type": 1,
-    "heading-case": 3
-  },
-  "components/description-list.mdx": {
-    "content-type": 1,
-    "em-dash": 1,
-    "heading-case": 3
-  },
-  "components/drawer.mdx": {
-    "content-type": 1,
-    "em-dash": 5,
-    "heading-case": 2
-  },
-  "components/dropdown-menu.mdx": {
-    "content-type": 1,
-    "em-dash": 6,
-    "heading-case": 2
-  },
-  "components/empty.mdx": {
-    "content-type": 1,
-    "heading-case": 5
-  },
-  "components/field.mdx": {
-    "content-type": 1,
-    "heading-case": 3
-  },
-  "components/file-upload.mdx": {
-    "content-type": 1
-  },
-  "components/form.mdx": {
-    "content-type": 1,
-    "em-dash": 2,
-    "heading-case": 1
-  },
-  "components/input-group.mdx": {
-    "banned-word": 1,
-    "content-type": 1,
-    "em-dash": 2,
-    "heading-case": 5
-  },
-  "components/input-otp.mdx": {
     "content-type": 1,
     "heading-case": 4
   },
-  "components/input.mdx": {
-    "content-type": 1,
-    "heading-case": 6
-  },
-  "components/label.mdx": {
-    "content-type": 1,
-    "heading-case": 1
-  },
-  "components/modal.mdx": {
+  "components/carousel.mdx": {
     "content-type": 1,
     "heading-case": 4
   },
-  "components/native-select.mdx": {
+  "components/code-block.mdx": {
+    "content-type": 1
+  },
+  "components/collapsible.mdx": {
     "content-type": 1,
     "heading-case": 1
   },
-  "components/pagination.mdx": {
-    "content-type": 1,
-    "em-dash": 2
-  },
-  "components/popover.mdx": {
-    "content-type": 1,
-    "heading-case": 2
-  },
-  "components/progress.mdx": {
+  "components/copy-button.mdx": {
     "content-type": 1,
     "em-dash": 1
   },
-  "components/radio-group.mdx": {
-    "content-type": 1,
-    "heading-case": 1
+  "components/countdown.mdx": {
+    "content-type": 1
   },
-  "components/reel.mdx": {
+  "components/filter-chips.mdx": {
     "banned-word": 1,
     "content-type": 1
   },
-  "components/resizable.mdx": {
+  "components/item.mdx": {
     "content-type": 1,
-    "heading-case": 2
+    "heading-case": 8
   },
-  "components/select.mdx": {
+  "components/kbd.mdx": {
     "content-type": 1,
     "heading-case": 4
   },
-  "components/separator.mdx": {
-    "content-type": 1,
-    "heading-case": 1
-  },
-  "components/skeleton.mdx": {
-    "content-type": 1,
-    "heading-case": 1
-  },
-  "components/slider.mdx": {
-    "content-type": 1,
-    "heading-case": 1
-  },
-  "components/spinner.mdx": {
+  "components/rolling-number.mdx": {
+    "banned-word": 1,
     "content-type": 1
   },
-  "components/stepper.mdx": {
+  "components/selection-bar.mdx": {
     "content-type": 1,
     "heading-case": 1
   },
-  "components/switch.mdx": {
+  "components/stat.mdx": {
+    "banned-word": 1,
     "content-type": 1,
+    "em-dash": 6,
+    "heading-case": 1,
+    "rhetorical-question": 1
+  },
+  "components/strings.mdx": {
+    "content-type": 1
+  },
+  "components/table.mdx": {
+    "content-type": 1,
+    "em-dash": 5,
+    "heading-case": 5
+  },
+  "components/tag-group.mdx": {
+    "content-type": 1,
+    "heading-case": 3
+  },
+  "components/tag.mdx": {
+    "content-type": 1,
+    "heading-case": 2
+  },
+  "components/toggle-group.mdx": {
+    "content-type": 1,
+    "em-dash": 1,
+    "heading-case": 2
+  },
+  "components/toggle.mdx": {
+    "content-type": 1,
+    "em-dash": 1,
     "heading-case": 1
   },
-  "components/table-pagination.mdx": {
+  "components/typography.mdx": {
     "content-type": 1,
-    "em-dash": 4
-  },
-  "components/tabs.mdx": {
-    "content-type": 1,
-    "heading-case": 6
-  },
-  "components/textarea.mdx": {
-    "content-type": 1,
-    "heading-case": 2
-  },
-  "components/toast.mdx": {
-    "content-type": 1,
-    "em-dash": 6,
-    "heading-case": 2
-  },
-  "components/tooltip.mdx": {
-    "banned-word": 3,
-    "content-type": 1,
-    "em-dash": 6,
-    "heading-case": 2
+    "em-dash": 5,
+    "heading-case": 1
   }
 }
