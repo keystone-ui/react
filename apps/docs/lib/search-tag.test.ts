@@ -12,6 +12,12 @@ describe("searchTag", () => {
     expect(searchTag(["concepts", "rtl"], "Conceptual")).toBe("Conceptual");
   });
 
+  it("files troubleshooting pages under guides", () => {
+    expect(searchTag(["agents", "troubleshoot-mcp"], "Troubleshooting")).toBe(
+      "How-to"
+    );
+  });
+
   it("falls back to Docs for a page with no content type", () => {
     expect(searchTag(["theming"], undefined)).toBe("Docs");
     expect(searchTag([], undefined)).toBe("Docs");
