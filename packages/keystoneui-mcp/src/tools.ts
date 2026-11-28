@@ -578,9 +578,10 @@ Ratios, not pixel offsets — the scale stays proportional at any base.
 - \`--popup-ring\`: Subtle popup container ring
 - \`--border-muted\`: Lower-contrast separator inside popups, and Card's filled ring
 - \`--success-foreground\` / \`--warning-foreground\`: Text on a success/warning fill. \`--warning-foreground\` is dark, not near-white — near-white on amber-500 is ~1.9:1 and fails WCAG
+- \`--success-text\` / \`--warning-text\`: Success/warning as text or an icon on the page, a card or a popover. The fills are under AA as text on white (3.22 and 2.15)
 - \`--sidebar\` + 7 \`--sidebar-*\`: Read by the sidebar item (\`sidebar\`) and by an imported shadcn sidebar. Declared as aliases, so the sidebar follows the active keystone theme
 
-Use \`text-success\` / \`bg-warning\` rather than raw \`emerald\`/\`amber\` classes, and never add a \`dark:\` override to a status token.
+Use \`text-success-text\` / \`bg-warning\` rather than raw \`emerald\`/\`amber\` classes, and never add a \`dark:\` override to a status token.
 
 ## Dark Mode
 

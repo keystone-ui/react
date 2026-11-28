@@ -456,6 +456,10 @@ export const statusTokens = {
     "--warning-foreground": "oklch(0.279 0.077 45.635)",
     "--info": "oklch(0.546 0.245 262.881)",
     "--info-foreground": "oklch(0.97 0.014 254.604)",
+    // Text and icon colour on the page. The fills above are under AA as
+    // text in light mode; --info is dark enough as it is.
+    "--success-text": "oklch(0.527 0.154 150.069)",
+    "--warning-text": "oklch(0.536 0.163 48.998)",
   },
   dark: {
     "--success": "oklch(0.723 0.19 149.579)",
@@ -464,6 +468,8 @@ export const statusTokens = {
     "--warning-foreground": "oklch(0.279 0.077 45.635)",
     "--info": "oklch(0.707 0.165 254.624)",
     "--info-foreground": "oklch(0.282 0.091 267.935)",
+    "--success-text": "oklch(0.723 0.19 149.579)",
+    "--warning-text": "oklch(0.828 0.189 84.429)",
   },
 };
 
