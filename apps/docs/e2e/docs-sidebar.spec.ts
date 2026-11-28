@@ -12,6 +12,41 @@ const mainView = (page: Page) => sidebar(page).locator('[data-view="main"]');
 const sectionView = (page: Page) =>
   sidebar(page).locator('[data-view="section"]');
 
+test.describe("docs sidebar back row", () => {
+  test("puts the section name right after the chevron, aligned to the start", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/checkbox");
+    const back = sectionView(page).getByRole("button", {
+      name: "Back from Forms",
+    });
+    // Measure the rendered glyphs of the visible name, not its span: a
+    // centered name sits inside a span that still starts at the chevron.
+    const { chevronEnd, rowStart, rowWidth, textStart } = await back.evaluate(
+      (button) => {
+        const svg = button.querySelector("svg");
+        const label = button.querySelector("span");
+        const name = label?.lastChild;
+        if (!(svg && name)) {
+          throw new Error("back row not laid out");
+        }
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        const row = button.getBoundingClientRect();
+        return {
+          chevronEnd: svg.getBoundingClientRect().right,
+          rowStart: row.left,
+          rowWidth: row.width,
+          textStart: range.getBoundingClientRect().left,
+        };
+      }
+    );
+    // The name starts just after the chevron, not centered in the row.
+    expect(textStart - chevronEnd).toBeLessThan(16);
+    expect(textStart - rowStart).toBeLessThan(rowWidth / 3);
+  });
+});
+
 test.describe("docs sidebar", () => {
   test("a section row opens its pages, and the back row returns with focus", async ({
     page,

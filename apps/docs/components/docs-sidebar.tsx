@@ -154,15 +154,15 @@ function Views({ root }: { root: { children: PageTree.Node[] } }) {
       >
         {section && (
           <>
-            {/* The whole row goes back: chevron at the start, name centred. */}
+            {/* The whole row goes back: chevron, then the section name. */}
             <button
-              className="mb-1 grid cursor-pointer grid-cols-[1rem_1fr_1rem] items-center gap-2 rounded-lg p-2 font-medium text-fd-foreground transition-colors hover:bg-fd-accent/50 hover:transition-none"
+              className="mb-1 flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-start font-medium text-fd-foreground transition-colors hover:bg-fd-accent/50 hover:transition-none"
               data-focus="back"
               onClick={back}
               type="button"
             >
               <ChevronLeft aria-hidden className="size-4 rtl:rotate-180" />
-              <span className="truncate text-center">
+              <span className="truncate">
                 <span className="sr-only">Back from </span>
                 {section.name}
               </span>
