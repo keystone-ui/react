@@ -1,6 +1,7 @@
 ---
 title: Collapsible
-description: Single expandable content section that toggles between collapsed and expanded states.
+description: One section of content that a trigger shows and hides.
+contentType: Reference
 ---
 
 <ComponentPreview name="collapsible-default" />
@@ -53,20 +54,19 @@ Collapsible
 
 ### Settings
 
-A collapsible settings panel pattern:
+A settings menu whose groups open and close, such as General Settings.
 
 <ComponentPreview name="collapsible-settings" />
 
+### File tree
 
-### File Tree
-
-A collapsible file tree navigation pattern:
+Nested Collapsibles build a file tree whose folders open and close.
 
 <ComponentPreview name="collapsible-file-tree" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/concepts/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 ## API reference
 

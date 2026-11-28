@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "item",
   "title": "Item",
-  "description": "Generic list item primitive for building consistent list-based interfaces.",
+  "description": "A row of media, a title, a description and actions, for building lists such as settings, notifications and feeds.",
   "dependencies": [
     "@base-ui/react",
     "class-variance-authority"

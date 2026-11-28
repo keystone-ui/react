@@ -1,6 +1,7 @@
 ---
 title: ToggleGroup
-description: Group of toggle buttons where one or multiple options can be selected.
+description: A group of toggle buttons where one option, or several, can be pressed.
+contentType: Reference
 ---
 
 <ComponentPreview name="toggle-group-default" />
@@ -41,6 +42,10 @@ pnpm add @keystoneui/react@beta @base-ui/react
 import { ToggleGroup, ToggleGroupItem } from "@keystoneui/react/toggle-group";
 ```
 
+### ToggleGroup or ButtonGroup
+
+Use ToggleGroup to group buttons that toggle a state. Use [ButtonGroup](/docs/components/button-group) to group buttons that perform an action.
+
 ## Composition
 
 ```text
@@ -48,41 +53,32 @@ ToggleGroup
 └── ToggleGroupItem
 ```
 
-## ButtonGroup vs ToggleGroup
-
-Use the **ButtonGroup** component when you want to group buttons that perform an action.
-Use the **ToggleGroup** component when you want to group buttons that toggle a state.
-
 ## Examples
 
 ### Outline
 
-Outline variant for the toggle group:
+`variant="outline"` adds borders to the items.
 
 <ComponentPreview name="toggle-group-outline" />
 
-
 ### Secondary
 
-Filled background when unpressed (uses `bg-secondary`) and inverts to `bg-foreground` when pressed. Best for segmented-control patterns where unpressed items should still read as part of a control rather than empty space.
+`variant="secondary"` fills unpressed items (`bg-secondary`) and inverts to `bg-foreground` when pressed. Use it for segmented controls, where unpressed items should still read as part of the control rather than empty space.
 
 <ComponentPreview name="toggle-group-secondary" />
 
+### Single selection
 
-### Single Selection
-
-Allow only one item to be selected at a time:
+Only one item can be pressed at a time.
 
 <ComponentPreview name="toggle-group-single" />
 
-
 ### Sizes
 
-The group has no height of its own — it is exactly as tall as its items, so
+The group has no height of its own: it's exactly as tall as its items, so
 `size` can go on the group or on each item.
 
 <ComponentPreview name="toggle-group-sizes" />
-
 
 ### Spacing
 
@@ -90,13 +86,11 @@ Use the `spacing` prop to control the gap between items. When `0` (default), ite
 
 <ComponentPreview name="toggle-group-spacing" />
 
+### Text labels
 
-### Text Labels
-
-Toggle groups work well with text labels for filter-style and segmented controls.
+Text labels suit filter-style and segmented controls.
 
 <ComponentPreview name="toggle-group-text-labels" />
-
 
 ### Vertical
 
@@ -104,23 +98,21 @@ Use `orientation="vertical"` for vertical toggle groups.
 
 <ComponentPreview name="toggle-group-vertical" />
 
-
 ### Custom
 
 Custom-styled toggle items with `spacing`, `className` overrides, and integration with the Field component for form context.
 
 <ComponentPreview name="toggle-group-custom" />
 
-
 ### Disabled
 
-Disabled toggle group:
+A disabled group disables every item.
 
 <ComponentPreview name="toggle-group-disabled" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/concepts/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 
 {/* backlinks:start */}
@@ -142,7 +134,7 @@ RTL support in Keystone UI is partial: Base UI handles keyboard navigation and p
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "outline" \| "secondary"` | `"default"` | Visual style variant |
-| `size` | `"default" \| "sm" \| "lg"` | `"default"` | Item height — 32 / 40 / 48px, the same scale as [Button](/docs/components/button) |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | Item height: 32, 40 or 48px, the same scale as [Button](/docs/components/button) |
 | `spacing` | `number` | `0` | Gap between items (0 = joined with connected borders) |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Layout direction |
 | `multiple` | `boolean` | `false` | Allow multiple items to be selected |

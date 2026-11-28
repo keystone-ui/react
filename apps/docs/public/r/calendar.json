@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "calendar",
   "title": "Calendar",
-  "description": "Interactive date calendar for browsing and selecting dates by month.",
+  "description": "A month grid for picking a date, several dates or a date range.",
   "dependencies": [
     "react-day-picker",
     "lucide-react"

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "code-block",
   "title": "Code Block",
-  "description": "Code, terminal output, logs and diffs, with an optional header and copy button.",
+  "description": "Shows code, terminal output, logs and diffs, with an optional header and copy button.",
   "dependencies": [
     "class-variance-authority"
   ],

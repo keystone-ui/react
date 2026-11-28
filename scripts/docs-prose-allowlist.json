@@ -12,12 +12,6 @@
     "reason": "the block manages user records; the user is a row in the table, not the reader"
   },
   {
-    "file": "components/copy-button.mdx",
-    "rule": "the-user",
-    "match": "the user",
-    "reason": "the end user of the app pasting the copied text"
-  },
-  {
     "file": "components/filter-chips.mdx",
     "rule": "the-user",
     "match": "the user",

@@ -1,6 +1,7 @@
 ---
 title: Kbd
-description: Inline keyboard shortcut display for showing key combinations and hotkeys.
+description: Shows a keyboard key or shortcut inline, such as ⌘K in a menu or a sentence.
+contentType: Reference
 ---
 
 <ComponentPreview name="kbd-default" />
@@ -41,6 +42,8 @@ pnpm add @keystoneui/react@beta @base-ui/react
 import { Kbd, KbdGroup } from "@keystoneui/react/kbd";
 ```
 
+Put the key's label inside `Kbd`:
+
 ```tsx
 <Kbd>K</Kbd>
 ```
@@ -54,43 +57,39 @@ KbdGroup
 
 ## Examples
 
-### Modifier Keys
+### Modifier keys
 
-Display common modifier keys with platform-appropriate symbols:
+Modifier keys show as platform symbols, such as ⌘.
 
 <ComponentPreview name="kbd-modifier-keys" />
 
+### Common shortcuts
 
-### Common Shortcuts
-
-Show full keyboard shortcut combinations:
+Full shortcuts combine modifiers and keys.
 
 <ComponentPreview name="kbd-common-shortcuts" />
 
-
 ### Group
 
-Group multiple key indicators together:
+`KbdGroup` groups several keys into one shortcut.
 
 <ComponentPreview name="kbd-group" />
 
+### Special keys
 
-### Special Keys
-
-Special keys like Enter, Backspace, Tab:
+Special keys, such as Enter, Backspace and Tab, get their own labels.
 
 <ComponentPreview name="kbd-special-keys" />
 
+### Function keys
 
-### Function Keys
-
-Function keys F1-F12:
+Function keys F1 to F12.
 
 <ComponentPreview name="kbd-function-keys" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/concepts/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 ## API reference
 

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "collapsible",
   "title": "Collapsible",
-  "description": "Single expandable content section that toggles between collapsed and expanded states.",
+  "description": "One section of content that a trigger shows and hides.",
   "dependencies": [
     "@base-ui/react"
   ],

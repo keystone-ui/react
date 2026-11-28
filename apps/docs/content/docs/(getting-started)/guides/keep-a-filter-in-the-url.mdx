@@ -1,0 +1,80 @@
+---
+title: Keep a filter in the URL
+description: Store a FilterChips choice in the URL's query string in Next.js, and load server-backed results without delaying the chip.
+contentType: How-to
+---
+
+This guide stores the chip a reader picks in the URL, so a reload or a shared link keeps the filter. It also covers results that come from a server. A chip isn't a link, so the row updates the route itself from `onValueChange`. The [FilterChips reference](/docs/components/filter-chips) lists every prop.
+
+## Before you start
+
+You need:
+
+- Keystone UI installed ([Installation](/docs/installation))
+- The FilterChips component: `npx shadcn@latest add https://keystoneui.io/r/filter-chips.json`
+- A Next.js App Router page, for `useRouter`, `usePathname` and `useSearchParams`
+
+## Store the choice in the query string
+
+<Steps>
+
+<Step>Read the filter from the URL and write it back on change.</Step>
+
+The component reads `topic` from the query string and falls back to `all`. In `onValueChange`, it removes the parameter for `all`, sets it for any other value, and replaces the route without scrolling:
+
+```tsx
+"use client";
+
+import { FilterChip, FilterChips } from "@keystoneui/react/filter-chips";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+
+export function TopicFilter({ counts }: { counts: Record<string, number> }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const topic = params.get("topic") ?? "all";
+
+  return (
+    <FilterChips
+      aria-label="Topic"
+      value={topic}
+      onValueChange={(next) => {
+        const query = new URLSearchParams(params);
+        if (next === "all") {
+          query.delete("topic");
+        } else {
+          query.set("topic", next);
+        }
+        router.replace(`${pathname}?${query}`, { scroll: false });
+      }}
+    >
+      <FilterChip value="all" count={counts.all}>All</FilterChip>
+      <FilterChip value="typography" count={counts.typography}>Typography</FilterChip>
+      <FilterChip value="color" count={counts.color}>Color</FilterChip>
+    </FilterChips>
+  );
+}
+```
+
+<Step>Pass the counts from the same data as the list.</Step>
+
+Give `TopicFilter` the result count for each value, so an empty value's chip disables itself.
+
+</Steps>
+
+## Load results from a server
+
+When each choice fetches its results, keep the chip responsive:
+
+1. Update the selection at once, so the chosen chip responds immediately.
+2. Debounce or cancel the request, not the value setter.
+3. Ignore responses for a value that is no longer selected.
+
+## Check that it works
+
+Pick a chip: the URL gains `?topic=` with its value, and the page doesn't scroll. Reload the page, and the same chip is still selected. Pick **All**, and the parameter disappears.
+
+## Related
+
+- [FilterChips](/docs/components/filter-chips): selection rules, counts and keyboard behavior
+- [Server rendering](/docs/concepts/server-rendering): why `formatCount` must be deterministic

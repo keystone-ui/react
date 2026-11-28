@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "stat",
   "title": "Stat",
-  "description": "The headline number of a metric and its change, with color derived from what the metric means rather than from the sign of the delta.",
+  "description": "Shows the headline number of a metric and its change, colored by what the metric means rather than by the sign of the delta.",
   "dependencies": [
     "class-variance-authority",
     "lucide-react"

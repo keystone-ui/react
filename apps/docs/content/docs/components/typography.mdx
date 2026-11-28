@@ -1,11 +1,13 @@
 ---
 title: Typography
 description: Style rendered markdown with one class, or style headings, paragraphs and lists one utility at a time.
+contentType: Reference
 ---
 
-Two ways to style text. For content you do not write element by element —
-rendered markdown, CMS HTML, a chat reply — put `ks-typeset` on the container. For
-text you compose yourself, use the per-element utility recipes further down.
+You can style text in two ways. For content you don't write element by element,
+such as rendered markdown, CMS HTML or a chat reply, put `ks-typeset` on the
+container. For text you compose yourself, use the per-element utility recipes
+further down.
 
 ## Typeset
 
@@ -14,6 +16,8 @@ It styles every heading, paragraph, list, link, quote, code block and table
 inside it from your theme tokens.
 
 <ComponentPreview name="typography-typeset" />
+
+Put the class on the element that holds the content:
 
 ```tsx
 <article className="ks-typeset">{content}</article>
@@ -28,8 +32,8 @@ size inside is in `em`, so `--ks-typeset-size` rescales the whole block.
 | `--ks-typeset-leading` | `1.7` | Body line height |
 | `--ks-typeset-flow` | `1.25` | Gap between blocks, in `em` |
 
-Define as many variants as you need — a tighter one for chat, a roomier one for
-docs:
+Define as many variants as you need, such as a tighter one for chat and a
+roomier one for docs:
 
 ```css
 .typeset-chat {
@@ -39,12 +43,14 @@ docs:
 }
 ```
 
+Then add the variant's class beside `ks-typeset`:
+
 ```tsx
 <div className="ks-typeset typeset-chat">{message}</div>
 ```
 
-Every rule is wrapped in `:where()`, so a class on an element inside — a
-`text-sm` paragraph, a styled link — always wins. Nothing reads `:last-child`,
+Every rule is wrapped in `:where()`, so a class on an element inside, such as a
+`text-sm` paragraph or a styled link, always wins. Nothing reads `:last-child`,
 so tokens streamed in at the end never restyle what is already on screen.
 
 ## Installation
@@ -79,12 +85,15 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 ## Examples
 
-### Demo
+### All styles
+
+The per-element styles together in one article.
 
 <ComponentPreview name="typography-default" />
 
-
 ### H1
+
+Use these classes for the page title:
 
 ```tsx
 <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight text-balance">
@@ -94,8 +103,9 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 <ComponentPreview name="typography-h1" />
 
-
 ### H2
+
+Use these classes for a section heading, which gets a bottom border:
 
 ```tsx
 <h2 className="scroll-m-20 border-b pb-2 text-3xl font-semibold tracking-tight first:mt-0">
@@ -105,8 +115,9 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 <ComponentPreview name="typography-h2" />
 
-
 ### H3
+
+Use these classes for a subsection heading:
 
 ```tsx
 <h3 className="scroll-m-20 text-2xl font-semibold tracking-tight">
@@ -116,8 +127,9 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 <ComponentPreview name="typography-h3" />
 
-
 ### H4
+
+Use these classes for the smallest heading:
 
 ```tsx
 <h4 className="scroll-m-20 text-xl font-semibold tracking-tight">
@@ -127,8 +139,9 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 <ComponentPreview name="typography-h4" />
 
-
 ### Paragraph
+
+Every paragraph after the first gets a top margin:
 
 ```tsx
 <p className="leading-7 not-first:mt-6">
@@ -138,8 +151,9 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 <ComponentPreview name="typography-paragraph" />
 
-
 ### Blockquote
+
+A quote gets a left border and italic text:
 
 ```tsx
 <blockquote className="mt-6 border-l-2 pl-6 italic">
@@ -149,8 +163,9 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 <ComponentPreview name="typography-blockquote" />
 
-
 ### List
+
+A bulleted list spaces its items apart:
 
 ```tsx
 <ul className="my-6 ml-6 list-disc *:mt-2">
@@ -160,8 +175,9 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 <ComponentPreview name="typography-list" />
 
+### Inline code
 
-### Inline Code
+Inline code sits on a muted background in a monospace font:
 
 ```tsx
 <code className="bg-muted relative rounded px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold">
@@ -171,8 +187,9 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 <ComponentPreview name="typography-inline-code" />
 
-
 ### Lead
+
+A lead paragraph introduces a page in larger, muted text:
 
 ```tsx
 <p className="text-muted-foreground text-xl">
@@ -182,8 +199,9 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 <ComponentPreview name="typography-lead" />
 
-
 ### Large
+
+Use these classes for larger emphasized text:
 
 ```tsx
 <div className="text-lg font-semibold">...</div>
@@ -191,8 +209,9 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 <ComponentPreview name="typography-large" />
 
-
 ### Small
+
+Use these classes for small print:
 
 ```tsx
 <small className="text-sm leading-none font-medium">...</small>
@@ -200,8 +219,9 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 <ComponentPreview name="typography-small" />
 
-
 ### Muted
+
+Use these classes for secondary text:
 
 ```tsx
 <p className="text-muted-foreground text-sm">...</p>

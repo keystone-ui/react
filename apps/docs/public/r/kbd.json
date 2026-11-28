@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "kbd",
   "title": "Kbd",
-  "description": "Inline keyboard shortcut display for showing key combinations and hotkeys.",
+  "description": "Shows a keyboard key or shortcut inline, such as ⌘K in a menu or a sentence.",
   "files": [
     {
       "path": "packages/ui/src/kbd.tsx",

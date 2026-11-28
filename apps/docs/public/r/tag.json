@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "tag",
   "title": "Tag",
-  "description": "Removable label element for displaying categories, filters, or selections.",
+  "description": "A pressable label for a category, filter or selection, with an optional remove button.",
   "dependencies": [
     "@base-ui/react",
     "class-variance-authority",

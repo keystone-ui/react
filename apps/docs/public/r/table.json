@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "table",
   "title": "Table",
-  "description": "Structured data table with rows, columns, headers, and cells for displaying tabular data.",
+  "description": "Shows data in rows and columns, with optional sorting, numeric columns, a sticky header and an empty state.",
   "dependencies": [
     "@base-ui/react",
     "lucide-react"
