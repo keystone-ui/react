@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "selection-bar",
   "title": "Selection Bar",
-  "description": "Floating bulk-action toolbar that appears when items are selected in a list or table.",
+  "description": "A floating bar of bulk actions that shows while items in a list or table are selected.",
   "dependencies": [
     "class-variance-authority",
     "lucide-react"

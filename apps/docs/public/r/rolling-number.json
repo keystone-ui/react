@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "rolling-number",
   "title": "Rolling Number",
-  "description": "A number formatted by Intl.NumberFormat whose changed digits roll one step when the value changes.",
+  "description": "Shows a number formatted by Intl.NumberFormat whose changed digits roll one step when the value changes.",
   "files": [
     {
       "path": "packages/ui/src/rolling-number.tsx",
