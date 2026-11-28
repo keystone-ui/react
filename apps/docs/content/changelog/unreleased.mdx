@@ -28,7 +28,7 @@ If you installed the style or a theme before this release, your CSS still has th
 
 The style item and every theme the theme builder generates now declare both tokens; the six registry themes carry no status tones and are unchanged. If you installed the style before this release, your CSS has no `--success-text` or `--warning-text`. The components read each token with its fill as an inline fallback, and `base.css` registers the utilities the same way, so nothing loses its colour: an older theme paints exactly what it painted before, still under AA. That includes StatDelta, Alert or Toast source added from the registry onto an older `@keystoneui/react`. Use `text-success-text` and `text-warning-text` in your own markup only once your `@keystoneui/react` includes this release, since the utilities come from its `base.css`. To get the new contrast, run `npx shadcn add https://keystoneui.io/r/default.json` again, run `npx shadcn add https://keystoneui.io/r/theme/<code>.json` for a theme from the theme builder, or add the four values by hand: `--success-text: oklch(0.527 0.154 150.069)` and `--warning-text: oklch(0.536 0.163 48.998)` in `:root`, and `--success-text: oklch(0.723 0.19 149.579)` and `--warning-text: oklch(0.828 0.189 84.429)` in `.dark`.
 
-The MCP server's theme guidance now points status text at `text-success-text` and `text-warning-text`.
+The MCP server's theme guidance now points status text at `text-success-text` and `text-warning-text`. `keystoneui audit --theme` and the theme builder's contrast panel also measure `--success-text` and `--warning-text` on the page. For a theme without them, the audit measures `--success` and `--warning`, which is what paints, and says so.
 
 ## Patch changes
 

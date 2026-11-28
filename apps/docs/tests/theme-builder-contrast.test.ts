@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  TEXT_FALLBACKS,
   TEXT_PAIRS,
   themeContrast,
 } from "@/app/(home)/theme-builder/utils/contrast";
@@ -13,6 +14,7 @@ import { generateCssOutput } from "@/app/(home)/theme-builder/utils/generate-css
 import type { ThemeSettings } from "@/app/(home)/theme-builder/utils/theme-code";
 import {
   auditTheme,
+  TEXT_FALLBACKS as CLI_FALLBACKS,
   TEXT_PAIRS as CLI_PAIRS,
   readThemeTokens,
 } from "../../../packages/keystoneui-mcp/src/theme-audit";
@@ -31,10 +33,11 @@ describe("theme builder contrast", () => {
     expect(TEXT_PAIRS.map((p) => p.join(" on "))).toEqual(
       CLI_PAIRS.map((p) => p.join(" on "))
     );
+    expect(TEXT_FALLBACKS).toEqual(CLI_FALLBACKS);
   });
 
   it("grades every pair in both modes", () => {
-    expect(themeContrast(DEFAULT)).toHaveLength(22);
+    expect(themeContrast(DEFAULT)).toHaveLength(26);
   });
 
   it.each([
