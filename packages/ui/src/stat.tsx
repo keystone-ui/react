@@ -61,16 +61,21 @@ export function deltaTone(
  *
  * Reach `--warning` deliberately via the `tone` prop when the number really is
  * a caution state.
+ *
+ * `positive` and `warning` paint the text tokens, not the fills: on white,
+ * `text-success` is 3.22:1 and `text-warning` 2.15:1, both under AA. The
+ * fallback is inline, not the `text-success-text` utility, so a component
+ * installed from the registry onto an older base.css keeps its colour.
  */
 const statDeltaVariants = cva(
   "inline-flex items-center gap-0.5 font-medium text-xs tabular-nums [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       tone: {
-        positive: "text-success",
+        positive: "text-(--success-text,var(--success))",
         negative: "text-destructive",
         neutral: "text-muted-foreground",
-        warning: "text-warning",
+        warning: "text-(--warning-text,var(--warning))",
       },
     },
     defaultVariants: {
