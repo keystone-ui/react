@@ -36,12 +36,6 @@
     "reason": "the end user of the app typing into the combobox"
   },
   {
-    "file": "components/copy-button.mdx",
-    "rule": "the-user",
-    "match": "the user",
-    "reason": "the end user of the app pasting the copied text"
-  },
-  {
     "file": "components/drawer.mdx",
     "rule": "the-user",
     "match": "the user",

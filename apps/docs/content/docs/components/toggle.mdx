@@ -1,6 +1,7 @@
 ---
 title: Toggle
-description: Two-state toggle button that switches between pressed and unpressed states.
+description: A button that switches between pressed and unpressed, for turning one option on or off.
+contentType: Reference
 ---
 
 <ComponentPreview name="toggle-default" />
@@ -45,46 +46,43 @@ import { Toggle } from "@keystoneui/react/toggle";
 
 ### Outline
 
-A bordered outline variant:
+`variant="outline"` adds a border.
 
 <ComponentPreview name="toggle-outline" />
 
-
 ### Secondary
 
-Filled when unpressed (uses `bg-secondary`) and inverted to `bg-foreground` when pressed. Useful when an unpressed toggle would otherwise read as empty space — e.g., a 3-pill segmented control where only one is selected.
+`variant="secondary"` is filled when unpressed (`bg-secondary`) and inverts to `bg-foreground` when pressed. Use it where an unpressed toggle would otherwise read as empty space, such as a segmented control of 3 pills with one selected.
 
 <ComponentPreview name="toggle-secondary" />
 
+### With text
 
-### With Text
-
-Toggle with a text label:
+The toggle shows a text label beside its icon.
 
 <ComponentPreview name="toggle-with-text" />
 
-
 ### Sizes
+
+`sm`, `default` and `lg` are 32, 40 and 48px tall, the same scale as [Button](/docs/components/button).
 
 <ComponentPreview name="toggle-sizes" />
 
-
 ### Disabled
 
-Disabled toggle button:
+A disabled toggle can't be pressed.
 
 <ComponentPreview name="toggle-disabled" />
 
-
 ### Pressed
 
-Toggle in pressed state:
+`defaultPressed` renders the toggle pressed at first.
 
 <ComponentPreview name="toggle-pressed" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/concepts/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 
 {/* backlinks:start */}
@@ -100,7 +98,7 @@ RTL support in Keystone UI is partial: Base UI handles keyboard navigation and p
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "outline" \| "secondary"` | `"default"` | Visual style variant |
-| `size` | `"default" \| "sm" \| "lg"` | `"default"` | Height — 32 / 40 / 48px, the same scale as [Button](/docs/components/button) |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | Height: 32, 40 or 48px, the same scale as [Button](/docs/components/button) |
 | `pressed` | `boolean` | - | Controlled pressed state |
 | `onPressedChange` | `(pressed: boolean) => void` | - | Callback when pressed state changes |
 | `disabled` | `boolean` | `false` | Whether the toggle is disabled |

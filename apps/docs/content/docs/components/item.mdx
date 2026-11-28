@@ -1,6 +1,7 @@
 ---
 title: Item
-description: Generic list item primitive for building consistent list-based interfaces.
+description: A row of media, a title, a description and actions, for building lists such as settings, notifications and feeds.
+contentType: Reference
 ---
 
 <ComponentPreview name="item-default" />
@@ -50,6 +51,8 @@ import {
 } from "@keystoneui/react/item";
 ```
 
+An Item needs only content with a title:
+
 ```tsx
 <Item className="max-w-md" variant="outline">
   <ItemContent>
@@ -75,99 +78,87 @@ ItemGroup
 
 ## Examples
 
-### With Description
+### With description
 
-Add secondary text below the title:
+`ItemDescription` adds secondary text below the title.
 
 <ComponentPreview name="item-with-description" />
 
+### With avatar
 
-### With Avatar
-
-Display an avatar or icon in the media slot:
+`ItemMedia` holds an avatar or an icon.
 
 <ComponentPreview name="item-with-avatar" />
 
+### With actions
 
-### With Actions
-
-Add action buttons to the trailing edge:
+`ItemActions` puts buttons at the trailing edge.
 
 <ComponentPreview name="item-with-actions" />
 
-
 ### Group
 
-Organize items into groups with labels:
+`ItemGroup` organizes items into groups with labels.
 
 <ComponentPreview name="item-group" />
 
-
 ### Link
 
-Render an item as a navigable link:
+An Item can render as a link.
 
 <ComponentPreview name="item-link" />
 
+### With icon
 
-### With Icon
-
-Item with a leading icon:
+A leading icon sits before the content.
 
 <ComponentPreview name="item-with-icon" />
 
+### With image
 
-### With Image
-
-Item with a thumbnail image:
+A thumbnail image sits in the media slot.
 
 <ComponentPreview name="item-with-image" />
 
-
 ### Sizes
 
-Item in different sizes:
+Items in each size.
 
 <ComponentPreview name="item-sizes" />
 
+### With footer
 
-### With Footer
-
-Item with footer content:
+`ItemFooter` adds content below the item.
 
 <ComponentPreview name="item-with-footer" />
 
+### With separator
 
-### With Separator
-
-Items with separators:
+`ItemSeparator` draws a line between items.
 
 <ComponentPreview name="item-with-separator" />
 
+### Activity feed
 
-### Activity Feed
-
-Activity feed using Items:
+Items build an activity feed.
 
 <ComponentPreview name="item-activity-feed" />
 
+### Notification list
 
-### Notification List
-
-Notification list using Items:
+Items build a notification list.
 
 <ComponentPreview name="item-notification-list" />
 
+### Settings list
 
-### Settings List
-
-Settings page using Items:
+Items build a settings page.
 
 <ComponentPreview name="item-settings-list" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/concepts/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 ## API reference
 

@@ -1,6 +1,7 @@
 ---
 title: ButtonGroup
-description: Groups related buttons together with consistent spacing and connected styling.
+description: Joins related buttons and controls into one connected group, such as a toolbar or a split button.
+contentType: Reference
 ---
 
 <ComponentPreview name="button-group-default" />
@@ -41,6 +42,21 @@ pnpm add @keystoneui/react@beta @base-ui/react
 import { ButtonGroup } from "@keystoneui/react/button-group";
 ```
 
+### Accessibility
+
+The ButtonGroup component has `role="group"`. Use `aria-label` or `aria-labelledby` to label the button group:
+
+```tsx
+<ButtonGroup aria-label="Button group">
+  <Button>Button 1</Button>
+  <Button>Button 2</Button>
+</ButtonGroup>
+```
+
+### ButtonGroup or ToggleGroup
+
+Use ButtonGroup to group buttons that perform an action. Use [ToggleGroup](/docs/components/toggle-group) to group buttons that toggle a state.
+
 ## Composition
 
 ```text
@@ -54,96 +70,71 @@ ButtonGroup
 `ButtonGroup` joins whatever controls it holds into one edge-to-edge group;
 `ButtonGroupText` is the static label segment.
 
-## Accessibility
-
-The ButtonGroup component has the `role` attribute set to `group`. Use `aria-label` or `aria-labelledby` to label the button group.
-
-```tsx
-<ButtonGroup aria-label="Button group">
-  <Button>Button 1</Button>
-  <Button>Button 2</Button>
-</ButtonGroup>
-```
-
-## ButtonGroup vs ToggleGroup
-
-Use the **ButtonGroup** component when you want to group buttons that perform an action.
-Use the **ToggleGroup** component when you want to group buttons that toggle a state.
-
 ## Examples
 
 ### Vertical
 
-Stack buttons vertically:
+`orientation="vertical"` stacks the buttons.
 
 <ComponentPreview name="button-group-vertical" />
 
-
 ### Sizes
 
-Different size presets for the group:
+`size` sets the size of every button in the group.
 
 <ComponentPreview name="button-group-sizes" />
 
-
 ### Toolbar
 
-A toolbar pattern with grouped action buttons:
+Grouped action buttons form a toolbar.
 
 <ComponentPreview name="button-group-toolbar" />
 
+### Split button
 
-### Split Button
-
-A primary action with a dropdown for secondary options:
+A primary action sits beside a dropdown of secondary options.
 
 <ComponentPreview name="button-group-split-button" />
 
+### With input
 
-### With Input
-
-Combine buttons with an input field:
+A button joins an input field.
 
 <ComponentPreview name="button-group-with-input" />
 
+### With select
 
-### With Select
-
-Combine a Select with an Input and action button for inline composite controls:
+A Select, an Input and an action button join into one inline control.
 
 <ComponentPreview name="button-group-with-select" />
 
+### With a dropdown menu
 
-### With Dropdown Menu
-
-Pair buttons with a DropdownMenu trigger for split-action patterns like GitHub-style repo actions:
+Buttons pair with a DropdownMenu trigger for split actions, such as GitHub-style repository actions.
 
 <ComponentPreview name="button-group-with-dropdown-menu" />
 
+### Email toolbar
 
-### Email Toolbar
-
-An email action toolbar using nested ButtonGroups with dropdown menus and sub-menus:
+Nested ButtonGroups with dropdown menus and submenus form an email toolbar.
 
 <ComponentPreview name="button-group-email-toolbar" />
 
-
 ### Nested
 
-Nested button groups:
+A ButtonGroup can hold other ButtonGroups.
 
 <ComponentPreview name="button-group-nested" />
 
+### With popover
 
-### With Popover
-
-Button group with a popover trigger:
+One button in the group opens a Popover.
 
 <ComponentPreview name="button-group-with-popover" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/concepts/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 ## API reference
 
