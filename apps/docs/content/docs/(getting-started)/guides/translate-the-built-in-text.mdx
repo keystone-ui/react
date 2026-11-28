@@ -1,0 +1,68 @@
+---
+title: Translate the built-in text
+description: Replace Keystone UI's built-in English with your translation library's messages through one StringsProvider, and keep copied components in step.
+contentType: How-to
+---
+
+This guide replaces the English that Keystone UI components render on their own, such as Modal's **Close** button, with text from your translation library. The [Strings reference](/docs/components/strings) lists every key and how providers merge.
+
+## Before you start
+
+You need:
+
+- Keystone UI installed ([Installation](/docs/installation))
+- The Strings item: `npx shadcn@latest add https://keystoneui.io/r/strings.json`
+- A translation library that returns strings, such as [next-intl](https://next-intl.dev)
+
+## Build the overrides from your messages
+
+<Steps>
+
+<Step>Create a client component that builds the overrides.</Step>
+
+Read your messages, build a `StringsOverrides` object, and memoize it on the translator so its identity changes only when the language does. This example uses next-intl; any library that returns strings works the same way.
+
+```tsx
+"use client";
+
+import { useMemo, type ReactNode } from "react";
+import {
+  StringsProvider,
+  type StringsOverrides,
+} from "@keystoneui/react/strings";
+import { useTranslations } from "next-intl";
+
+export function UiStrings({ children }: { children: ReactNode }) {
+  const t = useTranslations("ui");
+  const strings = useMemo<StringsOverrides>(
+    () => ({ modal: { close: t("close"), footerClose: t("close") } }),
+    [t]
+  );
+  return <StringsProvider strings={strings}>{children}</StringsProvider>;
+}
+```
+
+<Step>Wrap your app once.</Step>
+
+Render `UiStrings` inside your translation library's provider, around everything that uses Keystone UI components. Keys you leave out stay English.
+
+</Steps>
+
+## Update copied components
+
+A component copied from the registry reads the copied `strings.tsx`, and `strings.tsx` changes in every release that teaches another component to read it. When you add a component newer than your copy:
+
+1. Keep your translations in the provider's `strings` prop, not in `strings.tsx`.
+2. Refresh the standalone Keystone `strings` item, or accept the update for that file when the CLI offers it.
+3. Review the diff and merge any local edits.
+
+If an agent runs the update, it follows the skill's existing approval rule for `--overwrite`. A component or multi-item install with that flag can replace other customized files.
+
+## Check that it works
+
+Open a Modal: its close buttons read your translation. If a component throws an error that names a missing namespace, your copied `strings.tsx` is older than the component; re-add `strings` to fix it.
+
+## Related
+
+- [Strings](/docs/components/strings): every key, nesting and Server Component rules
+- [Right-to-left support](/docs/concepts/rtl): direction, which Strings doesn't set

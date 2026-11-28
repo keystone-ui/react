@@ -1,0 +1,62 @@
+---
+title: Show a countdown to a deadline
+description: Turn a deadline from your data into a Countdown target, set it outside render, and keep long or numerous countdowns steady.
+contentType: How-to
+---
+
+This guide shows the time left until a deadline, such as an offer ending or a bet closing, with [Countdown](/docs/components/countdown). Countdown renders `--` placeholders until the client knows the time; [Server rendering](/docs/concepts/server-rendering) explains why.
+
+## Before you start
+
+You need:
+
+- Keystone UI installed ([Installation](/docs/installation))
+- The Countdown component: `npx shadcn@latest add https://keystoneui.io/r/countdown.json`
+- A deadline as an absolute instant: an ISO date string, epoch milliseconds or a `Date`
+
+## Pass the deadline as a target
+
+<Steps>
+
+<Step>Convert the deadline once, where the data arrives.</Step>
+
+Countdown doesn't parse strings: an ISO date string from JSON shows `--` and warns in development. Convert it when you read the response, with `new Date(value)`, or with `Date.parse(value)` for epoch milliseconds. Don't convert it on every render. If the API sends epoch milliseconds as decimal text, pass their numeric value.
+
+<Step>Set the target outside render.</Step>
+
+Set `target` in an effect or an event handler, never during render. For a deadline relative to an action, such as "five minutes from this click", compute it in the click handler. The [On complete example](/docs/components/countdown#on-complete) sets `Date.now() + 5000` in a button's `onClick`.
+
+<Step>Serialize the deadline for a prerendered page.</Step>
+
+A prerendered page passes a serialized deadline: epoch milliseconds, or a `Date` made from them. Computing the deadline while the page renders would give the server and the client different values.
+
+<Step>Enforce the deadline on the server.</Step>
+
+Countdown reads the device clock by default, and you can pass another clock through `now`. Either way, the countdown is a display. Reject a late order or bet on the server.
+
+</Steps>
+
+## Keep long countdowns from changing width
+
+Hours past 99 print in full (`100`, `1080`) when `"days"` isn't listed, and widen their group. Choose one:
+
+- List `"days"` in `units`, so the count folds into a day group.
+- Reserve the width of the hours value with `className="[&_[data-unit=hours]_[data-slot=countdown-value]]:min-w-[3ch]"` on the Countdown. Whether `3ch` holds 3 digits depends on the font.
+
+## Render many countdowns
+
+Each Countdown builds several `Intl` formatters on every render, and each `animated` value is a RollingNumber that builds its own. For a page with many countdowns, read the numbers from `useCountdown` and print them yourself. The [Custom layout example](/docs/components/countdown#custom-layout) shows the hook.
+
+## Let readers hide a countdown
+
+A countdown that isn't essential to the task needs a way to pause, stop or hide it ([WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)). For example, render it behind a toggle the reader can switch off.
+
+## Check that it works
+
+Load the page with JavaScript off: the countdown shows `--` in every value. With JavaScript on, it shows the live value after hydration and no hydration warning appears in the console. If it stays on `--`, the target is a string or an invalid value; the development warning names it.
+
+## Related
+
+- [Countdown](/docs/components/countdown): every prop, the completion rules and the accessible text
+- [Server rendering](/docs/concepts/server-rendering): placeholders and hydration
+- [Accessibility](/docs/concepts/accessibility): what Countdown announces

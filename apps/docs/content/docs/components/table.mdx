@@ -1,6 +1,7 @@
 ---
 title: Table
-description: Structured data table with rows, columns, headers, and cells for displaying tabular data.
+description: Shows data in rows and columns, with optional sorting, numeric columns, a sticky header and an empty state.
+contentType: Reference
 ---
 
 <ComponentPreview name="table-default" />
@@ -70,78 +71,69 @@ Table
 
 ## Examples
 
-### With Badges
+### With badges
 
-Use badges inside table cells for status indicators:
+Badges inside table cells show each row's status.
 
 <ComponentPreview name="table-with-badges" />
 
-
 ### Actions
 
-Add action buttons to table rows:
+Action buttons sit at the end of each row.
 
 <ComponentPreview name="table-actions" />
 
-
 ### Compact
 
-A denser table layout for data-heavy views: a 32px header, 6px cell padding and 12px text. Body rows size to their content, so controls inside a compact table should be `icon-xs` or `xs` — a 32px `icon-sm` button makes a 45px row, taller than a default table's text rows.
+`size="sm"` gives a denser layout for data-heavy views: a 32px header, 6px cell padding and 12px text. Body rows size to their content, so controls inside a compact table should be `icon-xs` or `xs`. A 32px `icon-sm` button makes a 45px row, taller than a default table's text rows.
 
 <ComponentPreview name="table-compact" />
 
-
 ### Striped
 
-Alternating row backgrounds for improved readability:
+Alternating row backgrounds make long rows easier to follow.
 
 <ComponentPreview name="table-striped" />
 
-
 ### Card
 
-Wrap the table in a card container for a bordered appearance:
+`variant="card"` gives spaced, rounded rows for a bordered appearance.
 
 <ComponentPreview name="table-card" />
 
-
 ### Footer
 
-Table with a footer row:
+`TableFooter` adds a footer row, such as a total.
 
 <ComponentPreview name="table-footer" />
 
+### Empty state
 
-### Empty State
-
-Table with empty state:
+`TableEmpty` fills the body when there are no rows.
 
 <ComponentPreview name="table-empty-state" />
 
+### Selected rows
 
-### Selected Rows
-
-Table with row selection:
+Rows selected with checkboxes, with a select-all checkbox in the header.
 
 <ComponentPreview name="table-selected-rows" />
 
-
 ### Hoverable
 
-Table with hoverable rows:
+`hoverable` highlights the row under the pointer.
 
 <ComponentPreview name="table-hoverable" />
 
+### With pagination
 
-### With Pagination
-
-Table with pagination:
+A table with a [Pagination](/docs/components/pagination) control below it.
 
 <ComponentPreview name="table-with-pagination" />
 
 ### Sortable
 
-`aria-sort` belongs on the `th` per ARIA, so it stays on `TableHead` while `TableSortButton` is only the affordance. The three-way `sortDirection` is the part hand-rolled sort headers usually get wrong:
+`aria-sort` belongs on the `th` per ARIA, so it stays on `TableHead`, and `TableSortButton` is only the affordance. `sortDirection` has 3 states:
 
 | `sortDirection` | `aria-sort` | Meaning |
 | --- | --- | --- |
@@ -149,13 +141,13 @@ Table with pagination:
 | `null` | `"none"` | Sortable, but not the active column |
 | `"asc"` / `"desc"` | `"ascending"` / `"descending"` | The active column |
 
-Emitting `aria-sort="none"` on a column that cannot be sorted tells a screen-reader user that it can be.
+Omit `sortDirection` on a column that can't be sorted: `aria-sort="none"` would tell a screen reader user that it can be.
 
-The inactive marker stays visible by default — that is what makes three sortable columns distinguishable from the twelve that are not, and a hover-only affordance is invisible to touch entirely. Pass `revealOnHover` for a dense table where every column sorts.
+The inactive marker stays visible by default, so sortable columns stand out from the ones that aren't, including on touch screens, which have no hover. Pass `revealOnHover` for a dense table where every column sorts.
 
 <ComponentPreview name="table-sortable" />
 
-`TableSortButton` is polymorphic, so the same component serves a server-rendered table whose sort state lives in the URL:
+`TableSortButton` is polymorphic. For a server-rendered table whose sort state lives in the URL, render it as a link:
 
 ```tsx
 <TableHead numeric sortDirection={active ? direction : null}>
@@ -168,26 +160,30 @@ The inactive marker stays visible by default — that is what makes three sortab
 </TableHead>
 ```
 
-### Sticky Header
+### Sticky header
 
-The scroll container pins `overflow-y` to `hidden`, deliberately: letting it be promoted to `auto` renders a permanent vertical gutter inside every table on macOS with "Show scrollbars: Always". A scrolling viewport is therefore opt-in through `containerClassName` — and it **needs a height cap**, because `position: sticky` resolves against the nearest scrollport, so without one there is nothing for the header to stick within.
+The scroll container sets `overflow-y` to `hidden`, because `auto` renders a permanent vertical gutter inside every table on macOS with "Show scrollbars: Always". A scrolling viewport is opt-in through `containerClassName`, and it **needs a height cap**: `position: sticky` resolves against the nearest scrollport, so without one there is nothing for the header to stick within.
+
+Cap the container's height, then make the header sticky with a background:
 
 ```tsx
 <Table containerClassName="max-h-96 overflow-y-auto">
   <TableHeader className="sticky top-0 z-[var(--z-sticky)] bg-background print:static">
 ```
 
-The background is not optional — a transparent sticky header lets rows scroll through it. Use `bg-background` rather than `bg-card`, since the table may already sit inside a painted `Card`.
+The header needs a background, or rows scroll visibly through it. Use `bg-background` rather than `bg-card`, since the table may already sit inside a painted `Card`.
 
 <ComponentPreview name="table-sticky-header" />
 
 <Callout type="warn">
-Sticky headers work only in this bounded-height mode. A header that sticks to the *page* scroll is not possible while `Table` owns the horizontal scroll wrapper: `overflow-x: auto` makes the container a scroll container, and the spec forces the other axis away from `visible`, so the header resolves against a box the page does not scroll. Sticky also requires `border-collapse` (the default), so `variant="card"` and a sticky header are mutually exclusive.
+Sticky headers work only in this bounded-height mode. A header can't stick to the *page* scroll while `Table` owns the horizontal scroll wrapper: `overflow-x: auto` makes the container a scroll container, and the spec forces the other axis away from `visible`, so the header resolves against a box the page doesn't scroll. Sticky also requires `border-collapse` (the default), so `variant="card"` and a sticky header are mutually exclusive.
 </Callout>
 
-### Numeric Columns
+### Numeric columns
 
-`numeric` right-aligns with tabular figures. It uses `text-end` rather than `text-right`, so the column flips with the writing direction — and `tabular-nums` matters as much as the alignment, because proportional digits read ragged even when flush. Where the system rounds each glyph to whole pixels (hinted text, common on Linux), tabular digits can still differ by a pixel, so the digits of a right-aligned column can start a pixel apart; set `text-rendering: geometricPrecision` on the cells if that matters.
+`numeric` right-aligns with tabular figures. It uses `text-end` rather than `text-right`, so the column flips with the writing direction. `tabular-nums` matters as much as the alignment, because proportional digits read ragged even when flush. Where the system rounds each glyph to whole pixels (hinted text, common on Linux), tabular digits can still differ by a pixel, so the digits of a right-aligned column can start a pixel apart. Set `text-rendering: geometricPrecision` on the cells if that matters.
+
+Set `numeric` on both the head and the cells of the column:
 
 ```tsx
 <TableHead numeric>Deploys</TableHead>
@@ -196,8 +192,7 @@ Sticky headers work only in this bounded-height mode. A header that sticks to th
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/concepts/rtl) for what works today.
-
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 {/* backlinks:start */}
 
@@ -252,5 +247,5 @@ RTL support in Keystone UI is partial: Base UI handles keyboard navigation and p
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `colSpan` | `number` | *required* | Columns to span. Cannot be derived — a table with a column-visibility menu changes it at runtime. |
+| `colSpan` | `number` | *required* | Columns to span. It can't be derived, because a table with a column-visibility menu changes it at runtime. |
 | `className` | `string` | - | Classes for the spanning cell |
