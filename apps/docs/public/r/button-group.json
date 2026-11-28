@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "button-group",
   "title": "Button Group",
-  "description": "Groups related buttons together with consistent spacing and connected styling.",
+  "description": "Joins related buttons and controls into one connected group, such as a toolbar or a split button.",
   "dependencies": [
     "class-variance-authority"
   ],

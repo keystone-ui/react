@@ -1,6 +1,7 @@
 ---
 title: Avatar
-description: User avatar displaying a profile image with a text or icon fallback.
+description: Shows a person's profile image, with a text or icon fallback when the image is missing.
+contentType: Reference
 ---
 
 <ComponentPreview name="avatar-default" />
@@ -41,6 +42,8 @@ pnpm add @keystoneui/react@beta @base-ui/react
 import { Avatar, AvatarImage, AvatarFallback, AvatarGroup } from "@keystoneui/react/avatar";
 ```
 
+Put the image and its fallback inside the Avatar:
+
 ```tsx
 <Avatar>
   <AvatarImage
@@ -68,46 +71,43 @@ AvatarGroup
 
 ### Fallback
 
-Text initials or icon shown when the image fails to load:
+Initials or an icon show when the image fails to load.
 
 <ComponentPreview name="avatar-fallback" />
 
-
 ### Group
 
-Stack multiple avatars together with an overlap effect:
+`AvatarGroup` stacks avatars so they overlap.
 
 <ComponentPreview name="avatar-group" />
 
-
 ### Sizes
+
+`size` sets the avatar's diameter.
 
 <ComponentPreview name="avatar-sizes" />
 
-
 ### With Badge
 
-Attach a status badge to the avatar corner:
+`AvatarBadge` attaches a status badge to the avatar's corner.
 
 <ComponentPreview name="avatar-with-badge" />
 
+### Badge with icon
 
-### Badge with Icon
-
-An avatar with a badge containing an icon:
+The badge can hold an icon.
 
 <ComponentPreview name="avatar-badge-with-icon" />
 
+### Group with count
 
-### Group with Count
-
-An avatar group displaying an overflow count:
+`AvatarGroupCount` shows how many avatars the group leaves out.
 
 <ComponentPreview name="avatar-group-with-count" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/concepts/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 
 {/* backlinks:start */}
@@ -118,7 +118,7 @@ RTL support in Keystone UI is partial: Base UI handles keyboard navigation and p
 - [Profile Dropdown 01](/docs/blocks/profile-dropdown-01): A user profile dropdown with avatar, level progress, and navigation menu.
 - [Settings 01](/docs/blocks/settings-01): An account settings page with a validated profile form that only saves real changes, notification switches, a sessions table with sign-out, and a delete-account confirmation.
 - [Tickets 01](/docs/blocks/tickets-01): A sortable, filterable tickets table with inline cell editing, a new-ticket modal, and a floating bulk-edit action bar.
-- [Users 01](/docs/blocks/users-01): The users view from admin-01 on its own. A filterable, sortable users table with row selection, CSV export, loading states and URL-synced filters, and a record view for each user. No sidebar, overview or payments.
+- [Users 01](/docs/blocks/users-01): The users view from admin-01 on its own, a filterable, sortable users table with row selection, CSV export, loading states, URL-synced filters and a record view for each user.
 
 {/* backlinks:end */}
 
@@ -128,7 +128,7 @@ RTL support in Keystone UI is partial: Base UI handles keyboard navigation and p
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `"default" \| "sm" \| "lg" \| "xl"` | `"default"` | Size of the avatar |
+| `size` | `"xs" \| "sm" \| "default" \| "lg"` | `"default"` | 16px, 24px, 32px or 40px |
 | `className` | `string` | - | Additional CSS classes |
 
 ### AvatarImage

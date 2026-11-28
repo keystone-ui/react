@@ -580,7 +580,7 @@
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
-      "description": "Vertically stacked expandable and collapsible content sections for organizing dense information.",
+      "description": "A vertical stack of sections that each expand and collapse, for organizing long or dense content.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react"
@@ -597,7 +597,7 @@
       "name": "aspect-ratio",
       "type": "registry:ui",
       "title": "Aspect Ratio",
-      "description": "Constrains content to a consistent width-to-height ratio for images, videos, or embeds.",
+      "description": "A box that keeps its content at a fixed width-to-height ratio, for an image, a video or an embed.",
       "files": [
         {
           "path": "packages/ui/src/aspect-ratio.tsx",
@@ -629,7 +629,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "User avatar displaying a profile image with a text or icon fallback.",
+      "description": "Shows a person's profile image, with a text or icon fallback when the image is missing.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -662,7 +662,7 @@
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
-      "description": "Navigation breadcrumb trail showing the user's current location within a hierarchy.",
+      "description": "A trail of links that shows where the current page sits in the site's hierarchy.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react"
@@ -679,7 +679,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "A versatile button component with multiple variants, sizes, and states.",
+      "description": "A button that triggers an action, in 6 visual variants and 8 sizes, with loading and disabled states.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -697,7 +697,7 @@
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button Group",
-      "description": "Groups related buttons together with consistent spacing and connected styling.",
+      "description": "Joins related buttons and controls into one connected group, such as a toolbar or a split button.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -717,7 +717,7 @@
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
-      "description": "Interactive date calendar for browsing and selecting dates by month.",
+      "description": "A month grid for picking a date, several dates or a date range.",
       "dependencies": [
         "react-day-picker",
         "lucide-react"
@@ -738,7 +738,7 @@
       "name": "carousel",
       "type": "registry:ui",
       "title": "Carousel",
-      "description": "Horizontally scrollable content carousel with navigation controls for browsing items.",
+      "description": "A row of slides, such as content cards, that you page through with arrows, dots or swipes.",
       "dependencies": [
         "embla-carousel-react",
         "embla-carousel-wheel-gestures",
@@ -775,7 +775,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "Structured container with header, content, and footer sections for grouping related information.",
+      "description": "A container with header, content and footer parts that groups related information on one surface.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -824,7 +824,7 @@
       "name": "collapsible",
       "type": "registry:ui",
       "title": "Collapsible",
-      "description": "Single expandable content section that toggles between collapsed and expanded states.",
+      "description": "One section of content that a trigger shows and hides.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -898,7 +898,7 @@
       "name": "description-list",
       "type": "registry:ui",
       "title": "Description List",
-      "description": "Displays term-description pairs for presenting metadata, settings, or key-value information.",
+      "description": "A list of term and value pairs, for metadata, settings or a read-only record.",
       "files": [
         {
           "path": "packages/ui/src/description-list.tsx",
@@ -927,7 +927,7 @@
       "name": "empty",
       "type": "registry:ui",
       "title": "Empty",
-      "description": "Empty state placeholder with icon and message for when no content is available.",
+      "description": "A placeholder with an icon, a title and a message for a view that has no content yet.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -996,7 +996,7 @@
       "name": "item",
       "type": "registry:ui",
       "title": "Item",
-      "description": "Generic list item primitive for building consistent list-based interfaces.",
+      "description": "A row of media, a title, a description and actions, for building lists such as settings, notifications and feeds.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -1013,7 +1013,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A form input field with consistent styling and focus states.",
+      "description": "A single-line text field for forms, with sizes, a focus ring and an invalid state.",
       "files": [
         {
           "path": "packages/ui/src/input.tsx",
@@ -1060,7 +1060,7 @@
       "name": "kbd",
       "type": "registry:ui",
       "title": "Kbd",
-      "description": "Inline keyboard shortcut display for showing key combinations and hotkeys.",
+      "description": "Shows a keyboard key or shortcut inline, such as ⌘K in a menu or a sentence.",
       "files": [
         {
           "path": "packages/ui/src/kbd.tsx",
@@ -1089,7 +1089,7 @@
       "name": "modal",
       "type": "registry:ui",
       "title": "Modal",
-      "description": "A dialog overlay for focused interactions like confirmations, forms, and detail views.",
+      "description": "A dialog that opens over the page for a confirmation, a form or a detail view, and keeps focus inside until it closes.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -1127,7 +1127,7 @@
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
-      "description": "Page navigation controls for browsing through paginated content.",
+      "description": "A list of page links, with previous and next controls, for moving through paginated content.",
       "dependencies": [
         "class-variance-authority",
         "lucide-react"
@@ -1196,7 +1196,7 @@
       "name": "resizable",
       "type": "registry:ui",
       "title": "Resizable",
-      "description": "Resizable panel layout that allows users to adjust the size of content areas by dragging handles.",
+      "description": "A group of panels whose sizes change when you drag the handle between them.",
       "dependencies": [
         "react-resizable-panels"
       ],
@@ -1212,7 +1212,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "A dropdown control for selecting one or more options from a list.",
+      "description": "A control that opens a list of options and sets one or more of them as the value.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react"
@@ -1245,7 +1245,7 @@
       "name": "separator",
       "type": "registry:ui",
       "title": "Separator",
-      "description": "Visual divider for separating content sections horizontally or vertically.",
+      "description": "A horizontal or vertical line that divides sections of content.",
       "files": [
         {
           "path": "packages/ui/src/separator.tsx",
@@ -1287,7 +1287,7 @@
       "name": "stepper",
       "type": "registry:ui",
       "title": "Stepper",
-      "description": "Multi-step progress indicator for guiding users through sequential workflows.",
+      "description": "A container that shows one step of a sequential flow at a time and animates between steps.",
       "dependencies": [
         "motion",
         "react-use-measure"
@@ -1333,7 +1333,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "Structured data table with rows, columns, headers, and cells for displaying tabular data.",
+      "description": "Shows data in rows and columns, with optional sorting, numeric columns, a sticky header and an empty state.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react"
@@ -1350,7 +1350,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "Tabbed interface for organizing content into selectable panels.",
+      "description": "A row of tabs that shows one panel of content at a time.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -1385,7 +1385,7 @@
       "name": "tag",
       "type": "registry:ui",
       "title": "Tag",
-      "description": "Removable label element for displaying categories, filters, or selections.",
+      "description": "A pressable label for a category, filter or selection, with an optional remove button.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -1403,7 +1403,7 @@
       "name": "tag-group",
       "type": "registry:ui",
       "title": "Tag Group",
-      "description": "Managed group of tags with add and remove capabilities for multi-value selection.",
+      "description": "A group of tags for picking one value or several, with optional remove buttons.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -1423,7 +1423,7 @@
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",
-      "description": "Two-state toggle button that switches between pressed and unpressed states.",
+      "description": "A button that switches between pressed and unpressed, for turning one option on or off.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -1440,7 +1440,7 @@
       "name": "toggle-group",
       "type": "registry:ui",
       "title": "Toggle Group",
-      "description": "Group of toggle buttons where one or multiple options can be selected.",
+      "description": "A group of toggle buttons where one option, or several, can be pressed.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -1493,7 +1493,7 @@
       "name": "selection-bar",
       "type": "registry:ui",
       "title": "Selection Bar",
-      "description": "Floating bulk-action toolbar that appears when items are selected in a list or table.",
+      "description": "A floating bar of bulk actions that shows while items in a list or table are selected.",
       "dependencies": [
         "class-variance-authority",
         "lucide-react"
@@ -1513,7 +1513,7 @@
       "name": "stat",
       "type": "registry:ui",
       "title": "Stat",
-      "description": "The headline number of a metric and its change, with color derived from what the metric means rather than from the sign of the delta.",
+      "description": "Shows the headline number of a metric and its change, colored by what the metric means rather than by the sign of the delta.",
       "dependencies": [
         "class-variance-authority",
         "lucide-react"
@@ -1533,7 +1533,7 @@
       "name": "table-pagination",
       "type": "registry:ui",
       "title": "Table Pagination",
-      "description": "The footer of a paginated data table — rows selected, rows per page, which page, and the four navigation buttons.",
+      "description": "The footer of a paginated data table, with the selected-row count, rows per page, the current page and the four navigation buttons.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1570,7 +1570,7 @@
       "name": "code-block",
       "type": "registry:ui",
       "title": "Code Block",
-      "description": "Code, terminal output, logs and diffs, with an optional header and copy button.",
+      "description": "Shows code, terminal output, logs and diffs, with an optional header and copy button.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -1612,7 +1612,7 @@
       "name": "filter-chips",
       "type": "registry:ui",
       "title": "Filter Chips",
-      "description": "Pill-shaped choices that filter one list in place, with at most one selected and an optional result count.",
+      "description": "A row of pill-shaped choices that filters one list in place, with at most one selected and an optional result count per chip.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -1648,7 +1648,7 @@
       "name": "rolling-number",
       "type": "registry:ui",
       "title": "Rolling Number",
-      "description": "A number formatted by Intl.NumberFormat whose changed digits roll one step when the value changes.",
+      "description": "Shows a number formatted by Intl.NumberFormat whose changed digits roll one step when the value changes.",
       "files": [
         {
           "path": "packages/ui/src/rolling-number.tsx",
@@ -1661,7 +1661,7 @@
       "name": "countdown",
       "type": "registry:ui",
       "title": "Countdown",
-      "description": "The time left until a deadline, in a compact or a labelled form, ticking on the boundary of the smallest unit it shows.",
+      "description": "Shows the time left until a deadline, in a compact or a labeled form, ticking on the boundary of the smallest unit it shows.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -2628,7 +2628,7 @@
       ],
       "meta": {
         "keystoneui": {
-          "docs": "/docs/blocks/admin-01#reusing-the-filter-pills",
+          "docs": "/docs/guides/adapt-admin-01#install-the-filter-pills-on-their-own",
           "partOf": [
             "admin-01"
           ]
@@ -2729,7 +2729,7 @@
       "meta": {
         "keystoneui": {
           "flavourOf": "filter-pills",
-          "docs": "/docs/blocks/admin-01#reusing-the-filter-pills"
+          "docs": "/docs/guides/adapt-admin-01#install-the-filter-pills-on-their-own"
         }
       }
     },

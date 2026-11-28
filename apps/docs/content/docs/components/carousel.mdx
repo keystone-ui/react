@@ -1,6 +1,7 @@
 ---
 title: Carousel
-description: Horizontally scrollable content carousel with navigation controls for browsing items.
+description: A row of slides, such as content cards, that you page through with arrows, dots or swipes.
+contentType: Reference
 ---
 
 <ComponentPreview name="carousel-default" />
@@ -62,89 +63,80 @@ Carousel
 
 `CarouselContent` must be the first child of `Carousel`. The arrows are centered on the
 first row of the carousel grid, so `CarouselDots` and `CarouselCounter` below the slides
-never pull them off-center.
+never pull them off-center. For a single row of controls that can overflow, such as
+category links or chips, use [Reel](/docs/components/reel) instead.
 
 ## Examples
 
-### With Dots
+### With dots
 
-Add dot indicators for slide navigation:
+`CarouselDots` adds a dot per slide for navigation.
 
 <ComponentPreview name="carousel-with-dots" />
 
-
 ### Autoplay
 
-Automatically advance slides on a timer:
+The Embla Autoplay plugin advances slides on a timer.
 
 <ComponentPreview name="carousel-autoplay" />
 
+### Multiple slides
 
-### Multiple Slides
-
-Show multiple slides at once with partial peek:
+Several slides show at once, with the next one partly visible.
 
 <ComponentPreview name="carousel-multiple-slides" />
 
-
 ### Vertical
 
-A vertically scrolling carousel:
+`orientation="vertical"` scrolls the slides vertically.
 
 <ComponentPreview name="carousel-vertical" />
 
-
 ### Cards
 
-A carousel of card components:
+Each slide is a content card.
 
 <ComponentPreview name="carousel-cards" />
 
+### With counter
 
-### With Counter
-
-Carousel with a slide counter display:
+`CarouselCounter` shows the current slide number and the total.
 
 <ComponentPreview name="carousel-with-counter" />
 
+### With mask
 
-### With Mask
-
-Carousel with CSS mask edge fading:
+`mask` on `CarouselContent` fades the slides out at the edges with a CSS mask.
 
 <ComponentPreview name="carousel-with-mask" />
 
-
 ### Thumbnails
 
-Carousel with thumbnail navigation:
+A row of thumbnails selects the slide.
 
 <ComponentPreview name="carousel-thumbnails" />
 
-
 ### Controlled
 
-Controlled carousel with external navigation:
+Buttons outside the carousel control which slide shows.
 
 <ComponentPreview name="carousel-controlled" />
 
-
 ### Sizes
 
-Responsive carousel slide sizes:
+Basis classes on `CarouselItem` set how much of the row each slide takes.
 
 <ComponentPreview name="carousel-sizes" />
 
-
 ### Spacing
 
-Custom spacing between carousel slides:
+The `gap` prop on Carousel sets the space between slides.
 
 <ComponentPreview name="carousel-spacing" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/concepts/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 ## API reference
 

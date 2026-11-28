@@ -1,6 +1,7 @@
 ---
 title: Copy Button
 description: An icon button that copies a value to the clipboard and confirms it.
+contentType: Reference
 ---
 
 <ComponentPreview name="copy-button-default" />
@@ -43,6 +44,12 @@ import { CopyButton } from "@keystoneui/react/copy-button";
 
 Pass the text to copy as `value`. The button pairs with a value rather than wrapping it, so it composes beside a monospace ID, inside an [Input Group](/docs/components/input-group), or in a table cell without assuming a layout.
 
+### Accessibility
+
+The confirmation is in the accessible name, which changes from `Copy` to `Copied`, because an icon swap alone announces nothing.
+
+Writing to the clipboard **fails** whenever the document isn't focused or the page is served over an insecure origin. When it fails, the button stays in its idle state rather than showing a tick, so it never confirms a copy that didn't happen.
+
 ## Examples
 
 ### Sizes
@@ -53,13 +60,9 @@ Sizes pass through to [Button](/docs/components/button), so a copy button lines 
 
 ### Variants
 
+`variant` passes through to Button; the default is `ghost`.
+
 <ComponentPreview name="copy-button-variants" />
-
-## Accessibility
-
-The confirmation is carried by the accessible name, which moves from `Copy` to `Copied` — an icon swap alone announces nothing.
-
-Writing to the clipboard **fails** whenever the document is not focused or the page is served over an insecure origin. When it does, the button stays in its idle state rather than showing a tick, because a false confirmation is worse than none: the user finds out when they paste.
 
 
 {/* backlinks:start */}
@@ -67,7 +70,7 @@ Writing to the clipboard **fails** whenever the document is not focused or the p
 ## Related blocks
 
 - [Admin 01](/docs/blocks/admin-01): An admin panel with a collapsible sidebar shell, a topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
-- [Users 01](/docs/blocks/users-01): The users view from admin-01 on its own. A filterable, sortable users table with row selection, CSV export, loading states and URL-synced filters, and a record view for each user. No sidebar, overview or payments.
+- [Users 01](/docs/blocks/users-01): The users view from admin-01 on its own, a filterable, sortable users table with row selection, CSV export, loading states, URL-synced filters and a record view for each user.
 
 {/* backlinks:end */}
 ## API reference

@@ -1,23 +1,5 @@
 [
   {
-    "file": "blocks/admin-01.mdx",
-    "rule": "banned-word",
-    "match": "simple pill",
-    "reason": "block term: a simple pill is a dimension and a value, as opposed to an operator pill"
-  },
-  {
-    "file": "blocks/admin-01.mdx",
-    "rule": "banned-word",
-    "match": "Simple filters",
-    "reason": "block term: introduces simple pills versus operator pills"
-  },
-  {
-    "file": "components/pagination.mdx",
-    "rule": "banned-word",
-    "match": "Simple",
-    "reason": "names the pagination-simple demo"
-  },
-  {
     "file": "components/date-picker.mdx",
     "rule": "banned-word",
     "match": "Quick picks",
@@ -28,12 +10,6 @@
     "rule": "the-user",
     "match": "user",
     "reason": "the block manages user records; the user is a row in the table, not the reader"
-  },
-  {
-    "file": "components/copy-button.mdx",
-    "rule": "the-user",
-    "match": "the user",
-    "reason": "the end user of the app pasting the copied text"
   },
   {
     "file": "components/filter-chips.mdx",
