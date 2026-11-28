@@ -17,7 +17,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
           // Click area extension — bumped toward AAA touch target (~36×24)
           "after:absolute after:-inset-x-4 after:-inset-y-3",
           // Checked state
-          "data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
+          "data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground",
           // Focus styles - outside border like buttons
           "focus:ring-0 focus:ring-offset-0 focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
           // Invalid styles - border change always, outline only on focus, no transition

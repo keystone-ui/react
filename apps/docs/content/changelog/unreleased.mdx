@@ -1,7 +1,7 @@
 ---
 date: "2026-11-28"
 description: "What's coming in the next release"
-excerpt: "4 changes queued for the next release."
+excerpt: "5 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -20,6 +20,12 @@ If you installed the style or a theme before this release, your CSS still has th
 ### Accordion: every part has a `data-slot`
 
 `Accordion`, `AccordionItem`, `AccordionHeader`, `AccordionTrigger` and `AccordionPanel` now render `data-slot="accordion"`, `"accordion-item"`, `"accordion-header"`, `"accordion-trigger"` and `"accordion-panel"`, like every other component's parts. Target them in CSS or tests with `[data-slot="accordion-trigger"]` instead of Base UI's internal attributes. Nothing else about the markup changes.
+
+---
+
+### Checkbox: an invalid, checked checkbox is red in dark mode too
+
+In dark mode a checked `Checkbox` with `aria-invalid` painted the primary fill instead of the destructive one, so the error state disappeared once the box was ticked. A redundant `dark:data-checked:bg-primary` class outranked `aria-invalid:data-checked:bg-destructive`; it is removed, and the checked fill is unchanged everywhere else. Radio was not affected.
 
 ---
 
