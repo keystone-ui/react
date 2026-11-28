@@ -13,6 +13,9 @@
     "upload-files",
     "adapt-admin-01",
     "page-the-users-table-on-the-server",
-    "keep-content-clear-of-the-bottom-nav"
+    "keep-content-clear-of-the-bottom-nav",
+    "keep-a-filter-in-the-url",
+    "show-a-countdown-to-a-deadline",
+    "translate-the-built-in-text"
   ]
 }

@@ -1,6 +1,7 @@
 ---
 title: Calendar
-description: Interactive date calendar for browsing and selecting dates by month.
+description: A month grid for picking a date, several dates or a date range.
+contentType: Reference
 ---
 
 <ComponentPreview name="calendar-default" />
@@ -43,6 +44,8 @@ To open a Calendar in a popup from a button or a text field, see [Date Picker](/
 import { Calendar } from "@keystoneui/react/calendar";
 ```
 
+Set `mode` to choose how many dates can be selected:
+
 ```tsx
 <Calendar
   className="rounded-lg shadow-lg ring-1 ring-popup-ring"
@@ -54,48 +57,43 @@ import { Calendar } from "@keystoneui/react/calendar";
 
 ### Range
 
-Select a date range with start and end dates:
+`mode="range"` selects a start date and an end date.
 
 <ComponentPreview name="calendar-range" />
 
+### Month and year navigation
 
-### Month & Year Navigation
-
-Navigate by month and year with dropdowns:
+`captionLayout="dropdown"` adds month and year dropdowns.
 
 <ComponentPreview name="calendar-month-year" />
 
-
 ### Presets
 
-Quick selection with predefined date presets:
+Buttons beside the calendar select predefined dates.
 
 <ComponentPreview name="calendar-presets" />
 
+### Booked dates
 
-### Booked Dates
-
-Display unavailable or booked dates:
+`disabled` marks dates that can't be selected, such as booked ones.
 
 <ComponentPreview name="calendar-booked-dates" />
 
+### Date and time
 
-### Date Time
-
-Calendar with time selection:
+Start and end time inputs below the calendar set the times of the selected date.
 
 <ComponentPreview name="calendar-date-time" />
 
+### Week numbers
 
-### Week Numbers
-
-Calendar displaying week numbers:
+`showWeekNumber` adds a column of week numbers.
 
 <ComponentPreview name="calendar-week-numbers" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/concepts/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 
 {/* backlinks:start */}

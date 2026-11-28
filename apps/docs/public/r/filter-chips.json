@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "filter-chips",
   "title": "Filter Chips",
-  "description": "Pill-shaped choices that filter one list in place, with at most one selected and an optional result count.",
+  "description": "A row of pill-shaped choices that filters one list in place, with at most one selected and an optional result count per chip.",
   "dependencies": [
     "@base-ui/react",
     "class-variance-authority"
