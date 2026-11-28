@@ -25,14 +25,15 @@ const alertVariants = cva(
         default:
           "border-border-muted bg-card text-card-foreground *:data-[slot=alert-description]:text-muted-foreground",
         // Status variants tint the surface from the status token and colour
-        // the icon from its text token (`--success-text`, `--warning-text`;
-        // `--info` and `--destructive` serve as both). The fills are tuned
+        // the icon from its text token (`--success-text`, `--warning-text`,
+        // falling back to the fill inline for an older base.css; `--info`
+        // and `--destructive` serve as both). The fills are tuned
         // as fills: a `text-warning` icon on its tint is under 2:1. The text
         // stays neutral; the icon and border carry the signal, as Toast's do.
         success:
-          "border-success/30 bg-success/10 text-card-foreground *:data-[slot=alert-description]:text-muted-foreground *:[svg]:text-success-text",
+          "border-success/30 bg-success/10 text-card-foreground *:data-[slot=alert-description]:text-muted-foreground *:[svg]:text-(--success-text,var(--success))",
         warning:
-          "border-warning/40 bg-warning/10 text-card-foreground *:data-[slot=alert-description]:text-muted-foreground *:[svg]:text-warning-text",
+          "border-warning/40 bg-warning/10 text-card-foreground *:data-[slot=alert-description]:text-muted-foreground *:[svg]:text-(--warning-text,var(--warning))",
         error:
           "border-destructive/30 bg-destructive/10 text-card-foreground *:data-[slot=alert-description]:text-muted-foreground *:[svg]:text-destructive",
         info: "border-info/30 bg-info/10 text-card-foreground *:data-[slot=alert-description]:text-muted-foreground *:[svg]:text-info",

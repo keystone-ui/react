@@ -90,6 +90,9 @@
    without the text token paints exactly what it painted before, in both
    modes; a dark-green literal would fail on a dark page. --info and
    --destructive clear AA as text already and have no text token.
+   Keystone's own components read the tokens with the same fallback inline,
+   `text-(--success-text,var(--success))`, so a component installed from the
+   registry onto a base.css older than this registration keeps its colour.
    Do not copy this registration into an app's @theme inline. */
 @theme inline {
   --color-success-text: var(--success-text, var(--success));

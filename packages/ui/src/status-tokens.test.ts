@@ -124,11 +124,14 @@ describe("status colour", () => {
     expect(FILL_AS_TEXT.test('"*:[svg]:text-warning"')).toBe(true);
     expect(FILL_AS_TEXT.test('"text-success-text"')).toBe(false);
     expect(FILL_AS_TEXT.test('"text-success-foreground"')).toBe(false);
+    expect(FILL_AS_TEXT.test('"text-(--success-text,var(--success))"')).toBe(
+      false
+    );
   });
 
   it.each([
-    ["success", "success", "success-text"],
-    ["warning", "warning", "warning-text"],
+    ["success", "success", "(--success-text,var(--success))"],
+    ["warning", "warning", "(--warning-text,var(--warning))"],
     ["error", "destructive", "destructive"],
     ["info", "info", "info"],
   ] as const)("Alert %s draws from the --%s token", (variant, token, icon) => {
