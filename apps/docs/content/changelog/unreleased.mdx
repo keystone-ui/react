@@ -1,53 +1,7 @@
 ---
 date: "2026-11-28"
 description: "What's coming in the next release"
-excerpt: "6 changes queued for the next release."
+excerpt: "No changes since the last release."
 ---
 
-## Minor changes
-
-### Destructive colours now meet WCAG AA contrast in light and dark mode
-
-The label on a destructive Button did not reach the 4.5:1 contrast ratio WCAG AA asks of normal text. It now does in the style item, all six registry themes and every theme the theme builder generates:
-
-- **Light mode.** `--destructive` is a little darker: `oklch(0.577 0.245 27.325)` becomes `oklch(0.54 0.245 27.325)`. Only the lightness changes; the hue and chroma are the same, and `--destructive-foreground` is still near-white. Label contrast as a browser paints it rises from 4.36:1 to 4.85:1, and from 4.13:1 to 4.54:1 under `hover:bg-destructive/90`. `text-destructive` error text on the page rises from 4.76:1 to 5.30:1.
-- **Dark mode.** `--destructive-foreground` changes from near-white `oklch(0.971 0.013 17.38)` to a dark red, `oklch(0.258 0.092 26.042)`, like the dark-mode success, warning and info foregrounds. `--destructive` itself is unchanged. Label contrast rises from 2.65:1 to 5.58:1, and to at least 4.61:1 under hover. The same dark red marks an invalid checked Checkbox or Radio in dark mode. A darker red with white text could not reach 4.5:1 without pulling `text-destructive` on the dark page below 4.5:1, so the foreground flips instead. `text-destructive` stays at 6.88:1 on the page. A disabled destructive Button's label in dark mode is now as faint as it already was in light mode, about 1.5:1 instead of 3:1.
-
-If you installed the style or a theme before this release, your CSS still has the old values. Run the same add command again, for example `npx shadcn add https://keystoneui.io/r/themes/zinc.json`, or `npx shadcn add https://keystoneui.io/r/theme/<code>.json` for a theme from the theme builder. You can also edit the two values by hand: `--destructive` in `:root`, and `--destructive-foreground` in `.dark`.
-
----
-
-### Success and warning text now meet WCAG AA contrast in light mode
-
-`--success` and `--warning` are tuned as fills, for a Progress bar or a filled chip. As text on white they measured 3.22:1 and 2.15:1, under the 4.5:1 WCAG AA asks of normal text, and StatDelta, Toast and Alert painted them as text or icons.
-
-- **New `--success-text` and `--warning-text` tokens**, as the `text-success-text` and `text-warning-text` utilities. In light mode they are darker versions of the same hues: `oklch(0.527 0.154 150.069)` for success and `oklch(0.536 0.163 48.998)` for warning, the same amber as the soft warning Badge's text. In dark mode they equal the fills, which already measure at least 7.68:1 and 10.19:1.
-- **StatDelta.** The `positive` and `warning` tones paint the text tokens. On the page, a card or a popover, success text rises from 3.22:1 to 4.94:1 and warning text from 2.15:1 to 5.47:1.
-- **Toast and Alert icons.** The success and warning icons paint the text tokens too. Toast's icons rise to the same figures. On an Alert's tint, the success icon rises from 2.87:1 to 4.41:1 and the warning icon from 1.98:1 to 5.06:1.
-- `--success` and `--warning` are unchanged, so every fill, Progress bar and SelectionBar tone looks as it did. `--info` and `--destructive` need no text token: they measure 5.26:1 and 5.30:1 on white.
-
-The style item and every theme the theme builder generates now declare both tokens; the six registry themes carry no status tones and are unchanged. If you installed the style before this release, your CSS has no `--success-text` or `--warning-text`. The components read each token with its fill as an inline fallback, and `base.css` registers the utilities the same way, so nothing loses its colour: an older theme paints exactly what it painted before, still under AA. That includes StatDelta, Alert or Toast source added from the registry onto an older `@keystoneui/react`. Use `text-success-text` and `text-warning-text` in your own markup only once your `@keystoneui/react` includes this release, since the utilities come from its `base.css`. To get the new contrast, run `npx shadcn add https://keystoneui.io/r/default.json` again, run `npx shadcn add https://keystoneui.io/r/theme/<code>.json` for a theme from the theme builder, or add the four values by hand: `--success-text: oklch(0.527 0.154 150.069)` and `--warning-text: oklch(0.536 0.163 48.998)` in `:root`, and `--success-text: oklch(0.723 0.19 149.579)` and `--warning-text: oklch(0.828 0.189 84.429)` in `.dark`.
-
-The MCP server's theme guidance now points status text at `text-success-text` and `text-warning-text`. `keystoneui audit --theme` and the theme builder's contrast panel also measure `--success-text` and `--warning-text` on the page. For a theme without them, the audit measures `--success` and `--warning`, which is what paints, and says so.
-
-## Patch changes
-
-### Accordion: every part has a `data-slot`
-
-`Accordion`, `AccordionItem`, `AccordionHeader`, `AccordionTrigger` and `AccordionPanel` now render `data-slot="accordion"`, `"accordion-item"`, `"accordion-header"`, `"accordion-trigger"` and `"accordion-panel"`, like every other component's parts. Target them in CSS or tests with `[data-slot="accordion-trigger"]` instead of Base UI's internal attributes. Nothing else about the markup changes.
-
----
-
-### Checkbox: an invalid, checked checkbox is red in dark mode too
-
-In dark mode a checked `Checkbox` with `aria-invalid` painted the primary fill instead of the destructive one, so the error state disappeared once the box was ticked. A redundant `dark:data-checked:bg-primary` class outranked `aria-invalid:data-checked:bg-destructive`; it is removed, and the checked fill is unchanged everywhere else. Radio was not affected.
-
----
-
-### README: point the theming and AI agent links at the restructured Getting Started docs (the theme tokens reference and the AI agents section).
-
----
-
-### Registry style: the base layer's `@apply` rules now reach your CSS
-
-`npx shadcn add https://keystoneui.io/r/default.json` wrote `@apply: border-border outline-ring/50;` and `@apply: bg-background text-foreground;` into your global CSS. Tailwind ignores a declaration named `@apply:`, so unthemed borders (table rows, separators) drew in the text colour and `body` had no theme background, which left a dark-mode page white. The style item now writes each rule as an at-rule (`@apply border-border outline-ring/50;`). If you installed the style before this release, remove the colon after `@apply` in those two rules, or run the add command again.
+No changes merged since v1.0.0-beta.18.
