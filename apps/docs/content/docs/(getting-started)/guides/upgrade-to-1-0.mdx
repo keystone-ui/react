@@ -90,16 +90,29 @@ Toggle sizes now match the [control height ladder](/docs/reference/base-css#cont
 
 {/* changeset: badge-status-tones */}
 
-### `Badge`: `destructive` is deprecated and draws solid
+### `Badge`: `destructive` is deprecated
 
-A Badge with `variant="destructive"` now draws the solid red by default. Use `appearance="soft"` for the tinted look, which now has a border, a slightly deeper red in light mode and a slightly fainter tint in dark mode. Prefer `variant="error"`: `destructive` is deprecated on Badge and will be removed in a later release.
+A Badge with `variant="destructive"` draws exactly what `variant="error"` draws, a soft red tint with a border by default. Prefer `variant="error"`: `destructive` is deprecated on Badge and will be removed in a later release.
 
 ```diff
 -<Badge variant="destructive">Failed</Badge>
-+<Badge variant="error" appearance="soft">Failed</Badge>
++<Badge variant="error">Failed</Badge>
 ```
 
 A linked red Badge now underlines on hover, and its fill stays the same. The red is now a fixed palette red, like the other 3 tones, so a Badge no longer follows a customized `--destructive` token; only its focus-ring color modifiers (`focus-visible:ring-destructive/20`, `dark:focus-visible:ring-destructive/40`) still do. `data-variant` reports the name you pass, so when you change a Badge from `destructive` to `error`, update selectors that target the old name. Button's `destructive` is unchanged.
+
+{/* changeset: badge-quiet-neutrals */}
+
+### `Badge`: status tones are soft, neutral text is quieter
+
+A status Badge (`success`, `warning`, `info`, `error`) with no `appearance` now draws the soft tint instead of the solid fill. The soft tint no longer has a border. To keep a solid Badge, set the appearance:
+
+```diff
+-<Badge variant="success">3 new</Badge>
++<Badge variant="success" appearance="solid">3 new</Badge>
+```
+
+`secondary` and `outline` paint their text at `text-foreground/70` instead of the full foreground, and `secondary` paints a translucent `bg-foreground/6` fill instead of `bg-secondary`. Default-size Badge text is `font-normal` (400); `size="sm"` stays `font-medium`. A `ghost` Badge highlights on hover only when it renders as a link or a button, and keeps its text color. To restore the old look on one Badge, pass `className="bg-secondary text-secondary-foreground font-medium"`.
 
 {/* changeset: status-tones-tokenized */}
 

@@ -1,4 +1,4 @@
-import { Badge } from "@keystoneui/react/badge";
+import { Badge, BadgeDot } from "@keystoneui/react/badge";
 import { Spinner } from "@keystoneui/react/spinner";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
@@ -39,14 +39,14 @@ import { Badge } from "@keystoneui/react/badge";
 
 // Semantic variants
 <Badge variant="secondary">Secondary</Badge>
-<Badge variant="error" appearance="soft">Error</Badge>
+<Badge variant="error">Error</Badge>
 <Badge variant="outline">Outline</Badge>
 <Badge variant="ghost">Ghost</Badge>
 <Badge variant="link">Link</Badge>
 
-// Status tones: solid by default, or soft
-<Badge variant="success">Paid</Badge>
-<Badge variant="error" appearance="soft">Failed</Badge>
+// Status tones: soft by default, or solid
+<Badge variant="success"><BadgeDot />Paid</Badge>
+<Badge variant="error" appearance="solid">Failed</Badge>
 
 // Badge sizes
 <Badge size="sm">Small</Badge>
@@ -118,9 +118,9 @@ import { Badge } from "@keystoneui/react/badge";
     appearance: {
       control: "select",
       options: ["solid", "soft"],
-      defaultValue: "solid",
+      defaultValue: "soft",
       description:
-        "Solid or soft fill. Applies to `success`, `warning`, `info`, `error` and the deprecated `destructive` alias.",
+        "Soft or solid fill. Applies to `success`, `warning`, `info`, `error` and the deprecated `destructive` alias.",
     },
     size: {
       control: "select",
@@ -171,9 +171,7 @@ export const Variants: Story = {
       <Badge variant="success">Success</Badge>
       <Badge variant="warning">Warning</Badge>
       <Badge variant="info">Info</Badge>
-      <Badge appearance="soft" variant="error">
-        Error
-      </Badge>
+      <Badge variant="error">Error</Badge>
       <Badge variant="outline">Outline</Badge>
       <Badge variant="ghost">Ghost</Badge>
       <Badge variant="link">Link</Badge>
@@ -308,12 +306,12 @@ async function expectPaletteColors(
       computedColor(scope, oklch(expected.solidText))
     );
   } else {
+    // A borderless tint. Amber is so light it needs 15% to show on white.
+    const fill = tone === "warning" || theme === "dark" ? 15 : 10;
     await expect(style.backgroundColor).toBe(
-      computedColor(scope, mixed(expected.fill, 15))
+      computedColor(scope, mixed(expected.fill, fill))
     );
-    await expect(style.borderTopColor).toBe(
-      computedColor(scope, mixed(expected.fill, 30))
-    );
+    await expect(style.borderTopColor).toBe("rgba(0, 0, 0, 0)");
     await expect(style.color).toBe(
       computedColor(scope, oklch(expected.softText))
     );
@@ -816,6 +814,60 @@ export const StatusAsLink: Story = {
 // ---------------------------------------------------------------------------
 // Sizes
 // ---------------------------------------------------------------------------
+
+export const Dot: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge variant="secondary">
+        <BadgeDot />
+        Draft
+      </Badge>
+      <Badge variant="info">
+        <BadgeDot />
+        Awaiting signature
+      </Badge>
+      <Badge variant="success">
+        <BadgeDot />
+        Active
+      </Badge>
+      <Badge variant="warning">
+        <BadgeDot />
+        Expiring
+      </Badge>
+      <Badge variant="error">
+        <BadgeDot />
+        Overdue
+      </Badge>
+      <Badge data-testid="dot-end" variant="info">
+        Syncing
+        <BadgeDot data-icon="inline-end" />
+      </Badge>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const dots = Array.from(
+      canvasElement.querySelectorAll<SVGElement>('[data-slot="badge-dot"]')
+    );
+    await expect(dots).toHaveLength(6);
+    // The dot is an icon: it fills with the label's colour, at 6px, and the
+    // Badge pads its side the way it does for any icon.
+    const style = (el: Element) => viewOf(el).getComputedStyle(el);
+    await expect(dots.map((dot) => style(dot).fill)).toEqual(
+      dots.map((dot) => style(dot.parentElement as Element).color)
+    );
+    await expect(dots.map((dot) => style(dot).width)).toEqual(
+      dots.map(() => "6px")
+    );
+    const badges = dots.map((dot) => dot.parentElement as Element);
+    const end = canvasElement.querySelector(
+      '[data-testid="dot-end"]'
+    ) as Element;
+    await expect(
+      badges.filter((b) => b !== end).map((b) => style(b).paddingLeft)
+    ).toEqual(badges.filter((b) => b !== end).map(() => "6px"));
+    await expect(style(end).paddingRight).toBe("6px");
+  },
+};
 
 export const Sizes: Story = {
   render: () => (

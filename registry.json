@@ -3509,6 +3509,21 @@
       ]
     },
     {
+      "name": "badge-dot",
+      "type": "registry:example",
+      "title": "Badge Dot",
+      "description": "Badge example: Dot.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/badge/dot.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "badge-removable",
       "type": "registry:example",
       "title": "Badge Removable",

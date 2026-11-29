@@ -29,6 +29,7 @@
   "badge-custom-colors": "badge/custom-colors.tsx",
   "badge-default": "badge/default.tsx",
   "badge-destructive": "badge/destructive.tsx",
+  "badge-dot": "badge/dot.tsx",
   "badge-removable": "badge/removable.tsx",
   "badge-sizes": "badge/sizes.tsx",
   "badge-stats": "badge/stats.tsx",

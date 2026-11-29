@@ -2,7 +2,7 @@
  * A soft status Badge's text has to stay readable on every table row it can
  * sit on: plain, hovered and selected, in both themes.
  *
- * Badge text is 12px at weight 500 (10px at `size="sm"`), which is not large
+ * Badge text is 12px at weight 400 (10px at weight 500 at `size="sm"`), not large
  * text, so WCAG 2.x SC 1.4.3 asks for 4.5:1. A selected or hovered row paints
  * a darker surface than the page, and a soft Badge's translucent fill lets
  * that surface through, so the row can pull the text under 4.5 where the page
@@ -272,6 +272,44 @@ function rowSurfaces(mode: Mode): Record<RowState, string> {
 
 const TONES = ["success", "warning", "info", "red"];
 
+/** The neutral variants whose text is a translucent theme colour. */
+const NEUTRALS = ["secondary", "outline"] as const;
+
+/** A neutral variant's class string, as the cva `variant` map ships it. */
+function neutralClasses(variant: (typeof NEUTRALS)[number]): string {
+  const classes = BADGE_SOURCE.match(
+    new RegExp(`\\n\\s+${variant}:\\s*"([^"]*)"`)
+  )?.[1];
+  if (!classes) {
+    throw new Error(`No ${variant} variant in badge.tsx`);
+  }
+  return classes;
+}
+
+/**
+ * The text and fill a neutral variant paints in a mode, resolved from the
+ * theme tokens. A class with a state variant (`[a]:hover:`) is passed over:
+ * it is not what the Badge paints at rest. No fill means the row shows
+ * through.
+ */
+function neutralPaint(classes: string, mode: Mode) {
+  let text: Paint | undefined;
+  let fill: Paint | undefined;
+  for (const token of classes.split(WHITESPACE_RE)) {
+    const { utility, variants } = readClass(token);
+    if (variants.length > 0) {
+      continue;
+    }
+    const resolve = (name: string) => tokens[mode][name];
+    text = readPaint(token, utility, "text", resolve) ?? text;
+    fill = readPaint(token, utility, "bg", resolve) ?? fill;
+  }
+  if (!text) {
+    throw new Error(`No text colour in "${classes}" for ${mode}`);
+  }
+  return { fill, text };
+}
+
 describe("soft status Badge text on table rows", () => {
   it("reads every soft tone and every row surface from the sources", () => {
     // Guards the test: a parse that found nothing would pass every check below.
@@ -302,6 +340,52 @@ describe("soft status Badge text on table rows", () => {
         }
       }
       expect(failures).toEqual([]);
+    }
+  );
+});
+
+describe("neutral Badge text on table rows", () => {
+  it.each(MODES)(
+    "keeps secondary and outline text at 4.5:1 on every row in %s",
+    (mode) => {
+      const failures: string[] = [];
+      for (const variant of NEUTRALS) {
+        const { fill, text } = neutralPaint(neutralClasses(variant), mode);
+        for (const [row, surface] of Object.entries(rowSurfaces(mode))) {
+          const badge = fill ? over(fill, surface) : surface;
+          const ratio = contrast(over(text, badge), badge);
+          if (ratio < MIN_TEXT_CONTRAST) {
+            failures.push(
+              `${mode} ${variant} on a ${row} row: ${ratio.toFixed(2)}`
+            );
+          }
+        }
+      }
+      expect(failures).toEqual([]);
+    }
+  );
+
+  /**
+   * The quiet text is the point of these variants: a neutral label beside
+   * body text should not read at foreground strength. Above 12:1 it does.
+   */
+  it.each(MODES)(
+    "keeps secondary and outline text quieter than body text in %s",
+    (mode) => {
+      const loud: string[] = [];
+      for (const variant of NEUTRALS) {
+        const { fill, text } = neutralPaint(neutralClasses(variant), mode);
+        const page = over(
+          { alpha: 1, color: tokens[mode].background },
+          "white"
+        );
+        const badge = fill ? over(fill, page) : page;
+        const ratio = contrast(over(text, badge), badge);
+        if (ratio > 12) {
+          loud.push(`${mode} ${variant}: ${ratio.toFixed(2)}`);
+        }
+      }
+      expect(loud).toEqual([]);
     }
   );
 });

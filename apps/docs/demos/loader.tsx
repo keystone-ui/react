@@ -183,6 +183,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("badge-destructive", m.default),
     }))
   ),
+  "badge-dot": dynamic(() =>
+    import("./badge/dot").then((m) => ({
+      default: hydrated("badge-dot", m.default),
+    }))
+  ),
   "badge-removable": dynamic(() =>
     import("./badge/removable").then((m) => ({
       default: hydrated("badge-removable", m.default),

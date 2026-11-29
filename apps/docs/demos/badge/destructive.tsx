@@ -15,16 +15,16 @@ export default function BadgeDestructive() {
         </span>
       </div>
       <div className="flex flex-col items-start gap-1.5">
-        <Badge appearance="soft" variant="error">
-          Error
-        </Badge>
-        <span className="text-muted-foreground text-xs">error, soft</span>
-      </div>
-      <div className="flex flex-col items-start gap-1.5">
         <Badge variant="error">Error</Badge>
         <span className="text-muted-foreground text-xs">
-          error (solid, the default)
+          error (soft, the default)
         </span>
+      </div>
+      <div className="flex flex-col items-start gap-1.5">
+        <Badge appearance="solid" variant="error">
+          Error
+        </Badge>
+        <span className="text-muted-foreground text-xs">error, solid</span>
       </div>
     </div>
   );
