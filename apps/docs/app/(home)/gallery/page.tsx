@@ -274,6 +274,11 @@ const categories = [
         description: "Group of tags",
       },
       {
+        name: "Timeline",
+        slug: "timeline",
+        description: "Activity feed or history with a connecting line",
+      },
+      {
         name: "Carousel",
         slug: "carousel",
         description: "Scrollable content carousel",

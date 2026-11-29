@@ -1,7 +1,7 @@
 ---
 date: "2026-11-29"
 description: "What's coming in the next release"
-excerpt: "1 change queued for the next release."
+excerpt: "4 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -18,3 +18,46 @@ Behavior change for consumers: a status Badge (`success`, `warning`, `info`, `er
 - **Hover only where it can be clicked.** Every variant's hover style, including `link`'s underline, now applies only when the Badge renders as a link or a button, which also get `cursor-pointer`. A static label no longer reacts to the pointer. `outline` and `ghost` hover with the same tint as `secondary`, which stays visible on a selected row.
 
 To restore the old look on one Badge: `secondary` takes `className="bg-secondary text-secondary-foreground font-medium"`; `outline` and `ghost` take `className="text-foreground font-medium"`; a soft tone's old border is `className="border-current/30"`.
+
+---
+
+### Table rows share the header's height, and sticky headers keep their divider
+
+**Breaking for custom row borders:** tables now use separate borders drawn on the cells, so a `border-b` or `divide-y` on a `TableRow`, `TableHeader`, `TableFooter` or `TableBody` no longer paints. Move it to the cells. See the last paragraph.
+
+Body rows used to size to their content under a fixed-height header: 37px for text, 38px with a badge, 49px with an `icon-sm` row-actions button, all under a 40px header. Now `size` sets the header and the body together, on the control ladder:
+
+- **`size="sm" | "default" | "lg"`**: 32, 40 or 48px rows. `lg` is new. The height is a minimum, so a cell that wraps to two lines still grows. Cells have 12px side padding (8px at `sm`) and no vertical padding except 4px at `lg`, so a 32px control or a name over an email fits a 40px row.
+- **`size="sm"` keeps 14px text.** It used to switch the body, footer and caption to 12px. Add `text-xs` on the `Table` if you want the old type size.
+- **`stickyHeader`**: pins the header to the top of a height-capped container: `<Table stickyHeader containerClassName="max-h-96 overflow-y-auto">`. The header paints `--ks-table-surface`, which a filled `Card` sets to `--card`, so it no longer shows as a band in dark mode. `Modal`, `Drawer`, `AlertDialog` and `Popover` set it to `--popover` for the same reason.
+- **Sticky headers keep their divider.** The divider was drawn on the header row, and with collapsed borders it stayed behind when the header stuck. Tables now use `border-separate border-spacing-0` and every cell draws its own divider, which also fixes rows that measured on half pixels (36.5px). Headers made sticky with the old class recipe keep their divider too.
+- **`layout="fixed"` and `truncate`**: a fixed table takes its column widths from the `TableHead`s, and a `truncate` cell cuts its text with an ellipsis instead of widening the table.
+- **Quieter headers.** `TableHead` is regular weight in `text-muted-foreground`, so the data carries the emphasis. The column you sort by returns to `text-foreground`. Add `font-medium text-foreground` to a head to restore the old look.
+- **`wrap`** on a `TableCell` lets a value run onto more lines, with vertical padding (4, 8 or 12px at `sm`, `default` and `lg`) so wrapped lines keep clear of the dividers. A `wrap` cell that fits one line keeps the row at its size.
+- **Resizable columns.** `TableColumnResizer` goes inside a `TableHead` and resizes its column by drag, arrow keys (flipped in RTL), Home/End and double-click or Enter to reset. It is a focusable `separator` with `aria-valuenow`. `useTableColumnWidths` holds the widths, clamps them and gives the total width for the table.
+- **`dividers="grid"`** adds a line between columns as well as under each row, for dense, spreadsheet-like tables. `variant="card"` ignores it.
+- **Checkbox cells keep their end padding.** The shadcn `pr-0` on any head or cell holding a checkbox is gone: a squeezed selection column put the checkbox 1px from the next column's line. A selection column is now 40px (32px at `sm`).
+- **`TableHead` aligns to `text-start`**, so headers follow the cells in RTL. It was `text-left`.
+- **Selected rows** also highlight with `data-selected`, as well as shadcn's `data-state="selected"`. It is a presence attribute, so set it only on selected rows.
+
+If you styled rows or sections with borders, move them to the cells: in the separate border model a `border-b` on a `TableRow`, `TableHeader` or `TableFooter` paints nothing. If you set a height or vertical padding on cells to line rows up, remove it and pick a `size` instead.
+
+---
+
+### Horizontal line tabs sit flush with the content below them
+
+`TabsList variant="line"` in a horizontal `Tabs` no longer pads its triggers or its own sides. The underline is now exactly as wide as the label, the first label lines up with the content edge below, and the labels are spaced by a 24px gap instead of padding. Vertical line tabs, morphing line tabs (`morphing`, whose padding is part of how the active tab grows) and the default (pill) tabs are unchanged.
+
+If you relied on the old padding, add `className="px-2"` to each `TabsTrigger` and `className="gap-1 px-1"` to the `TabsList`.
+
+---
+
+### Add `Timeline` for activity feeds, record histories and audit logs
+
+`@keystoneui/react/timeline` is an ordered list of events with a line joining each event's marker to the next:
+
+- **`Timeline`** renders an `ol`; `size="sm"` gives 32px rows instead of 40px, on the control ladder.
+- **`TimelineGroup`** puts a run of events under a heading ("September") and labels its list with it. The line stops at a group's last event, so it never crosses a heading.
+- **`TimelineItem`** lays out a **`TimelineMarker`** (an avatar, an icon, or empty for a dot), the **`TimelineContent`** sentence with the verb in a muted **`TimelineAction`**, and a **`TimelineTime`** that renders a `time` element.
+
+The marker and the line are decorative and hidden from assistive tech, so name who or what in the sentence.

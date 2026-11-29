@@ -76,6 +76,7 @@
     "selection-bar",
     "copy-button",
     "code-block",
-    "strings"
+    "strings",
+    "timeline"
   ]
 }

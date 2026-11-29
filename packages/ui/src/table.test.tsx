@@ -765,3 +765,196 @@ describe("table container", () => {
     expect(scroller).toHaveAttribute("aria-label", "Scrollable");
   });
 });
+
+// =============================================================================
+// Row ladder, borders and layout
+//
+// Class wiring only: jsdom loads no CSS. The resolved heights, the sticky
+// divider and the ellipsis are asserted in real Chromium by the play()
+// functions of the Row Heights, Sticky Header and Truncate stories.
+// =============================================================================
+function OneRow(props: React.ComponentProps<typeof Table>) {
+  return (
+    <Table {...props}>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>Ada</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+
+describe("row ladder", () => {
+  it("separates borders so dividers live on the cells", () => {
+    render(<OneRow />);
+    expect(screen.getByRole("table")).toHaveClass(
+      "border-separate",
+      "border-spacing-0"
+    );
+    expect(screen.getByRole("columnheader")).toHaveClass("border-b");
+    expect(screen.getByRole("cell")).toHaveClass("border-b");
+    expect(screen.getAllByRole("row")[0]).not.toHaveClass("border-b");
+  });
+
+  it("gives a header and a body cell the same rung at every size", () => {
+    render(<OneRow size="lg" />);
+    const head = screen.getByRole("columnheader");
+    const cell = screen.getByRole("cell");
+    for (const rung of [
+      "h-(--ks-control-md,2.5rem)",
+      "group-data-[size=sm]/table:h-(--ks-control-sm,2rem)",
+      "group-data-[size=lg]/table:h-(--ks-control-lg,3rem)",
+    ]) {
+      expect(head).toHaveClass(rung);
+      expect(cell).toHaveClass(rung);
+    }
+    expect(screen.getByRole("table")).toHaveAttribute("data-size", "lg");
+  });
+
+  it("keeps text-sm at every size", () => {
+    render(<OneRow size="sm" />);
+    const table = screen.getByRole("table");
+    expect(table).toHaveClass("text-sm");
+    expect(table.className).not.toContain("text-xs");
+  });
+
+  it("aligns headers to the start edge so RTL flips them", () => {
+    render(<OneRow />);
+    const head = screen.getByRole("columnheader");
+    expect(head).toHaveClass("text-start");
+    expect(head).not.toHaveClass("text-left");
+  });
+});
+
+describe("stickyHeader", () => {
+  it("is off by default", () => {
+    render(<OneRow />);
+    expect(screen.getByRole("table")).not.toHaveAttribute("data-sticky-header");
+  });
+
+  it("pins the header on the z scale, on the table surface, static in print", () => {
+    render(<OneRow stickyHeader />);
+    expect(screen.getByRole("table")).toHaveAttribute("data-sticky-header");
+    const thead = screen.getAllByRole("rowgroup")[0];
+    expect(thead).toHaveClass(
+      "group-data-[sticky-header]/table:sticky",
+      "group-data-[sticky-header]/table:top-0",
+      "group-data-[sticky-header]/table:z-(--z-sticky,30)",
+      "group-data-[sticky-header]/table:bg-(--ks-table-surface,var(--background))",
+      "group-data-[sticky-header]/table:print:static"
+    );
+  });
+});
+
+describe("layout and truncate", () => {
+  it("sets data-layout only for fixed", () => {
+    const { rerender } = render(<OneRow />);
+    expect(screen.getByRole("table")).not.toHaveAttribute("data-layout");
+    rerender(<OneRow layout="fixed" />);
+    expect(screen.getByRole("table")).toHaveAttribute("data-layout", "fixed");
+    expect(screen.getByRole("table")).toHaveClass(
+      "data-[layout=fixed]:table-fixed"
+    );
+  });
+
+  it("marks a truncating cell and never leaks the prop to the DOM", () => {
+    render(
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell truncate>Long</TableCell>
+            <TableCell>Short</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    const [cut, plain] = screen.getAllByRole("cell");
+    expect(cut).toHaveAttribute("data-truncate");
+    expect(cut).not.toHaveAttribute("truncate");
+    expect(plain).not.toHaveAttribute("data-truncate");
+  });
+});
+
+describe("wrap", () => {
+  it("lets a cell wrap with padding scaled to the size, off by default", () => {
+    render(
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell wrap>A long note</TableCell>
+            <TableCell>Owner</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    const [wrapping, plain] = screen.getAllByRole("cell");
+    expect(wrapping).toHaveAttribute("data-wrap");
+    expect(wrapping).not.toHaveAttribute("wrap");
+    expect(wrapping).toHaveClass(
+      "data-wrap:whitespace-normal",
+      "data-wrap:py-2",
+      "group-data-[size=sm]/table:data-wrap:py-1",
+      "group-data-[size=lg]/table:data-wrap:py-3"
+    );
+    expect(plain).not.toHaveAttribute("data-wrap");
+  });
+});
+
+describe("header type", () => {
+  it("is regular weight and muted, so the data carries the emphasis", () => {
+    render(<OneRow />);
+    const head = screen.getByRole("columnheader");
+    expect(head).toHaveClass("font-normal", "text-muted-foreground");
+    expect(head).not.toHaveClass("font-medium");
+  });
+
+  it("returns the actively sorted column to the foreground colour", () => {
+    render(<OneRow />);
+    expect(screen.getByRole("columnheader")).toHaveClass(
+      "aria-[sort=ascending]:text-foreground",
+      "aria-[sort=descending]:text-foreground"
+    );
+  });
+});
+
+describe("dividers", () => {
+  it("draws row lines only by default", () => {
+    render(<OneRow />);
+    expect(screen.getByRole("table")).not.toHaveAttribute("data-dividers");
+  });
+
+  it("adds column lines on every cell but the last for grid", () => {
+    render(<OneRow dividers="grid" />);
+    expect(screen.getByRole("table")).toHaveAttribute("data-dividers", "grid");
+    for (const cell of [
+      screen.getByRole("columnheader"),
+      screen.getByRole("cell"),
+    ]) {
+      expect(cell).toHaveClass(
+        "group-data-[dividers=grid]/table:not-last:border-e"
+      );
+    }
+  });
+
+  it("is ignored by the card variant, which separates rows with space", () => {
+    render(<OneRow dividers="grid" variant="card" />);
+    expect(screen.getByRole("table")).not.toHaveAttribute("data-dividers");
+  });
+});
+
+describe("selected rows", () => {
+  it("highlights data-selected rows as well as data-state=selected", () => {
+    render(<OneRow />);
+    const row = screen.getAllByRole("row")[1];
+    expect(row).toHaveClass(
+      "data-[state=selected]:bg-muted",
+      "data-selected:bg-muted"
+    );
+  });
+});

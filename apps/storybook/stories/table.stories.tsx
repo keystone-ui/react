@@ -1,5 +1,9 @@
 import { Badge } from "@keystoneui/react/badge";
 import { Button } from "@keystoneui/react/button";
+import {
+  Card as CardSurface,
+  CardContent as CardSurfaceContent,
+} from "@keystoneui/react/card";
 import { Checkbox } from "@keystoneui/react/checkbox";
 import {
   DropdownMenu,
@@ -15,6 +19,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@keystoneui/react/empty";
+import { Modal, ModalContent, ModalTitle } from "@keystoneui/react/modal";
 import {
   Pagination,
   PaginationContent,
@@ -36,12 +41,14 @@ import {
   TableBody,
   TableCaption,
   TableCell,
+  TableColumnResizer,
   TableEmpty,
   TableFooter,
   TableHead,
   TableHeader,
   TableRow,
   TableSortButton,
+  useTableColumnWidths,
 } from "@keystoneui/react/table";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
@@ -57,6 +64,7 @@ import {
   ShieldAlert as ShieldAlertIcon,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { expect, waitFor } from "storybook/test";
 
 const meta = {
   title: "Components/Table",
@@ -599,9 +607,7 @@ export const CryptoTransactions: Story = {
 export const Compact: Story = {
   render: () => (
     <Table size="sm">
-      <TableCaption>
-        Compact table with reduced padding and text size.
-      </TableCaption>
+      <TableCaption>Compact table: 32px rows, same 14px text.</TableCaption>
       <TableHeader>
         <TableRow>
           <TableHead className="w-[100px]">Invoice</TableHead>
@@ -1389,8 +1395,24 @@ export const StickyHeader: Story = {
       className="mx-auto max-w-lg"
       containerClassName="max-h-64 overflow-y-auto"
       hoverable
+      stickyHeader
     >
-      <TableHeader className="sticky top-0 z-[var(--z-sticky)] bg-background print:static">
+      <SquadRows />
+    </Table>
+  ),
+  play: async ({ canvasElement }) => {
+    await expectStuckHeaderWithDivider(canvasElement);
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Regression fixtures: real-browser geometry that jsdom cannot measure
+// ---------------------------------------------------------------------------
+
+function SquadRows() {
+  return (
+    <>
+      <TableHeader>
         <TableRow>
           <TableHead>Squad</TableHead>
           <TableHead numeric>Deploys</TableHead>
@@ -1398,6 +1420,7 @@ export const StickyHeader: Story = {
       </TableHeader>
       <TableBody>
         {Array.from({ length: 24 }, (_, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: static fixture rows
           <TableRow key={index}>
             <TableCell className="font-medium">
               Squad {String(index + 1).padStart(2, "0")}
@@ -1406,6 +1429,483 @@ export const StickyHeader: Story = {
           </TableRow>
         ))}
       </TableBody>
+    </>
+  );
+}
+
+/**
+ * Scroll the container and check the header is pinned to its top AND still
+ * draws its bottom divider. The divider used to sit on the header's `tr`,
+ * which in the collapsed border model stays behind when the header sticks.
+ */
+async function expectStuckHeaderWithDivider(canvasElement: HTMLElement) {
+  const container = canvasElement.querySelector<HTMLElement>(
+    "[data-slot=table-container]"
+  );
+  const head = canvasElement.querySelector<HTMLElement>("th");
+  if (!(container && head)) {
+    throw new Error("table fixture did not render");
+  }
+  container.scrollTop = 120;
+  await waitFor(() => expect(container.scrollTop).toBe(120));
+  const top =
+    head.getBoundingClientRect().top - container.getBoundingClientRect().top;
+  await expect(Math.round(top)).toBe(0);
+  await expect(getComputedStyle(head).borderBottomWidth).toBe("1px");
+  await expect(getComputedStyle(head).borderBottomStyle).toBe("solid");
+}
+
+export const StickyHeaderClassRecipe: Story = {
+  name: "Sticky Header Class Recipe",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The recipe the docs taught before `stickyHeader` existed. Apps that copied it must keep the header divider too.",
+      },
+    },
+  },
+  render: () => (
+    <Table
+      className="mx-auto max-w-lg"
+      containerClassName="max-h-64 overflow-y-auto"
+    >
+      <SquadRowsWithClassHeader />
     </Table>
   ),
+  play: async ({ canvasElement }) => {
+    await expectStuckHeaderWithDivider(canvasElement);
+  },
+};
+
+function SquadRowsWithClassHeader() {
+  return (
+    <>
+      <TableHeader className="sticky top-0 z-[var(--z-sticky)] bg-background print:static">
+        <TableRow>
+          <TableHead>Squad</TableHead>
+          <TableHead numeric>Deploys</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {Array.from({ length: 24 }, (_, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: static fixture rows
+          <TableRow key={index}>
+            <TableCell>Squad {index + 1}</TableCell>
+            <TableCell numeric>{60 - index * 2}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </>
+  );
+}
+
+export const StickyHeaderInCard: Story = {
+  name: "Sticky Header In Card",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Inside a filled Card the pinned header paints the card's fill, not the page's, so it does not show as a band in dark mode.",
+      },
+    },
+  },
+  render: () => (
+    <CardSurface className="mx-auto max-w-lg">
+      <CardSurfaceContent>
+        <Table containerClassName="max-h-64 overflow-y-auto" stickyHeader>
+          <SquadRows />
+        </Table>
+      </CardSurfaceContent>
+    </CardSurface>
+  ),
+  // Dark, because that is the only theme where --card and --background
+  // differ; in light both are white and this check would measure nothing.
+  globals: { theme: "dark" },
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector<HTMLElement>("[data-slot=card]");
+    const head = canvasElement.querySelector<HTMLElement>("thead");
+    if (!(card && head)) {
+      throw new Error("card fixture did not render");
+    }
+    const page = getComputedStyle(document.body).backgroundColor;
+    const cardFill = getComputedStyle(card).backgroundColor;
+    // Guard the guard: if the two surfaces matched, painting the page colour
+    // would pass too.
+    await expect(cardFill).not.toBe(page);
+    await expect(getComputedStyle(head).backgroundColor).toBe(cardFill);
+  },
+};
+
+const RowHeightFixture = ({ size }: { size: "sm" | "default" | "lg" }) => (
+  <Table data-testid={`table-${size}`} size={size}>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Name</TableHead>
+        <TableHead>Status</TableHead>
+        <TableHead className="w-12">
+          <span className="sr-only">Actions</span>
+        </TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <TableCell>Text only</TableCell>
+        <TableCell>Paid</TableCell>
+        <TableCell />
+      </TableRow>
+      <TableRow>
+        <TableCell>With a badge</TableCell>
+        <TableCell>
+          <Badge appearance="soft" variant="success">
+            Paid
+          </Badge>
+        </TableCell>
+        <TableCell />
+      </TableRow>
+      <TableRow>
+        <TableCell>With the row-actions trigger</TableCell>
+        <TableCell>Pending</TableCell>
+        <TableCell>
+          <Button
+            aria-label="Row actions"
+            size={size === "sm" ? "icon-xs" : "icon-sm"}
+            variant="ghost"
+          >
+            <MoreHorizontalIcon />
+          </Button>
+        </TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+);
+
+export const RowHeights: Story = {
+  name: "Row Heights",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Header and body rows share one rung of the control ladder per size: 32, 40 and 48px. A badge or the tier's row-actions trigger does not make a row taller.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-col gap-8">
+      <RowHeightFixture size="sm" />
+      <RowHeightFixture size="default" />
+      <RowHeightFixture size="lg" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const expected = { default: 40, lg: 48, sm: 32 } as const;
+    const measured: Record<string, number[]> = {};
+    const wanted: Record<string, number[]> = {};
+    for (const [size, height] of Object.entries(expected)) {
+      const table = canvasElement.querySelector<HTMLElement>(
+        `[data-testid=table-${size}]`
+      );
+      if (!table) {
+        throw new Error(`missing ${size} table`);
+      }
+      const rows = [...table.querySelectorAll("tr")];
+      measured[size] = rows.map((row) => row.getBoundingClientRect().height);
+      wanted[size] = rows.map(() => height);
+    }
+    // Exact pixels per row, header included: the collapsed border model used
+    // to put rows on half pixels (36.5px), which this catches too.
+    await expect(measured).toEqual(wanted);
+  },
+};
+
+export const Truncate: Story = {
+  render: () => (
+    <Table className="mx-auto max-w-lg" layout="fixed">
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-40">Company</TableHead>
+          <TableHead>Billing email</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell title="Halcyon Research Partners International" truncate>
+            Halcyon Research Partners International
+          </TableCell>
+          <TableCell
+            title="procurement.team@halcyon-research-partners.example.com"
+            truncate
+          >
+            procurement.team@halcyon-research-partners.example.com
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  ),
+  play: async ({ canvasElement }) => {
+    const container = canvasElement.querySelector<HTMLElement>(
+      "[data-slot=table-container]"
+    );
+    const cells = [...canvasElement.querySelectorAll<HTMLElement>("td")];
+    if (!container) {
+      throw new Error("table fixture did not render");
+    }
+    // The table did not widen past its box...
+    await expect(container.scrollWidth).toBe(container.clientWidth);
+    // ...because both cells cut their text instead.
+    await expect(
+      cells.map((cell) => ({
+        clipped: cell.scrollWidth > cell.clientWidth,
+        overflow: getComputedStyle(cell).textOverflow,
+      }))
+    ).toEqual(cells.map(() => ({ clipped: true, overflow: "ellipsis" })));
+  },
+};
+
+export const Grid: Story = {
+  render: () => (
+    // Narrower than the columns need, so auto layout squeezes every column
+    // to its minimum: the case where a selection column used to lose its
+    // end padding.
+    <Table containerClassName="mx-auto max-w-56" dividers="grid">
+      <TableHeader>
+        <TableRow>
+          <TableHead>
+            <Checkbox aria-label="Select all invoices" />
+          </TableHead>
+          <TableHead>Invoice</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead numeric>Amount</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {invoices.slice(0, 3).map((invoice) => (
+          <TableRow key={invoice.invoice}>
+            <TableCell>
+              <Checkbox aria-label={`Select ${invoice.invoice}`} />
+            </TableCell>
+            <TableCell>{invoice.invoice}</TableCell>
+            <TableCell>{invoice.paymentStatus}</TableCell>
+            <TableCell numeric>{invoice.totalAmount}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  ),
+  play: async ({ canvasElement }) => {
+    // Every row: a column line after each cell but the last, so the outer
+    // edge is left to the container. Header included.
+    const rows = [...canvasElement.querySelectorAll("tr")];
+    const lines = rows.map((row) =>
+      [...row.children].map(
+        (cell) => getComputedStyle(cell).borderInlineEndWidth
+      )
+    );
+    await expect(lines).toEqual(rows.map(() => ["1px", "1px", "1px", "0px"]));
+    // A selection column sizes to its checkbox in auto layout. It used to
+    // drop its end padding (shadcn's `pr-0` on checkbox cells), which put the
+    // checkbox 1px from the column line, so it looked cut off.
+    const gaps = [
+      ...canvasElement.querySelectorAll<HTMLElement>("[role=checkbox]"),
+    ].map((box) => {
+      const cell = box.closest("th, td");
+      const b = box.getBoundingClientRect();
+      const c = cell?.getBoundingClientRect();
+      return c
+        ? Math.round(c.right - b.right) - Math.round(b.left - c.left)
+        : Number.NaN;
+    });
+    // End gap (which includes the 1px line) minus start gap: just the line.
+    await expect(gaps).toEqual(gaps.map(() => 1));
+    // A grid table's header is muted and regular weight like any other.
+    const head = canvasElement.querySelector("th");
+    if (!head) {
+      throw new Error("grid fixture did not render");
+    }
+    await expect(getComputedStyle(head).fontWeight).toBe("400");
+  },
+};
+
+const NOTES = [
+  { id: "n1", note: "Renewal call booked", owner: "Ada Okonkwo" },
+  {
+    id: "n2",
+    note: "Asked for a revised quote with annual billing and a separate seat count for the contractors who join in the spring",
+    owner: "Chen Wei",
+  },
+];
+
+export const Wrap: Story = {
+  render: () => (
+    <div className="mx-auto flex max-w-md flex-col gap-8">
+      {(["sm", "default", "lg"] as const).map((size) => (
+        <Table data-testid={`wrap-${size}`} key={size} size={size}>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-32">Owner</TableHead>
+              <TableHead>Note</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {NOTES.map((row) => (
+              <TableRow key={row.id}>
+                <TableCell>{row.owner}</TableCell>
+                <TableCell wrap>{row.note}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const rung = { default: 40, lg: 48, sm: 32 } as const;
+    const pad = { default: "8px", lg: "12px", sm: "4px" } as const;
+    const seen: Record<string, unknown> = {};
+    const want: Record<string, unknown> = {};
+    for (const size of ["sm", "default", "lg"] as const) {
+      const table = canvasElement.querySelector(`[data-testid=wrap-${size}]`);
+      const rows = table ? [...table.querySelectorAll("tbody tr")] : [];
+      const [short, long] = rows.map((row) => row.getBoundingClientRect());
+      const cell = table?.querySelector<HTMLElement>("td[data-wrap]");
+      if (!(short && long && cell)) {
+        throw new Error(`missing ${size} wrap fixture`);
+      }
+      seen[size] = {
+        // A wrapping cell that fits one line keeps the row on its rung...
+        oneLine: short.height,
+        padding: getComputedStyle(cell).paddingTop,
+        // ...and one that wraps grows the row by whole lines, with the
+        // padding above and below: rung-free, never touching the dividers.
+        wrapped: long.height > rung[size],
+      };
+      want[size] = { oneLine: rung[size], padding: pad[size], wrapped: true };
+    }
+    await expect(seen).toEqual(want);
+  },
+};
+
+export const StickyHeaderInModal: Story = {
+  name: "Sticky Header In Modal",
+  globals: { theme: "dark" },
+  render: () => (
+    <Modal open>
+      <ModalContent>
+        <ModalTitle>Squads</ModalTitle>
+        <Table containerClassName="max-h-48 overflow-y-auto" stickyHeader>
+          <SquadRows />
+        </Table>
+      </ModalContent>
+    </Modal>
+  ),
+  play: async () => {
+    // The modal portals out of the canvas.
+    const dialog = await waitFor(() => {
+      const node = document.querySelector<HTMLElement>("[role=dialog]");
+      if (!node) {
+        throw new Error("modal not open yet");
+      }
+      return node;
+    });
+    const head = dialog.querySelector<HTMLElement>("thead");
+    if (!head) {
+      throw new Error("modal fixture did not render");
+    }
+    const surface = getComputedStyle(dialog).backgroundColor;
+    // Guard the guard: in dark mode the popover sits a step above the page.
+    await expect(surface).not.toBe(
+      getComputedStyle(document.body).backgroundColor
+    );
+    await expect(getComputedStyle(head).backgroundColor).toBe(surface);
+  },
+};
+
+const RESIZABLE_COLUMNS = [
+  { id: "invoice", label: "Invoice", width: 160 },
+  { id: "status", label: "Status", width: 140 },
+  { id: "method", label: "Method", width: 200 },
+] as const;
+
+function ResizableFixture() {
+  const { reset, setWidth, total, widths } = useTableColumnWidths(
+    { invoice: 160, method: 200, status: 140 },
+    { minWidth: 80 }
+  );
+  return (
+    <Table layout="fixed" style={{ width: total }}>
+      <TableHeader>
+        <TableRow>
+          {RESIZABLE_COLUMNS.map((column) => (
+            <TableHead key={column.id} style={{ width: widths[column.id] }}>
+              {column.label}
+              <TableColumnResizer
+                aria-label={`Resize ${column.label} column`}
+                minWidth={80}
+                onReset={() => reset(column.id)}
+                onWidthChange={(width) => setWidth(column.id, width)}
+                width={widths[column.id]}
+              />
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {invoices.slice(0, 3).map((invoice) => (
+          <TableRow key={invoice.invoice}>
+            <TableCell>{invoice.invoice}</TableCell>
+            <TableCell>{invoice.paymentStatus}</TableCell>
+            <TableCell>{invoice.paymentMethod}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+export const Resizable: Story = {
+  render: () => <ResizableFixture />,
+  play: async ({ canvasElement }) => {
+    const head = canvasElement.querySelector<HTMLElement>("th");
+    const handle = canvasElement.querySelector<HTMLElement>(
+      "[data-slot=table-column-resizer]"
+    );
+    if (!(head && handle)) {
+      throw new Error("resizable fixture did not render");
+    }
+    const width = () => Math.round(head.getBoundingClientRect().width);
+    await expect(width()).toBe(160);
+
+    // Drag the end edge 60px outward. Synthetic pointer events, so the moves
+    // are dispatched on the handle itself (capture is refused for them).
+    const box = handle.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const fire = (type: string, clientX: number) =>
+      handle.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          clientX,
+          clientY: y,
+          pointerId: 1,
+        })
+      );
+    fire("pointerdown", x);
+    fire("pointermove", x + 30);
+    fire("pointermove", x + 60);
+    fire("pointerup", x + 60);
+    await waitFor(() => expect(width()).toBe(220));
+    // The handle stays on the head's end edge, so it moved with it.
+    await expect(handle.getAttribute("aria-valuenow")).toBe("220");
+
+    // Double-click puts it back.
+    handle.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    await waitFor(() => expect(width()).toBe(160));
+
+    // Below the minimum it stops at the minimum.
+    fire("pointerdown", x);
+    fire("pointermove", x - 200);
+    fire("pointerup", x - 200);
+    await waitFor(() => expect(width()).toBe(80));
+  },
 };

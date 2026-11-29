@@ -264,6 +264,7 @@ Full guidance, including which tokens the shadcn sidebar reads:
 | Menus | `DropdownMenu`, `Command` (palette) |
 | Navigation | `Tabs`, `Breadcrumb`, `Pagination`, `Stepper`; `Reel` around a row of links that can be wider than its container |
 | Data display | `Table` (+ `TableSortButton`, `TableEmpty`, `numeric`), `Card`, `DescriptionList`, `Avatar`, `Badge`, `Tag`, `TagGroup` |
+| Activity feed, history, audit log | `Timeline` (+ `TimelineGroup` for periods, `TimelineMarker` with an avatar or icon, `TimelineTime` with `dateTime`); never a list with a hand-drawn line |
 | Table footer | `TablePagination` for rows-per-page + "page N of M" + navigation. `Pagination` is for page *links* with their own URLs — do not use it as a data-table footer. |
 | Metrics / KPI | `StatValue` + `StatDelta` inside `Card` + `CardContent`; `RollingNumber` inside `StatValue` for a value that changes while the user watches (formats with `Intl.NumberFormat`, rolls only the changed digits). `StatDelta` takes a `direction` (`up-is-good` / `down-is-good` / `neutral`) — never colour a delta from its sign alone. Use `Card variant="outline"` for a panel row. |
 | Feedback | `Toast`, `Alert`, `Progress`, `CircularProgress`, `Skeleton`, `Spinner`, `Empty` |
@@ -282,6 +283,7 @@ Blocks are full-page or feature-level compositions, not primitives. **If the use
 | Category bar / a scrolling row of links to category pages | `category-nav-01` | `navigation` |
 | Mobile bottom navigation / tab bar fixed to the bottom of a phone screen | `bottom-nav-01` | `navigation` |
 | Tickets / CRM / data management table | `tickets-01` | `data` |
+| CRM leads list: saved views, pipeline stats, dense table with pinned columns and footer totals | `leads-01` | `data`, `dashboard` |
 | Analytics dashboard / KPIs + charts | `dashboard-01` | `dashboard` |
 | Admin panel / app shell with sidebar | `admin-01` | `admin` |
 | Account settings (profile form, notifications, sessions, delete account) | `settings-01` | `admin`, `settings` |
@@ -298,9 +300,9 @@ Install a block: `npx shadcn@latest add https://keystoneui.io/r/<name>.json`. Or
 
 ## Component List
 
-64 components, all importable from `@keystoneui/react/{kebab-case-name}`:
+65 components, all importable from `@keystoneui/react/{kebab-case-name}`:
 
-`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `radio-group`, `reel`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `spinner`, `stat`, `stepper`, `strings`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `toast`, `toggle`, `toggle-group`, `tooltip`.
+`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `radio-group`, `reel`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `spinner`, `stat`, `stepper`, `strings`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`.
 
 ## Workflow
 

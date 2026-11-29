@@ -18,9 +18,6 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-  ArrowDownIcon,
-  ArrowUpDownIcon,
-  ArrowUpIcon,
   ChevronsUpDownIcon,
   CopyIcon,
   EyeIcon,
@@ -73,6 +70,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSortButton,
 } from "@/components/ui/table";
 import { useCellEditing } from "@/components/use-cell-editing";
 import { cn } from "@/lib/utils";
@@ -294,7 +292,7 @@ export function TicketsTable({
 
   const renderRowCells = (ticket: Ticket) => (
     <>
-      <TableCell className="px-3">
+      <TableCell>
         <Checkbox
           aria-label={`Select ticket ${ticket.ticketNumber}`}
           checked={selectedIds.has(ticket.id)}
@@ -337,11 +335,11 @@ export function TicketsTable({
         onDragEnd={handleDragEnd}
         sensors={sensors}
       >
-        <Table hoverable>
-          <TableHeader className="bg-muted/40">
+        <Table dividers="grid" hoverable>
+          <TableHeader>
             <TableRow>
               <TableHead aria-hidden="true" className="w-8" />
-              <TableHead className="w-10 px-3">
+              <TableHead className="w-10">
                 <SelectAllCheckbox
                   checked={allVisibleSelected}
                   indeterminate={someVisibleSelected}
@@ -355,6 +353,7 @@ export function TicketsTable({
                     column.responsive && "hidden lg:table-cell"
                   )}
                   key={column.id}
+                  sortDirection={directionFor(column.id, sort)}
                 >
                   <SortableHeader
                     column={column}
@@ -401,14 +400,14 @@ export function TicketsTable({
             )}
           </TableBody>
 
-          <TableFooter className="bg-muted/30">
+          <TableFooter>
             <TableRow>
               <TableCell aria-hidden="true" />
-              <TableCell className="px-3" />
+              <TableCell />
               {visibleColumnDefs.map((column) => (
                 <TableCell
                   className={cn(
-                    "text-muted-foreground text-xs",
+                    "font-normal text-muted-foreground",
                     column.responsive && "hidden lg:table-cell"
                   )}
                   key={column.id}
@@ -483,6 +482,18 @@ function DraggableRow({
   );
 }
 
+/** The active sort direction of one column: null when it is sortable but not
+ * the sorted column. Feeds both `TableHead sortDirection` (aria-sort) and the
+ * `TableSortButton` arrow, so the two can't disagree. */
+function directionFor(
+  columnId: TicketColumnId,
+  sort: SortState | null
+): "asc" | "desc" | null {
+  return sort?.columnId === columnId ? sort.direction : null;
+}
+
+/** The header control: the column's icon and label, then the sort arrow,
+ * which stays visible at 40% when inactive so touch users can see it too. */
 function SortableHeader({
   column,
   sort,
@@ -493,35 +504,15 @@ function SortableHeader({
   onClick: () => void;
 }) {
   const Icon = column.icon;
-  const isActive = sort?.columnId === column.id;
-  const direction = isActive ? sort.direction : null;
-  let SortIcon = ArrowUpDownIcon;
-  if (direction === "asc") {
-    SortIcon = ArrowUpIcon;
-  } else if (direction === "desc") {
-    SortIcon = ArrowDownIcon;
-  }
-
   return (
-    <button
-      className={cn(
-        "group inline-flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-left text-muted-foreground text-xs uppercase tracking-wide transition-colors hover:bg-muted hover:text-foreground",
-        isActive && "text-foreground"
-      )}
+    <TableSortButton
+      className="gap-2"
+      direction={directionFor(column.id, sort)}
       onClick={onClick}
-      type="button"
     >
-      <Icon className="size-3.5 shrink-0" />
-      <span className="font-medium normal-case tracking-normal">
-        {column.label}
-      </span>
-      <SortIcon
-        className={cn(
-          "ml-auto size-3 shrink-0 transition-opacity",
-          isActive ? "opacity-100" : "opacity-0 group-hover:opacity-50"
-        )}
-      />
-    </button>
+      <Icon aria-hidden className="size-4 shrink-0" />
+      {column.label}
+    </TableSortButton>
   );
 }
 
@@ -622,7 +613,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-8 cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
             data-slot="dropdown-menu-trigger"
           >
             <TicketPriorityCell priority={ticket.priority} />
@@ -652,7 +643,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-8 cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
             data-slot="dropdown-menu-trigger"
           >
             <AssigneeDisplay assignee={ticket.assignee} />
@@ -693,7 +684,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-8 cursor-pointer items-center rounded-md px-1.5 text-sm outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 text-sm outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
             data-slot="dropdown-menu-trigger"
           >
             {categoryLabels[ticket.category]}
@@ -723,7 +714,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-8 cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
             data-slot="dropdown-menu-trigger"
           >
             <TicketChannelCell channel={ticket.channel} />
@@ -753,7 +744,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-8 cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
             data-slot="dropdown-menu-trigger"
           >
             <TicketHealthBadge health={ticket.health} />

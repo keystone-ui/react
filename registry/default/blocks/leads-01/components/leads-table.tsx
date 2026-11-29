@@ -1,0 +1,585 @@
+"use client";
+
+import {
+  BuildingIcon,
+  CalendarIcon,
+  ChevronDownIcon,
+  ClockIcon,
+  ContactIcon,
+  DollarIcon,
+  GaugeIcon,
+  HistoryIcon,
+  type LucideIcon,
+  OwnerIcon,
+  SourceIcon,
+  StageIcon,
+  StepIcon,
+} from "lucide-react";
+import { useState } from "react";
+import { GradientAvatar } from "@/components/lead-avatar";
+import { money, STAGE } from "@/components/lead-format";
+import type { Lead } from "@/components/mock-leads";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableColumnResizer,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableSortButton,
+  useTableColumnWidths,
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+
+export type RowSize = "sm" | "default" | "lg";
+export type SortKey =
+  | "company"
+  | "value"
+  | "probability"
+  | "expectedClose"
+  | "quietFor";
+export interface Sort {
+  direction: "asc" | "desc";
+  key: SortKey;
+}
+
+function lastActivity(days: number) {
+  if (days === 0) {
+    return "Today";
+  }
+  if (days === 1) {
+    return "Yesterday";
+  }
+  return `${days} days ago`;
+}
+
+// -----------------------------------------------------------------------------
+// Pinned columns
+// -----------------------------------------------------------------------------
+
+/**
+ * The checkbox, row number and company columns stay put while the rest
+ * scrolls sideways, from `md` up. On a phone the three would take 348px of a
+ * 375px screen, so there they scroll with everything else. A pinned cell has
+ * to be opaque, or the scrolled cells show through it, so it paints the table
+ * surface itself, and repaints the row's hover and selected fills as solid
+ * mixes rather than the row's translucent ones. The table's column lines
+ * mark where the pinned columns end.
+ */
+const PINNED =
+  "z-10 bg-(--ks-table-surface,var(--background)) md:sticky print:static group-hover/row:bg-[color-mix(in_oklab,var(--muted)_50%,var(--ks-table-surface,var(--background)))] group-data-[selected]/row:bg-muted";
+const PIN_CHECK = "start-0 w-11 min-w-11";
+const PIN_NUMBER = "start-11 w-12 min-w-12";
+const PIN_COMPANY = "start-23";
+
+// -----------------------------------------------------------------------------
+// Footer calculations
+// -----------------------------------------------------------------------------
+
+type Calculation = (rows: Lead[]) => string;
+
+const count: Calculation = (rows) => `Count ${rows.length}`;
+const unique =
+  (pick: (lead: Lead) => string): Calculation =>
+  (rows) =>
+    `Unique ${new Set(rows.map(pick)).size}`;
+
+interface Column {
+  calculate: Calculation;
+  cell: (lead: Lead) => React.ReactNode;
+  className?: string;
+  icon: LucideIcon;
+  id: string;
+  label: string;
+  numeric?: boolean;
+  sortKey?: SortKey;
+  truncate?: boolean;
+  /** Default width in px; the user can drag it wider or narrower. */
+  width: number;
+}
+
+const COLUMNS: Column[] = [
+  {
+    calculate: count,
+    cell: (lead) => {
+      const stage = STAGE[lead.stage];
+      return (
+        <span className="flex items-center gap-1.5">
+          <Badge appearance="soft" variant={stage.variant}>
+            <span aria-hidden className="size-1.5 rounded-full bg-current" />
+            {stage.label}
+          </Badge>
+          {lead.quietFor >= 7 &&
+          lead.stage !== "won" &&
+          lead.stage !== "lost" ? (
+            <Badge appearance="soft" variant="warning">
+              <ClockIcon aria-hidden />
+              Quiet {lead.quietFor}d
+            </Badge>
+          ) : null}
+        </span>
+      );
+    },
+    width: 224,
+    id: "stage",
+    icon: StageIcon,
+    label: "Stage",
+  },
+  {
+    calculate: (rows) =>
+      `Sum ${money.format(rows.reduce((sum, lead) => sum + lead.value, 0))}`,
+    cell: (lead) => (
+      <>
+        {money.format(lead.value)}
+        <span className="text-muted-foreground"> / yr</span>
+      </>
+    ),
+    // Start-aligned like the other columns, so the header icon leads its
+    // label; tabular figures keep the amounts readable down the column.
+    className: "tabular-nums",
+    width: 160,
+    id: "value",
+    icon: DollarIcon,
+    label: "Value",
+    sortKey: "value",
+  },
+  {
+    calculate: (rows) =>
+      `Avg ${Math.round(rows.reduce((sum, lead) => sum + lead.probability, 0) / Math.max(rows.length, 1))}%`,
+    cell: (lead) => (
+      <span className="flex items-center gap-2.5">
+        {/* The percentage beside it is the accessible value; the bar is a
+            glance. */}
+        <span
+          aria-hidden
+          className="h-1 w-10 overflow-hidden rounded-full bg-muted"
+        >
+          <span
+            className="block h-full rounded-full bg-primary"
+            style={{ width: `${lead.probability}%` }}
+          />
+        </span>
+        <span className="tabular-nums">{lead.probability}%</span>
+      </span>
+    ),
+    width: 144,
+    id: "probability",
+    icon: GaugeIcon,
+    label: "Probability",
+    sortKey: "probability",
+  },
+  {
+    calculate: count,
+    cell: (lead) => lead.expectedClose,
+    width: 144,
+    id: "expectedClose",
+    icon: CalendarIcon,
+    label: "Expected close",
+    sortKey: "expectedClose",
+  },
+  {
+    calculate: unique((lead) => lead.contact.name),
+    cell: (lead) => (
+      <>
+        {lead.contact.name}
+        <span className="text-muted-foreground"> · {lead.contact.role}</span>
+      </>
+    ),
+    width: 288,
+    id: "contact",
+    icon: ContactIcon,
+    label: "Contact",
+    truncate: true,
+  },
+  {
+    calculate: count,
+    cell: (lead) => lead.nextStep,
+    width: 256,
+    id: "nextStep",
+    icon: StepIcon,
+    label: "Next step",
+    truncate: true,
+  },
+  {
+    calculate: unique((lead) => lead.source),
+    cell: (lead) => lead.source,
+    width: 128,
+    id: "source",
+    icon: SourceIcon,
+    label: "Source",
+  },
+  {
+    calculate: unique((lead) => lead.owner),
+    cell: (lead) => (
+      <span className="flex items-center gap-2">
+        <GradientAvatar seed={lead.owner} size="xs" />
+        {lead.owner}
+      </span>
+    ),
+    width: 176,
+    id: "owner",
+    icon: OwnerIcon,
+    label: "Owner",
+  },
+  {
+    calculate: count,
+    cell: (lead) => lastActivity(lead.quietFor),
+    width: 144,
+    id: "lastActivity",
+    icon: HistoryIcon,
+    label: "Last activity",
+    sortKey: "quietFor",
+  },
+];
+
+/** The checkbox (44px) and row-number (48px) columns, which don't resize. */
+const PIN_FIXED_WIDTH = 44 + 48;
+/** The column that takes the leftover width. */
+const LAST_COLUMN = COLUMNS.at(-1)?.id;
+const MIN_COLUMN_WIDTH = 96;
+const DEFAULT_WIDTHS: Record<string, number> = {
+  company: 256,
+  ...Object.fromEntries(COLUMNS.map((column) => [column.id, column.width])),
+};
+
+// -----------------------------------------------------------------------------
+// Table
+// -----------------------------------------------------------------------------
+
+interface LeadsTableProps {
+  /** Opens a lead's record page; rows aren't clickable without it. */
+  onOpenLead?: (id: string) => void;
+  onSelectedChange: (next: ReadonlySet<string>) => void;
+  onSortChange: (next: Sort | null) => void;
+  rows: Lead[];
+  selected: ReadonlySet<string>;
+  size: RowSize;
+  sort: Sort | null;
+}
+
+function nextDirection(current: "asc" | "desc" | null) {
+  if (current === null) {
+    return "asc";
+  }
+  return current === "asc" ? "desc" : null;
+}
+
+export function LeadsTable({
+  onOpenLead,
+  onSelectedChange,
+  onSortChange,
+  rows,
+  selected,
+  size,
+  sort,
+}: LeadsTableProps) {
+  const [calcs, setCalcs] = useState<ReadonlySet<string>>(new Set());
+  const { reset, setWidth, total, widths } = useTableColumnWidths(
+    DEFAULT_WIDTHS,
+    { minWidth: MIN_COLUMN_WIDTH }
+  );
+
+  const resizer = (id: string, label: string) => (
+    <TableColumnResizer
+      aria-label={`Resize ${label} column`}
+      minWidth={MIN_COLUMN_WIDTH}
+      onReset={() => reset(id)}
+      onWidthChange={(width) => setWidth(id, width)}
+      width={widths[id]}
+    />
+  );
+
+  const selectedCount = rows.filter((lead) => selected.has(lead.id)).length;
+  const allSelected = rows.length > 0 && selectedCount === rows.length;
+
+  const directionOf = (key: SortKey) =>
+    sort?.key === key ? sort.direction : null;
+
+  const toggleSort = (key: SortKey) => {
+    const next = nextDirection(directionOf(key));
+    onSortChange(next ? { direction: next, key } : null);
+  };
+
+  const toggleRow = (id: string, on: boolean) => {
+    const next = new Set(selected);
+    if (on) {
+      next.add(id);
+    } else {
+      next.delete(id);
+    }
+    onSelectedChange(next);
+  };
+
+  const toggleCalc = (id: string) =>
+    setCalcs((current) => {
+      const next = new Set(current);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+
+  const sortHead = (
+    key: SortKey | undefined,
+    label: string,
+    Icon: LucideIcon
+  ) => {
+    const content = (
+      <>
+        <Icon aria-hidden className="size-4 shrink-0" />
+        {label}
+      </>
+    );
+    return key ? (
+      <TableSortButton
+        className="gap-2"
+        direction={directionOf(key)}
+        onClick={() => toggleSort(key)}
+        revealOnHover
+      >
+        {content}
+      </TableSortButton>
+    ) : (
+      <span className="inline-flex items-center gap-2">{content}</span>
+    );
+  };
+
+  // The last column takes whatever width is left, so the table reaches the
+  // container's edge with no empty column after it. Its stored width still
+  // counts toward the total, so it never drops below it.
+  const widthOf = (id: string) => (id === LAST_COLUMN ? undefined : widths[id]);
+  // The fixed checkbox and number columns plus every resizable one, so
+  // widening a column scrolls the table instead of squeezing the rest, and at
+  // least as wide as the scroll area.
+  const tableStyle = { minWidth: "100%", width: PIN_FIXED_WIDTH + total };
+  const columnWidths = (
+    <colgroup>
+      <col className="w-11" />
+      <col className="w-12" />
+      <col style={{ width: widths.company }} />
+      {COLUMNS.map((column) => (
+        <col key={column.id} style={{ width: widthOf(column.id) }} />
+      ))}
+    </colgroup>
+  );
+
+  return (
+    // One scroll area for the rows and the totals. The tables inside don't
+    // scroll themselves (`overflow-visible`), so the sticky header, the
+    // pinned columns and the docked footer all pin to this element.
+    <div className="min-h-0 flex-1 overflow-auto">
+      <div className="flex min-h-full w-max min-w-full flex-col">
+        <Table
+          aria-label="Leads"
+          containerClassName="overflow-visible"
+          // Column lines: a dense CRM list where the eye follows a column
+          // down.
+          dividers="grid"
+          hoverable
+          layout="fixed"
+          size={size}
+          stickyHeader
+          style={tableStyle}
+        >
+          {columnWidths}
+          <TableHeader>
+            <TableRow>
+              <TableHead className={cn(PINNED, PIN_CHECK, "z-20")}>
+                <Checkbox
+                  aria-label="Select all leads"
+                  checked={allSelected}
+                  indeterminate={selectedCount > 0 && !allSelected}
+                  onCheckedChange={(on) =>
+                    onSelectedChange(
+                      on ? new Set(rows.map((lead) => lead.id)) : new Set()
+                    )
+                  }
+                />
+              </TableHead>
+              <TableHead className={cn(PINNED, PIN_NUMBER, "z-20")}>
+                <span className="sr-only">Row number</span>
+              </TableHead>
+              <TableHead
+                className={cn(PINNED, PIN_COMPANY, "z-20")}
+                sortDirection={directionOf("company")}
+                style={{ width: widths.company }}
+              >
+                {sortHead("company", "Company", BuildingIcon)}
+                {resizer("company", "Company")}
+              </TableHead>
+              {COLUMNS.map((column) => (
+                <TableHead
+                  className={column.className}
+                  key={column.id}
+                  numeric={column.numeric}
+                  sortDirection={
+                    column.sortKey ? directionOf(column.sortKey) : undefined
+                  }
+                  style={{ width: widthOf(column.id) }}
+                >
+                  {sortHead(column.sortKey, column.label, column.icon)}
+                  {resizer(column.id, column.label)}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+
+          {/* The last row keeps its divider: the totals sit in their own table,
+          docked to the bottom, so nothing else closes the rows off. */}
+          <TableBody className="[&>tr:last-child>*]:border-b">
+            {rows.map((lead, index) => {
+              const isSelected = selected.has(lead.id);
+              return (
+                <TableRow
+                  className={cn("group/row", onOpenLead && "cursor-pointer")}
+                  data-selected={isSelected || undefined}
+                  key={lead.id}
+                  // A convenience for the pointer; the company name is the
+                  // keyboard-reachable way in.
+                  onClick={onOpenLead ? () => onOpenLead(lead.id) : undefined}
+                >
+                  <TableCell
+                    className={cn(PINNED, PIN_CHECK)}
+                    // Selecting a row must not open it.
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <Checkbox
+                      aria-label={`Select ${lead.company}`}
+                      checked={isSelected}
+                      onCheckedChange={(on) => toggleRow(lead.id, on)}
+                    />
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      PINNED,
+                      PIN_NUMBER,
+                      "text-center text-muted-foreground"
+                    )}
+                    numeric
+                  >
+                    {index + 1}
+                  </TableCell>
+                  <TableCell className={cn(PINNED, PIN_COMPANY)}>
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <GradientAvatar
+                        shape="square"
+                        seed={lead.company}
+                        size="xs"
+                      />
+                      {onOpenLead ? (
+                        <button
+                          className="min-w-0 cursor-pointer truncate rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onOpenLead(lead.id);
+                          }}
+                          type="button"
+                        >
+                          {lead.company}
+                        </button>
+                      ) : (
+                        <span className="truncate">{lead.company}</span>
+                      )}
+                      {lead.upsell ? (
+                        <Badge size="sm" variant="outline">
+                          Upsell
+                        </Badge>
+                      ) : null}
+                    </span>
+                  </TableCell>
+                  {COLUMNS.map((column) => (
+                    <TableCell
+                      className={column.className}
+                      key={column.id}
+                      numeric={column.numeric}
+                      truncate={column.truncate}
+                    >
+                      {column.cell(lead)}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+
+        {/* Takes the free height, so the totals dock to the bottom of the
+            scroll area even when the rows don't fill it. */}
+        <div aria-hidden className="flex-1" />
+
+        {/* The totals: a second table sharing the column widths, sticky to
+            the bottom while the rows scroll under it. */}
+        <Table
+          aria-label="Lead totals"
+          containerClassName="sticky bottom-0 z-(--z-sticky,30) overflow-visible bg-(--ks-table-surface,var(--background)) print:static"
+          dividers="grid"
+          layout="fixed"
+          size={size}
+          style={tableStyle}
+        >
+          {columnWidths}
+          <TableFooter className="bg-(--ks-table-surface,var(--background)) font-normal">
+            <TableRow>
+              <TableCell className={cn(PINNED, PIN_CHECK)} />
+              <TableCell className={cn(PINNED, PIN_NUMBER)} />
+              <TableCell className={cn(PINNED, PIN_COMPANY)}>
+                <CalculateButton
+                  label="Company"
+                  onClick={() => toggleCalc("company")}
+                  value={calcs.has("company") ? count(rows) : null}
+                />
+              </TableCell>
+              {COLUMNS.map((column) => (
+                <TableCell key={column.id}>
+                  <CalculateButton
+                    label={column.label}
+                    onClick={() => toggleCalc(column.id)}
+                    value={calcs.has(column.id) ? column.calculate(rows) : null}
+                  />
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableFooter>
+        </Table>
+      </div>
+    </div>
+  );
+}
+
+function CalculateButton({
+  label,
+  onClick,
+  value,
+}: {
+  label: string;
+  onClick: () => void;
+  value: string | null;
+}) {
+  return (
+    <button
+      aria-label={
+        value ? `${label}: ${value}. Hide calculation` : `Calculate ${label}`
+      }
+      className="-mx-1.5 inline-flex h-6 max-w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-muted-foreground transition-colors duration-(--duration-fast) hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+      onClick={onClick}
+      type="button"
+    >
+      <ChevronDownIcon
+        aria-hidden
+        className={cn(
+          "size-3.5 shrink-0 transition-[rotate] duration-(--duration-fast)",
+          value && "-rotate-90"
+        )}
+      />
+      <span className={cn("truncate", value && "text-foreground tabular-nums")}>
+        {value ?? "Calculate"}
+      </span>
+    </button>
+  );
+}

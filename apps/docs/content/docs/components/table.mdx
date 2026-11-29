@@ -59,7 +59,8 @@ Table
 ├── TableHeader
 │   └── TableRow
 │       └── TableHead
-│           └── TableSortButton
+│           ├── TableSortButton
+│           └── TableColumnResizer
 ├── TableBody
 │   ├── TableRow
 │   │   └── TableCell
@@ -83,11 +84,37 @@ Action buttons sit at the end of each row.
 
 <ComponentPreview name="table-actions" />
 
-### Compact
+### Sizes
 
-`size="sm"` gives a denser layout for data-heavy views: a 32px header, 6px cell padding and 12px text. Body rows size to their content, so controls inside a compact table should be `icon-xs` or `xs`. A 32px `icon-sm` button makes a 45px row, taller than a default table's text rows.
+`size` sets the row height for the header and the body together, and each size is a rung of the control ladder: `sm` 32px, `default` 40px, `lg` 48px. The height is a minimum, so a cell that wraps to two lines still grows. Text stays 14px at every size.
+
+Pick the size from the tallest thing a row holds. Text and badges fit every size. An `icon-xs` control fits `sm`. An `icon-sm` control or a 32px avatar fits `default`. `lg` gives the same content more air. Keep cells to one line: put secondary text after the primary value, muted (`Ada Okonkwo · ada@northwind.io`), rather than stacking it underneath, which makes rows grow past their size.
 
 <ComponentPreview name="table-compact" />
+
+### Multi-line cells
+
+Mark a cell `wrap` when a value genuinely needs more than one line, such as a note or an address. The cell wraps and gets vertical padding (4, 8 or 12px at `sm`, `default` and `lg`), so wrapped lines keep clear of the dividers. A `wrap` cell that fits on one line keeps the row at its size.
+
+<ComponentPreview name="table-wrap" />
+
+### Resizable columns
+
+Put a `TableColumnResizer` inside each `TableHead` you want to resize, and hold the widths with `useTableColumnWidths`. Pass each head its width as `style={{ width }}`, set `layout="fixed"` so the browser uses those widths, and give the table the hook's `total` so a wider column scrolls the table instead of squeezing its neighbors.
+
+Drag a column's end edge to resize it, or double-click the edge to reset it. The handle is a focusable separator: Tab reaches it, the arrow keys resize, Home and End jump to the limits, and Enter resets.
+
+<ComponentPreview name="table-resizable" />
+
+To fill the container when the columns add up to less, give the table `minWidth: "100%"` as well and end each row with an empty, `aria-hidden` cell; that last column takes the slack.
+
+The hook keeps widths in React state. To keep them across visits, save `widths` with your other preferences and pass them back as `initial`.
+
+### Grid lines
+
+`dividers="grid"` adds a line between columns as well as under each row, for a dense table where the eye follows a column down, such as a CRM list. The table's outer edge gets no line; that belongs to its container. `variant="card"` ignores it.
+
+<ComponentPreview name="table-grid" />
 
 ### Striped
 
@@ -162,22 +189,25 @@ The inactive marker stays visible by default, so sortable columns stand out from
 
 ### Sticky header
 
-The scroll container sets `overflow-y` to `hidden`, because `auto` renders a permanent vertical gutter inside every table on macOS with "Show scrollbars: Always". A scrolling viewport is opt-in through `containerClassName`, and it **needs a height cap**: `position: sticky` resolves against the nearest scrollport, so without one there is nothing for the header to stick within.
-
-Cap the container's height, then make the header sticky with a background:
+Set `stickyHeader` and cap the container's height. The scroll container sets `overflow-y` to `hidden`, because `auto` renders a permanent vertical gutter inside every table on macOS with "Show scrollbars: Always". So a scrolling viewport is opt-in through `containerClassName`, and it **needs a height cap**: `position: sticky` resolves against the nearest scrollport, so without one there is nothing for the header to stick within.
 
 ```tsx
-<Table containerClassName="max-h-96 overflow-y-auto">
-  <TableHeader className="sticky top-0 z-[var(--z-sticky)] bg-background print:static">
+<Table stickyHeader containerClassName="max-h-96 overflow-y-auto">
 ```
 
-The header needs a background, or rows scroll visibly through it. Use `bg-background` rather than `bg-card`, since the table may already sit inside a painted `Card`.
+The header paints `--ks-table-surface` so rows don't show through it. A filled `Card` sets that to its own fill, and anywhere else it falls back to `--background`. On another painted surface, set the variable on the surface or the table: `className="[--ks-table-surface:var(--popover)]"`.
 
 <ComponentPreview name="table-sticky-header" />
 
 <Callout type="warn">
-Sticky headers work only in this bounded-height mode. A header can't stick to the *page* scroll while `Table` owns the horizontal scroll wrapper: `overflow-x: auto` makes the container a scroll container, and the spec forces the other axis away from `visible`, so the header resolves against a box the page doesn't scroll. Sticky also requires `border-collapse` (the default), so `variant="card"` and a sticky header are mutually exclusive.
+Sticky headers work only in this bounded-height mode. A header can't stick to the *page* scroll while `Table` owns the horizontal scroll wrapper: `overflow-x: auto` makes the container a scroll container, and the spec forces the other axis away from `visible`, so the header resolves against a box the page doesn't scroll.
 </Callout>
+
+### Truncate
+
+Set `layout="fixed"` on the table and give the columns widths, then mark a cell `truncate` to cut its text with an ellipsis instead of widening the table. Pass a `title` when the full value matters.
+
+<ComponentPreview name="table-truncate" />
 
 ### Numeric columns
 
@@ -200,6 +230,7 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 
 - [Admin 01](/docs/blocks/admin-01): An admin panel with a collapsible sidebar shell, a topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
 - [Dashboard 01](/docs/blocks/dashboard-01): An analytics dashboard with a KPI row of semantic deltas, a stacked revenue chart with a toggleable legend, a sessions area chart, and a sortable, paginated top-pages table.
+- [Leads 01](/docs/blocks/leads-01): A CRM leads list with saved views, a pipeline summary and a dense leads table that has pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.
 - [Settings 01](/docs/blocks/settings-01): An account settings page with a validated profile form that only saves real changes, notification switches, a sessions table with sign-out, and a delete-account confirmation.
 - [Tickets 01](/docs/blocks/tickets-01): A sortable, filterable tickets table with inline cell editing, a new-ticket modal, and a floating bulk-edit action bar.
 - [Users 01](/docs/blocks/users-01): The users view from admin-01 on its own, a filterable, sortable users table with row selection, CSV export, loading states, URL-synced filters and a record view for each user.
@@ -213,9 +244,12 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `hoverable` | `boolean` | `false` | Rows show a hover highlight |
-| `size` | `"default" \| "sm"` | `"default"` | Density |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Row height for the header and body: 32, 40 or 48px |
+| `stickyHeader` | `boolean` | `false` | Pin the header to the top of a height-capped container |
+| `dividers` | `"rows" \| "grid"` | `"rows"` | `grid` adds lines between columns. Ignored by `variant="card"`. |
+| `layout` | `"auto" \| "fixed"` | `"auto"` | `fixed` sizes columns from the head widths and ignores content |
 | `variant` | `"default" \| "card"` | `"default"` | Spaced, rounded rows |
-| `containerClassName` | `string` | - | Classes for the scroll container. Cap its height and set `overflow-y-auto` for a sticky header. |
+| `containerClassName` | `string` | - | Classes for the scroll container. Cap its height and set `overflow-y-auto` for `stickyHeader`. |
 | `containerProps` | `ComponentProps<"div">` | - | Escape hatch for the scroll container element |
 | `className` | `string` | - | Additional CSS classes |
 
@@ -241,7 +275,25 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `numeric` | `boolean` | `false` | Right-align (`text-end`) with `tabular-nums` |
+| `truncate` | `boolean` | `false` | Cut overflowing text with an ellipsis. Pair with `layout="fixed"`. |
+| `wrap` | `boolean` | `false` | Let the text wrap, with vertical padding so wrapped lines clear the dividers |
 | `className` | `string` | - | Additional CSS classes |
+
+### TableColumnResizer
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `width` | `number` | *required* | The column's current width in px |
+| `onWidthChange` | `(width: number) => void` | *required* | Called with the new, clamped width while dragging or on arrow keys |
+| `onReset` | `() => void` | - | Called on double-click and Enter |
+| `minWidth` | `number` | `48` | Narrowest width |
+| `maxWidth` | `number` | `960` | Widest width |
+| `step` | `number` | `16` | Pixels per arrow-key press |
+| `aria-label` | `string` | *required* | Names the column, such as "Resize Company column" |
+
+### useTableColumnWidths
+
+`useTableColumnWidths(defaults, { minWidth, maxWidth, initial })` returns `{ widths, setWidth, reset, total }`. `setWidth(id, width)` clamps and rounds, `reset(id)` restores one column and `reset()` restores all of them, and `total` is the width to give the `Table`.
 
 ### TableEmpty
 

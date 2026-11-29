@@ -190,7 +190,7 @@ Select-all is binary rather than tri-state. Keystone UI's [`Checkbox`](/docs/com
 
 ## Loading is a stand-in request
 
-The fixtures are local, so without a stand-in request the loading state would never be seen. `useDataTable` answers each query after 300 ms. While it waits, the table carries `aria-busy`, and the body shows skeleton rows built to the real rows' height (49px, or 53px where a name sits over an email) in the count the previous page had, so nothing jumps when the data lands.
+The fixtures are local, so without a stand-in request the loading state would never be seen. `useDataTable` answers each query after 300 ms. While it waits, the table carries `aria-busy`, and the body shows skeleton rows on the same row height as the real ones, with a 32px box for the row actions, in the count the previous page had, so nothing jumps when the data lands.
 
 Each change restarts the wait, which makes search settle once rather than per keystroke. The pagination and summary keep describing the last answer meanwhile. Swap `useSimulatedFetch` for your data layer and keep the rest: [Filter and page the users table on the server](/docs/guides/page-the-users-table-on-the-server) shows how.
 

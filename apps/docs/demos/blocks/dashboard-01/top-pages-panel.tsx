@@ -98,7 +98,7 @@ export function TopPagesPanel({
             ) : (
               rows.map((row) => (
                 <TableRow key={row.path}>
-                  <TableCell className="font-medium">{row.path}</TableCell>
+                  <TableCell>{row.path}</TableCell>
                   <TableCell numeric>
                     {formatValue(row.views, "number")}
                   </TableCell>

@@ -68,6 +68,7 @@ export default defineConfig((options) => ({
     "src/rolling-number.tsx",
     "src/countdown.tsx",
     "src/strings.tsx",
+    "src/timeline.tsx",
   ],
   format: ["esm"],
   // tsup's dts step needs the TypeScript JS API, which TS 7 doesn't ship, so

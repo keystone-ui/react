@@ -422,4 +422,10 @@ export const ui: RegistryItem[] = [
     registryDependencies: ["rolling-number"],
     files: [{ path: "ui/countdown.tsx", type: "registry:ui" }],
   },
+  {
+    name: "timeline",
+    type: "registry:ui",
+    dependencies: [],
+    files: [{ path: "ui/timeline.tsx", type: "registry:ui" }],
+  },
 ];

@@ -268,6 +268,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-dashboard-01", m.default),
     }))
   ),
+  "block-leads-01": dynamic(() =>
+    import("./blocks/leads-01/index").then((m) => ({
+      default: hydrated("block-leads-01", m.default),
+    }))
+  ),
   "block-profile-dropdown-01": dynamic(() =>
     import("./blocks/profile-dropdown-01").then((m) => ({
       default: hydrated("block-profile-dropdown-01", m.default),
@@ -2118,6 +2123,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("table-footer", m.default),
     }))
   ),
+  "table-grid": dynamic(() =>
+    import("./table/grid").then((m) => ({
+      default: hydrated("table-grid", m.default),
+    }))
+  ),
   "table-hoverable": dynamic(() =>
     import("./table/hoverable").then((m) => ({
       default: hydrated("table-hoverable", m.default),
@@ -2131,6 +2141,11 @@ const loaders: Record<string, ComponentType> = {
   "table-pagination-default": dynamic(() =>
     import("./table-pagination/default").then((m) => ({
       default: hydrated("table-pagination-default", m.default),
+    }))
+  ),
+  "table-resizable": dynamic(() =>
+    import("./table/resizable").then((m) => ({
+      default: hydrated("table-resizable", m.default),
     }))
   ),
   "table-selected-rows": dynamic(() =>
@@ -2153,6 +2168,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("table-striped", m.default),
     }))
   ),
+  "table-truncate": dynamic(() =>
+    import("./table/truncate").then((m) => ({
+      default: hydrated("table-truncate", m.default),
+    }))
+  ),
   "table-with-badges": dynamic(() =>
     import("./table/with-badges").then((m) => ({
       default: hydrated("table-with-badges", m.default),
@@ -2161,6 +2181,11 @@ const loaders: Record<string, ComponentType> = {
   "table-with-pagination": dynamic(() =>
     import("./table/with-pagination").then((m) => ({
       default: hydrated("table-with-pagination", m.default),
+    }))
+  ),
+  "table-wrap": dynamic(() =>
+    import("./table/wrap").then((m) => ({
+      default: hydrated("table-wrap", m.default),
     }))
   ),
   "tabs-animated-indicator": dynamic(() =>
@@ -2301,6 +2326,26 @@ const loaders: Record<string, ComponentType> = {
   "textarea-with-field": dynamic(() =>
     import("./textarea/with-field").then((m) => ({
       default: hydrated("textarea-with-field", m.default),
+    }))
+  ),
+  "timeline-compact": dynamic(() =>
+    import("./timeline/compact").then((m) => ({
+      default: hydrated("timeline-compact", m.default),
+    }))
+  ),
+  "timeline-default": dynamic(() =>
+    import("./timeline/default").then((m) => ({
+      default: hydrated("timeline-default", m.default),
+    }))
+  ),
+  "timeline-grouped": dynamic(() =>
+    import("./timeline/grouped").then((m) => ({
+      default: hydrated("timeline-grouped", m.default),
+    }))
+  ),
+  "timeline-with-icons": dynamic(() =>
+    import("./timeline/with-icons").then((m) => ({
+      default: hydrated("timeline-with-icons", m.default),
     }))
   ),
   "toast-custom": dynamic(() =>

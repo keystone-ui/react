@@ -83,7 +83,8 @@ const MODIFIER_RE = /^\d+(\.\d+)?$/;
 
 const DARK = "dark";
 const HOVER = "hover";
-const SELECTED = "data-[state=selected]";
+/** Both ways TableRow marks a selected row: shadcn's and Base UI's. */
+const SELECTED = new Set(["data-[state=selected]", "data-selected"]);
 
 /** Every soft tone's class string, keyed by tone, as `badge.tsx` ships it. */
 function softClasses(): Record<string, string> {
@@ -235,7 +236,7 @@ function rowBackgrounds(
     let state: RowState = "plain";
     let darkOnly = false;
     for (const variant of variants) {
-      if (variant === HOVER || variant === SELECTED) {
+      if (variant === HOVER || SELECTED.has(variant)) {
         if (state !== "plain") {
           throw new Error(`Unmodelled row state in "${token}"`);
         }
@@ -249,7 +250,13 @@ function rowBackgrounds(
     if (darkOnly && mode === "light") {
       continue;
     }
-    if (found[state] && !darkOnly) {
+    // Two selectors for one state are fine when they paint the same; two
+    // different paints would leave the measured surface ambiguous.
+    if (
+      found[state] &&
+      !darkOnly &&
+      JSON.stringify(found[state]) !== JSON.stringify(paint)
+    ) {
       throw new Error(`Two backgrounds for a ${state} row, at "${token}"`);
     }
     found[state] = paint;

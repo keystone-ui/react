@@ -45,7 +45,14 @@ import { Input } from "./input";
 import { InputGroup } from "./input-group";
 import { NativeSelect } from "./native-select";
 import { Select, SelectTrigger, SelectValue } from "./select";
-import { Table, TableHead, TableHeader, TableRow } from "./table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./table";
 import { Textarea } from "./textarea";
 import { toggleVariants } from "./toggle";
 import { cn, POPUP_ITEM_HEIGHT } from "./utils";
@@ -327,6 +334,26 @@ describe("ladder: attribute-variant families", () => {
 
     expect(head).toHaveClass(MD);
     expect(head).toHaveClass(`group-data-[size=sm]/table:${SM}`);
+    expect(head).toHaveClass(`group-data-[size=lg]/table:${LG}`);
+  });
+
+  it("TableCell declares the same ladder as TableHead", () => {
+    // Body rows used to size to their content (37px for text, 49px with an
+    // icon-sm trigger) under a 40px header. They share the header's rung now.
+    render(
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell>Ada</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    const cell = screen.getByRole("cell");
+
+    expect(cell).toHaveClass(MD);
+    expect(cell).toHaveClass(`group-data-[size=sm]/table:${SM}`);
+    expect(cell).toHaveClass(`group-data-[size=lg]/table:${LG}`);
   });
 });
 

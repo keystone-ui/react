@@ -94,7 +94,8 @@
     "./reel": "./src/reel.tsx",
     "./rolling-number": "./src/rolling-number.tsx",
     "./countdown": "./src/countdown.tsx",
-    "./strings": "./src/strings.tsx"
+    "./strings": "./src/strings.tsx",
+    "./timeline": "./src/timeline.tsx"
   },
   "scripts": {
     "build": "tsup",
@@ -397,6 +398,10 @@
       "./strings": {
         "types": "./dist/strings.d.ts",
         "default": "./dist/strings.js"
+      },
+      "./timeline": {
+        "types": "./dist/timeline.d.ts",
+        "default": "./dist/timeline.js"
       }
     }
   },

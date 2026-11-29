@@ -249,6 +249,52 @@ export const Line: Story = {
       },
     },
   },
+  play: async ({ canvasElement }) => {
+    // Horizontal line tabs sit flush: the first label starts at the list's
+    // edge, labels are spaced by a 24px gap rather than padding, and the
+    // underline is exactly as wide as the active label.
+    const list = canvasElement.querySelector<HTMLElement>(
+      "[data-slot=tabs-list]"
+    );
+    const triggers = [
+      ...canvasElement.querySelectorAll<HTMLElement>(
+        "[data-slot=tabs-trigger]"
+      ),
+    ];
+    const indicator = canvasElement.querySelector<HTMLElement>(
+      "[data-slot=tabs-indicator]"
+    );
+    if (!(list && indicator && triggers.length === 3)) {
+      throw new Error("line tabs fixture did not render");
+    }
+    const box = (el: HTMLElement) => el.getBoundingClientRect();
+    await waitFor(() =>
+      expect(Math.round(box(indicator).width)).toBe(
+        Math.round(box(triggers[0]).width)
+      )
+    );
+    await expect({
+      firstOffset: Math.round(box(triggers[0]).left - box(list).left),
+      gaps: [
+        Math.round(box(triggers[1]).left - box(triggers[0]).right),
+        Math.round(box(triggers[2]).left - box(triggers[1]).right),
+      ],
+      indicatorLeft: Math.round(box(indicator).left - box(triggers[0]).left),
+      padding: triggers.map((t) => getComputedStyle(t).paddingInlineStart),
+      // The label itself starts at the edge: no side border either.
+      labelOffset: (() => {
+        const text = document.createRange();
+        text.selectNodeContents(triggers[0]);
+        return Math.round(text.getBoundingClientRect().left - box(list).left);
+      })(),
+    }).toEqual({
+      firstOffset: 0,
+      gaps: [24, 24],
+      indicatorLeft: 0,
+      labelOffset: 0,
+      padding: ["0px", "0px", "0px"],
+    });
+  },
 };
 
 // Vertical orientation

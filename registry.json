@@ -1681,6 +1681,19 @@
       ]
     },
     {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "An ordered list of events, such as an activity feed, a record's history or an audit log, with a line joining each event to the next.",
+      "files": [
+        {
+          "path": "packages/ui/src/timeline.tsx",
+          "target": "@ui/timeline.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "signin-01",
       "type": "registry:block",
       "title": "Sign in 01",
@@ -2407,6 +2420,99 @@
       "categories": [
         "data",
         "admin"
+      ]
+    },
+    {
+      "name": "leads-01",
+      "type": "registry:block",
+      "title": "Leads 01",
+      "description": "A CRM leads list: saved views with counts, a pipeline summary, and a sortable, selectable leads table with pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json",
+        "https://keystoneui.io/r/breadcrumb.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/calendar.json",
+        "https://keystoneui.io/r/card.json",
+        "https://keystoneui.io/r/checkbox.json",
+        "https://keystoneui.io/r/combobox.json",
+        "https://keystoneui.io/r/drawer.json",
+        "https://keystoneui.io/r/dropdown-menu.json",
+        "https://keystoneui.io/r/empty.json",
+        "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/kbd.json",
+        "https://keystoneui.io/r/modal.json",
+        "https://keystoneui.io/r/popover.json",
+        "https://keystoneui.io/r/reel.json",
+        "https://keystoneui.io/r/resizable.json",
+        "https://keystoneui.io/r/spinner.json",
+        "https://keystoneui.io/r/stat.json",
+        "https://keystoneui.io/r/table.json",
+        "https://keystoneui.io/r/tabs.json",
+        "https://keystoneui.io/r/textarea.json",
+        "https://keystoneui.io/r/timeline.json",
+        "https://keystoneui.io/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/leads-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/leads/page.tsx"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/leads-view.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/leads-table.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/mock-leads.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-detail.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-fact.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-sections.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-art.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-format.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-activity.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-activity-feed.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-email.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "data",
+        "dashboard"
       ]
     },
     {
@@ -9284,6 +9390,21 @@
       ]
     },
     {
+      "name": "table-grid",
+      "type": "registry:example",
+      "title": "Table Grid",
+      "description": "Table example: Grid.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/grid.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "table-hoverable",
       "type": "registry:example",
       "title": "Table Hoverable",
@@ -9294,6 +9415,21 @@
       "files": [
         {
           "path": "apps/docs/demos/table/hoverable.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "table-resizable",
+      "type": "registry:example",
+      "title": "Table Resizable",
+      "description": "Table example: Resizable.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/resizable.tsx",
           "type": "registry:example"
         }
       ]
@@ -9361,6 +9497,21 @@
       ]
     },
     {
+      "name": "table-truncate",
+      "type": "registry:example",
+      "title": "Table Truncate",
+      "description": "Table example: Truncate.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/truncate.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "table-with-badges",
       "type": "registry:example",
       "title": "Table With Badges",
@@ -9389,6 +9540,21 @@
       "files": [
         {
           "path": "apps/docs/demos/table/with-pagination.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "table-wrap",
+      "type": "registry:example",
+      "title": "Table Wrap",
+      "description": "Table example: Wrap.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/wrap.tsx",
           "type": "registry:example"
         }
       ]
@@ -9845,6 +10011,67 @@
       "files": [
         {
           "path": "apps/docs/demos/textarea/with-field.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "timeline-compact",
+      "type": "registry:example",
+      "title": "Timeline Compact",
+      "description": "Timeline example: Compact.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/timeline/compact.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "timeline-default",
+      "type": "registry:example",
+      "title": "Timeline Default",
+      "description": "Timeline example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/timeline/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "timeline-grouped",
+      "type": "registry:example",
+      "title": "Timeline Grouped",
+      "description": "Timeline example: Grouped.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/timeline/grouped.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "timeline-with-icons",
+      "type": "registry:example",
+      "title": "Timeline With Icons",
+      "description": "Timeline example: With Icons.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/timeline/with-icons.tsx",
           "type": "registry:example"
         }
       ]

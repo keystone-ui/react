@@ -95,17 +95,20 @@ const COLUMNS: readonly UserColumn[] = [
   },
   {
     cell: (row, onOpenUser) => (
-      <div className="min-w-0">
+      // One line, the secondary value muted after a dot: the row stays on the
+      // table's rung instead of growing to fit a name stacked over an email.
+      <div className="flex min-w-0 items-baseline gap-1.5">
         <button
-          className="cursor-pointer rounded-sm text-left font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+          className="shrink-0 cursor-pointer rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
           onClick={() => onOpenUser(row.id)}
           type="button"
         >
           {row.name}
         </button>
-        <div className="truncate text-muted-foreground text-xs">
-          {row.email}
-        </div>
+        <span aria-hidden className="text-muted-foreground">
+          ·
+        </span>
+        <span className="truncate text-muted-foreground">{row.email}</span>
       </div>
     ),
     id: "name",
@@ -245,9 +248,6 @@ export function AdminUsersTable({
                     checkbox
                     columns={visible.length}
                     count={result.page.length || table.pageSize}
-                    twoLine={visible.findIndex(
-                      (column) => column.id === "name"
-                    )}
                   />
                 ) : null}
                 {!loading && result.page.length === 0 ? (

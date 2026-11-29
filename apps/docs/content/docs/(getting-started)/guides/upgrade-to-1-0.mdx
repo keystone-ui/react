@@ -139,6 +139,19 @@ To restore the old look on one Badge:
 
 For a registry installation, update `@keystoneui/react` or copy your vendored `base.css` again when updating `tabs` and `reel`. The stylesheet draws the clear strip, and an older copy can leave the track or tab content visible beneath a chevron.
 
+{/* changeset: table-row-ladder */}
+
+### `Table`: rows share the header's height and borders live on the cells
+
+Body rows now sit on the same height as the header: 32, 40 or 48px for `size="sm"`, `"default"` and `"lg"`. Rows that held a 32px button used to measure 49px; they measure 40px now. Check these in your tables:
+
+- **Row borders.** The table uses separate borders drawn on each cell, so a `border-b` or `divide-y` on a `TableRow`, `TableHeader`, `TableFooter` or `TableBody` paints nothing. Put the border on the cells instead, for example `[&>td]:border-b-2` on the row.
+- **Hand-set row heights.** Remove a height or vertical padding you set on cells to line rows up, and pick a `size`.
+- **Two-line cells.** A cell that stacks two lines now sits close to the dividers. Put the second value after the first, muted (`Ada Okonkwo · ada@northwind.io`), or mark the cell `wrap` to get padding around wrapped lines.
+- **Compact text.** `size="sm"` keeps 14px text. Add `text-xs` on the `Table` to keep 12px.
+- **Header look.** Headers are regular weight and muted. Add `font-medium text-foreground` to a `TableHead` to restore the old look.
+- **Sticky headers.** Replace the `sticky top-0 …` classes on `TableHeader` with `<Table stickyHeader>`. The old classes still work.
+
 ### Popups and overlays
 
 Check these 3 changes if you style popups:

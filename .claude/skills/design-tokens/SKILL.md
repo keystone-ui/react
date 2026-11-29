@@ -194,6 +194,17 @@ silently lost at `sm` and `xs`. If you add a variable-driven spacing scale to
 another component, emit exactly **one unmodified** declaration per render, and
 test the override at every size — a default-size-only test passes on the bug.
 
+### `--ks-table-surface`
+
+A sticky table header (`<Table stickyHeader>`) has to be opaque, so it paints
+`bg-(--ks-table-surface,var(--background))`. A filled `Card` sets
+`--ks-table-surface: var(--card)`, so a table inside one picks up the card's
+fill; in dark mode `--card` and `--background` differ, and the page colour
+showed as a band. `Modal`, `Drawer`, `AlertDialog` and `Popover` set it to
+`var(--popover)`, their own fill. On any other painted surface, set the
+variable on that surface. Pinned columns in a block (leads-01) paint the same
+variable, for the same reason.
+
 ## Disabled States
 
 - `disabled:` — native HTML disabled (Input, Textarea, Button, Checkbox, Radio, Select, NativeSelect, Tabs)

@@ -62,7 +62,7 @@ export default function TableWithBadges() {
       <TableBody>
         {invoices.map((invoice) => (
           <TableRow key={invoice.invoice}>
-            <TableCell className="font-medium">{invoice.invoice}</TableCell>
+            <TableCell>{invoice.invoice}</TableCell>
             <TableCell>
               <Badge variant={statusBadgeVariant(invoice.status)}>
                 {invoice.status}

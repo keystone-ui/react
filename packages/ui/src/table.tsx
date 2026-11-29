@@ -8,6 +8,7 @@ import {
   ArrowUp as ArrowUpIcon,
 } from "lucide-react";
 import type * as React from "react";
+import { useCallback, useRef, useState } from "react";
 import { cn } from "./utils";
 
 // =============================================================================
@@ -19,30 +20,80 @@ export interface TableProps extends React.ComponentProps<"table"> {
    * Classes for the scroll container that wraps the table.
    *
    * The container is otherwise unreachable, which matters for more than
-   * styling: capping its height is how you get a sticky header. See the
-   * `Sticky header` section of the docs -- `overflow-y` is pinned to `hidden`
-   * by default on purpose (an implicit promotion to `auto` renders a permanent
-   * vertical gutter inside every table on macOS with "Show scrollbars:
-   * Always"), so a scrolling viewport is opt-in:
+   * styling: capping its height is what gives `stickyHeader` something to
+   * stick within. `overflow-y` is pinned to `hidden` by default on purpose
+   * (an implicit promotion to `auto` renders a permanent vertical gutter
+   * inside every table on macOS with "Show scrollbars: Always"), so a
+   * scrolling viewport is opt-in:
    *
    * ```tsx
-   * <Table containerClassName="max-h-96 overflow-y-auto">
-   *   <TableHeader className="sticky top-0 z-[var(--z-sticky,30)] bg-background">
+   * <Table stickyHeader containerClassName="max-h-96 overflow-y-auto">
    * ```
    */
   containerClassName?: string;
   /** Escape hatch for the scroll container element. */
   containerProps?: React.ComponentProps<"div">;
   /**
+   * Which lines separate the cells.
+   *
+   * - `rows`: a line under each row.
+   * - `grid`: also a line between columns, for a dense, spreadsheet-like
+   *   table where the eye has to follow a column down. The table's outer
+   *   edge gets no line; that belongs to its container.
+   *
+   * Ignored by `variant="card"`, which separates rows with space instead.
+   *
+   * @default "rows"
+   */
+  dividers?: "rows" | "grid";
+  /**
    * Whether rows show a hover highlight
    * @default false
    */
   hoverable?: boolean;
   /**
-   * The size variant of the table
+   * Column sizing algorithm.
+   *
+   * - `auto`: columns size to their content (the browser default).
+   * - `fixed`: columns take the widths you give the `TableHead`s and ignore
+   *   content, so a `truncate` cell ellipsises instead of widening the table.
+   *
+   * @default "auto"
+   */
+  layout?: "auto" | "fixed";
+  /**
+   * The row-height tier. Header and body rows share it, and each tier is a
+   * rung of the control ladder: `sm` 32px, `default` 40px, `lg` 48px. The
+   * rung is a minimum, so a cell that wraps to two lines still grows.
+   *
+   * Pick the tier from the tallest thing a row holds: text and badges fit
+   * every tier, an `icon-xs` control fits `sm`, and an `icon-sm` control, a
+   * 32px avatar or a name over an email fits `default`. `lg` is the
+   * comfortable tier: the same content with more air.
+   *
+   * Text stays `text-sm` at every tier; density comes from the row, not from
+   * shrinking the type.
+   *
    * @default "default"
    */
-  size?: "default" | "sm";
+  size?: "sm" | "default" | "lg";
+  /**
+   * Pin the header to the top of the scroll container.
+   *
+   * Sticky resolves against the nearest scrollport, so this needs a height
+   * cap on the container to do anything:
+   *
+   * ```tsx
+   * <Table stickyHeader containerClassName="max-h-96 overflow-y-auto">
+   * ```
+   *
+   * The header paints `--ks-table-surface` so rows don't show through it.
+   * A filled `Card` sets that to `--card`; elsewhere it falls back to
+   * `--background`. Set it yourself on any other surface.
+   *
+   * @default false
+   */
+  stickyHeader?: boolean;
   /**
    * The visual variant of the table
    * - `default`: Standard bordered rows
@@ -59,6 +110,9 @@ const Table = ({
   size = "default",
   variant = "default",
   hoverable = false,
+  dividers = "rows",
+  layout = "auto",
+  stickyHeader = false,
   ref,
   ...props
 }: TableProps & React.RefAttributes<HTMLTableElement>) => (
@@ -78,12 +132,23 @@ const Table = ({
   >
     <table
       className={cn(
-        "group/table w-full caption-bottom text-sm data-[size=sm]:text-xs",
-        "data-[variant=card]:border-separate data-[variant=card]:border-spacing-y-1",
+        // Separate borders, drawn on the cells. In the collapsed model a
+        // row's border is shared half-and-half with its neighbours, so rows
+        // land on half pixels (36.5px), and a divider on a sticky header's
+        // `tr` stays behind when the header sticks. A cell's own border
+        // travels with the cell.
+        "group/table w-full caption-bottom border-separate border-spacing-0 text-sm data-[layout=fixed]:table-fixed",
+        "data-[variant=card]:border-spacing-y-1",
         className
       )}
+      // Card rows are separated by space, so they never take column lines.
+      data-dividers={
+        dividers === "grid" && variant !== "card" ? "grid" : undefined
+      }
       data-hoverable={hoverable || undefined}
+      data-layout={layout === "fixed" ? "fixed" : undefined}
       data-size={size}
+      data-sticky-header={stickyHeader || undefined}
       data-slot="table"
       data-variant={variant}
       ref={ref}
@@ -107,7 +172,7 @@ const TableHeader = ({
 }: TableHeaderProps & React.RefAttributes<HTMLTableSectionElement>) => (
   <thead
     className={cn(
-      "[&_tr]:border-b group-data-[variant=card]/table:[&_tr]:border-0",
+      "group-data-[sticky-header]/table:sticky group-data-[sticky-header]/table:top-0 group-data-[sticky-header]/table:z-(--z-sticky,30) group-data-[sticky-header]/table:bg-(--ks-table-surface,var(--background)) group-data-[sticky-header]/table:print:static",
       className
     )}
     data-slot="table-header"
@@ -131,9 +196,11 @@ const TableBody = ({
 }: TableBodyProps & React.RefAttributes<HTMLTableSectionElement>) => (
   <tbody
     className={cn(
-      "[&_tr:last-child]:border-0",
+      // The last row's divider would double the table's bottom edge (or the
+      // footer's top border), so it goes.
+      "[&>tr:last-child>*]:border-b-0",
       "group-data-[variant=card]/table:[&_tr]:bg-muted/50 group-data-[hoverable]/table:group-data-[variant=card]/table:[&_tr]:hover:bg-muted/70",
-      "group-data-[variant=card]/table:[&_td:first-child]:rounded-l-lg group-data-[variant=card]/table:[&_td:last-child]:rounded-r-lg",
+      "group-data-[variant=card]/table:[&_td:first-child]:rounded-s-lg group-data-[variant=card]/table:[&_td:last-child]:rounded-e-lg",
       className
     )}
     data-slot="table-body"
@@ -157,7 +224,7 @@ const TableFooter = ({
 }: TableFooterProps & React.RefAttributes<HTMLTableSectionElement>) => (
   <tfoot
     className={cn(
-      "border-t bg-muted/50 font-medium group-data-[variant=card]/table:border-0 group-data-[variant=card]/table:bg-transparent group-data-[size=sm]/table:text-xs [&>tr]:last:border-b-0",
+      "bg-muted/50 font-medium group-data-[variant=card]/table:bg-transparent [&>tr:first-child>*]:border-t [&>tr:last-child>*]:border-b-0 group-data-[variant=card]/table:[&>tr>*]:border-0",
       className
     )}
     data-slot="table-footer"
@@ -174,6 +241,17 @@ TableFooter.displayName = "TableFooter";
 
 export interface TableRowProps extends React.ComponentProps<"tr"> {}
 
+/**
+ * A selected row is marked with `data-selected` (Base UI's vocabulary) or
+ * shadcn's `data-state="selected"`, so rows ported from either keep their
+ * highlight. `data-selected` is a presence attribute: set it only on selected
+ * rows (`data-selected={selected || undefined}`), since `"false"` still
+ * counts as present.
+ *
+ * Keep comments out of the `cn()` call below: apps/docs/tests/
+ * badge-soft-contrast.test.ts reads its first string to measure badge text on
+ * every row surface.
+ */
 const TableRow = ({
   className,
   ref,
@@ -181,7 +259,7 @@ const TableRow = ({
 }: TableRowProps & React.RefAttributes<HTMLTableRowElement>) => (
   <tr
     className={cn(
-      "border-b data-[state=selected]:bg-muted group-data-[variant=card]/table:border-0 group-data-[hoverable]/table:[[data-slot=table-body]_&]:hover:bg-muted/50",
+      "data-[state=selected]:bg-muted data-selected:bg-muted group-data-[hoverable]/table:[[data-slot=table-body]_&]:hover:bg-muted/50",
       className
     )}
     data-slot="table-row"
@@ -224,6 +302,33 @@ export interface TableHeadProps extends React.ComponentProps<"th"> {
   sortDirection?: "asc" | "desc" | null;
 }
 
+/**
+ * Row height, shared by `TableHead` and `TableCell` so a header and its rows
+ * are always the same rung of the control ladder. On a table cell `height`
+ * is a minimum: a row never drops below its rung, and still grows for a cell
+ * that wraps.
+ */
+const ROW_HEIGHT =
+  "h-(--ks-control-md,2.5rem) group-data-[size=sm]/table:h-(--ks-control-sm,2rem) group-data-[size=lg]/table:h-(--ks-control-lg,3rem)";
+
+/**
+ * Cell padding. The row height does the vertical spacing, so cells carry no
+ * vertical padding at `sm` and `default`: anything up to the rung minus the
+ * 1px divider fits without growing the row. That is a 32px `icon-sm` button
+ * or a name over an email (20 + 16px) in a 40px row, and a 24px `icon-xs` in
+ * a 32px row. `lg` adds 4px so a cell that does wrap keeps some air.
+ */
+const CELL_PADDING =
+  "px-3 py-0 group-data-[size=lg]/table:py-1 group-data-[size=sm]/table:px-2";
+
+/**
+ * Every head and cell draws its own divider; see `Table`. `dividers="grid"`
+ * adds a column line on every cell but the row's last, so the table's outer
+ * edge stays to its container. The card variant has no lines at all.
+ */
+const CELL_DIVIDER =
+  "border-b group-data-[dividers=grid]/table:not-last:border-e group-data-[variant=card]/table:border-0";
+
 const ARIA_SORT = {
   asc: "ascending",
   desc: "descending",
@@ -243,7 +348,14 @@ const TableHead = ({
         : (ARIA_SORT[sortDirection as "asc" | "desc"] ?? "none")
     }
     className={cn(
-      "group/table-head h-(--ks-control-md,2.5rem) whitespace-nowrap px-2 text-left align-middle font-medium text-foreground data-numeric:text-end data-numeric:tabular-nums group-data-[size=sm]/table:h-(--ks-control-sm,2rem) group-data-[size=sm]/table:px-1.5 group-data-[variant=card]/table:font-normal group-data-[variant=card]/table:text-muted-foreground [&:has([role=checkbox])]:pr-0",
+      "group/table-head whitespace-nowrap text-start align-middle font-normal text-muted-foreground aria-[sort=ascending]:text-foreground aria-[sort=descending]:text-foreground data-numeric:text-end data-numeric:tabular-nums",
+      // Anchors a TableColumnResizer. Zero specificity (:where), so a head a
+      // consumer pins with `sticky` keeps it: sticky anchors absolute
+      // children too.
+      "[:where(&:has([data-slot=table-column-resizer]))]:relative",
+      ROW_HEIGHT,
+      CELL_PADDING,
+      CELL_DIVIDER,
       className
     )}
     data-numeric={numeric || undefined}
@@ -266,20 +378,61 @@ export interface TableCellProps extends React.ComponentProps<"td"> {
    * @default false
    */
   numeric?: boolean;
+  /**
+   * Cut overflowing text with an ellipsis instead of widening the column.
+   *
+   * With `layout="fixed"` on the `Table` the column keeps the width its
+   * `TableHead` declares. With the default auto layout a truncating column
+   * gives up its width first: it takes whatever the other columns leave.
+   * Pass a `title` (or a Tooltip) when the full value matters, since the cut
+   * text is otherwise unreachable.
+   *
+   * The ellipsis applies to the cell's own text. When the text sits inside a
+   * flex row (an avatar beside a name), the cell still clips, but put the
+   * `truncate` utility on the text's own element to get the ellipsis.
+   *
+   * @default false
+   */
+  truncate?: boolean;
+  /**
+   * Let the text wrap onto more lines, with vertical padding so wrapped lines
+   * don't touch the dividers.
+   *
+   * Cells are one line by default, and that is the better choice for most
+   * data: put secondary text after the primary value, muted. Reach for `wrap`
+   * when a value genuinely needs two lines (a note, an address).
+   *
+   * The padding is the most each size allows while one line of 20px text
+   * still lands exactly on the rung (rung - 1px divider - 20px, halved): 4px
+   * at `sm`, 8px at `default`, 12px at `lg`. So a wrapping cell that happens
+   * to fit one line keeps the row on its rung, and one that wraps grows the
+   * row with air above and below.
+   *
+   * @default false
+   */
+  wrap?: boolean;
 }
 
 const TableCell = ({
   className,
   numeric = false,
+  truncate = false,
+  wrap = false,
   ref,
   ...props
 }: TableCellProps & React.RefAttributes<HTMLTableCellElement>) => (
   <td
     className={cn(
-      "whitespace-nowrap p-2 align-middle data-numeric:text-end data-numeric:tabular-nums group-data-[size=sm]/table:p-1.5 [&:has([role=checkbox])]:pr-0",
+      "whitespace-nowrap align-middle data-truncate:max-w-0 data-truncate:overflow-hidden data-truncate:text-ellipsis data-numeric:text-end data-numeric:tabular-nums",
+      ROW_HEIGHT,
+      CELL_PADDING,
+      CELL_DIVIDER,
+      "data-wrap:whitespace-normal data-wrap:py-2 group-data-[size=lg]/table:data-wrap:py-3 group-data-[size=sm]/table:data-wrap:py-1",
       className
     )}
     data-numeric={numeric || undefined}
+    data-truncate={truncate || undefined}
+    data-wrap={wrap || undefined}
     data-slot="table-cell"
     ref={ref}
     {...props}
@@ -373,7 +526,7 @@ function TableSortButton({
           </>
         ),
         className: cn(
-          "inline-flex cursor-pointer items-center gap-1 rounded-sm font-medium text-inherit transition-colors focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 group-data-numeric/table-head:flex-row-reverse [&_svg]:pointer-events-none",
+          "inline-flex cursor-pointer items-center gap-1 rounded-sm text-inherit transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 group-data-numeric/table-head:flex-row-reverse [&_svg]:pointer-events-none",
           className
         ),
         type: "button",
@@ -385,6 +538,231 @@ function TableSortButton({
 }
 
 TableSortButton.displayName = "TableSortButton";
+
+// =============================================================================
+// TableColumnResizer
+// =============================================================================
+
+function clampWidth(value: number, min: number, max: number): number {
+  return Math.round(Math.min(max, Math.max(min, value)));
+}
+
+export interface TableColumnResizerProps
+  extends Omit<React.ComponentProps<"div">, "children" | "onChange"> {
+  /** Names the column, e.g. "Resize Company column". */
+  "aria-label": string;
+  /** @default 960 */
+  maxWidth?: number;
+  /** @default 48 */
+  minWidth?: number;
+  /**
+   * Called on double-click and on Enter, to put the column back to its
+   * default width. Omit it and those gestures do nothing.
+   */
+  onReset?: () => void;
+  /** Called with the new, clamped width while dragging or on arrow keys. */
+  onWidthChange: (width: number) => void;
+  /**
+   * Pixels per arrow-key press.
+   * @default 16
+   */
+  step?: number;
+  /** The column's current width in px. */
+  width: number;
+}
+
+/**
+ * A drag handle on a `TableHead`'s end edge that resizes the column.
+ *
+ * Put it inside the `TableHead` it resizes and hold the widths yourself
+ * (`useTableColumnWidths` does that): pass each head its width as
+ * `style={{ width }}`, set `layout="fixed"` on the `Table` so the browser
+ * honours them, and give the table the columns' total width so a wider
+ * column scrolls the table instead of squeezing its neighbours.
+ *
+ * Pointer: drag the edge; double-click resets. Keyboard: the handle is a
+ * focusable `separator`, so Tab reaches it, Left/Right resize by `step`
+ * (flipped in a right-to-left table), Home/End jump to the limits and
+ * Enter resets.
+ */
+function TableColumnResizer({
+  className,
+  width,
+  onWidthChange,
+  onReset,
+  minWidth = 48,
+  maxWidth = 960,
+  step = 16,
+  onPointerDown,
+  onKeyDown,
+  ...props
+}: TableColumnResizerProps) {
+  const [resizing, setResizing] = useState(false);
+  const drag = useRef<{ startX: number; startWidth: number; sign: number }>(
+    null
+  );
+
+  const commit = (next: number) =>
+    onWidthChange(clampWidth(next, minWidth, maxWidth));
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    onPointerDown?.(event);
+    if (event.defaultPrevented || event.button !== 0) {
+      return;
+    }
+    // No text selection and no click reaching the header's sort button.
+    event.preventDefault();
+    event.stopPropagation();
+    const handle = event.currentTarget;
+    try {
+      // Keeps the moves coming when the pointer leaves the 8px handle.
+      handle.setPointerCapture(event.pointerId);
+    } catch {
+      // A synthetic or already-ended pointer can't be captured; the drag
+      // still works while the pointer stays over the handle.
+    }
+    drag.current = {
+      // Dragging toward the end edge widens the column, so in RTL a drag to
+      // the left does.
+      sign: getComputedStyle(handle).direction === "rtl" ? -1 : 1,
+      startWidth: width,
+      startX: event.clientX,
+    };
+    setResizing(true);
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = drag.current;
+    if (!start) {
+      return;
+    }
+    commit(start.startWidth + (event.clientX - start.startX) * start.sign);
+  };
+
+  const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) {
+      return;
+    }
+    drag.current = null;
+    setResizing(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented) {
+      return;
+    }
+    const sign =
+      getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
+    const moves: Record<string, () => void> = {
+      ArrowLeft: () => commit(width - step * sign),
+      ArrowRight: () => commit(width + step * sign),
+      End: () => commit(maxWidth),
+      Enter: () => onReset?.(),
+      Home: () => commit(minWidth),
+    };
+    const move = moves[event.key];
+    if (move) {
+      event.preventDefault();
+      move();
+    }
+  };
+
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: an <hr> cannot take focus or a value; a focusable separator is the ARIA pattern for a resize handle
+    <div
+      aria-orientation="vertical"
+      aria-valuemax={maxWidth}
+      aria-valuemin={minWidth}
+      aria-valuenow={width}
+      className={cn(
+        // 8px hit area on the end edge; the visible line is the ::after.
+        "absolute inset-y-0 end-0 z-1 w-2 cursor-col-resize touch-none select-none outline-none",
+        "after:absolute after:inset-y-2 after:end-0 after:w-0.5 after:rounded-full after:bg-foreground after:opacity-0 after:transition-opacity after:duration-(--duration-fast,125ms)",
+        "hover:after:opacity-35 focus-visible:after:opacity-60 data-resizing:after:inset-y-0 data-resizing:after:opacity-50",
+        className
+      )}
+      data-resizing={resizing || undefined}
+      data-slot="table-column-resizer"
+      onDoubleClick={() => onReset?.()}
+      onKeyDown={handleKeyDown}
+      onLostPointerCapture={endDrag}
+      onPointerCancel={endDrag}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endDrag}
+      role="separator"
+      tabIndex={0}
+      {...props}
+    />
+  );
+}
+
+TableColumnResizer.displayName = "TableColumnResizer";
+
+export interface UseTableColumnWidthsOptions {
+  /** @default 960 */
+  maxWidth?: number;
+  /** @default 48 */
+  minWidth?: number;
+}
+
+/**
+ * Column widths for a resizable table: the state, a clamped setter, a reset
+ * and the total, which is the width to give the `Table`.
+ *
+ * Widths live in React state only. To keep them across visits, save
+ * `widths` where you keep other preferences and pass them back as `initial`.
+ */
+function useTableColumnWidths<Id extends string>(
+  defaults: Record<Id, number>,
+  {
+    minWidth = 48,
+    maxWidth = 960,
+    initial,
+  }: UseTableColumnWidthsOptions & {
+    initial?: Partial<Record<Id, number>>;
+  } = {}
+) {
+  const [widths, setWidths] = useState<Record<Id, number>>(() => ({
+    ...defaults,
+    ...initial,
+  }));
+
+  const setWidth = useCallback(
+    (id: Id, width: number) =>
+      setWidths((current) => ({
+        ...current,
+        [id]: clampWidth(width, minWidth, maxWidth),
+      })),
+    [minWidth, maxWidth]
+  );
+
+  // `defaults` is usually a literal re-created on every render. Reading it
+  // through a ref keeps `reset` stable for memoised children while always
+  // resetting to the latest defaults.
+  const defaultsRef = useRef(defaults);
+  defaultsRef.current = defaults;
+  const reset = useCallback(
+    (id?: Id) =>
+      setWidths((current) =>
+        id === undefined
+          ? { ...defaultsRef.current }
+          : { ...current, [id]: defaultsRef.current[id] }
+      ),
+    []
+  );
+
+  let total = 0;
+  for (const id of Object.keys(widths) as Id[]) {
+    total += widths[id];
+  }
+
+  return { reset, setWidth, total, widths };
+}
 
 // =============================================================================
 // TableEmpty
@@ -442,7 +820,7 @@ const TableCaption = ({
 }: TableCaptionProps & React.RefAttributes<HTMLTableCaptionElement>) => (
   <caption
     className={cn(
-      "mt-4 text-muted-foreground text-sm group-data-[size=sm]/table:mt-3 group-data-[size=sm]/table:text-xs",
+      "mt-4 text-muted-foreground text-sm group-data-[size=sm]/table:mt-3",
       className
     )}
     data-slot="table-caption"
@@ -462,10 +840,12 @@ export {
   TableBody,
   TableCaption,
   TableCell,
+  TableColumnResizer,
   TableEmpty,
   TableFooter,
   TableHead,
   TableHeader,
   TableRow,
   TableSortButton,
+  useTableColumnWidths,
 };
