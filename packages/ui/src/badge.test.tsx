@@ -95,7 +95,7 @@ const PALETTE: Record<Hue, Record<(typeof APPEARANCES)[number], string[]>> = {
       "bg-blue-600/10",
       "text-blue-700",
       "dark:bg-blue-400/15",
-      "dark:text-[oklch(72.1%_0.165_254.624)]",
+      "dark:text-[oklch(74%_0.165_254.624)]",
     ],
   },
   red: {

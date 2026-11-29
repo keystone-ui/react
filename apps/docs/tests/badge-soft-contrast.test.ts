@@ -25,7 +25,7 @@
  * engines, APCA.
  */
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
@@ -53,6 +53,24 @@ const TAILWIND_THEME = readFileSync(
 const tokens = tokenSource(
   join(REPO_ROOT, "apps", "docs", "app", "global.css")
 );
+
+/** A theme's tokens per mode, by name without the leading `--`. */
+type TokenSet = Record<Mode, Record<string, string>>;
+
+const THEMES_DIR = join(REPO_ROOT, "packages", "ui", "registry", "themes");
+const JSON_EXT_RE = /\.json$/;
+
+/**
+ * Every theme a consumer can install from the registry, as token sets. A
+ * Badge has to hold its contrast on each, not only on the docs theme.
+ */
+const REGISTRY_THEMES: [string, TokenSet][] = readdirSync(THEMES_DIR)
+  .filter((file) => JSON_EXT_RE.test(file))
+  .sort()
+  .map((file) => {
+    const theme = JSON.parse(readFileSync(join(THEMES_DIR, file), "utf-8"));
+    return [file.replace(JSON_EXT_RE, ""), theme.cssVars as TokenSet];
+  });
 
 const STATUS_COLORS_RE = /const STATUS_COLORS = \{([\s\S]*?)\n\} as const;/;
 const TONE_RE =
@@ -203,11 +221,14 @@ type RowState = "plain" | "hovered" | "selected";
  * variant on a background utility is one this test does not model, and
  * throws.
  */
-function rowBackgrounds(mode: Mode): Partial<Record<RowState, Paint>> {
+function rowBackgrounds(
+  mode: Mode,
+  set: TokenSet = tokens
+): Partial<Record<RowState, Paint>> {
   const found: Partial<Record<RowState, Paint>> = {};
   for (const token of tableRowClasses().split(WHITESPACE_RE)) {
     const { utility, variants } = readClass(token);
-    const paint = readPaint(token, utility, "bg", (name) => tokens[mode][name]);
+    const paint = readPaint(token, utility, "bg", (name) => set[mode][name]);
     if (!paint) {
       continue;
     }
@@ -255,9 +276,12 @@ function over(top: Paint, bottom: string): string {
 }
 
 /** The opaque surface of each row state, painted over the page. */
-function rowSurfaces(mode: Mode): Record<RowState, string> {
-  const page = over({ alpha: 1, color: tokens[mode].background }, "white");
-  const backgrounds = rowBackgrounds(mode);
+function rowSurfaces(
+  mode: Mode,
+  set: TokenSet = tokens
+): Record<RowState, string> {
+  const page = over({ alpha: 1, color: set[mode].background }, "white");
+  const backgrounds = rowBackgrounds(mode, set);
   const surface = (state: RowState) => {
     const paint = backgrounds[state] ?? backgrounds.plain;
     const plain = backgrounds.plain ? over(backgrounds.plain, page) : page;
@@ -322,7 +346,7 @@ function neutralClasses(variant: (typeof NEUTRALS)[number]): string {
  * it is not what the Badge paints at rest. No fill means the row shows
  * through.
  */
-function neutralPaint(classes: string, mode: Mode) {
+function neutralPaint(classes: string, mode: Mode, set: TokenSet = tokens) {
   let text: Paint | undefined;
   let fill: Paint | undefined;
   for (const raw of classes.split(WHITESPACE_RE)) {
@@ -332,7 +356,7 @@ function neutralPaint(classes: string, mode: Mode) {
     if (variants.length > 0) {
       continue;
     }
-    const resolve = (name: string) => tokens[mode][name];
+    const resolve = (name: string) => set[mode][name];
     text = readPaint(token, utility, "text", resolve) ?? text;
     fill = readPaint(token, utility, "bg", resolve) ?? fill;
   }
@@ -444,11 +468,11 @@ function solidClasses(): Record<string, string> {
 }
 
 /** The page, a card and a popover: the opaque surfaces a Badge sits on. */
-function surfaces(mode: Mode): Record<string, string> {
+function surfaces(mode: Mode, set: TokenSet = tokens): Record<string, string> {
   return Object.fromEntries(
     (["background", "card", "popover"] as const).map((name) => [
       name,
-      over({ alpha: 1, color: tokens[mode][name] }, "white"),
+      over({ alpha: 1, color: set[mode][name] }, "white"),
     ])
   );
 }
@@ -495,6 +519,51 @@ describe("Badge text on cards and popovers", () => {
           const ratio = contrast(over(text, badge), badge);
           if (ratio < MIN_TEXT_CONTRAST) {
             failures.push(`${mode} ${variant} on ${name}: ${ratio.toFixed(2)}`);
+          }
+        }
+      }
+      expect(failures).toEqual([]);
+    }
+  );
+});
+
+describe("Badge text on every registry theme", () => {
+  it("reads the registry themes", () => {
+    // Guards the loop: an empty directory would pass every check below.
+    expect(REGISTRY_THEMES.map(([name]) => name)).toEqual(
+      expect.arrayContaining(["gray", "neutral", "slate", "stone", "zinc"])
+    );
+  });
+
+  it.each(REGISTRY_THEMES)(
+    "keeps soft and neutral text at 4.5:1 on every row and surface in %s",
+    (_name, set) => {
+      const soft = softClasses();
+      const failures: string[] = [];
+      for (const mode of MODES) {
+        const places = { ...rowSurfaces(mode, set), ...surfaces(mode, set) };
+        for (const [place, surface] of Object.entries(places)) {
+          for (const tone of TONES) {
+            const { fill, text } = softPaint(soft[tone], mode);
+            const badge = over(fill, surface);
+            const ratio = contrast(over(text, badge), badge);
+            if (ratio < MIN_TEXT_CONTRAST) {
+              failures.push(`${mode} ${tone} on ${place}: ${ratio.toFixed(3)}`);
+            }
+          }
+          for (const variant of NEUTRALS) {
+            const { fill, text } = neutralPaint(
+              neutralClasses(variant),
+              mode,
+              set
+            );
+            const badge = fill ? over(fill, surface) : surface;
+            const ratio = contrast(over(text, badge), badge);
+            if (ratio < MIN_TEXT_CONTRAST) {
+              failures.push(
+                `${mode} ${variant} on ${place}: ${ratio.toFixed(3)}`
+              );
+            }
           }
         }
       }

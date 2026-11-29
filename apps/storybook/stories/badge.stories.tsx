@@ -221,7 +221,7 @@ const STEP = {
   "red-950": "0.258 0.092 26.042",
   // Soft text only: a palette step moved by lightness, chroma and hue kept, so
   // the text clears 4.5:1 on a selected table row (`bg-muted`).
-  "blue-400-soft": "0.721 0.165 254.624",
+  "blue-400-soft": "0.74 0.165 254.624",
   "red-400-soft": "0.755 0.191 22.216",
   "red-700-soft": "0.491 0.213 27.518",
 } as const;

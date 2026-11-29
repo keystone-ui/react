@@ -58,7 +58,7 @@ const STATUS_COLORS = {
   info: {
     [SOLID]: "bg-blue-600 text-blue-50 dark:bg-blue-400 dark:text-blue-950",
     [SOFT]:
-      "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-[oklch(72.1%_0.165_254.624)]",
+      "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-[oklch(74%_0.165_254.624)]",
   },
   red: {
     [SOLID]: "bg-red-700 text-red-50 dark:bg-red-400 dark:text-red-950",
