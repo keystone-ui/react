@@ -294,10 +294,7 @@ export const WithBadges: Story = {
           <TableRow key={invoice.invoice}>
             <TableCell className="font-medium">{invoice.invoice}</TableCell>
             <TableCell>
-              <Badge
-                appearance="soft"
-                variant={statusBadgeVariant(invoice.paymentStatus)}
-              >
+              <Badge variant={statusBadgeVariant(invoice.paymentStatus)}>
                 {invoice.paymentStatus}
               </Badge>
             </TableCell>
@@ -531,10 +528,7 @@ export const CryptoTransactions: Story = {
             <TableCell className="font-medium">{tx.asset}</TableCell>
             <TableCell className="font-mono text-xs">{tx.amount}</TableCell>
             <TableCell>
-              <Badge
-                appearance="soft"
-                variant={txStatusBadgeVariant(tx.status)}
-              >
+              <Badge variant={txStatusBadgeVariant(tx.status)}>
                 {tx.status}
               </Badge>
             </TableCell>
@@ -623,7 +617,6 @@ export const Compact: Story = {
             <TableCell>
               <Badge
                 size="sm"
-                appearance="soft"
                 variant={statusBadgeVariant(invoice.paymentStatus)}
               >
                 {invoice.paymentStatus}
@@ -748,10 +741,7 @@ function SelectedRowsExample() {
             </TableCell>
             <TableCell className="font-medium">{invoice.invoice}</TableCell>
             <TableCell>
-              <Badge
-                appearance="soft"
-                variant={statusBadgeVariant(invoice.paymentStatus)}
-              >
+              <Badge variant={statusBadgeVariant(invoice.paymentStatus)}>
                 {invoice.paymentStatus}
               </Badge>
             </TableCell>
@@ -969,10 +959,7 @@ export const CardWithBadges: Story = {
           <TableRow key={invoice.invoice}>
             <TableCell className="font-medium">{invoice.invoice}</TableCell>
             <TableCell>
-              <Badge
-                appearance="soft"
-                variant={statusBadgeVariant(invoice.paymentStatus)}
-              >
+              <Badge variant={statusBadgeVariant(invoice.paymentStatus)}>
                 {invoice.paymentStatus}
               </Badge>
             </TableCell>
@@ -1161,10 +1148,7 @@ function ExchangePlayersTable({
               {player.balance}
             </TableCell>
             <TableCell>
-              <Badge
-                appearance="soft"
-                variant={playerStatusBadgeVariant(player.status)}
-              >
+              <Badge variant={playerStatusBadgeVariant(player.status)}>
                 {player.status}
               </Badge>
             </TableCell>
@@ -1247,10 +1231,7 @@ function PaginatedTableExample() {
             <TableRow key={invoice.invoice}>
               <TableCell className="font-medium">{invoice.invoice}</TableCell>
               <TableCell>
-                <Badge
-                  appearance="soft"
-                  variant={statusBadgeVariant(invoice.paymentStatus)}
-                >
+                <Badge variant={statusBadgeVariant(invoice.paymentStatus)}>
                   {invoice.paymentStatus}
                 </Badge>
               </TableCell>

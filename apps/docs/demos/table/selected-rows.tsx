@@ -110,7 +110,7 @@ export default function TableSelectedRows() {
             </TableCell>
             <TableCell className="font-medium">{invoice.invoice}</TableCell>
             <TableCell>
-              <Badge appearance="soft" variant={statusVariant(invoice.status)}>
+              <Badge variant={statusVariant(invoice.status)}>
                 {invoice.status}
               </Badge>
             </TableCell>

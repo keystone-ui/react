@@ -92,7 +92,7 @@ Toggle sizes now match the [control height ladder](/docs/reference/base-css#cont
 
 ### `Badge`: `destructive` is deprecated
 
-A Badge with `variant="destructive"` draws exactly what `variant="error"` draws, a soft red tint with a border by default. Prefer `variant="error"`: `destructive` is deprecated on Badge and will be removed in a later release.
+A Badge with `variant="destructive"` draws exactly what `variant="error"` draws, a soft red tint by default. Prefer `variant="error"`: `destructive` is deprecated on Badge and will be removed in a later release.
 
 ```diff
 -<Badge variant="destructive">Failed</Badge>
@@ -112,7 +112,13 @@ A status Badge (`success`, `warning`, `info`, `error`) with no `appearance` now 
 +<Badge variant="success" appearance="solid">3 new</Badge>
 ```
 
-`secondary` and `outline` paint their text at `text-foreground/70` instead of the full foreground, and `secondary` paints a translucent `bg-foreground/6` fill instead of `bg-secondary`. Default-size Badge text is `font-normal` (400); `size="sm"` stays `font-medium`. A `ghost` Badge highlights on hover only when it renders as a link or a button, and keeps its text color. To restore the old look on one Badge, pass `className="bg-secondary text-secondary-foreground font-medium"`.
+`secondary`, `outline` and `ghost` paint their text at `text-foreground/70` instead of the full foreground. `secondary` paints a translucent foreground tint instead of `bg-secondary`, so a theme's own `--secondary` and `--secondary-foreground` no longer reach Badge. Quiet Badges (`secondary`, `outline`, `ghost`, `link` and soft tones) are `font-normal` (400) at the default size; `default`, solid tones and `size="sm"` stay `font-medium`. Hover styles apply only when a Badge renders as a link or a button.
+
+To restore the old look on one Badge:
+
+- `secondary`: `className="bg-secondary text-secondary-foreground font-medium"`
+- `outline` or `ghost`: `className="text-foreground font-medium"`
+- A soft tone's old border: `className="border-current/30"`
 
 {/* changeset: status-tones-tokenized */}
 

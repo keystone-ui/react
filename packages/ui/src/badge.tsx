@@ -72,7 +72,7 @@ const STATUS_COLORS = {
  * offset is 2px, as for the link variant: Badge clips overflow, and at
  * size="sm" a 4px offset puts the underline outside the 16px box.
  */
-const STATUS_LINK = "underline-offset-2 [a]:hover:underline";
+const STATUS_LINK = "underline-offset-2 [a,button]:hover:underline";
 
 /**
  * The red tone keeps the focus-ring colour `destructive` always had, so a
@@ -87,21 +87,56 @@ type StatusVariant =
   | "info"
   | (typeof RED_TONE_NAMES)[number];
 
+/**
+ * A soft tone's BadgeDot is the hue's 500 step in both themes: brighter than
+ * the text step, so the dot reads at a glance while the label stays quiet.
+ * It is a variable, not a fill class, so a consumer's `fill-*` on the dot
+ * still wins. A solid Badge has none and its dot takes the label colour.
+ */
+const STATUS_DOTS = {
+  success: "[--badge-dot:var(--color-green-500)]",
+  warning: "[--badge-dot:var(--color-amber-500)]",
+  info: "[--badge-dot:var(--color-blue-500)]",
+  red: "[--badge-dot:var(--color-red-500)]",
+} as const;
+
+/**
+ * Light text on a solid fill needs medium weight to hold its strokes; the
+ * quiet appearances are regular at the default size.
+ */
+const SOLID_WEIGHT = "font-medium";
+
 const STATUS_TONES: {
   variants: StatusVariant[];
   colors: (typeof STATUS_COLORS)[keyof typeof STATUS_COLORS];
+  dot: (typeof STATUS_DOTS)[keyof typeof STATUS_DOTS];
 }[] = [
-  { variants: ["success"], colors: STATUS_COLORS.success },
-  { variants: ["warning"], colors: STATUS_COLORS.warning },
-  { variants: ["info"], colors: STATUS_COLORS.info },
-  { variants: [...RED_TONE_NAMES], colors: STATUS_COLORS.red },
+  {
+    variants: ["success"],
+    colors: STATUS_COLORS.success,
+    dot: STATUS_DOTS.success,
+  },
+  {
+    variants: ["warning"],
+    colors: STATUS_COLORS.warning,
+    dot: STATUS_DOTS.warning,
+  },
+  { variants: ["info"], colors: STATUS_COLORS.info, dot: STATUS_DOTS.info },
+  {
+    variants: [...RED_TONE_NAMES],
+    colors: STATUS_COLORS.red,
+    dot: STATUS_DOTS.red,
+  },
 ];
 
-const statusCompounds = STATUS_TONES.flatMap(({ variants, colors }) =>
+const statusCompounds = STATUS_TONES.flatMap(({ variants, colors, dot }) =>
   ([SOLID, SOFT] as const).map((appearance) => ({
     variant: variants,
     appearance,
-    class: colors[appearance],
+    class:
+      appearance === SOLID
+        ? `${colors[SOLID]} ${SOLID_WEIGHT}`
+        : `${colors[SOFT]} ${dot}`,
   }))
 );
 
@@ -109,30 +144,45 @@ const statusCompounds = STATUS_TONES.flatMap(({ variants, colors }) =>
 // Variants
 // ---------------------------------------------------------------------------
 
+/**
+ * The neutral tint, as a variable so one `bg-foreground/(--badge-tint)` class
+ * serves both themes and a consumer's `bg-*` still replaces it. 6% is a step
+ * darker than the light page and any row; dark mode needs 10% to clear the
+ * page by as much as the status tints do.
+ */
+const NEUTRAL_TINT =
+  "[--badge-tint:6%] [--badge-tint-hover:10%] dark:[--badge-tint:10%] dark:[--badge-tint-hover:15%]";
+
+/**
+ * Hover belongs to a Badge rendered as a link or a button; a static label
+ * that reacts to the pointer suggests it can be clicked.
+ */
 const badgeClasses = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-transparent font-normal transition-colors focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [a]:transition-colors",
+  `inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-transparent font-normal transition-colors focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [a,button]:cursor-pointer [a,button]:transition-colors ${NEUTRAL_TINT}`,
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
+        default: `bg-primary text-primary-foreground ${SOLID_WEIGHT} [a,button]:hover:bg-primary/80`,
         // Neutral text is the foreground at 70%: quiet beside body text, as a
         // label should be, and 4.5:1 or better on every table row in both
-        // themes (`badge-soft-contrast.test.ts`). The fill is translucent
-        // foreground too, not --secondary: --secondary equals --muted, so on a
-        // selected row it vanished. A tint is always a step darker than the row.
+        // themes (`badge-soft-contrast.test.ts`). The fill is a translucent
+        // foreground tint, not --secondary: --secondary equals --muted, so on a
+        // selected row a bg-secondary Badge vanished. A theme's own
+        // --secondary therefore no longer reaches Badge.
         secondary:
-          "bg-foreground/6 text-foreground/70 [a]:hover:bg-foreground/10",
+          "bg-foreground/(--badge-tint) text-foreground/70 [a,button]:hover:bg-foreground/(--badge-tint-hover)",
         success: STATUS_LINK,
         warning: STATUS_LINK,
         info: STATUS_LINK,
         [RED_TONE_NAMES[0]]: `${STATUS_LINK} ${RED_RING}`,
         [RED_TONE_NAMES[1]]: `${STATUS_LINK} ${RED_RING}`,
-        outline: "border-border text-foreground/70 [a]:hover:bg-muted",
-        // Only a linked or button Badge reacts to hover: a fill on a static
-        // label suggests it can be clicked.
+        // Hover fills use the tint, not bg-muted, which vanishes on a
+        // selected row for the same reason as --secondary.
+        outline:
+          "border-border text-foreground/70 [a,button]:hover:bg-foreground/(--badge-tint)",
         ghost:
-          "[a]:hover:bg-muted dark:[a]:hover:bg-muted/50 [button]:hover:bg-muted dark:[button]:hover:bg-muted/50",
-        link: "text-primary underline-offset-2 hover:underline",
+          "text-foreground/70 [a,button]:hover:bg-foreground/(--badge-tint)",
+        link: "text-primary underline-offset-2 [a,button]:hover:underline",
       },
       appearance: {
         [SOLID]: "",
@@ -140,8 +190,8 @@ const badgeClasses = cva(
       },
       size: {
         default: "h-5 px-2 text-xs",
-        // 400 at 12px reads as a quiet label; 10px needs 500 to stay legible,
-        // above all as light text on a solid fill.
+        // Quiet Badges are 400 at 12px; 10px needs 500 to stay legible. The
+        // default variant and solid tones are 500 at both sizes.
         sm: "h-4 px-1.5 font-medium text-[10px]",
       },
     },
@@ -155,8 +205,9 @@ const badgeClasses = cva(
 );
 
 /**
- * Badge's classes, merged: a soft tone's border replaces the base transparent
- * one, so the helper can be applied directly to any element.
+ * Badge's classes, merged so a later class wins over an earlier one of the
+ * same property (the default variant's weight over the base weight), so the
+ * helper can be applied directly to any element.
  */
 const badgeVariants = (props?: Parameters<typeof badgeClasses>[0]) =>
   cn(badgeClasses(props));
@@ -169,8 +220,9 @@ interface BadgeProps
   extends useRender.ComponentProps<"span">,
     VariantProps<typeof badgeClasses> {
   /**
-   * How a status tone is filled: a soft tint with a border, or a solid fill
-   * for a count or an alert that has to stand out. Other variants ignore it.
+   * How a status tone is filled: a soft, borderless tint, or a solid fill for
+   * a count or an alert that has to stand out. Other variants ignore it, so a
+   * bare `<Badge>` (the `default` variant) is still a solid primary fill.
    * @default "soft"
    */
   appearance?: typeof SOLID | typeof SOFT;
@@ -238,15 +290,16 @@ function Badge({
 
 /**
  * A status dot: an icon like any other, so it goes in as a child and takes
- * `data-icon` for its side (`inline-start` unless you say otherwise). It
- * fills with the label's colour and is decorative, since the label says the
- * status. Recolour it with a `fill-*` class.
+ * `data-icon` for its side (`inline-start` unless you say otherwise). In a
+ * soft status tone it paints the tone's 500 step, brighter than the label;
+ * anywhere else it takes the label's colour. Decorative: the label says the
+ * status. Recolour it with a `fill-*` class, such as `fill-destructive`.
  */
 function BadgeDot({ className, ...props }: React.ComponentProps<"svg">) {
   return (
     <svg
       aria-hidden="true"
-      className={cn("size-1.5 fill-current", className)}
+      className={cn("size-1.5 fill-(--badge-dot,currentColor)", className)}
       data-icon="inline-start"
       data-slot="badge-dot"
       viewBox="0 0 6 6"

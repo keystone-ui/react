@@ -76,11 +76,11 @@ Set `variant` to pick one of 10 styles.
 
 <ComponentPreview name="badge-variants" />
 
-`secondary` and `outline` share the same quiet neutral text. `secondary` is a fill with no border, and `outline` is a border with no fill. Use `secondary` on the page and in tables. Use `outline` on a card, a tinted panel or a colored row, where a fill blurs into the surface.
+`secondary`, `outline` and `ghost` share the same quiet neutral text. `secondary` is a fill with no border, and `outline` is a border with no fill. Use `secondary` on the page and in tables. Use `outline` on a card, a tinted panel or a colored row, where a fill blurs into the surface.
 
 | Variant | Use case |
 | --- | --- |
-| `default` | Primary emphasis badges |
+| `default` | Solid primary fill for a count or a label that has to stand out. A bare `<Badge>` draws this |
 | `secondary` | Neutral labels on the page or in a table, such as a draft or a category |
 | `success` | Positive status, such as completed or active |
 | `warning` | Needs attention, such as pending or expiring |
@@ -93,7 +93,7 @@ Set `variant` to pick one of 10 styles.
 
 ### Status
 
-The 4 status tones, `success`, `warning`, `info` and `error`, each come in 2 appearances. Soft is the default: a borderless tint of the tone's color, so a column of statuses in a table doesn't outweigh the data. Set `appearance="solid"` for a count or an alert that has to stand out. A status Badge rendered as a link underlines on hover and keeps its fill.
+The 4 status tones, `success`, `warning`, `info` and `error`, each come in 2 appearances. Soft is the default: a borderless tint of the tone's color, so a column of statuses in a table doesn't outweigh the data. Set `appearance="solid"` for a count or an alert that has to stand out. `appearance` only affects the status tones, so a bare `<Badge>` is still the solid `default` fill. A status Badge rendered as a link or a button underlines on hover and keeps its fill.
 
 <ComponentPreview name="badge-status" />
 
@@ -109,7 +109,7 @@ This snippet renders a soft `success` badge and a solid `error` badge with an ic
 
 `appearance` only affects the status tones; `default`, `secondary`, `outline`, `ghost` and `link` ignore it.
 
-The red fill, text and soft border use Tailwind's red palette. A customized `--destructive` still supplies the focus-ring color.
+The red fill and text use Tailwind's red palette. A customized `--destructive` still supplies the focus-ring color.
 
 ### Destructive (deprecated)
 
@@ -119,7 +119,7 @@ The red fill, text and soft border use Tailwind's red palette. A customized `--d
 
 ### With a dot
 
-`BadgeDot` is an icon like any other: put it in the Badge as a child, before the label. It fills with the label's color and is decorative, since the label already says the status. It takes `data-icon` like an icon, `inline-start` by default, and a `fill-*` class to recolor it.
+`BadgeDot` is an icon like any other: put it in the Badge as a child, before the label. In a soft status tone it paints the tone's 500 step, a little brighter than the label, so the status reads at a glance. In a neutral or solid Badge it takes the label's color. It's decorative, since the label already says the status. It takes `data-icon` like an icon, `inline-start` by default, and a `fill-*` class to recolor it, such as `fill-destructive`.
 
 <ComponentPreview name="badge-dot" />
 
@@ -201,4 +201,4 @@ A decorative `<svg>` with `aria-hidden="true"`. It accepts every `<svg>` prop.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `data-icon` | `"inline-start" \| "inline-end"` | `"inline-start"` | The side the dot sits on, as for any icon |
-| `className` | `string` | - | Additional CSS classes. Pass a `fill-*` class, such as `fill-muted-foreground`, to recolor the dot |
+| `className` | `string` | - | Additional CSS classes. Pass a `fill-*` class, such as `fill-destructive`, to recolor the dot |

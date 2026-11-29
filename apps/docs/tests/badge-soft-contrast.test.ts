@@ -273,7 +273,37 @@ function rowSurfaces(mode: Mode): Record<RowState, string> {
 const TONES = ["success", "warning", "info", "red"];
 
 /** The neutral variants whose text is a translucent theme colour. */
-const NEUTRALS = ["secondary", "outline"] as const;
+const NEUTRALS = ["secondary", "outline", "ghost"] as const;
+
+const NEUTRAL_TINT_RE = /const NEUTRAL_TINT =\s*"([^"]*)";/;
+const TINT_VAR_RE = /^(dark:)?\[--badge-tint:(\d+(?:\.\d+)?)%\]$/;
+const TINT_MODIFIER = "/(--badge-tint)";
+
+/**
+ * The neutral tint each mode resolves, read from the `NEUTRAL_TINT` classes
+ * Badge's base sets (`[--badge-tint:6%] dark:[--badge-tint:10%]`).
+ */
+function neutralTint(mode: Mode): number {
+  const classes = BADGE_SOURCE.match(NEUTRAL_TINT_RE)?.[1];
+  if (!classes) {
+    throw new Error("No NEUTRAL_TINT in badge.tsx");
+  }
+  let tint: number | undefined;
+  for (const token of classes.split(WHITESPACE_RE)) {
+    const match = token.match(TINT_VAR_RE);
+    if (!match) {
+      continue;
+    }
+    const isDark = match[1] !== undefined;
+    if (isDark ? mode === "dark" : tint === undefined || mode === "light") {
+      tint = Number(match[2]);
+    }
+  }
+  if (tint === undefined) {
+    throw new Error(`No --badge-tint for ${mode} in "${classes}"`);
+  }
+  return tint;
+}
 
 /** A neutral variant's class string, as the cva `variant` map ships it. */
 function neutralClasses(variant: (typeof NEUTRALS)[number]): string {
@@ -295,7 +325,9 @@ function neutralClasses(variant: (typeof NEUTRALS)[number]): string {
 function neutralPaint(classes: string, mode: Mode) {
   let text: Paint | undefined;
   let fill: Paint | undefined;
-  for (const token of classes.split(WHITESPACE_RE)) {
+  for (const raw of classes.split(WHITESPACE_RE)) {
+    // The tint is a variable modifier; resolve it to this mode's percentage.
+    const token = raw.replace(TINT_MODIFIER, `/${neutralTint(mode)}`);
     const { utility, variants } = readClass(token);
     if (variants.length > 0) {
       continue;
@@ -345,8 +377,19 @@ describe("soft status Badge text on table rows", () => {
 });
 
 describe("neutral Badge text on table rows", () => {
+  it("resolves the neutral tint for both modes from the sources", () => {
+    // Guards the parser: secondary must paint a real fill in each mode.
+    expect(neutralTint("light")).toBe(6);
+    expect(neutralTint("dark")).toBe(10);
+    for (const mode of MODES) {
+      expect(neutralPaint(neutralClasses("secondary"), mode).fill?.alpha).toBe(
+        neutralTint(mode) / 100
+      );
+    }
+  });
+
   it.each(MODES)(
-    "keeps secondary and outline text at 4.5:1 on every row in %s",
+    "keeps secondary, outline and ghost text at 4.5:1 on every row in %s",
     (mode) => {
       const failures: string[] = [];
       for (const variant of NEUTRALS) {
@@ -370,7 +413,7 @@ describe("neutral Badge text on table rows", () => {
    * body text should not read at foreground strength. Above 12:1 it does.
    */
   it.each(MODES)(
-    "keeps secondary and outline text quieter than body text in %s",
+    "keeps secondary, outline and ghost text quieter than body text in %s",
     (mode) => {
       const loud: string[] = [];
       for (const variant of NEUTRALS) {
@@ -386,6 +429,76 @@ describe("neutral Badge text on table rows", () => {
         }
       }
       expect(loud).toEqual([]);
+    }
+  );
+});
+
+const SOLID_RE = /(\w+):\s*\{\s*\[SOLID\]:\s*"([^"]*)",/g;
+
+/** Every solid tone's class string, keyed by tone, as `badge.tsx` ships it. */
+function solidClasses(): Record<string, string> {
+  const block = BADGE_SOURCE.match(STATUS_COLORS_RE)?.[1] ?? "";
+  return Object.fromEntries(
+    Array.from(block.matchAll(SOLID_RE), ([, tone, solid]) => [tone, solid])
+  );
+}
+
+/** The page, a card and a popover: the opaque surfaces a Badge sits on. */
+function surfaces(mode: Mode): Record<string, string> {
+  return Object.fromEntries(
+    (["background", "card", "popover"] as const).map((name) => [
+      name,
+      over({ alpha: 1, color: tokens[mode][name] }, "white"),
+    ])
+  );
+}
+
+describe("solid status Badge text", () => {
+  it("reads every solid tone from the sources", () => {
+    expect(Object.keys(solidClasses()).sort()).toEqual([...TONES].sort());
+  });
+
+  it.each(MODES)("keeps every solid tone at 4.5:1 in %s", (mode) => {
+    // A solid fill is opaque, so the surface under it does not matter.
+    const classes = solidClasses();
+    const failures: string[] = [];
+    for (const tone of TONES) {
+      const { fill, text } = softPaint(classes[tone], mode);
+      const badge = over(fill, "white");
+      const ratio = contrast(over(text, badge), badge);
+      if (ratio < MIN_TEXT_CONTRAST) {
+        failures.push(`${mode} solid ${tone}: ${ratio.toFixed(2)}`);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+});
+
+describe("Badge text on cards and popovers", () => {
+  it.each(MODES)(
+    "keeps soft and neutral text at 4.5:1 on the page, a card and a popover in %s",
+    (mode) => {
+      const soft = softClasses();
+      const failures: string[] = [];
+      for (const [name, surface] of Object.entries(surfaces(mode))) {
+        for (const tone of TONES) {
+          const { fill, text } = softPaint(soft[tone], mode);
+          const badge = over(fill, surface);
+          const ratio = contrast(over(text, badge), badge);
+          if (ratio < MIN_TEXT_CONTRAST) {
+            failures.push(`${mode} ${tone} on ${name}: ${ratio.toFixed(2)}`);
+          }
+        }
+        for (const variant of NEUTRALS) {
+          const { fill, text } = neutralPaint(neutralClasses(variant), mode);
+          const badge = fill ? over(fill, surface) : surface;
+          const ratio = contrast(over(text, badge), badge);
+          if (ratio < MIN_TEXT_CONTRAST) {
+            failures.push(`${mode} ${variant} on ${name}: ${ratio.toFixed(2)}`);
+          }
+        }
+      }
+      expect(failures).toEqual([]);
     }
   );
 });

@@ -64,10 +64,7 @@ export default function TableWithBadges() {
           <TableRow key={invoice.invoice}>
             <TableCell className="font-medium">{invoice.invoice}</TableCell>
             <TableCell>
-              <Badge
-                appearance="soft"
-                variant={statusBadgeVariant(invoice.status)}
-              >
+              <Badge variant={statusBadgeVariant(invoice.status)}>
                 {invoice.status}
               </Badge>
             </TableCell>

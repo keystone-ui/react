@@ -65,10 +65,7 @@ export default function TableWithPagination() {
             <TableRow key={invoice.invoice}>
               <TableCell className="font-medium">{invoice.invoice}</TableCell>
               <TableCell>
-                <Badge
-                  appearance="soft"
-                  variant={statusVariant(invoice.status)}
-                >
+                <Badge variant={statusVariant(invoice.status)}>
                   {invoice.status}
                 </Badge>
               </TableCell>

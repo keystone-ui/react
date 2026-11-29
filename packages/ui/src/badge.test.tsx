@@ -153,8 +153,12 @@ describe("Badge", () => {
     // step darker than whatever row it sits on.
     render(<Badge variant="secondary">Filled</Badge>);
     const badge = screen.getByText("Filled");
-    expect(badge).toHaveClass("bg-foreground/6");
+    expect(badge).toHaveClass("bg-foreground/(--badge-tint)");
     expect(badge).not.toHaveClass("bg-secondary");
+    // One class for both themes: the tint is a variable, 6% light and 10%
+    // dark, so a consumer's own bg-* still replaces it in dark mode.
+    expect(badge).toHaveClass("[--badge-tint:6%]", "dark:[--badge-tint:10%]");
+    expect(badge.className).not.toContain("dark:bg-");
     // Borderless: a frame is what sets outline apart.
     expect(badge).toHaveClass("border-transparent");
   });
@@ -172,18 +176,43 @@ describe("Badge", () => {
     expect(badge).toBeInTheDocument();
   });
 
-  test("a ghost Badge only reacts to hover when it is a link or a button", () => {
-    // A hover fill on a static <span> says "click me" when nothing happens.
-    render(<Badge variant="ghost">Static</Badge>);
-    const unconditionalHover = classList(
-      screen.getByText("Static").className
-    ).filter((c) => UNCONDITIONAL_HOVER.test(c));
-    expect(unconditionalHover).toEqual([]);
-    expect(screen.getByText("Static")).toHaveClass(
-      "[a]:hover:bg-muted",
-      "[button]:hover:bg-muted"
+  test.each([
+    "default",
+    "secondary",
+    "success",
+    "warning",
+    "info",
+    "error",
+    "outline",
+    "ghost",
+    "link",
+  ] as const)("%s only reacts to hover as a link or a button", (variant) => {
+    // A hover style on a static <span> says "click me" when nothing happens.
+    render(<Badge variant={variant}>Static</Badge>);
+    const badge = screen.getByText("Static");
+    const unconditionalHover = classList(badge.className).filter((c) =>
+      UNCONDITIONAL_HOVER.test(c)
     );
+    expect(unconditionalHover).toEqual([]);
+    expect(badge).toHaveClass("[a,button]:cursor-pointer");
   });
+
+  test("ghost text is as quiet as the other neutrals", () => {
+    render(<Badge variant="ghost">Quiet</Badge>);
+    expect(screen.getByText("Quiet")).toHaveClass("text-foreground/70");
+  });
+
+  test.each(["outline", "ghost"] as const)(
+    "%s hovers with the tint, which survives a selected row",
+    (variant) => {
+      render(<Badge variant={variant}>Hover</Badge>);
+      const badge = screen.getByText("Hover");
+      expect(badge).toHaveClass(
+        "[a,button]:hover:bg-foreground/(--badge-tint)"
+      );
+      expect(badge.className).not.toContain("bg-muted");
+    }
+  );
 
   test("sizes icons and pads the icon side as separate classes", () => {
     // A lost space once fused these two into one class Tailwind ignores,
@@ -194,21 +223,34 @@ describe("Badge", () => {
     expect(classes).toContain("[&_svg:not([class*='size-'])]:size-3");
   });
 
-  test("default size is regular weight, sm is medium", () => {
-    // 12px reads as a quiet label at 400; 10px needs 500 to stay legible,
-    // above all as light text on a solid fill.
-    render(
-      <>
-        <Badge>Regular</Badge>
-        <Badge size="sm">Small</Badge>
-      </>
-    );
-    const regular = screen.getByText("Regular");
-    expect(regular).toHaveClass("font-normal");
-    expect(regular).not.toHaveClass("font-medium");
-    expect(screen.getByText("Small")).toHaveClass("font-medium");
-    expect(screen.getByText("Small")).not.toHaveClass("font-normal");
-  });
+  test.each([
+    ["secondary", undefined, "default", "font-normal"],
+    ["outline", undefined, "default", "font-normal"],
+    ["ghost", undefined, "default", "font-normal"],
+    ["link", undefined, "default", "font-normal"],
+    ["success", "soft", "default", "font-normal"],
+    ["secondary", undefined, "sm", "font-medium"],
+    ["success", "soft", "sm", "font-medium"],
+    ["default", undefined, "default", "font-medium"],
+    ["default", undefined, "sm", "font-medium"],
+    ["success", "solid", "default", "font-medium"],
+    ["error", "solid", "sm", "font-medium"],
+  ] as const)(
+    "%s (%s) at size %s is %s",
+    (variant, appearance, size, weight) => {
+      // Quiet Badges are regular at 12px; 10px, the default variant and solid
+      // tones (light text on a strong fill) are medium.
+      render(
+        <Badge appearance={appearance} size={size} variant={variant}>
+          Weighted
+        </Badge>
+      );
+      const badge = screen.getByText("Weighted");
+      const other = weight === "font-normal" ? "font-medium" : "font-normal";
+      expect(badge).toHaveClass(weight);
+      expect(badge).not.toHaveClass(other);
+    }
+  );
 
   test("applies link variant classes", () => {
     render(<Badge variant="link">Link</Badge>);
@@ -257,7 +299,7 @@ describe("Badge", () => {
         // A linked status Badge keeps its fill on hover and is underlined. The
         // offset is 2px, as for the link variant: Badge clips overflow, and at
         // size="sm" a 4px offset puts the underline outside the 16px box.
-        expect(badge).toHaveClass("[a]:hover:underline");
+        expect(badge).toHaveClass("[a,button]:hover:underline");
         expect(badge).toHaveClass("underline-offset-2");
         expect(badge.className).not.toContain("hover:bg-");
         if (appearance === SOLID) {
@@ -269,14 +311,18 @@ describe("Badge", () => {
         expect(
           classList(badge.className).filter((c) => OWN_BORDER.test(c))
         ).toEqual([]);
-        // Exactly the expected palette steps, and no other dark-mode class.
+        // Exactly the expected palette steps, and no other dark-mode class
+        // beyond the neutral tint variables every Badge sets in its base.
         const classes = classList(badge.className);
         const expected = PALETTE[TONE_OF[name]][appearance];
         expect(classes.filter((c) => PALETTE_CLASS.test(c)).sort()).toEqual(
           [...expected].sort()
         );
         const ring = TONE_OF[name] === "red" ? RED_RING : [];
-        expect(classes.filter((c) => c.startsWith("dark:")).sort()).toEqual(
+        const darkClasses = classes.filter(
+          (c) => c.startsWith("dark:") && !c.startsWith("dark:[--badge-tint")
+        );
+        expect(darkClasses.sort()).toEqual(
           [...expected, ...ring].filter((c) => c.startsWith("dark:")).sort()
         );
       }
@@ -419,7 +465,7 @@ describe("Badge", () => {
     );
     const link = screen.getByText("Styled Link");
     expect(link.tagName).toBe("A");
-    expect(link).toHaveClass("bg-foreground/6");
+    expect(link).toHaveClass("bg-foreground/(--badge-tint)");
     expect(link).toHaveClass("text-foreground/70");
   });
 
@@ -440,9 +486,39 @@ describe("Badge", () => {
       expect(dot).toHaveAttribute("data-slot", "badge-dot");
       expect(dot).toHaveAttribute("data-icon", "inline-start");
       expect(dot).toHaveAttribute("aria-hidden", "true");
-      expect(dot).toHaveClass("fill-current", "size-1.5");
+      expect(dot).toHaveClass("fill-(--badge-dot,currentColor)", "size-1.5");
       // The dot adds nothing to the Badge's text.
       expect(screen.getByText("Active")).toHaveTextContent(ONLY_ACTIVE);
+    });
+
+    test.each([
+      ["success", "green"],
+      ["warning", "amber"],
+      ["info", "blue"],
+      ["error", "red"],
+      ["destructive", "red"],
+    ] as const)(
+      "a soft %s Badge gives its dot the %s 500 step",
+      (variant, hue) => {
+        render(<Badge variant={variant}>Toned</Badge>);
+        expect(screen.getByText("Toned")).toHaveClass(
+          `[--badge-dot:var(--color-${hue}-500)]`
+        );
+      }
+    );
+
+    test("a solid or neutral Badge sets no dot colour", () => {
+      render(
+        <>
+          <Badge appearance="solid" variant="success">
+            Solid
+          </Badge>
+          <Badge variant="secondary">Neutral</Badge>
+        </>
+      );
+      for (const label of ["Solid", "Neutral"]) {
+        expect(screen.getByText(label).className).not.toContain("--badge-dot");
+      }
     });
 
     test("takes data-icon like any icon, for the trailing side", () => {
@@ -457,7 +533,7 @@ describe("Badge", () => {
       render(<BadgeDot className="fill-red-500" data-testid="dot" />);
       const dot = screen.getByTestId("dot");
       expect(dot).toHaveClass("fill-red-500");
-      expect(dot).not.toHaveClass("fill-current");
+      expect(dot).not.toHaveClass("fill-(--badge-dot,currentColor)");
     });
   });
 });

@@ -227,7 +227,7 @@ const STEP = {
 } as const;
 type Step = keyof typeof STEP;
 
-/** The expected colours: the fill step (soft takes it at 15%, its border at 30%) and the text step. */
+/** The expected colours: the fill step (soft is a borderless tint of it) and the text step. */
 const EXPECTED: Record<
   Theme,
   Record<StatusTone, { fill: Step; solidText: Step; softText: Step }>
@@ -842,19 +842,47 @@ export const Dot: Story = {
         Syncing
         <BadgeDot data-icon="inline-end" />
       </Badge>
+      <Badge appearance="solid" data-testid="dot-solid" variant="success">
+        <BadgeDot />
+        Live
+      </Badge>
     </div>
   ),
   play: async ({ canvasElement }) => {
     const dots = Array.from(
       canvasElement.querySelectorAll<SVGElement>('[data-slot="badge-dot"]')
     );
-    await expect(dots).toHaveLength(6);
-    // The dot is an icon: it fills with the label's colour, at 6px, and the
-    // Badge pads its side the way it does for any icon.
+    await expect(dots).toHaveLength(7);
     const style = (el: Element) => viewOf(el).getComputedStyle(el);
-    await expect(dots.map((dot) => style(dot).fill)).toEqual(
-      dots.map((dot) => style(dot.parentElement as Element).color)
+    const labelOf = (dot: Element) => dot.parentElement as HTMLElement;
+    // A soft tone's dot is the hue's 500 step, brighter than its label.
+    const HUE = {
+      info: "blue",
+      success: "green",
+      warning: "amber",
+      error: "red",
+    };
+    const soft = dots.filter(
+      (dot) =>
+        labelOf(dot).dataset.variant !== "secondary" &&
+        labelOf(dot).dataset.appearance === "soft"
     );
+    await expect(soft).toHaveLength(5);
+    await expect(soft.map((dot) => style(dot).fill)).toEqual(
+      soft.map((dot) =>
+        computedColor(
+          labelOf(dot),
+          `var(--color-${HUE[labelOf(dot).dataset.variant as keyof typeof HUE]}-500)`
+        )
+      )
+    );
+    // A neutral or solid Badge's dot takes the label's own colour.
+    const plain = dots.filter((dot) => !soft.includes(dot));
+    await expect(plain.map((dot) => style(dot).fill)).toEqual(
+      plain.map((dot) => style(labelOf(dot)).color)
+    );
+    // The dot is an icon at 6px, and the Badge pads its side the way it
+    // does for any icon.
     await expect(dots.map((dot) => style(dot).width)).toEqual(
       dots.map(() => "6px")
     );
@@ -1075,7 +1103,7 @@ export const WithSpinner: Story = {
   name: "With Spinner",
   render: () => (
     <div className="flex flex-wrap gap-2">
-      <Badge appearance="soft" variant="error">
+      <Badge variant="error">
         <Spinner data-icon="inline-start" />
         Deleting
       </Badge>
