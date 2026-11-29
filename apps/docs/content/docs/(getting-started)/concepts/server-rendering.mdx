@@ -30,7 +30,7 @@ sides.
 
 ### Most parts are client components
 
-52 of the 64 component files in `packages/ui/src` start with `"use client"`,
+54 of the 66 component files in `packages/ui/src` start with `"use client"`,
 including every component with state or an interactive Base UI primitive:
 Button, Modal, Select, Tabs, RollingNumber and the rest. The package build keeps the
 directive at the top of each entry file that has one.
@@ -94,6 +94,10 @@ render prints different text in each, so Keystone's live components avoid all
   `useSyncExternalStore` with a server snapshot. Its `target` is an absolute
   instant, so a prerendered page passes a serialised deadline rather than
   computing one during render.
+- **RelativeTime** renders an empty `<time>` with its `dateTime` on the
+  server and during hydration, or the text against a `now` you pass, then
+  reads the clock. Its default `title` depends on the time zone, so it appears
+  only after hydration, and its `locale` defaults to `en-US`.
 - **FilterChips** prints a count as `String(count)` by default, the same on
   both sides. A `formatCount` you pass has to be as deterministic, for
   example a formatter with a fixed locale. The chips' Tab stops are also the
@@ -157,6 +161,7 @@ off.
 
 - [Rolling number](/docs/components/rolling-number)
 - [Countdown](/docs/components/countdown)
+- [Relative time](/docs/components/relative-time)
 - [Filter chips](/docs/components/filter-chips)
 - [Strings](/docs/components/strings)
 - [Pagination](/docs/components/pagination)

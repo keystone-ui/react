@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@keystoneui/react/dropdown-menu";
+import { RelativeTime } from "@keystoneui/react/relative-time";
 import {
   Timeline,
   TimelineAction,
@@ -33,10 +34,8 @@ import {
   ACTIVITY_KINDS,
   type ActivityKind,
   activityFor,
-  FULL_DATE,
   type LeadActivity,
   periodOf,
-  relativeTime,
   TODAY,
 } from "./lead-activity";
 import { GradientAvatar } from "./lead-avatar";
@@ -111,7 +110,7 @@ export function ActivityFeed({ extra = [], lead }: ActivityFeedProps) {
                 </span>
               ) : null}
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end" className="w-56" size="compact">
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Show</DropdownMenuLabel>
                 {ACTIVITY_KINDS.map(({ kind, label }) => (
@@ -143,7 +142,7 @@ export function ActivityFeed({ extra = [], lead }: ActivityFeedProps) {
               Log activity
               <ChevronDownIcon aria-hidden className="text-muted-foreground" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuContent align="end" className="w-44" size="compact">
               {LOG_OPTIONS.map(({ icon: Icon, kind, label, verb }) => (
                 <DropdownMenuItem
                   key={kind}
@@ -203,12 +202,13 @@ export function ActivityFeed({ extra = [], lead }: ActivityFeedProps) {
                       <TimelineAction> · {entry.detail}</TimelineAction>
                     ) : null}
                   </TimelineContent>
+                  {/* The demo's data is pinned to one day, so the times
+                      count from that day and stay put. */}
                   <TimelineTime
-                    dateTime={entry.iso}
-                    title={FULL_DATE.format(new Date(entry.iso))}
-                  >
-                    {relativeTime(entry.iso)}
-                  </TimelineTime>
+                    render={
+                      <RelativeTime date={entry.iso} live={false} now={TODAY} />
+                    }
+                  />
                 </TimelineItem>
               ))}
             </TimelineGroup>

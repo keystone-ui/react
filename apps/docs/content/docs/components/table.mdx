@@ -203,6 +203,21 @@ The header paints `--ks-table-surface` so rows don't show through it. A filled `
 Sticky headers work only in this bounded-height mode. A header can't stick to the *page* scroll while `Table` owns the horizontal scroll wrapper: `overflow-x: auto` makes the container a scroll container, and the spec forces the other axis away from `visible`, so the header resolves against a box the page doesn't scroll.
 </Callout>
 
+### Pinned columns
+
+Mark a column's head and cells `pinned` to keep it in view while the table scrolls sideways. A pinned column sticks at the inline start, so it flips with the writing direction. It paints its row's background, through hover and selection, so the scrolled cells never show through, and the last pinned column draws an edge once the table has scrolled.
+
+The first pinned column sits at the start. Each one after it starts where the ones before it end: set `--ks-pin-offset` to their combined width.
+
+```tsx
+<TableHead className="w-40" pinned>Company</TableHead>
+<TableHead pinned style={{ "--ks-pin-offset": "160px" }}>Plan</TableHead>
+```
+
+To pin only on wider screens, keep `pinned` and add `max-md:static` below the breakpoint. The edge appears when the table's own container scrolls; a table inside another scroll area keeps its column lines instead.
+
+<ComponentPreview name="table-pinned-columns" />
+
 ### Truncate
 
 Set `layout="fixed"` on the table and give the columns widths, then mark a cell `truncate` to cut its text with an ellipsis instead of widening the table. Pass a `title` when the full value matters.
@@ -259,6 +274,7 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 | --- | --- | --- | --- |
 | `sortDirection` | `"asc" \| "desc" \| null` | - | Sets `aria-sort`. Omit for a non-sortable column; `null` for sortable but inactive. |
 | `numeric` | `boolean` | `false` | Right-align (`text-end`) with `tabular-nums` |
+| `pinned` | `boolean` | `false` | Keep the column in view while the table scrolls sideways. Offset a second pinned column with `--ks-pin-offset`. |
 | `className` | `string` | - | Additional CSS classes |
 
 ### TableSortButton
@@ -277,6 +293,7 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 | `numeric` | `boolean` | `false` | Right-align (`text-end`) with `tabular-nums` |
 | `truncate` | `boolean` | `false` | Cut overflowing text with an ellipsis. Pair with `layout="fixed"`. |
 | `wrap` | `boolean` | `false` | Let the text wrap, with vertical padding so wrapped lines clear the dividers |
+| `pinned` | `boolean` | `false` | Pair with `pinned` on the column's head |
 | `className` | `string` | - | Additional CSS classes |
 
 ### TableColumnResizer

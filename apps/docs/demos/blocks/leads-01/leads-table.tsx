@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge } from "@keystoneui/react/badge";
+import { Badge, BadgeDot } from "@keystoneui/react/badge";
 import { Checkbox } from "@keystoneui/react/checkbox";
 import {
   Table,
@@ -62,19 +62,17 @@ function lastActivity(days: number) {
 // -----------------------------------------------------------------------------
 
 /**
- * The checkbox, row number and company columns stay put while the rest
- * scrolls sideways, from `md` up. On a phone the three would take 348px of a
- * 375px screen, so there they scroll with everything else. A pinned cell has
- * to be opaque, or the scrolled cells show through it, so it paints the table
- * surface itself, and repaints the row's hover and selected fills as solid
- * mixes rather than the row's translucent ones. The table's column lines
- * mark where the pinned columns end.
+ * The checkbox, row number and company columns are `pinned`: they stay put
+ * while the rest scrolls sideways. On a phone the three would take 348px of a
+ * 375px screen, so below `md` they unpin and scroll with everything else.
+ * Each pinned column after the first starts where the ones before it end:
+ * the checkbox is 44px and the number 48px, so the number sits 44px in and
+ * the company 92px in.
  */
-const PINNED =
-  "z-10 bg-(--ks-table-surface,var(--background)) md:sticky print:static group-hover/row:bg-[color-mix(in_oklab,var(--muted)_50%,var(--ks-table-surface,var(--background)))] group-data-[selected]/row:bg-muted";
-const PIN_CHECK = "start-0 w-11 min-w-11";
-const PIN_NUMBER = "start-11 w-12 min-w-12";
-const PIN_COMPANY = "start-23";
+const UNPIN_ON_PHONES = "max-md:static";
+const PIN_CHECK = "w-11 min-w-11";
+const PIN_NUMBER = "w-12 min-w-12 [--ks-pin-offset:2.75rem]";
+const PIN_COMPANY = "[--ks-pin-offset:5.75rem]";
 
 // -----------------------------------------------------------------------------
 // Footer calculations
@@ -109,14 +107,14 @@ const COLUMNS: Column[] = [
       const stage = STAGE[lead.stage];
       return (
         <span className="flex items-center gap-1.5">
-          <Badge appearance="soft" variant={stage.variant}>
-            <span aria-hidden className="size-1.5 rounded-full bg-current" />
+          <Badge variant={stage.variant}>
+            <BadgeDot />
             {stage.label}
           </Badge>
           {lead.quietFor >= 7 &&
           lead.stage !== "won" &&
           lead.stage !== "lost" ? (
-            <Badge appearance="soft" variant="warning">
+            <Badge variant="warning">
               <ClockIcon aria-hidden />
               Quiet {lead.quietFor}d
             </Badge>
@@ -390,7 +388,7 @@ export function LeadsTable({
           {columnWidths}
           <TableHeader>
             <TableRow>
-              <TableHead className={cn(PINNED, PIN_CHECK, "z-20")}>
+              <TableHead pinned className={cn(UNPIN_ON_PHONES, PIN_CHECK)}>
                 <Checkbox
                   aria-label="Select all leads"
                   checked={allSelected}
@@ -402,11 +400,12 @@ export function LeadsTable({
                   }
                 />
               </TableHead>
-              <TableHead className={cn(PINNED, PIN_NUMBER, "z-20")}>
+              <TableHead pinned className={cn(UNPIN_ON_PHONES, PIN_NUMBER)}>
                 <span className="sr-only">Row number</span>
               </TableHead>
               <TableHead
-                className={cn(PINNED, PIN_COMPANY, "z-20")}
+                pinned
+                className={cn(UNPIN_ON_PHONES, PIN_COMPANY)}
                 sortDirection={directionOf("company")}
                 style={{ width: widths.company }}
               >
@@ -445,7 +444,8 @@ export function LeadsTable({
                   onClick={onOpenLead ? () => onOpenLead(lead.id) : undefined}
                 >
                   <TableCell
-                    className={cn(PINNED, PIN_CHECK)}
+                    pinned
+                    className={cn(UNPIN_ON_PHONES, PIN_CHECK)}
                     // Selecting a row must not open it.
                     onClick={(event) => event.stopPropagation()}
                   >
@@ -456,8 +456,9 @@ export function LeadsTable({
                     />
                   </TableCell>
                   <TableCell
+                    pinned
                     className={cn(
-                      PINNED,
+                      UNPIN_ON_PHONES,
                       PIN_NUMBER,
                       "text-center text-muted-foreground"
                     )}
@@ -465,7 +466,10 @@ export function LeadsTable({
                   >
                     {index + 1}
                   </TableCell>
-                  <TableCell className={cn(PINNED, PIN_COMPANY)}>
+                  <TableCell
+                    pinned
+                    className={cn(UNPIN_ON_PHONES, PIN_COMPANY)}
+                  >
                     <span className="flex min-w-0 items-center gap-2.5">
                       <GradientAvatar
                         shape="square"
@@ -526,9 +530,9 @@ export function LeadsTable({
           {columnWidths}
           <TableFooter className="bg-(--ks-table-surface,var(--background)) font-normal">
             <TableRow>
-              <TableCell className={cn(PINNED, PIN_CHECK)} />
-              <TableCell className={cn(PINNED, PIN_NUMBER)} />
-              <TableCell className={cn(PINNED, PIN_COMPANY)}>
+              <TableCell pinned className={cn(UNPIN_ON_PHONES, PIN_CHECK)} />
+              <TableCell pinned className={cn(UNPIN_ON_PHONES, PIN_NUMBER)} />
+              <TableCell pinned className={cn(UNPIN_ON_PHONES, PIN_COMPANY)}>
                 <CalculateButton
                   label="Company"
                   onClick={() => toggleCalc("company")}

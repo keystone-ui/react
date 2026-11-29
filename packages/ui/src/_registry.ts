@@ -428,4 +428,10 @@ export const ui: RegistryItem[] = [
     dependencies: [],
     files: [{ path: "ui/timeline.tsx", type: "registry:ui" }],
   },
+  {
+    name: "relative-time",
+    type: "registry:ui",
+    dependencies: [],
+    files: [{ path: "ui/relative-time.tsx", type: "registry:ui" }],
+  },
 ];

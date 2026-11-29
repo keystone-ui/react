@@ -1909,3 +1909,121 @@ export const Resizable: Story = {
     await waitFor(() => expect(width()).toBe(80));
   },
 };
+
+const PINNED_ROWS = [
+  { company: "Northwind Freight", plan: "Scale", value: "$89,280" },
+  { company: "Copperleaf Dental", plan: "Growth", value: "$12,480" },
+];
+
+const PinnedFixture = ({ dir }: { dir: "ltr" | "rtl" }) => (
+  <div data-testid={`pinned-${dir}`} dir={dir}>
+    <Table
+      containerClassName="max-w-[420px]"
+      hoverable
+      style={{ minWidth: 900 }}
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-40 min-w-40" pinned>
+            Company
+          </TableHead>
+          <TableHead
+            className="w-24 min-w-24"
+            pinned
+            style={{ "--ks-pin-offset": "160px" } as React.CSSProperties}
+          >
+            Plan
+          </TableHead>
+          <TableHead>Owner</TableHead>
+          <TableHead>Source</TableHead>
+          <TableHead numeric>Value</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {PINNED_ROWS.map((row) => (
+          <TableRow key={row.company}>
+            <TableCell pinned>{row.company}</TableCell>
+            <TableCell
+              pinned
+              style={{ "--ks-pin-offset": "160px" } as React.CSSProperties}
+            >
+              {row.plan}
+            </TableCell>
+            <TableCell>Ada Okonkwo</TableCell>
+            <TableCell>Referral</TableCell>
+            <TableCell numeric>{row.value}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  </div>
+);
+
+/**
+ * Two pinned columns stay at the inline start while the rest scrolls under
+ * them, opaque on a hovered row, and the last one draws its edge only once
+ * the table has scrolled, without changing any width.
+ */
+export const PinnedColumns: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <PinnedFixture dir="ltr" />
+      <PinnedFixture dir="rtl" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const dir of ["ltr", "rtl"] as const) {
+      const rtl = dir === "rtl";
+      const host = canvasElement.querySelector(
+        `[data-testid="pinned-${dir}"]`
+      ) as HTMLElement;
+      const scroller = host.querySelector(
+        '[data-slot="table-container"]'
+      ) as HTMLElement;
+      const cells = (text: string) =>
+        [...host.querySelectorAll("td, th")].find(
+          (cell) => cell.textContent === text
+        ) as HTMLElement;
+      const company = cells("Northwind Freight");
+      const plan = cells("Scale");
+      const owner = host.querySelectorAll("tbody td")[2] as HTMLElement;
+      const edge = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect();
+        return rtl ? r.right : r.left;
+      };
+      const start = edge(scroller);
+      const before = {
+        company: edge(company),
+        plan: edge(plan),
+        owner: edge(owner),
+        width: plan.getBoundingClientRect().width,
+        line: getComputedStyle(plan).borderInlineEndColor,
+      };
+      // biome-ignore lint/performance/noAwaitInLoops: one direction at a time
+      await expect(Math.round(before.company - start)).toBe(0);
+      await expect(Math.round(Math.abs(before.plan - start))).toBe(160);
+      // The edge is reserved but invisible until the table scrolls.
+      await expect(before.line).toBe("rgba(0, 0, 0, 0)");
+
+      scroller.scrollLeft = rtl ? -200 : 200;
+      scroller.dispatchEvent(new Event("scroll"));
+      await waitFor(() => expect(scroller).toHaveAttribute("data-scrolled"));
+      // Pinned columns stay; the rest moved by the scroll.
+      await expect(Math.round(edge(company) - start)).toBe(0);
+      await expect(Math.round(Math.abs(edge(plan) - start))).toBe(160);
+      await expect(Math.round(Math.abs(edge(owner) - before.owner))).toBe(200);
+      await expect(plan.getBoundingClientRect().width).toBe(before.width);
+      await expect(getComputedStyle(plan).borderInlineEndColor).not.toBe(
+        "rgba(0, 0, 0, 0)"
+      );
+      // Not a line on the first pinned column, only the last.
+      await expect(getComputedStyle(company).borderInlineEndWidth).toBe("0px");
+      // A pinned cell paints its row's background opaquely.
+      const bg = getComputedStyle(company).backgroundColor;
+      await expect(bg).not.toBe("rgba(0, 0, 0, 0)");
+      await expect(bg.includes("/ 0.") || bg.startsWith("rgba")).toBe(false);
+      scroller.scrollLeft = 0;
+      scroller.dispatchEvent(new Event("scroll"));
+    }
+  },
+};

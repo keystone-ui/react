@@ -1694,6 +1694,19 @@
       ]
     },
     {
+      "name": "relative-time",
+      "type": "registry:ui",
+      "title": "Relative Time",
+      "description": "Shows how long ago something happened, such as \"2 weeks ago\", in a time element that updates as time passes.",
+      "files": [
+        {
+          "path": "packages/ui/src/relative-time.tsx",
+          "target": "@ui/relative-time.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "signin-01",
       "type": "registry:block",
       "title": "Sign in 01",
@@ -2446,6 +2459,7 @@
         "https://keystoneui.io/r/modal.json",
         "https://keystoneui.io/r/popover.json",
         "https://keystoneui.io/r/reel.json",
+        "https://keystoneui.io/r/relative-time.json",
         "https://keystoneui.io/r/resizable.json",
         "https://keystoneui.io/r/spinner.json",
         "https://keystoneui.io/r/stat.json",
@@ -2453,7 +2467,8 @@
         "https://keystoneui.io/r/tabs.json",
         "https://keystoneui.io/r/textarea.json",
         "https://keystoneui.io/r/timeline.json",
-        "https://keystoneui.io/r/tooltip.json"
+        "https://keystoneui.io/r/tooltip.json",
+        "https://keystoneui.io/r/use-media-query.json"
       ],
       "files": [
         {
@@ -2671,6 +2686,7 @@
         "https://keystoneui.io/r/card.json",
         "https://keystoneui.io/r/field.json",
         "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/relative-time.json",
         "https://keystoneui.io/r/switch.json",
         "https://keystoneui.io/r/table.json"
       ],
@@ -3159,6 +3175,33 @@
       ]
     },
     {
+      "name": "use-media-query",
+      "type": "registry:hook",
+      "title": "useMediaQuery",
+      "description": "Subscribes to a CSS media query. Correct from the first client render; false on the server.",
+      "files": [
+        {
+          "path": "packages/ui/src/hooks/use-media-query.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-reduced-motion",
+      "type": "registry:hook",
+      "title": "useReducedMotion",
+      "description": "Whether the viewer has asked for reduced motion, for JavaScript-driven animation that CSS cannot reach.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/use-media-query.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/hooks/use-reduced-motion.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
       "name": "accordion-custom-chevron",
       "type": "registry:example",
       "title": "Accordion Custom Chevron",
@@ -3560,6 +3603,7 @@
       "title": "Badge As Link",
       "description": "Badge example: As Link.",
       "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
         "https://keystoneui.io/r/badge.json"
       ],
       "files": [
@@ -5004,7 +5048,8 @@
       "title": "Combobox Countries",
       "description": "Combobox example: Countries.",
       "registryDependencies": [
-        "https://keystoneui.io/r/combobox.json"
+        "https://keystoneui.io/r/combobox.json",
+        "https://keystoneui.io/r/input-group.json"
       ],
       "files": [
         {
@@ -8412,6 +8457,83 @@
       ]
     },
     {
+      "name": "relative-time-activity-feed",
+      "type": "registry:example",
+      "title": "Relative Time Activity Feed",
+      "description": "Relative Time example: Activity Feed.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/activity-feed.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "relative-time-default",
+      "type": "registry:example",
+      "title": "Relative Time Default",
+      "description": "Relative Time example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "relative-time-future",
+      "type": "registry:example",
+      "title": "Relative Time Future",
+      "description": "Relative Time example: Future.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/future.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "relative-time-hook",
+      "type": "registry:example",
+      "title": "Relative Time Hook",
+      "description": "Relative Time example: Hook.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json",
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/hook.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "relative-time-numeric",
+      "type": "registry:example",
+      "title": "Relative Time Numeric",
+      "description": "Relative Time example: Numeric.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/numeric.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "resizable-collapsible",
       "type": "registry:example",
       "title": "Resizable Collapsible",
@@ -9415,6 +9537,21 @@
       "files": [
         {
           "path": "apps/docs/demos/table/hoverable.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "table-pinned-columns",
+      "type": "registry:example",
+      "title": "Table Pinned Columns",
+      "description": "Table example: Pinned Columns.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/pinned-columns.tsx",
           "type": "registry:example"
         }
       ]

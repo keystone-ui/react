@@ -1502,3 +1502,95 @@ export const Overlay: Story = {
     },
   },
 };
+
+// ---------------------------------------------------------------------------
+// Non-modal
+// ---------------------------------------------------------------------------
+
+const NonModalFixture = () => {
+  const [count, setCount] = React.useState(0);
+  return (
+    <div className="flex items-center gap-2">
+      <Button onClick={() => setCount((n) => n + 1)} variant="outline">
+        Page button
+      </Button>
+      <span data-testid="page-count">{count}</span>
+      <Drawer disablePointerDismissal modal={false} swipeDirection="right">
+        <DrawerTrigger render={<Button variant="outline" />}>
+          Open side panel
+        </DrawerTrigger>
+        <DrawerContent overlayClassName="hidden">
+          <DrawerHeader>
+            <DrawerTitle>Side panel</DrawerTitle>
+            <DrawerDescription>
+              The page stays usable beside it.
+            </DrawerDescription>
+          </DrawerHeader>
+        </DrawerContent>
+      </Drawer>
+      <Drawer swipeDirection="right">
+        <DrawerTrigger render={<Button variant="outline" />}>
+          Open modal panel
+        </DrawerTrigger>
+        <DrawerContent overlayClassName="hidden">
+          <DrawerHeader>
+            <DrawerTitle>Modal panel</DrawerTitle>
+            <DrawerDescription>The page waits behind it.</DrawerDescription>
+          </DrawerHeader>
+        </DrawerContent>
+      </Drawer>
+    </div>
+  );
+};
+
+/**
+ * `modal={false}` with the overlay hidden: the page beside the drawer takes
+ * clicks, and with `disablePointerDismissal` the drawer stays open.
+ */
+export const NonModal: Story = {
+  render: () => <NonModalFixture />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByText("Open side panel"));
+    const popup = (await body.findByText("Side panel")).closest<HTMLElement>(
+      "[role=dialog]"
+    ) as HTMLElement;
+    await waitFor(() =>
+      expect(popup).not.toHaveAttribute("data-starting-style")
+    );
+    await Promise.all(popup.getAnimations().map((a) => a.finished));
+
+    const pageButton = canvas.getByText("Page button");
+    const box = pageButton.getBoundingClientRect();
+    const hit = document.elementFromPoint(
+      box.left + box.width / 2,
+      box.top + box.height / 2
+    );
+    // Nothing of the drawer sits over the page.
+    await expect(pageButton.contains(hit)).toBe(true);
+    await userEvent.click(pageButton);
+    await expect(canvas.getByTestId("page-count")).toHaveTextContent("1");
+    await expect(popup).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(popup.isConnected).toBe(false), {
+      timeout: 5000,
+    });
+
+    // A modal drawer with the overlay hidden still blocks the page.
+    await userEvent.click(canvas.getByText("Open modal panel"));
+    const modal = (await body.findByText("Modal panel")).closest<HTMLElement>(
+      "[role=dialog]"
+    ) as HTMLElement;
+    await waitFor(() =>
+      expect(modal).not.toHaveAttribute("data-starting-style")
+    );
+    await Promise.all(modal.getAnimations().map((a) => a.finished));
+    const blocked = document.elementFromPoint(
+      box.left + box.width / 2,
+      box.top + box.height / 2
+    );
+    await expect(pageButton.contains(blocked)).toBe(false);
+    await userEvent.keyboard("{Escape}");
+  },
+};

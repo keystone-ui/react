@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import type * as React from "react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -112,6 +113,28 @@ describe("Timeline", () => {
     );
     expect(screen.getByText("No marker")).toHaveClass("col-start-2");
     expect(screen.getByText("Now")).toHaveClass("col-start-3");
+  });
+
+  it("renders the time as another element, such as a RelativeTime, keeping its column", () => {
+    function Stamp(props: React.ComponentProps<"time">) {
+      return <time data-testid="stamp" dateTime="2026-11-14" {...props} />;
+    }
+    render(
+      <Timeline aria-label="Activity">
+        <TimelineItem>
+          <TimelineContent>Event</TimelineContent>
+          <TimelineTime className="custom-time" render={<Stamp />}>
+            2 weeks ago
+          </TimelineTime>
+        </TimelineItem>
+      </Timeline>
+    );
+    const stamp = screen.getByTestId("stamp");
+    expect(stamp.tagName).toBe("TIME");
+    expect(stamp).toHaveAttribute("dateTime", "2026-11-14");
+    expect(stamp).toHaveClass("col-start-3", "text-xs/5", "custom-time");
+    expect(stamp).toHaveTextContent("2 weeks ago");
+    expect(document.querySelectorAll("time")).toHaveLength(1);
   });
 
   it("sets the time a step below the event, on the event's 20px line", () => {

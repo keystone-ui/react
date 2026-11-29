@@ -122,6 +122,13 @@ describe("Badge", () => {
     expect(badge.tagName).toBe("SPAN");
   });
 
+  test("pads 4px at the start when it holds an avatar, like Tag", () => {
+    render(<Badge>Ada</Badge>);
+    expect(screen.getByText("Ada")).toHaveClass(
+      "has-[[data-slot=avatar]]:ps-0.75"
+    );
+  });
+
   test('has data-slot="badge"', () => {
     render(<Badge>Slotted</Badge>);
     const badge = screen.getByText("Slotted");

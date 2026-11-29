@@ -46,6 +46,8 @@ Blocks are full-page compositions, hand-registered (no `pnpm add:block` scaffold
 8. Run `pnpm docs:backlinks` to update `## Related blocks` on the linked component pages.
 9. Add the block to the Block Selection table in `skills/keystoneui-react/SKILL.md`.
 
+**Hooks in blocks.** Import hooks from `@keystoneui/react/hooks`, never a local copy. `pnpm sync:blocks` rewrites each hook to `@/hooks/<name>` in the installable copy, and the block lists that hook's registry item (`use-media-query`, `use-reduced-motion`) in `registryDependencies`. `registry-integrity.test.ts` fails on an undeclared hook and on a copy that still imports the package path. Exception until the next package release: admin-01 and dashboard-01 keep their identical `use-reduced-motion.ts`, because admin-01's copy ships in the npm flavours, which are checked against a published version that has no `useReducedMotion`.
+
 Run `pnpm registry:build` to refresh the installable items in `apps/docs/public/r/`.
 
 ### Block category taxonomy

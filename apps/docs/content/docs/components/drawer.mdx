@@ -156,14 +156,14 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 | `onOpenChange` | `(open: boolean) => void` | - | Callback when open state changes |
 | `swipeDirection` | `"up" \| "right" \| "down" \| "left"` | `"down"` | The edge the drawer slides from, and the direction that swipes to dismiss |
 | `snapPoints` | `(string \| number)[]` | - | Heights the drawer settles at when dragged |
-| `modal` | `boolean \| "trap-focus"` | `true` | `true` traps keyboard focus and locks document scrolling. `false` disables both. `"trap-focus"` keeps keyboard focus inside without locking document scrolling. The full-screen Drawer viewport can still intercept outside clicks. |
+| `modal` | `boolean \| "trap-focus"` | `true` | `true` traps keyboard focus and locks document scrolling. `false` disables both. `"trap-focus"` keeps keyboard focus inside without locking document scrolling. With `false`, the page beside the drawer takes clicks; add `disablePointerDismissal` to keep the drawer open while it does. |
 
 ### DrawerContent
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `"flush" \| "floating"` | `"flush"` | Visual style for `left` / `right` drawers at `md+`. `floating` detaches from the edge with a gap, full radius, and shadow. No effect on `top` / `bottom` or below `md`. |
-| `overlayClassName` | `string` | - | Classes merged onto the built-in overlay; yours win over the defaults (`bg-black/20` lightens it, `hidden` removes it). Hiding the backdrop is visual only. By default, the page behind is inert and scroll-locked. On the root, `modal={false}` turns off the focus trap and document scroll lock. `modal="trap-focus"` releases the scroll lock and keeps keyboard focus inside. The full-screen Drawer viewport can still intercept outside clicks. |
+| `overlayClassName` | `string` | - | Classes merged onto the built-in overlay; yours win over the defaults (`bg-black/20` lightens it, `hidden` removes it). Hiding the backdrop is visual only. By default, the page behind is inert and scroll-locked. On the root, `modal={false}` turns off the focus trap and document scroll lock and lets the page beside the drawer take clicks; add `disablePointerDismissal` to keep the drawer open while it does. `modal="trap-focus"` releases the scroll lock and keeps keyboard focus inside. |
 | `className` | `string` | - | Additional CSS classes |
 
 ### DrawerBody

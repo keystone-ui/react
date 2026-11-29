@@ -79,6 +79,8 @@ export function GradientAvatar({
         shape === "square" && size !== "lg" && "rounded-[30%]",
         className
       )}
+      // An avatar to the chips around it: Badge, Tag and ComboboxChip pad for it.
+      data-slot="avatar"
       style={blendFor(seed)}
     />
   );

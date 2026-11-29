@@ -9,6 +9,7 @@ How Keystone UI components are composed and how to extend them.
 - Compound parts and named exports
 - The `render` prop for custom triggers
 - Items always inside their group
+- Popups on a dense screen are compact
 - Modal, Drawer, AlertDialog need a title
 - Footer actions: cancel first, primary last
 - Drawer bodies scroll — use `DrawerBody`
@@ -182,6 +183,18 @@ For the `morphing` variant on `TabsList`, wrap each trigger's text in `<TabsTrig
 <TabsList morphing>
   <TabsTrigger value="home"><HomeIcon /><TabsTriggerLabel>Home</TabsTriggerLabel></TabsTrigger>
 </TabsList>
+```
+
+---
+
+## Popups on a dense screen are compact
+
+A menu, select or combobox opened from a dense app screen (a record's details panel, a toolbar, a table, a composer) takes `size="compact"`: 32px items instead of 36px, matching the `sm` and `xs` controls around it. Apply it to every popup on that screen, not just the long ones, so menus opened side by side read as one set. A standalone form or settings page keeps the default.
+
+```tsx
+<DropdownMenuContent size="compact">…</DropdownMenuContent>
+<SelectContent size="compact">…</SelectContent>
+<ComboboxContent size="compact">…</ComboboxContent>
 ```
 
 ---

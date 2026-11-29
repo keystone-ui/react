@@ -7,10 +7,10 @@ import {
   CloseIcon,
   DiscardIcon,
   DrawerIcon,
-  ExpandIcon,
   FullScreenIcon,
   MinimizeIcon,
   PopUpIcon,
+  RestoreIcon,
   SendIcon,
   SparklesIcon,
   TemplateIcon,
@@ -164,8 +164,12 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
   const [cc, setCc] = useState<string[]>([]);
   const [bcc, setBcc] = useState<string[]>([]);
   const [showCopies, setShowCopies] = useState(false);
-  const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
+  // The demo opens on a ready follow-up, so Send is live straight away;
+  // clear the subject and the body and it disables again.
+  const [subject, setSubject] = useState(() =>
+    EMAIL_TEMPLATES[0].subject(lead)
+  );
+  const [body, setBody] = useState(() => EMAIL_TEMPLATES[0].body(lead));
   const [files, setFiles] = useState<string[]>([]);
   const [drafting, setDrafting] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -284,7 +288,9 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
       onDoubleClick={movable ? dock : undefined}
       onPointerDown={movable ? startMove : undefined}
     >
-      <h2 className="me-auto font-medium text-sm">New email</h2>
+      <h2 className="me-auto min-w-0 truncate font-medium text-sm">
+        {subject.trim() || "New email"}
+      </h2>
       <DropdownMenu onOpenChange={setMenuOpen} open={menuOpen}>
         <Tooltip>
           <TooltipTrigger
@@ -306,7 +312,7 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
           </TooltipTrigger>
           <TooltipContent>Open as</TooltipContent>
         </Tooltip>
-        <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuContent align="end" className="w-44" size="compact">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Open as</DropdownMenuLabel>
             <DropdownMenuRadioGroup
@@ -460,7 +466,12 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
               </Button>
             }
           />
-          <DropdownMenuContent align="start" className="w-48" side="top">
+          <DropdownMenuContent
+            align="start"
+            className="w-48"
+            side="top"
+            size="compact"
+          >
             <DropdownMenuGroup>
               <DropdownMenuLabel>Templates</DropdownMenuLabel>
               {EMAIL_TEMPLATES.map((template) => (
@@ -509,19 +520,23 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
       <Docked>
         <div
           aria-label="New email"
-          className="fixed end-4 bottom-4 z-(--z-drawer,40) flex h-12 w-72 max-w-[calc(100vw-2rem)] items-center gap-1 rounded-xl border bg-popover ps-1 pe-2 text-popover-foreground shadow-lg"
+          className="fixed end-4 bottom-4 z-(--z-drawer,40) flex h-12 w-80 max-w-[calc(100vw-2rem)] items-center gap-1 rounded-xl border bg-popover ps-3 pe-2 text-popover-foreground shadow-lg"
           ref={escapeRef}
           role="dialog"
         >
+          <SendIcon
+            aria-hidden
+            className="size-4 shrink-0 text-muted-foreground"
+          />
           <button
-            className="me-auto min-w-0 flex-1 cursor-pointer truncate rounded-md px-3 py-1.5 text-start font-medium text-sm focus-visible:outline-2 focus-visible:outline-ring/50"
+            className="me-auto min-w-0 flex-1 cursor-pointer truncate rounded-md px-2 py-1.5 text-start font-medium text-sm focus-visible:outline-2 focus-visible:outline-ring/50"
             onClick={restore}
             type="button"
           >
             {subject.trim() || "New email"}
           </button>
-          <IconButton label="Expand" onClick={restore} ref={expandRef}>
-            <ExpandIcon />
+          <IconButton label="Restore" onClick={restore} ref={expandRef}>
+            <RestoreIcon />
           </IconButton>
           <IconButton label="Close" onClick={onClose}>
             <CloseIcon />
@@ -533,29 +548,21 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
 
   if (mode === "drawer") {
     return (
-      <Drawer
-        onOpenChange={(open) => !open && onClose()}
-        open
-        swipeDirection="right"
-      >
-        <DrawerContent
-          aria-label="New email"
-          className="data-[swipe-direction=right]:w-full data-[swipe-direction=right]:sm:max-w-xl"
-          finalFocus={false}
-          initialFocus={subjectRef}
-        >
-          <TooltipProvider>{content}</TooltipProvider>
-        </DrawerContent>
-      </Drawer>
+      <ComposerDrawer initialFocus={subjectRef} onClose={onClose}>
+        <TooltipProvider>{content}</TooltipProvider>
+      </ComposerDrawer>
     );
   }
 
   if (mode === "full") {
+    // Full screen is the Modal's full size, as Gmail does it: a large window
+    // with an even margin over the dimmed page, so you can see you are still
+    // in the lead. 1rem round it on a phone, 2rem from sm up.
     return (
       <Modal onOpenChange={(open) => !open && onClose()} open>
         <ModalContent
           aria-label="New email"
-          className="flex h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:h-[calc(100dvh-4rem)] sm:max-w-[min(72rem,calc(100vw-4rem))]"
+          className="flex h-[calc(100dvh-2rem)] max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-4rem)] sm:max-w-[calc(100vw-4rem)]"
           finalFocus={false}
           initialFocus={subjectRef}
           scrollBehavior="inside"
@@ -761,8 +768,21 @@ function useWindowFrame(ref: RefObject<HTMLElement | null>) {
     target.addEventListener("pointercancel", onEnd);
   };
 
+  /**
+   * Whether a press belongs to the header itself. React passes events up
+   * from portaled children too, so a click in the header's Open as menu
+   * would otherwise start a drag and swallow the click.
+   */
+  const isHeaderPress = (event: React.SyntheticEvent<HTMLElement>) => {
+    const target = event.target as Node;
+    return (
+      event.currentTarget.contains(target) &&
+      !(target instanceof Element && target.closest(NOT_A_HANDLE))
+    );
+  };
+
   const startMove = (event: React.PointerEvent<HTMLElement>) => {
-    if ((event.target as HTMLElement).closest(NOT_A_HANDLE)) {
+    if (!isHeaderPress(event)) {
       return;
     }
     follow(event, (start, dx, dy) => ({
@@ -779,12 +799,163 @@ function useWindowFrame(ref: RefObject<HTMLElement | null>) {
     };
 
   const dock = (event: React.MouseEvent<HTMLElement>) => {
-    if (!(event.target as HTMLElement).closest(NOT_A_HANDLE)) {
+    if (isHeaderPress(event)) {
       setFrame(null);
     }
   };
 
   return { dock, dragging, frame, startMove, startResize };
+}
+
+const DRAWER_WIDTH = 640;
+const DRAWER_MIN_WIDTH = 480;
+/** The record page keeps at least this much showing beside the drawer. */
+const DRAWER_PAGE_MIN = 120;
+const DRAWER_KEY_STEP = 24;
+
+/**
+ * The drawer: Keystone's side Drawer, non-modal (`modal={false}`, no
+ * overlay, `disablePointerDismissal`), so the lead stays readable and usable
+ * beside the draft and clicking it does not close the draft. Its inline-start
+ * edge resizes it: drag it, nudge it with the arrow keys, or double-click it
+ * to go back to 640px. On a phone it takes the full width.
+ */
+function ComposerDrawer({
+  children,
+  initialFocus,
+  onClose,
+}: {
+  children: ReactNode;
+  initialFocus: RefObject<HTMLInputElement | null>;
+  onClose: () => void;
+}) {
+  const [width, setWidth] = useState(DRAWER_WIDTH);
+  const [resizing, setResizing] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  const fit = (next: number) => {
+    const room = window.innerWidth - DRAWER_PAGE_MIN;
+    return Math.round(
+      within(next, DRAWER_MIN_WIDTH, Math.max(DRAWER_MIN_WIDTH, room))
+    );
+  };
+  const isRtl = (el: Element) => getComputedStyle(el).direction === "rtl";
+
+  const startResize = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    const handle = event.currentTarget;
+    const startX = event.clientX;
+    const startWidth = panelRef.current?.offsetWidth ?? width;
+    // The handle is on the inline-start edge, so moving towards the page
+    // widens the drawer: left in LTR, right in RTL.
+    const sign = isRtl(handle) ? 1 : -1;
+    try {
+      handle.setPointerCapture(event.pointerId);
+    } catch {
+      // A pointer that is already gone ends the drag at its release.
+    }
+    setResizing(true);
+    const onMove = (move: PointerEvent) =>
+      setWidth(fit(startWidth + sign * (move.clientX - startX)));
+    const onEnd = () => {
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", onEnd);
+      handle.removeEventListener("pointercancel", onEnd);
+      setResizing(false);
+    };
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", onEnd);
+    handle.addEventListener("pointercancel", onEnd);
+  };
+
+  const onResizeKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+      return;
+    }
+    event.preventDefault();
+    const towardsPage =
+      (event.key === "ArrowLeft") !== isRtl(event.currentTarget);
+    setWidth((current) =>
+      fit(current + (towardsPage ? DRAWER_KEY_STEP : -DRAWER_KEY_STEP))
+    );
+  };
+
+  return (
+    <Drawer
+      disablePointerDismissal
+      modal={false}
+      onOpenChange={(open) => !open && onClose()}
+      open
+      swipeDirection="right"
+    >
+      <DrawerContent
+        aria-label="New email"
+        className={cn(
+          "data-[swipe-direction=right]:max-w-full data-[swipe-direction=right]:sm:max-w-none",
+          resizing && "select-none"
+        )}
+        finalFocus={false}
+        initialFocus={initialFocus}
+        overlayClassName="hidden"
+        ref={panelRef}
+        style={{ width }}
+      >
+        <DrawerResizeHandle
+          onDoubleClick={() => setWidth(fit(DRAWER_WIDTH))}
+          onKeyDown={onResizeKey}
+          onPointerDown={startResize}
+          resizing={resizing}
+          width={width}
+        />
+        {children}
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+/** The drawer's inline-start edge, as a focusable separator. */
+function DrawerResizeHandle({
+  onDoubleClick,
+  onKeyDown,
+  onPointerDown,
+  resizing,
+  width,
+}: {
+  onDoubleClick: () => void;
+  onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => void;
+  onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => void;
+  resizing: boolean;
+  width: number;
+}) {
+  return (
+    <>
+      {/* biome-ignore lint/a11y/useSemanticElements: a focusable, resizable separator, which an hr cannot be */}
+      <div
+        aria-label="Resize email drawer"
+        aria-orientation="vertical"
+        aria-valuemin={DRAWER_MIN_WIDTH}
+        aria-valuenow={width}
+        className="group/resize absolute inset-y-0 -start-1 z-10 hidden w-2 cursor-col-resize touch-none justify-center outline-none sm:flex"
+        onDoubleClick={onDoubleClick}
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        role="separator"
+        tabIndex={0}
+      >
+        <span
+          className={cn(
+            "h-full w-px transition-colors duration-(--duration-fast) ease-(--ease-ks-out)",
+            resizing
+              ? "bg-ring"
+              : "bg-transparent group-hover/resize:bg-border group-focus-visible/resize:bg-ring"
+          )}
+        />
+      </div>
+    </>
+  );
 }
 
 /** Portals the pop-up and the minimized bar to the body, so a transformed
@@ -831,21 +1002,14 @@ function IconButton({
 }
 
 /**
- * A recipient as a pill: the person's avatar, their name and a round remove
- * button, 24px tall inside the 40px row: the avatar and the button are 18px,
- * 3px in from each end. ComboboxChip draws a small rounded
- * rectangle with a bare X by default, so the pill, the avatar's inset and
- * the button's circle are set here; the remove button is reached through its
- * data-slot because ComboboxChip does not take a class for it. Every class
- * is written out in full so Tailwind finds it.
+ * A recipient: ComboboxChip's pill (it pads for the avatar itself) with a
+ * hairline border and body-size text, so a name reads like the
+ * subject beside it. The remove button keeps its fill before hover, so the X
+ * is easy to find in a row of names.
  */
-const RECIPIENT_CHIP = [
-  "h-6 gap-1.5 rounded-full border bg-muted/50 ps-0.75 font-normal text-sm",
-  // Matches ComboboxChip's own selector, so this replaces its 0 end padding.
-  "has-data-[slot=combobox-chip-remove]:pr-0.75",
-  "[&_[data-slot=combobox-chip-remove]]:ml-0 [&_[data-slot=combobox-chip-remove]]:size-4.5 [&_[data-slot=combobox-chip-remove]]:rounded-full [&_[data-slot=combobox-chip-remove]]:bg-foreground/10 [&_[data-slot=combobox-chip-remove]]:text-muted-foreground [&_[data-slot=combobox-chip-remove]]:opacity-100",
-  "[&_[data-slot=combobox-chip-remove]]:hover:bg-foreground/20 [&_[data-slot=combobox-chip-remove]]:hover:text-foreground",
-].join(" ");
+const RECIPIENT_CHIP = "gap-1.5 border bg-muted/50 font-normal text-sm";
+const RECIPIENT_REMOVE =
+  "bg-foreground/10 text-muted-foreground hover:bg-foreground/20 hover:text-foreground dark:hover:bg-foreground/20";
 
 /**
  * A row of recipients as combobox chips. Typing suggests people; Enter picks
@@ -917,12 +1081,12 @@ function RecipientRow({
             {(names: string[]) => (
               <>
                 {names.map((name) => (
-                  <ComboboxChip className={RECIPIENT_CHIP} key={name}>
-                    <GradientAvatar
-                      className="size-4.5"
-                      seed={name}
-                      size="sm"
-                    />
+                  <ComboboxChip
+                    className={RECIPIENT_CHIP}
+                    key={name}
+                    removeClassName={RECIPIENT_REMOVE}
+                  >
+                    <GradientAvatar seed={name} size="xs" />
                     <span className="min-w-0 truncate">{name}</span>
                   </ComboboxChip>
                 ))}

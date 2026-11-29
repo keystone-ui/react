@@ -341,13 +341,6 @@ const MONTH_YEAR = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
   year: "numeric",
 });
-export const FULL_DATE = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-  year: "numeric",
-});
-
 /** "This week", "Earlier this month", then the month ("September"). */
 export function periodOf(iso: string) {
   const date = new Date(iso);
@@ -361,24 +354,4 @@ export function periodOf(iso: string) {
   return date.getUTCFullYear() === TODAY.getUTCFullYear()
     ? MONTH.format(date)
     : MONTH_YEAR.format(date);
-}
-
-/** "Today", "3 days ago", "2 weeks ago", "1 month ago". */
-export function relativeTime(iso: string) {
-  const days = Math.floor((TODAY.getTime() - new Date(iso).getTime()) / DAY);
-  if (days <= 0) {
-    return "Today";
-  }
-  if (days === 1) {
-    return "Yesterday";
-  }
-  if (days < 7) {
-    return `${days} days ago`;
-  }
-  if (days < 30) {
-    const weeks = Math.floor(days / 7);
-    return weeks === 1 ? "1 week ago" : `${weeks} weeks ago`;
-  }
-  const months = Math.floor(days / 30);
-  return months === 1 ? "1 month ago" : `${months} months ago`;
 }

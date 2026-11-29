@@ -156,9 +156,13 @@ const NEUTRAL_TINT =
 /**
  * Hover belongs to a Badge rendered as a link or a button; a static label
  * that reacts to the pointer suggests it can be clicked.
+ *
+ * An avatar or mark (`data-slot="avatar"`) sits 4px from the start, as in Tag
+ * and ComboboxChip: 3px of padding inside the 1px border every Badge has. That
+ * is the reference chip, a Badge rendered as a link to another record.
  */
 const badgeClasses = cva(
-  `inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-transparent font-normal transition-colors focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [a,button]:cursor-pointer [a,button]:transition-colors ${NEUTRAL_TINT}`,
+  `inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-transparent font-normal transition-colors focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 has-[[data-slot=avatar]]:ps-0.75 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [a,button]:cursor-pointer [a,button]:transition-colors ${NEUTRAL_TINT}`,
   {
     variants: {
       variant: {

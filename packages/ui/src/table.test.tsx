@@ -958,3 +958,87 @@ describe("selected rows", () => {
     );
   });
 });
+
+describe("pinned columns", () => {
+  const Pinned = () => (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead pinned>Name</TableHead>
+          <TableHead
+            pinned
+            style={{ "--ks-pin-offset": "160px" } as React.CSSProperties}
+          >
+            Plan
+          </TableHead>
+          <TableHead>Value</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell pinned>Ada</TableCell>
+          <TableCell pinned>Scale</TableCell>
+          <TableCell>$1,200</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+
+  it("sticks pinned heads and cells to the inline start, at their offset", () => {
+    render(<Pinned />);
+    for (const name of ["Name", "Ada", "Scale"]) {
+      const cell = screen.getByText(name);
+      expect(cell).toHaveAttribute("data-pinned");
+      expect(cell).toHaveClass("sticky", "start-(--ks-pin-offset,0px)");
+      expect(cell).toHaveClass("print:static");
+    }
+    expect(screen.getByText("$1,200")).not.toHaveAttribute("data-pinned");
+    expect(screen.getByText("$1,200")).not.toHaveClass("sticky");
+  });
+
+  it("paints a pinned cell with its row's background, so it stays opaque", () => {
+    render(<Pinned />);
+    expect(screen.getByText("Ada")).toHaveClass(
+      "bg-(--ks-row-bg,var(--ks-table-surface,var(--background)))"
+    );
+    expect(screen.getAllByRole("row")[1]).toHaveClass(
+      "[--ks-row-bg:var(--ks-table-surface,var(--background))]",
+      "data-selected:[--ks-row-bg:var(--muted)]"
+    );
+  });
+
+  it("flags the container once it scrolls sideways, in either direction", () => {
+    const { container } = render(<Pinned />);
+    const scroller = container.querySelector(
+      '[data-slot="table-container"]'
+    ) as HTMLElement;
+    expect(scroller).not.toHaveAttribute("data-scrolled");
+    scroller.scrollLeft = 40;
+    scroller.dispatchEvent(new Event("scroll"));
+    expect(scroller).toHaveAttribute("data-scrolled");
+    scroller.scrollLeft = -40;
+    scroller.dispatchEvent(new Event("scroll"));
+    expect(scroller).toHaveAttribute("data-scrolled");
+    scroller.scrollLeft = 0;
+    scroller.dispatchEvent(new Event("scroll"));
+    expect(scroller).not.toHaveAttribute("data-scrolled");
+  });
+
+  it("still calls the container's own onScroll", () => {
+    const onScroll = vi.fn();
+    const { container } = render(
+      <Table containerProps={{ onScroll }}>
+        <TableBody>
+          <TableRow>
+            <TableCell pinned>Ada</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    const scroller = container.querySelector(
+      '[data-slot="table-container"]'
+    ) as HTMLElement;
+    scroller.dispatchEvent(new Event("scroll"));
+    expect(onScroll).toHaveBeenCalledTimes(1);
+  });
+});

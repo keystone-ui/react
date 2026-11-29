@@ -22,6 +22,7 @@ https://keystoneui.io/r/admin-01.json`.
 - A sort menu is two choices, not one
 - Row actions go in a trailing menu, not on hover
 - The pagination footer reports the visible range
+- Pinned columns use `pinned`
 - The mobile fold
 
 ---
@@ -363,6 +364,15 @@ parts:
 ```
 
 Render nothing at zero results — the empty row already says nothing matched.
+
+## Pinned columns use `pinned`
+
+A wide table that keeps its identifying column in view (a name, a record number, the selection checkbox) marks that column's head and cells `pinned`. Never hand-build it with `sticky`, `start-*` and a background: a sticky cell must paint its row's hover and selected fills itself, and `pinned` does that through the row's `--ks-row-bg`. Each pinned column after the first starts at `--ks-pin-offset`, the combined width of the pinned columns before it. Pin only what identifies the row, and on a phone unpin with `max-md:static`, because three pinned columns can fill a 375px screen.
+
+```tsx
+<TableHead className="w-11" pinned><Checkbox aria-label="Select all" /></TableHead>
+<TableHead className="max-md:static [--ks-pin-offset:2.75rem]" pinned>Company</TableHead>
+```
 
 ## The mobile fold
 

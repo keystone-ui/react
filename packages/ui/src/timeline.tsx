@@ -1,5 +1,7 @@
 "use client";
 
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
 import type * as React from "react";
 import { useId } from "react";
 
@@ -232,29 +234,31 @@ TimelineAction.displayName = "TimelineAction";
 // TimelineTime
 // =============================================================================
 
-export interface TimelineTimeProps extends React.ComponentProps<"time"> {}
+export interface TimelineTimeProps extends useRender.ComponentProps<"time"> {}
 
 /**
  * When it happened, at the end of the row. Render the friendly form as the
- * text ("2 weeks ago") and the exact one in `dateTime`.
+ * text ("2 weeks ago") and the exact one in `dateTime`, or pass
+ * `render={<RelativeTime date={…} />}` to let RelativeTime write and update
+ * both while the row keeps its column.
  */
-const TimelineTime = ({
-  className,
-  ref,
-  ...props
-}: TimelineTimeProps & React.RefAttributes<HTMLTimeElement>) => (
-  <time
-    className={cn(
-      // 12px, a step below the event: it is the least important part of
-      // the row. The 20px line keeps it centred on the event's first line.
-      "col-start-3 row-start-1 whitespace-nowrap pt-0.5 text-end text-muted-foreground text-xs/5 tabular-nums group-data-[size=sm]/timeline:pt-0",
-      className
-    )}
-    data-slot="timeline-time"
-    ref={ref}
-    {...props}
-  />
-);
+const TimelineTime = ({ className, render, ...props }: TimelineTimeProps) =>
+  useRender({
+    defaultTagName: "time",
+    render,
+    props: mergeProps<"time">(
+      {
+        className: cn(
+          // 12px, a step below the event: it is the least important part of
+          // the row. The 20px line keeps it centred on the event's first line.
+          "col-start-3 row-start-1 whitespace-nowrap pt-0.5 text-end text-muted-foreground text-xs/5 tabular-nums group-data-[size=sm]/timeline:pt-0",
+          className
+        ),
+      },
+      props
+    ),
+    state: { slot: "timeline-time" },
+  });
 
 TimelineTime.displayName = "TimelineTime";
 

@@ -1,10 +1,16 @@
 ---
 date: "2026-11-29"
 description: "What's coming in the next release"
-excerpt: "4 changes queued for the next release."
+excerpt: "10 changes queued for the next release."
 ---
 
 ## Minor changes
+
+### Badge pads for an avatar, so it works as a link to a record
+
+A `Badge` that holds an `Avatar`, or any element with `data-slot="avatar"`, now places it 4px from its start, as `Tag` and `ComboboxChip` do. Render an outline Badge as a link with the record's avatar first to point at a related record, such as the lead a customer was won from. Before, the avatar sat 9px in unless you set the padding yourself.
+
+---
 
 ### Badge: quieter neutral text, soft status tones by default, and a new `BadgeDot`
 
@@ -18,6 +24,40 @@ Behavior change for consumers: a status Badge (`success`, `warning`, `info`, `er
 - **Hover only where it can be clicked.** Every variant's hover style, including `link`'s underline, now applies only when the Badge renders as a link or a button, which also get `cursor-pointer`. A static label no longer reacts to the pointer. `outline` and `ghost` hover with the same tint as `secondary`, which stays visible on a selected row.
 
 To restore the old look on one Badge: `secondary` takes `className="bg-secondary text-secondary-foreground font-medium"`; `outline` and `ghost` take `className="text-foreground font-medium"`; a soft tone's old border is `className="border-current/30"`.
+
+---
+
+### `ComboboxChip` takes Tag's shape, and a `removeClassName` prop
+
+Chips in a multiple `Combobox` are now a pill on the `xs` control rung (24px by default, up from 22px) with their text 10px in, matching `Tag`. The remove button is a round 16px button 4px from the chip's end that fills on hover, with a 24px hit area. An avatar (any element with `data-slot="avatar"`) sits 4px from the start.
+
+The padding is now logical. Before, a chip in a right-to-left layout put its text flush against the start edge and left a gap after the remove button.
+
+`removeClassName` styles the remove button, for example a fill that shows before hover, without targeting its `data-slot`.
+
+Each row of chips grows by 2px. A chips field 32px tall still holds one row.
+
+---
+
+### Hooks install from the registry, and a new `useReducedMotion` hook
+
+`useMediaQuery` and the new `useReducedMotion` are registry items (`use-media-query`, `use-reduced-motion`), so a copied block can depend on them instead of carrying its own media-query hook. `npx shadcn@latest add https://keystoneui.io/r/use-media-query.json` writes the hook to your hooks directory.
+
+`useReducedMotion` reports whether the viewer has asked for reduced motion. Use it for motion that CSS cannot reach, such as the Web Animations API or a chart library that animates from script; `base.css` already stops CSS transitions under that preference. It is exported from `@keystoneui/react/hooks`.
+
+---
+
+### Add RelativeTime and useRelativeTime, how long ago something happened
+
+`@keystoneui/react/relative-time` renders a `<time>` element whose text says how long ago `date` was, such as "5 minutes ago" or "2 weeks ago", with `dateTime` set to the ISO string. `date` takes a `Date`, epoch milliseconds or an ISO string. It formats with `Intl.RelativeTimeFormat` in `locale` (default `en-US`), picks one unit from the elapsed time (now under a minute, then minutes, hours, days, weeks under 35 days, months and years) and rounds down. `numeric="auto"` switches to Intl's natural wording, "yesterday" or "last week". A future date reads "in 3 days"; use Countdown for deadlines. Every mounted RelativeTime shares one timer, which wakes when any instance's text changes and stops when the last one unmounts; `live={false}` turns updates off. Without `now`, the server and the hydrating client render an empty `<time>` with its `dateTime`; with `now`, both render the text against it, then the device clock takes over. The default `title`, the full date and time, appears after hydration. The root renders text only, so it can sit inside a paragraph, and sets no color. `useRelativeTime` returns the signed value and unit for a custom layout.
+
+---
+
+### Pin table columns with `pinned`
+
+`TableHead` and `TableCell` take `pinned`, which keeps a column in view while the table scrolls sideways. The column sticks at the inline start and paints its row's background, so the scrolled cells never show through it on a hovered or selected row. The last pinned column draws an edge once the table has scrolled; the edge is reserved from the start, so no column shifts. A second pinned column starts at `--ks-pin-offset`, the width of the pinned columns before it.
+
+`TableRow` exposes its background as `--ks-row-bg` for this, and the table's scroll container gets `data-scrolled` while it is scrolled sideways.
 
 ---
 
@@ -58,6 +98,12 @@ If you relied on the old padding, add `className="px-2"` to each `TabsTrigger` a
 
 - **`Timeline`** renders an `ol`; `size="sm"` gives 32px rows instead of 40px, on the control ladder.
 - **`TimelineGroup`** puts a run of events under a heading ("September") and labels its list with it. The line stops at a group's last event, so it never crosses a heading.
-- **`TimelineItem`** lays out a **`TimelineMarker`** (an avatar, an icon, or empty for a dot), the **`TimelineContent`** sentence with the verb in a muted **`TimelineAction`**, and a **`TimelineTime`** that renders a `time` element.
+- **`TimelineItem`** lays out a **`TimelineMarker`** (an avatar, an icon, or empty for a dot), the **`TimelineContent`** sentence with the verb in a muted **`TimelineAction`**, and a **`TimelineTime`** that renders a `time` element at 12px. Pass `render={<RelativeTime date={…} />}` to let RelativeTime write and update the time while the row keeps its column.
 
 The marker and the line are decorative and hidden from assistive tech, so name who or what in the sentence.
+
+## Patch changes
+
+### A non-modal Drawer leaves the page beside it usable
+
+`<Drawer modal={false}>` with `overlayClassName="hidden"` used to block clicks on the page anyway: the full-screen viewport that positions the drawer sat over everything. The viewport now lets presses through and the drawer takes them, so the page beside a non-modal drawer takes clicks. Add `disablePointerDismissal` to the root to keep the drawer open while it does. A modal drawer still blocks the page, with or without its overlay.

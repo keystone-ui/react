@@ -36,7 +36,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { TODAY } from "@/components/lead-activity";
 import { ActivityFeed } from "@/components/lead-activity-feed";
@@ -66,7 +65,7 @@ import {
   type LeadStage,
   OWNERS,
 } from "@/components/mock-leads";
-import { Badge } from "@/components/ui/badge";
+import { Badge, BadgeDot } from "@/components/ui/badge";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -112,27 +111,15 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
-const WIDE_QUERY = "(min-width: 64rem)";
-
 /**
- * From the lg breakpoint up. A local hook rather than
- * `@keystoneui/react/hooks`: blocks install as copies, and that subpath has
- * no registry item to land at. False on the server; the record page only
- * renders after a click, so the client value is there from the first paint.
+ * From the lg breakpoint up, where the details and the activity sit side by
+ * side. False on the server; the record page only renders after a click, so
+ * the client value is there from the first paint.
  */
-function useWide(): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(WIDE_QUERY);
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(WIDE_QUERY).matches,
-    () => false
-  );
-}
+const WIDE_QUERY = "(min-width: 64rem)";
 
 /** The open stages in pipeline order; won and lost end it. */
 const PIPELINE: LeadStage[] = [
@@ -294,7 +281,7 @@ export function LeadDetail({
   }, [lead.id]);
 
   // Side by side with a draggable divider from `lg` up; stacked on a phone.
-  const wide = useWide();
+  const wide = useMediaQuery(WIDE_QUERY);
 
   const detailsColumn = (
     <aside className="flex flex-col border-b [scrollbar-width:none] lg:h-full lg:min-h-0 lg:overflow-y-auto lg:border-b-0 [&::-webkit-scrollbar]:hidden">
@@ -306,8 +293,8 @@ export function LeadDetail({
             <span className="font-mono text-muted-foreground text-sm">
               {record.key}
             </span>
-            <Badge appearance="soft" variant={stage.variant}>
-              <span aria-hidden className="size-1.5 rounded-full bg-current" />
+            <Badge variant={stage.variant}>
+              <BadgeDot />
               {stage.label}
             </Badge>
             {lead.upsell ? <Badge variant="outline">Upsell</Badge> : null}
@@ -339,7 +326,7 @@ export function LeadDetail({
             >
               <MoreIcon aria-hidden />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-48">
+            <DropdownMenuContent align="start" className="w-48" size="compact">
               <DropdownMenuItem>
                 <SummariseIcon aria-hidden />
                 Summarise
@@ -436,7 +423,13 @@ export function LeadDetail({
             origin={origin}
           />
           <CustomFieldsSection />
-          <Button className="-ms-2" size="sm" variant="ghost">
+          {/* Destructive, so red before it is touched, with the red tint the
+              destructive menu item uses on focus. */}
+          <Button
+            className="-ms-2 text-destructive hover:bg-destructive/10 hover:text-destructive active:bg-destructive/10 dark:active:bg-destructive/20 dark:hover:bg-destructive/20"
+            size="sm"
+            variant="ghost"
+          >
             <DeleteIcon aria-hidden />
             Delete lead
           </Button>

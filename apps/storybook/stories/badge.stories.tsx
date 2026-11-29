@@ -1,3 +1,4 @@
+import { Avatar, AvatarFallback } from "@keystoneui/react/avatar";
 import { Badge, BadgeDot } from "@keystoneui/react/badge";
 import { Spinner } from "@keystoneui/react/spinner";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -926,8 +927,50 @@ export const AsLink: Story = {
         Outline Link
         <ArrowUpRightIcon data-icon="inline-end" />
       </Badge>
+      <Badge
+        data-testid="record-link"
+        render={<a href="#lead" />}
+        variant="outline"
+      >
+        <Avatar className="size-3">
+          <AvatarFallback className="bg-primary" />
+        </Avatar>
+        Northwind Freight
+      </Badge>
+      <span dir="rtl">
+        <Badge
+          data-testid="record-link-rtl"
+          render={<a href="#lead" />}
+          variant="outline"
+        >
+          <Avatar className="size-3">
+            <AvatarFallback className="bg-primary" />
+          </Avatar>
+          Northwind Freight
+        </Badge>
+      </span>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    // A reference chip: the avatar sits 4px from the start in both
+    // directions, and the badge stays 20px.
+    for (const [id, rtl] of [
+      ["record-link", false],
+      ["record-link-rtl", true],
+    ] as const) {
+      const badge = canvasElement.querySelector(
+        `[data-testid="${id}"]`
+      ) as HTMLElement;
+      const box = badge.getBoundingClientRect();
+      const avatar = badge
+        .querySelector('[data-slot="avatar"]')
+        ?.getBoundingClientRect() as DOMRect;
+      const inset = rtl ? box.right - avatar.right : avatar.left - box.left;
+      // biome-ignore lint/performance/noAwaitInLoops: one direction at a time
+      await expect(Math.round(inset)).toBe(4);
+      await expect(box.height).toBe(20);
+    }
+  },
 };
 
 // ---------------------------------------------------------------------------

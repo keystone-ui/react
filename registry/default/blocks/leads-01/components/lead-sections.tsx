@@ -88,7 +88,7 @@ function CompanyChip({
       <PopoverTrigger
         render={
           <Badge
-            className="max-w-full cursor-pointer ps-1 text-muted-foreground hover:bg-muted hover:text-foreground data-popup-open:bg-muted data-popup-open:text-foreground"
+            className="max-w-full hover:text-foreground data-popup-open:bg-foreground/(--badge-tint) data-popup-open:text-foreground"
             render={<button type="button" />}
             variant="outline"
           />
@@ -179,7 +179,7 @@ export function PipelineSection({
   if (origin && onOpenLead) {
     chip = (
       <Badge
-        className="max-w-full ps-1 text-muted-foreground [a]:hover:text-foreground"
+        className="max-w-full hover:text-foreground"
         render={
           // A real link, so it can open in a new tab once it has a route;
           // in this block a click opens the record in place.
@@ -273,7 +273,7 @@ function SelectField({ label, options }: { label: string; options: string[] }) {
             className="size-4 shrink-0 text-muted-foreground"
           />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-56">
+        <DropdownMenuContent align="start" className="w-56" size="compact">
           <DropdownMenuRadioGroup
             onValueChange={(next) => setValue(String(next))}
             value={value ?? ""}

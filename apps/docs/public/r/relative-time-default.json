@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "relative-time-default",
+  "title": "Relative Time Default",
+  "description": "Relative Time example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/relative-time.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/relative-time/default.tsx",
+      "content": "\"use client\";\n\nimport { RelativeTime } from \"@keystoneui/react/relative-time\";\nimport { useEffect, useState } from \"react\";\n\nconst DAY = 24 * 60 * 60 * 1000;\n\nexport default function RelativeTimeDefault() {\n  const [lastActive, setLastActive] = useState<number | null>(null);\n  useEffect(() => {\n    // Set after mount: in your app the date comes from your data.\n    setLastActive(Date.now() - 15 * DAY);\n  }, []);\n  return (\n    <p className=\"text-muted-foreground text-sm\">\n      Last active{\" \"}\n      <RelativeTime className=\"font-medium text-foreground\" date={lastActive} />\n    </p>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

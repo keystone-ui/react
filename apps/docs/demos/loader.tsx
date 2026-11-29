@@ -1808,6 +1808,31 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("reel-with-filter-chips", m.default),
     }))
   ),
+  "relative-time-activity-feed": dynamic(() =>
+    import("./relative-time/activity-feed").then((m) => ({
+      default: hydrated("relative-time-activity-feed", m.default),
+    }))
+  ),
+  "relative-time-default": dynamic(() =>
+    import("./relative-time/default").then((m) => ({
+      default: hydrated("relative-time-default", m.default),
+    }))
+  ),
+  "relative-time-future": dynamic(() =>
+    import("./relative-time/future").then((m) => ({
+      default: hydrated("relative-time-future", m.default),
+    }))
+  ),
+  "relative-time-hook": dynamic(() =>
+    import("./relative-time/hook").then((m) => ({
+      default: hydrated("relative-time-hook", m.default),
+    }))
+  ),
+  "relative-time-numeric": dynamic(() =>
+    import("./relative-time/numeric").then((m) => ({
+      default: hydrated("relative-time-numeric", m.default),
+    }))
+  ),
   "resizable-collapsible": dynamic(() =>
     import("./resizable/collapsible").then((m) => ({
       default: hydrated("resizable-collapsible", m.default),
@@ -2141,6 +2166,11 @@ const loaders: Record<string, ComponentType> = {
   "table-pagination-default": dynamic(() =>
     import("./table-pagination/default").then((m) => ({
       default: hydrated("table-pagination-default", m.default),
+    }))
+  ),
+  "table-pinned-columns": dynamic(() =>
+    import("./table/pinned-columns").then((m) => ({
+      default: hydrated("table-pinned-columns", m.default),
     }))
   ),
   "table-resizable": dynamic(() =>

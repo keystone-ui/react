@@ -258,7 +258,7 @@ Full guidance, including which tokens the shadcn sidebar reads:
 | Choice (one of many) | `Select`, `Combobox` (searchable), `RadioGroup`, `NativeSelect` |
 | Choice (toggle) | `ToggleGroup` (2–5 options), `Switch` (boolean), `Checkbox` |
 | Filter a list in place | `FilterChips` for one non-clearable value with result counts; `ToggleGroup` or `TagGroup` (`multiple`) when the choice can be cleared or several are picked at once |
-| Date / time | `DateInput` (native browser field), `Calendar`; a date picker is not a component: compose `Popover` + `Calendar` (+ `Button` or `InputGroup`), see the Date Picker page (`https://keystoneui.io/llms.mdx/docs/components/date-picker`); `Countdown` for the time left until a deadline, such as an offer or a bet closing (compact `01:36:53` or `variant="labelled"`; set `target` in an effect or an event handler, never during render; a deadline that matters must be enforced on the server); `useCountdown` returns the same parts as numbers, for a layout of your own |
+| Date / time | `DateInput` (native browser field), `Calendar`; a date picker is not a component: compose `Popover` + `Calendar` (+ `Button` or `InputGroup`), see the Date Picker page (`https://keystoneui.io/llms.mdx/docs/components/date-picker`); `Countdown` for the time left until a deadline, such as an offer or a bet closing (compact `01:36:53` or `variant="labelled"`; set `target` in an effect or an event handler, never during render; a deadline that matters must be enforced on the server); `useCountdown` returns the same parts as numbers, for a layout of your own; `RelativeTime` for a time in the past shown relative to now, such as last active or an activity feed ("2 weeks ago", a `<time>` with `dateTime`; never format "ago" strings by hand; `useRelativeTime` returns the value and unit) |
 | Files | `FileUpload` (picker, drop, opt-in paste; the app uploads and sets each row's status) |
 | Overlays | `Modal`, `Drawer`, `AlertDialog`, `Popover`, `Tooltip` |
 | Menus | `DropdownMenu`, `Command` (palette) |
@@ -300,9 +300,9 @@ Install a block: `npx shadcn@latest add https://keystoneui.io/r/<name>.json`. Or
 
 ## Component List
 
-65 components, all importable from `@keystoneui/react/{kebab-case-name}`:
+66 components, all importable from `@keystoneui/react/{kebab-case-name}`:
 
-`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `radio-group`, `reel`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `spinner`, `stat`, `stepper`, `strings`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`.
+`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `spinner`, `stat`, `stepper`, `strings`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`.
 
 ## Workflow
 

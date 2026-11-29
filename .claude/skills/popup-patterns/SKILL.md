@@ -20,7 +20,7 @@ export const POPUP_ITEM_HEIGHT = "h-9 [[data-size=compact]_&]:h-8";
 | Size | Class | Pixels | Use case |
 |---|---|---|---|
 | **default** | `h-9` | 36px | Standard menus and dropdowns — comfortable touch targets, good for most interfaces |
-| **compact** | `h-8` | 32px | Dense lists with many items — reduces vertical space while staying accessible |
+| **compact** | `h-8` | 32px | Every popup on a dense app screen (details panels, toolbars, tables, composers), long or short, so neighbouring menus match; also long lists anywhere. Standalone forms keep the default. |
 
 ### How it works
 

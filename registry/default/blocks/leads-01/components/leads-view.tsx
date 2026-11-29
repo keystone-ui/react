@@ -304,7 +304,7 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
                 </Button>
               }
             />
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end" className="w-48" size="compact">
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Row height</DropdownMenuLabel>
                 <DropdownMenuRadioGroup

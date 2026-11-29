@@ -124,11 +124,19 @@ const Table = ({
       // min-content -- the full table width -- pushing its track open and
       // handing the document a horizontal scrollbar. It already scrolls
       // internally, so it never needs to be wider than its track.
-      "relative w-full min-w-0 overflow-x-auto overflow-y-hidden",
+      "group/table-container relative w-full min-w-0 overflow-x-auto overflow-y-hidden",
       containerClassName,
       containerProps?.className
     )}
     data-slot="table-container"
+    // Marks the container once it has scrolled sideways (negative in RTL),
+    // for the pinned columns' edge. An attribute rather than state, so a
+    // scroll never re-renders the table.
+    onScroll={(event) => {
+      const scroller = event.currentTarget;
+      scroller.toggleAttribute("data-scrolled", scroller.scrollLeft !== 0);
+      containerProps?.onScroll?.(event);
+    }}
   >
     <table
       className={cn(
@@ -260,6 +268,9 @@ const TableRow = ({
   <tr
     className={cn(
       "data-[state=selected]:bg-muted data-selected:bg-muted group-data-[hoverable]/table:[[data-slot=table-body]_&]:hover:bg-muted/50",
+      // The same background as an opaque variable, for pinned cells, which
+      // must cover the cells scrolling under them. Keep the two in step.
+      "[--ks-row-bg:var(--ks-table-surface,var(--background))] data-[state=selected]:[--ks-row-bg:var(--muted)] data-selected:[--ks-row-bg:var(--muted)] group-data-[hoverable]/table:[[data-slot=table-body]_&]:hover:[--ks-row-bg:color-mix(in_oklab,var(--muted)_50%,var(--ks-table-surface,var(--background)))]",
       className
     )}
     data-slot="table-row"
@@ -274,7 +285,7 @@ TableRow.displayName = "TableRow";
 // TableHead
 // =============================================================================
 
-export interface TableHeadProps extends React.ComponentProps<"th"> {
+export interface TableHeadProps extends React.ComponentProps<"th">, PinnedProp {
   /**
    * Right-align and use tabular figures.
    *
@@ -329,6 +340,21 @@ const CELL_PADDING =
 const CELL_DIVIDER =
   "border-b group-data-[dividers=grid]/table:not-last:border-e group-data-[variant=card]/table:border-0";
 
+/**
+ * A pinned head or cell: sticky at the inline start, at `--ks-pin-offset`
+ * (0 for the first pinned column; the widths of the pinned columns before
+ * it for the next). It paints its row's background, `--ks-row-bg`, so it
+ * stays opaque over the cells scrolling under it, through hover and
+ * selection. The last pinned column keeps a transparent inline-end border
+ * that turns into a line once the table scrolls, so nothing shifts by a
+ * pixel. Paper does not scroll, so print drops the sticking.
+ */
+const PINNED_CELL = [
+  "sticky start-(--ks-pin-offset,0px) z-10 bg-(--ks-row-bg,var(--ks-table-surface,var(--background))) print:static",
+  "[&:not(:has(+[data-pinned]))]:border-e [&:not(:has(+[data-pinned]))]:border-e-transparent",
+  "group-data-[scrolled]/table-container:[&:not(:has(+[data-pinned]))]:border-e-border group-data-[dividers=grid]/table:[&:not(:has(+[data-pinned]))]:border-e-border",
+].join(" ");
+
 const ARIA_SORT = {
   asc: "ascending",
   desc: "descending",
@@ -337,6 +363,7 @@ const ARIA_SORT = {
 const TableHead = ({
   className,
   numeric = false,
+  pinned = false,
   sortDirection,
   ref,
   ...props
@@ -356,9 +383,11 @@ const TableHead = ({
       ROW_HEIGHT,
       CELL_PADDING,
       CELL_DIVIDER,
+      pinned && PINNED_CELL,
       className
     )}
     data-numeric={numeric || undefined}
+    data-pinned={pinned || undefined}
     data-slot="table-head"
     ref={ref}
     {...props}
@@ -371,7 +400,21 @@ TableHead.displayName = "TableHead";
 // TableCell
 // =============================================================================
 
-export interface TableCellProps extends React.ComponentProps<"td"> {
+/** Shared by `TableHead` and `TableCell`. */
+interface PinnedProp {
+  /**
+   * Keep this column in view while the table scrolls sideways: it sticks at
+   * the inline start. Pin the same column's head and cells. A second pinned
+   * column sits after the first: set `--ks-pin-offset` to the widths of the
+   * pinned columns before it, for example
+   * `style={{ "--ks-pin-offset": "160px" }}`. To pin only from a breakpoint
+   * up, leave `pinned` on and unpin below it with `max-md:static`.
+   * @default false
+   */
+  pinned?: boolean;
+}
+
+export interface TableCellProps extends React.ComponentProps<"td">, PinnedProp {
   /**
    * Right-align and use tabular figures. Pair with `numeric` on the matching
    * `TableHead`.
@@ -416,6 +459,7 @@ export interface TableCellProps extends React.ComponentProps<"td"> {
 const TableCell = ({
   className,
   numeric = false,
+  pinned = false,
   truncate = false,
   wrap = false,
   ref,
@@ -428,9 +472,11 @@ const TableCell = ({
       CELL_PADDING,
       CELL_DIVIDER,
       "data-wrap:whitespace-normal data-wrap:py-2 group-data-[size=lg]/table:data-wrap:py-3 group-data-[size=sm]/table:data-wrap:py-1",
+      pinned && PINNED_CELL,
       className
     )}
     data-numeric={numeric || undefined}
+    data-pinned={pinned || undefined}
     data-truncate={truncate || undefined}
     data-wrap={wrap || undefined}
     data-slot="table-cell"

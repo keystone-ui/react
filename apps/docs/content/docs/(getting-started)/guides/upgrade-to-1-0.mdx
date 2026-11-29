@@ -152,6 +152,10 @@ Body rows now sit on the same height as the header: 32, 40 or 48px for `size="sm
 - **Header look.** Headers are regular weight and muted. Add `font-medium text-foreground` to a `TableHead` to restore the old look.
 - **Sticky headers.** Replace the `sticky top-0 …` classes on `TableHeader` with `<Table stickyHeader>`. The old classes still work.
 
+### `ComboboxChip` is a pill
+
+Chips in a multiple `Combobox` take `Tag`'s shape: a 24px pill instead of a 22px rounded rectangle, with a round remove button that fills on hover. Each row of chips grows by 2px, and a chips field 32px tall still fits one row. To style the remove button, pass `removeClassName` instead of reaching for its `data-slot`.
+
 ### Popups and overlays
 
 Check these 3 changes if you style popups:

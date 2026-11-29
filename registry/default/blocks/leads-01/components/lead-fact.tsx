@@ -159,7 +159,11 @@ export function WebsiteFact({ onChange, website }: WebsiteFactProps) {
       </DropdownMenuTrigger>
       {/* Choosing Edit hands focus to the input, so the menu must not take
           it back to the button as it closes. */}
-      <DropdownMenuContent align="end" finalFocus={() => !editChosen.current}>
+      <DropdownMenuContent
+        align="end"
+        finalFocus={() => !editChosen.current}
+        size="compact"
+      >
         <DropdownMenuItem
           onClick={() => {
             editChosen.current = true;
@@ -237,10 +241,11 @@ export function WebsiteFact({ onChange, website }: WebsiteFactProps) {
 /**
  * The look of a value you can click to change: it sits in the value column
  * like plain text and shows a quiet fill on hover, so the row reads the same
- * as its neighbours until you reach for it. 28px tall, inside the 36px row.
+ * as its neighbours until you reach for it. On the xs control rung (24px),
+ * like the row's icon-xs buttons, inside the 36px row.
  */
 export const EDITABLE_VALUE =
-  "-mx-1.5 inline-flex h-7 max-w-full cursor-pointer items-center gap-2 rounded-md px-1.5 text-sm outline-none transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 data-popup-open:bg-muted";
+  "-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) max-w-full cursor-pointer items-center gap-2 rounded-md px-1.5 text-sm outline-none transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 data-popup-open:bg-muted";
 
 function OwnerAvatar({ name }: { name: string }) {
   return <GradientAvatar seed={name} size="xs" />;
@@ -270,7 +275,7 @@ export function OwnerFact({ onChange, owner, owners }: OwnerFactProps) {
           <OwnerAvatar name={owner} />
           <span className="truncate">{owner}</span>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-56">
+        <DropdownMenuContent align="start" className="w-56" size="compact">
           <DropdownMenuRadioGroup
             onValueChange={(next) => onChange(String(next))}
             value={owner}

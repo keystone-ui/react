@@ -298,6 +298,11 @@ const categories = [
         slug: "countdown",
         description: "Time left until a deadline, compact or labelled",
       },
+      {
+        name: "Relative Time",
+        slug: "relative-time",
+        description: "How long ago something happened, kept up to date",
+      },
     ],
   },
   {

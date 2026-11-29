@@ -559,8 +559,10 @@ const HydrationChips = () => (
   </Combobox>
 );
 
-// origin/main's ComboboxChip, copied verbatim (before the remove button was
-// named), so the library chip's layout is compared with it in the same run.
+// A reference chip: the library's classes on the bare primitive, with the
+// child handling from before the remove button was named. Comparing the two in
+// the same run proves that naming the button moves nothing. The classes match
+// the library's on purpose: change both together (ChipShape pins the shape).
 function mainWrapText(children: React.ReactNode, className: string) {
   const out: React.ReactNode[] = [];
   let text = "";
@@ -602,9 +604,9 @@ function MainChip({
     <ComboboxPrimitive.Chip
       className={mergeClassName(
         cn(
-          "flex h-5.5 w-fit min-w-0 max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-sm bg-muted px-1.5 font-medium text-foreground text-xs",
+          "flex h-(--ks-control-xs,1.5rem) w-fit min-w-0 max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-full bg-muted px-2.5 font-medium text-foreground text-xs",
           "has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50",
-          "has-data-[slot=combobox-chip-remove]:pr-0"
+          "has-[[data-slot=avatar]]:ps-1 has-data-[slot=combobox-chip-remove]:pe-1"
         ),
         className
       )}
@@ -614,11 +616,11 @@ function MainChip({
       {mainWrapText(children, "min-w-0 truncate")}
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
-          className="-ml-1 size-5 shrink-0 opacity-50 hover:opacity-100"
+          className="size-4 shrink-0 overflow-visible rounded-full p-0 text-current/60 before:absolute before:-inset-1 before:content-[''] hover:bg-foreground/10 hover:text-current dark:hover:bg-foreground/10"
           data-slot="combobox-chip-remove"
           render={<Button size="icon" variant="ghost" />}
         >
-          <XIcon className="pointer-events-none size-3" />
+          <XIcon className="pointer-events-none size-2.5" />
         </ComboboxPrimitive.ChipRemove>
       )}
     </ComboboxPrimitive.Chip>
@@ -830,6 +832,97 @@ const RichChips = () => {
       </ComboboxChips>
     </Combobox>
   );
+};
+
+/** One removable chip per reading direction, with and without an avatar. */
+const ShapeChips = ({ dir }: { dir: "ltr" | "rtl" }) => (
+  <div data-dir={dir} dir={dir}>
+    <Combobox defaultValue={["Ada", "Grace"]} items={["Ada", "Grace"]} multiple>
+      <ComboboxChips>
+        <ComboboxValue>
+          {() => (
+            <>
+              <ComboboxChip data-testid={`plain-${dir}`}>Ada</ComboboxChip>
+              <ComboboxChip
+                data-testid={`avatar-${dir}`}
+                removeClassName="custom-remove"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-4 rounded-full bg-primary"
+                  data-slot="avatar"
+                />
+                Grace
+              </ComboboxChip>
+            </>
+          )}
+        </ComboboxValue>
+      </ComboboxChips>
+    </Combobox>
+  </div>
+);
+
+/**
+ * The chip shares Tag's shape: a 24px pill, text 10px in from its start, and
+ * a round 16px remove button 4px in from its end, mirrored in RTL. An avatar
+ * sits 4px in from the start.
+ */
+export const ChipShape: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <ShapeChips dir="ltr" />
+      <ShapeChips dir="rtl" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const dir of ["ltr", "rtl"] as const) {
+      const rtl = dir === "rtl";
+      // Distance from the chip's inline-start or inline-end edge.
+      const fromStart = (chip: DOMRect, part: DOMRect) =>
+        rtl ? chip.right - part.right : part.left - chip.left;
+      const fromEnd = (chip: DOMRect, part: DOMRect) =>
+        rtl ? part.left - chip.left : chip.right - part.right;
+
+      const plain = canvas.getByTestId(`plain-${dir}`);
+      const box = plain.getBoundingClientRect();
+      // biome-ignore lint/performance/noAwaitInLoops: one direction at a time
+      await expect(box.height).toBe(24);
+      await expect(
+        Number.parseFloat(getComputedStyle(plain).borderRadius)
+      ).toBeGreaterThanOrEqual(12);
+
+      const range = document.createRange();
+      const text = [...plain.querySelectorAll("span")].find(
+        (span) => span.textContent === "Ada"
+      );
+      range.selectNodeContents(text as Node);
+      await expect(
+        Math.round(fromStart(box, range.getBoundingClientRect()))
+      ).toBe(10);
+
+      const remove = plain.querySelector(
+        '[data-slot="combobox-chip-remove"]'
+      ) as HTMLElement;
+      const x = remove.getBoundingClientRect();
+      await expect([x.width, x.height]).toEqual([16, 16]);
+      await expect(getComputedStyle(remove).borderRadius).not.toBe("0px");
+      await expect(
+        Number.parseFloat(getComputedStyle(remove).borderRadius)
+      ).toBeGreaterThanOrEqual(8);
+      await expect(Math.round(fromEnd(box, x))).toBe(4);
+
+      const withAvatar = canvas.getByTestId(`avatar-${dir}`);
+      const avatarBox = withAvatar.getBoundingClientRect();
+      const avatar = withAvatar
+        .querySelector('[data-slot="avatar"]')
+        ?.getBoundingClientRect() as DOMRect;
+      await expect(Math.round(fromStart(avatarBox, avatar))).toBe(4);
+      await expect(
+        withAvatar.querySelector('[data-slot="combobox-chip-remove"]')
+      ).toHaveClass("custom-remove");
+    }
+  },
 };
 
 export const ControlNames: Story = {
