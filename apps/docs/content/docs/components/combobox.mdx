@@ -250,7 +250,7 @@ In tests, a query by role and name finds "Remove …" and "Clear selection". Cle
 | --- | --- | --- | --- |
 | `showRemove` | `boolean` | `true` | Shows the remove button on the chip |
 | `removeLabel` | `string` | `"Remove {chip}"` | Replaces the remove button's whole name with a plain `aria-label`. A blank `removeLabel` keeps the default. |
-| `removeClassName` | `string` | — | Classes for the remove button, merged over its own, such as a fill that shows before hover. |
+| `removeClassName` | `string` | - | Classes for the remove button, merged over its own, such as a fill that shows before hover. |
 
 The remove button is named "Remove" followed by what the chip shows ("Remove Next.js"). Use "Remove" alone when the chip contributes no accessible text. The browser computes the name from the chip itself, so it follows the chip's content when that changes, leaves out text hidden by CSS and icons hidden with `aria-hidden`, and is in server-rendered HTML.
 

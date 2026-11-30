@@ -9,7 +9,7 @@ How Keystone UI components are composed and how to extend them.
 - Compound parts and named exports
 - The `render` prop for custom triggers
 - Items always inside their group
-- Popups on a dense screen are compact
+- Popup rows are 32px; compact is for long lists
 - Modal, Drawer, AlertDialog need a title
 - Footer actions: cancel first, primary last
 - Drawer bodies scroll — use `DrawerBody`
