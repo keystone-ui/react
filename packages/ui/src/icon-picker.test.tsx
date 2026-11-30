@@ -5,6 +5,20 @@ import { describe, expect, it } from "vitest";
 import { IconPickerValue, parseIconPickerValue } from "./icon-picker";
 
 describe("parseIconPickerValue", () => {
+  it("reads an inherited property name as an emoji, not an icon", () => {
+    // `"constructor" in icons` is true through the prototype chain; drawing
+    // Object as a component crashed any page that stored such a value.
+    for (const name of ["constructor", "toString", "__proto__"]) {
+      expect(parseIconPickerValue(`${name} blue`)).toEqual({
+        emoji: `${name} blue`,
+        type: "emoji",
+      });
+    }
+    expect(() =>
+      render(<IconPickerValue value="constructor blue" />)
+    ).not.toThrow();
+  });
+
   it("reads an icon and its colour", () => {
     expect(parseIconPickerValue("rocket blue")).toEqual({
       color: "blue",

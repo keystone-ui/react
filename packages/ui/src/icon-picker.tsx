@@ -227,7 +227,8 @@ export function parseIconPickerValue(
     return null;
   }
   const [name, color] = text.split(" ");
-  if (name && name in icons) {
+  // Own keys only: `"constructor" in icons` is true through the prototype.
+  if (name && Object.hasOwn(icons, name)) {
     return { color: isColor(color) ? color : "default", name, type: "icon" };
   }
   return { emoji: text, type: "emoji" };
@@ -305,7 +306,7 @@ function readRecent(key: string | null, icons: Record<string, LucideIcon>) {
     return Array.isArray(list)
       ? list
           .filter((name): name is string => typeof name === "string")
-          .filter((name) => name in icons)
+          .filter((name) => Object.hasOwn(icons, name))
           .slice(0, RECENT_LIMIT)
       : [];
   } catch {
