@@ -95,6 +95,21 @@ interface ColumnDef {
   width?: string;
 }
 
+/**
+ * On a phone the row keeps its subject in view: the drag handle, checkbox
+ * and subject are pinned below `md`, the subject stops at 40% of the screen,
+ * and the ID gives up its room. Wider screens show every column, so nothing
+ * pins there. Each offset is the width of the pinned columns before it as
+ * the grid draws them, a 1px divider included: the handle column is 37px
+ * (its 28px button and padding), the checkbox column 41px.
+ */
+const PINNED_BELOW_MD = "md:static";
+const PHONE_COLUMN: Partial<Record<TicketColumnId, string>> = {
+  subject: `${PINNED_BELOW_MD} max-md:[--ks-pin-offset:78px]`,
+  ticketNumber: "max-md:hidden",
+};
+const AFTER_HANDLE = `${PINNED_BELOW_MD} max-md:[--ks-pin-offset:37px]`;
+
 export const ticketColumns: ColumnDef[] = [
   { id: "ticketNumber", label: "ID", icon: HashIcon, width: "w-[88px]" },
   { id: "subject", label: "Subject", icon: TagIcon },
@@ -293,7 +308,7 @@ export function TicketsTable({
 
   const renderRowCells = (ticket: Ticket) => (
     <>
-      <TableCell>
+      <TableCell className={AFTER_HANDLE} pinned>
         <Checkbox
           aria-label={`Select ticket ${ticket.ticketNumber}`}
           checked={selectedIds.has(ticket.id)}
@@ -304,9 +319,11 @@ export function TicketsTable({
         <TableCell
           className={cn(
             column.width,
-            column.responsive && "hidden lg:table-cell"
+            column.responsive && "hidden lg:table-cell",
+            PHONE_COLUMN[column.id]
           )}
           key={column.id}
+          pinned={column.id === "subject"}
         >
           {renderCell({
             ticket,
@@ -339,8 +356,12 @@ export function TicketsTable({
         <Table dividers="grid" hoverable>
           <TableHeader>
             <TableRow>
-              <TableHead aria-hidden="true" className="w-8" />
-              <TableHead className="w-10">
+              <TableHead
+                aria-hidden="true"
+                className={`w-8 ${PINNED_BELOW_MD}`}
+                pinned
+              />
+              <TableHead className={`w-10 ${AFTER_HANDLE}`} pinned>
                 <SelectAllCheckbox
                   checked={allVisibleSelected}
                   indeterminate={someVisibleSelected}
@@ -351,9 +372,11 @@ export function TicketsTable({
                 <TableHead
                   className={cn(
                     column.width,
-                    column.responsive && "hidden lg:table-cell"
+                    column.responsive && "hidden lg:table-cell",
+                    PHONE_COLUMN[column.id]
                   )}
                   key={column.id}
+                  pinned={column.id === "subject"}
                   sortDirection={directionFor(column.id, sort)}
                 >
                   <SortableHeader
@@ -403,15 +426,21 @@ export function TicketsTable({
 
           <TableFooter>
             <TableRow>
-              <TableCell aria-hidden="true" />
-              <TableCell />
+              <TableCell
+                aria-hidden="true"
+                className={PINNED_BELOW_MD}
+                pinned
+              />
+              <TableCell className={AFTER_HANDLE} pinned />
               {visibleColumnDefs.map((column) => (
                 <TableCell
                   className={cn(
                     "font-normal text-muted-foreground",
-                    column.responsive && "hidden lg:table-cell"
+                    column.responsive && "hidden lg:table-cell",
+                    PHONE_COLUMN[column.id]
                   )}
                   key={column.id}
+                  pinned={column.id === "subject"}
                 >
                   {renderSummary(column.id, tickets.length, summary)}
                 </TableCell>
@@ -475,7 +504,7 @@ function DraggableRow({
         transition,
       }}
     >
-      <TableCell className="px-1">
+      <TableCell className={`px-1 ${PINNED_BELOW_MD}`} pinned>
         <DragHandle disabled={!dragEnabled} id={ticket.id} />
       </TableCell>
       {children}
@@ -563,7 +592,7 @@ function renderCell({
         );
       }
       return (
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 max-md:max-w-[40vw]">
           <button
             className="min-w-0 flex-1 cursor-text truncate rounded-md py-1 text-left text-sm hover:bg-muted/60"
             onClick={() =>
