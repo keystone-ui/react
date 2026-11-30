@@ -22,10 +22,10 @@ npx shadcn@latest add https://keystoneui.io/r/admin-01.json
 - **Loading**: every change goes through a stand-in request, with [`Skeleton`](/docs/components/skeleton) rows at the real rows' height while it's in flight.
 - **Shareable views**: the open section, filters, sort and page live in the URL, so a link or a reload lands on the same rows.
 - **Payments details**: amounts grouped at their currency's precision, a record that opens in a side [`Drawer`](/docs/components/drawer), and an [`Empty`](/docs/components/empty) state that offers `Clear filters`.
-- **Mobile filters**: below `sm` both tables fold their pills, view controls and sort into the same bottom-sheet `Drawer` and [`Stepper`](/docs/components/stepper) drilldown.
+- **Mobile filters**: below `md` both tables fold their pills, view controls and sort into the same bottom-sheet `Drawer` and [`Stepper`](/docs/components/stepper) drilldown.
 - **User detail**: clicking a name opens a read-only record view built from [`DescriptionList`](/docs/components/description-list), with [`CopyButton`](/docs/components/copy-button) on the values you'd paste elsewhere.
 
-[Filter and table patterns](/docs/concepts/filter-and-table-patterns) explains the design behind these tables: why the filters are pills, how operators are chosen, how sorting, selection, loading and the URL behave, and what changes below `sm`.
+[Filter and table patterns](/docs/concepts/filter-and-table-patterns) explains the design behind these tables: why the filters are pills, how operators are chosen, how sorting, selection, loading and the URL behave, and what changes below `md`.
 
 ## Requirements
 
@@ -157,25 +157,25 @@ SidebarProvider
     ├── AdminUsersTable                         (otherwise)
     │   ├── AdminUsersToolbar
     │   │   ├── InputGroup › InputGroupInput
-    │   │   ├── UserFilterPill × n              (hidden below sm)
+    │   │   ├── UserFilterPill × n              (hidden below md)
     │   │   │   ├── OptionPill › PillShell › FilterTrigger › DropdownMenu
     │   │   │   └── DateRangePill › PillShell › FilterTrigger › Popover
     │   │   ├── AddFilterMenu
     │   │   ├── ColumnsMenu · Button (Export) · SortMenu   (sm+)
-    │   │   └── AdminFiltersDrawer              (sm:hidden, Stepper, DateFilterStep, Sort step)
+    │   │   └── AdminFiltersDrawer              (md:hidden, Stepper, DateFilterStep, Sort step)
     │   ├── Table › SortableHead · SkeletonRows · FilteredEmpty · UserRowActions
     │   ├── TablePagination
     │   └── SelectionBar
     ├── AdminPaymentsTable                      (section: payments)
     │   ├── AdminPaymentsToolbar
     │   │   ├── InputGroup › InputGroupInput
-    │   │   ├── PaymentFilterPill × n           (hidden below sm)
+    │   │   ├── PaymentFilterPill × n           (hidden below md)
     │   │   │   ├── OptionPill · DateRangePill  (as above)
     │   │   │   └── OperatorFilterChip › PillShell › Popover   (currency, amount, player)
     │   │   │       └── DropdownMenu × 2        (operator, ⋯)
     │   │   ├── AddFilterMenu
     │   │   ├── ColumnsMenu · Button (Export) · SortMenu   (sm+)
-    │   │   └── PaymentFiltersDrawer            (sm:hidden, Stepper, DateFilterStep, Sort step)
+    │   │   └── PaymentFiltersDrawer            (md:hidden, Stepper, DateFilterStep, Sort step)
     │   ├── Table › SortableHead · SkeletonRows · FilteredEmpty · RowActions
     │   ├── TablePagination
     │   └── SelectionBar

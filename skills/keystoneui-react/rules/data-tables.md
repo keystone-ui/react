@@ -149,9 +149,11 @@ two by hand.
 ## View controls sit apart from the filters
 
 `Columns`, `Export` and `Sort` change how the rows are shown, not which rows, so
-put them at the far end of the toolbar, each naming itself. Give search a
-minimum width so a full row wraps this group onto a second line instead of
-crushing the field.
+put them at the far end of the toolbar, each naming itself, and turn them into
+icon buttons (names kept for screen readers) when the toolbar is narrow. Lay a
+pill toolbar out as two rows that never wrap: search and the view controls on
+the first, the pills, `+ Add filter` and `Clear all` on the second inside a
+`Reel`, so more filters than fit scroll sideways instead of stacking.
 
 - **Columns** lists only what can go: the id or name, the selection checkbox and
   the row actions identify and act on a row, so they stay. Checkbox items with
@@ -389,7 +391,8 @@ A wide table that keeps its identifying column in view (a name, a record number,
 
 ## The mobile fold
 
-Below `sm`, collapse the toolbar to search plus a `Filters` button opening a
+Below `md` (phones and portrait tablets, where a row of pills does not fit),
+collapse the toolbar to search plus a `Filters` button opening a
 **bottom-sheet `Drawer` whose body is a `Stepper`**: a menu drilling into one
 screen per filter, with a back arrow and an Apply footer. Filters apply live;
 Apply only dismisses. No `Clear all` in the sheet: each applied row's ✕

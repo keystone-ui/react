@@ -6,6 +6,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@keystoneui/react/input-group";
+import { Reel } from "@keystoneui/react/reel";
 import {
   Download as DownloadIcon,
   Search as SearchIcon,
@@ -38,7 +39,7 @@ import type { PaymentColumnId, PaymentsTableState } from "./use-payments-table";
  * That is why there is no chip row underneath: a chip repeating a pill you can
  * already see is a second copy of the same fact, and the two can drift.
  *
- * Six pills at once would wrap before anyone had used one, so the row starts
+ * Six pills at once would scroll before anyone had used one, so the row starts
  * with the two most common cuts and the rest are added on demand. Any pill can
  * come off again. A filter that holds a value always shows its pill
  * regardless — see `visibleKeys`.
@@ -48,7 +49,9 @@ import type { PaymentColumnId, PaymentsTableState } from "./use-payments-table";
  * sort, not one more filter. The headers sort too, and both write the one
  * `sort` state, so a header click moves the menu's check and back.
  *
- * Below `sm` the pills and the right-hand group fold away and the drawer
+ * From `md` up it is two rows that never wrap: search and the view controls,
+ * then the pills in a Reel that scrolls sideways once they outgrow the card.
+ * Below `md` the pills and the right-hand group fold away and the drawer
  * carries all of it — every filter, then Sort, Columns and Export in a View
  * section of their own. A row of pills becomes a column of pills on a phone,
  * which buries the table it is filtering; and a control the desktop has and a
@@ -77,106 +80,106 @@ export function AdminPaymentsToolbar({
     // The toolbar measures itself: its view buttons turn to icons when it is
     // narrow, wherever the window is (see COMPACT_BUTTON).
     <div className="@container/toolbar">
-      <div className="flex flex-wrap items-center gap-2">
-        {/* A floor on the field's width, so a full row wraps its right-hand
-          group onto a second line rather than crushing search to a stub. */}
-        <InputGroup
-          className="min-w-0 flex-1 sm:min-w-40 sm:max-w-xs"
-          size="sm"
-        >
-          <InputGroupAddon align="inline-start">
-            <SearchIcon />
-          </InputGroupAddon>
-          <InputGroupInput
-            aria-label="Search payments by email"
-            onChange={(event) => patchFilters({ email: event.target.value })}
-            placeholder="Search email…"
-            type="search"
-            value={filters.email}
-          />
-        </InputGroup>
-
-        <div
-          className="hidden flex-wrap items-center gap-2 sm:flex"
-          ref={row.rowRef}
-        >
-          {visibleKeys(filters, added).map((key) => (
-            <PaymentFilterPill
-              autoOpen={key === row.opening}
-              filters={filters}
-              key={key}
-              onChange={patchFilters}
-              onPin={table.addFilter}
-              onRemove={row.remove}
-              pillKey={key}
+      <div className="flex flex-col gap-2">
+        {/* Row 1: search, then how the table is shown. It never wraps. */}
+        <div className="flex items-center gap-2">
+          <InputGroup className="min-w-0 flex-1 md:max-w-xs" size="sm">
+            <InputGroupAddon align="inline-start">
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput
+              aria-label="Search payments by email"
+              onChange={(event) => patchFilters({ email: event.target.value })}
+              placeholder="Search email…"
+              type="search"
+              value={filters.email}
             />
-          ))}
+          </InputGroup>
 
-          <AddFilterMenu
-            items={addableKeys(filters, added).map((key) => ({
-              key,
-              label: filterDef(key).label,
-            }))}
-            onAdd={row.add}
-          />
-
-          {hasActiveFilters(filters) && (
-            // Muted at rest: undoing everything is the least likely thing you
-            // came here to do, and it sits next to the control you probably did.
-            // It brightens on hover so it still answers when pointed at.
+          <div className="ms-auto hidden shrink-0 items-center gap-2 md:flex">
+            <ColumnsMenu
+              columns={columns}
+              hidden={table.hiddenColumns}
+              onToggle={table.toggleColumn}
+            />
             <Button
-              className="text-muted-foreground hover:text-foreground"
-              onClick={table.clearFilters}
+              className={COMPACT_BUTTON}
+              disabled={exportDisabled}
+              onClick={exportCsv}
               size="sm"
-              variant="ghost"
+              variant="outline"
             >
-              <XIcon />
-              Clear all
+              <DownloadIcon />
+              <span className={COMPACT_LABEL}>Export</span>
             </Button>
-          )}
+            <SortMenu
+              defaultDirection={defaultDirection}
+              directionLabel={directionLabel}
+              keys={SORT_KEYS}
+              onSortChange={table.setSort}
+              sort={table.sort}
+            />
+          </div>
+
+          <div className="shrink-0 md:hidden">
+            <PaymentFiltersDrawer
+              filters={filters}
+              onChange={patchFilters}
+              onSortChange={table.setSort}
+              sort={table.sort}
+              view={{
+                columns,
+                exportDisabled,
+                hiddenColumns: table.hiddenColumns,
+                onExport: exportCsv,
+                onToggleColumn: table.toggleColumn,
+                rowCount: table.result.total,
+              }}
+            />
+          </div>
         </div>
 
-        <div className="hidden shrink-0 items-center gap-2 sm:ml-auto sm:flex">
-          <ColumnsMenu
-            columns={columns}
-            hidden={table.hiddenColumns}
-            onToggle={table.toggleColumn}
-          />
-          <Button
-            className={COMPACT_BUTTON}
-            disabled={exportDisabled}
-            onClick={exportCsv}
-            size="sm"
-            variant="outline"
-          >
-            <DownloadIcon />
-            <span className={COMPACT_LABEL}>Export</span>
-          </Button>
-          <SortMenu
-            defaultDirection={defaultDirection}
-            directionLabel={directionLabel}
-            keys={SORT_KEYS}
-            onSortChange={table.setSort}
-            sort={table.sort}
-          />
-        </div>
+        {/* Row 2, from md up: the filters, on one line that scrolls sideways
+          once there are more than fit, as Notion's filter bar does. Below md
+          they fold into the drawer. */}
+        <Reel className="-mx-1 hidden md:block">
+          <div className="flex w-max items-center gap-2" ref={row.rowRef}>
+            {visibleKeys(filters, added).map((key) => (
+              <PaymentFilterPill
+                autoOpen={key === row.opening}
+                filters={filters}
+                key={key}
+                onChange={patchFilters}
+                onPin={table.addFilter}
+                onRemove={row.remove}
+                pillKey={key}
+              />
+            ))}
 
-        <div className="shrink-0 sm:hidden">
-          <PaymentFiltersDrawer
-            filters={filters}
-            onChange={patchFilters}
-            onSortChange={table.setSort}
-            sort={table.sort}
-            view={{
-              columns,
-              exportDisabled,
-              hiddenColumns: table.hiddenColumns,
-              onExport: exportCsv,
-              onToggleColumn: table.toggleColumn,
-              rowCount: table.result.total,
-            }}
-          />
-        </div>
+            <AddFilterMenu
+              items={addableKeys(filters, added).map((key) => ({
+                key,
+                label: filterDef(key).label,
+              }))}
+              onAdd={row.add}
+            />
+
+            {hasActiveFilters(filters) && (
+              // Muted at rest: undoing everything is the least likely thing you
+              // came here to do, and it sits next to the control you probably did.
+              // It brightens on hover so it still answers when pointed at.
+              <Button
+                className="text-muted-foreground hover:text-foreground"
+                onClick={table.clearFilters}
+                size="sm"
+                variant="ghost"
+              >
+                <XIcon />
+                Clear all
+              </Button>
+            )}
+          </div>
+        </Reel>
       </div>
     </div>
   );

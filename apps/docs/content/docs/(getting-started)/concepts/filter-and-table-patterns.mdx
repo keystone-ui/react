@@ -89,7 +89,7 @@ The filter menus are [`DropdownMenuRadioGroup`](/docs/components/dropdown-menu#r
 
 Sorting has two handles on one state: the column headers, and a `Sort` menu pushed to the far end of the row. The menu sits apart from the pills and is labeled as a sort, so it doesn't read as one more filter.
 
-The menu is column first, then direction, and the direction is named for the column: `Newest first` for dates, `Largest first` for amounts, `A–Z` for names. The column's natural direction is listed first and picked by default, and a header's first click uses that same default. Below `sm` the menu becomes the drawer's last step.
+The menu is column first, then direction, and the direction is named for the column: `Newest first` for dates, `Largest first` for amounts, `A–Z` for names. The column's natural direction is listed first and picked by default, and a header's first click uses that same default. Below `md` the menu becomes the drawer's last step.
 
 Both controls write the same `sort` value, so picking "Name Z–A" moves the header arrow, and clicking a header updates the menu's label, with no syncing code. That only holds because the menu splits the choice into column and direction, so every pair the headers can reach is nameable by construction. A state the headers could produce but the menu couldn't name would leave the radio group with nothing selected.
 
@@ -106,7 +106,7 @@ The Status column passes **no** `sortDirection`, where the sortable columns pass
 
 ## Filters on a phone
 
-Below `sm` the pills fold away, and a drawer carries the whole filter set. It's the same bottom sheet and `Stepper` drilldown in both tables: a menu of "label + current value" rows that each open one screen per filter. A row of pills becomes a column of pills on a phone, burying the table it filters, and a scrolling column of selects is a desktop panel moved sideways. Each row's value comes from the same descriptor the pills read, so a row and its pill can't disagree about what is applied.
+From `md` up the toolbar is two rows that never wrap: search and the view controls, then the pills in a row that scrolls sideways. Below `md` the pills fold away, and a drawer carries the whole filter set. It's the same bottom sheet and `Stepper` drilldown in both tables: a menu of "label + current value" rows that each open one screen per filter. A row of pills becomes a column of pills on a phone, burying the table it filters, and a scrolling column of selects is a desktop panel moved sideways. Each row's value comes from the same descriptor the pills read, so a row and its pill can't disagree about what is applied.
 
 ### The toolbar forks in CSS
 

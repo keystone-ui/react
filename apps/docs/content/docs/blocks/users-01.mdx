@@ -18,7 +18,7 @@ npx shadcn@latest add https://keystoneui.io/r/users-01.json
 - **Loading**: [`Skeleton`](/docs/components/skeleton) rows at the real rows' height while a query settles, and an [`Empty`](/docs/components/empty) state that offers `Clear filters` when nothing matches.
 - **Shareable views**: search, filters, sort and page live in the URL, so a link or a reload lands on the same rows.
 - **User record**: a name opens a read-only record view built from [`DescriptionList`](/docs/components/description-list), with [`CopyButton`](/docs/components/copy-button) on the values you'd paste elsewhere. It swaps in for the table on the same page: the open record is not in the URL, so a reload lands on the table. `Edit user` and `Archive user` in its header are placeholders with no handler.
-- **Mobile filters**: below `sm` the pills, view controls and sort fold into a bottom-sheet [`Drawer`](/docs/components/drawer) with a [`Stepper`](/docs/components/stepper) drilldown.
+- **Mobile filters**: below `md` the pills, view controls and sort fold into a bottom-sheet [`Drawer`](/docs/components/drawer) with a [`Stepper`](/docs/components/stepper) drilldown.
 
 [Filter and table patterns](/docs/concepts/filter-and-table-patterns) explains the design behind the toolbar, sorting, selection, loading and URL state.
 
@@ -125,10 +125,10 @@ UsersView
 └── AdminUsersTable                         (otherwise)
     ├── AdminUsersToolbar
     │   ├── InputGroup › InputGroupInput
-    │   ├── UserFilterPill × n              (hidden below sm)
+    │   ├── UserFilterPill × n              (hidden below md)
     │   ├── AddFilterMenu
     │   ├── ColumnsMenu · Button (Export) · SortMenu   (sm+)
-    │   └── AdminFiltersDrawer              (sm:hidden)
+    │   └── AdminFiltersDrawer              (md:hidden)
     ├── Table › SortableHead · SkeletonRows · FilteredEmpty
     ├── TablePagination
     └── SelectionBar
