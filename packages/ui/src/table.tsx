@@ -62,9 +62,14 @@ export interface TableProps extends React.ComponentProps<"table"> {
    */
   layout?: "auto" | "fixed";
   /**
-   * The row-height tier. Header and body rows share it, and each tier is a
-   * rung of the control ladder: `sm` 32px, `default` 40px, `lg` 48px. The
-   * rung is a minimum, so a cell that wraps to two lines still grows.
+   * The row-height tier. Every row takes it, header and footer included,
+   * unless `TableHeader` or `TableFooter` sets a `size` of its own. Each tier
+   * is a rung of the control ladder: `sm` 32px, `default` 40px, `lg` 48px.
+   * The rung is a minimum, so a cell that wraps to two lines still grows.
+   *
+   * For a row-height setting (Compact, Default, Comfortable), put the setting
+   * here and `size="default"` on the header and footer: the rows change and
+   * the frame around them holds still.
    *
    * Pick the tier from the tallest thing a row holds: text and badges fit
    * every tier, an `icon-xs` control fits `sm`, and an `icon-sm` control, a
@@ -147,6 +152,9 @@ const Table = ({
         // travels with the cell.
         "group/table w-full caption-bottom border-separate border-spacing-0 text-sm data-[layout=fixed]:table-fixed",
         "data-[variant=card]:border-spacing-y-1",
+        // Declared for every size here, never left to the cells' fallback, so
+        // a table nested in another's cell does not inherit the outer rung.
+        RUNGS,
         className
       )}
       // Card rows are separated by space, so they never take column lines.
@@ -171,18 +179,38 @@ Table.displayName = "Table";
 // TableHeader
 // =============================================================================
 
-export interface TableHeaderProps extends React.ComponentProps<"thead"> {}
+/** Shared by `TableHeader` and `TableFooter`. */
+interface SectionSizeProp {
+  /**
+   * This section's rows take this rung instead of the `Table`'s `size`:
+   * their height and their vertical padding. Horizontal padding stays with
+   * the `Table`, so labels and totals keep lining up with the cells below.
+   *
+   * Set `size="default"` on the header and footer when the table's `size` is
+   * a row-height setting, so only the rows change.
+   *
+   * @default the Table's size
+   */
+  size?: "sm" | "default" | "lg";
+}
+
+export interface TableHeaderProps
+  extends React.ComponentProps<"thead">,
+    SectionSizeProp {}
 
 const TableHeader = ({
   className,
+  size,
   ref,
   ...props
 }: TableHeaderProps & React.RefAttributes<HTMLTableSectionElement>) => (
   <thead
     className={cn(
       "group-data-[sticky-header]/table:sticky group-data-[sticky-header]/table:top-0 group-data-[sticky-header]/table:z-(--z-sticky,30) group-data-[sticky-header]/table:bg-(--ks-table-surface,var(--background)) group-data-[sticky-header]/table:print:static",
+      RUNGS,
       className
     )}
+    data-size={size}
     data-slot="table-header"
     ref={ref}
     {...props}
@@ -223,18 +251,23 @@ TableBody.displayName = "TableBody";
 // TableFooter
 // =============================================================================
 
-export interface TableFooterProps extends React.ComponentProps<"tfoot"> {}
+export interface TableFooterProps
+  extends React.ComponentProps<"tfoot">,
+    SectionSizeProp {}
 
 const TableFooter = ({
   className,
+  size,
   ref,
   ...props
 }: TableFooterProps & React.RefAttributes<HTMLTableSectionElement>) => (
   <tfoot
     className={cn(
       "bg-muted/50 font-medium group-data-[variant=card]/table:bg-transparent [&>tr:first-child>*]:border-t [&>tr:last-child>*]:border-b-0 group-data-[variant=card]/table:[&>tr>*]:border-0",
+      RUNGS,
       className
     )}
+    data-size={size}
     data-slot="table-footer"
     ref={ref}
     {...props}
@@ -314,13 +347,26 @@ export interface TableHeadProps extends React.ComponentProps<"th">, PinnedProp {
 }
 
 /**
- * Row height, shared by `TableHead` and `TableCell` so a header and its rows
- * are always the same rung of the control ladder. On a table cell `height`
- * is a minimum: a row never drops below its rung, and still grows for a cell
- * that wraps.
+ * The rungs, as inherited custom properties: the row height, the cells'
+ * block padding and a wrapping cell's block padding. The `Table` declares
+ * them for its `size`, and a `TableHeader` or `TableFooter` with a `size` of
+ * its own declares them again for its rows. Inheritance makes the nearest
+ * declaration win whatever the selectors, which two competing `group-data`
+ * variants could not promise.
+ *
+ * Written out in full: Tailwind only emits classes it finds as literals.
  */
-const ROW_HEIGHT =
-  "h-(--ks-control-md,2.5rem) group-data-[size=sm]/table:h-(--ks-control-sm,2rem) group-data-[size=lg]/table:h-(--ks-control-lg,3rem)";
+const RUNGS =
+  "data-[size=sm]:[--ks-table-row-height:var(--ks-control-sm,2rem)] data-[size=sm]:[--ks-table-cell-py:0px] data-[size=sm]:[--ks-table-wrap-py:0.25rem] data-[size=default]:[--ks-table-row-height:var(--ks-control-md,2.5rem)] data-[size=default]:[--ks-table-cell-py:0px] data-[size=default]:[--ks-table-wrap-py:0.5rem] data-[size=lg]:[--ks-table-row-height:var(--ks-control-lg,3rem)] data-[size=lg]:[--ks-table-cell-py:0.25rem] data-[size=lg]:[--ks-table-wrap-py:0.75rem]";
+
+/**
+ * Row height, shared by `TableHead` and `TableCell` so a header and its rows
+ * are the same rung of the control ladder unless a section says otherwise.
+ * On a table cell `height` is a minimum: a row never drops below its rung,
+ * and still grows for a cell that wraps. One plain `h-` utility, so a
+ * consumer's `h-14` replaces it.
+ */
+const ROW_HEIGHT = "h-(--ks-table-row-height,var(--ks-control-md,2.5rem))";
 
 /**
  * Cell padding. The row height does the vertical spacing, so cells carry no
@@ -328,9 +374,12 @@ const ROW_HEIGHT =
  * 1px divider fits without growing the row. That is a 32px `icon-sm` button
  * or a name over an email (20 + 16px) in a 40px row, and a 24px `icon-xs` in
  * a 32px row. `lg` adds 4px so a cell that does wrap keeps some air.
+ *
+ * Block padding follows the row's rung; inline padding follows the `Table`
+ * only, so every section's cells line up in their columns.
  */
 const CELL_PADDING =
-  "px-3 py-0 group-data-[size=lg]/table:py-1 group-data-[size=sm]/table:px-2";
+  "px-3 py-(--ks-table-cell-py,0px) group-data-[size=sm]/table:px-2";
 
 /**
  * Every head and cell draws its own divider; see `Table`. `dividers="grid"`
@@ -471,7 +520,7 @@ const TableCell = ({
       ROW_HEIGHT,
       CELL_PADDING,
       CELL_DIVIDER,
-      "data-wrap:whitespace-normal data-wrap:py-2 group-data-[size=lg]/table:data-wrap:py-3 group-data-[size=sm]/table:data-wrap:py-1",
+      "data-wrap:whitespace-normal data-wrap:py-(--ks-table-wrap-py,0.5rem)",
       pinned && PINNED_CELL,
       className
     )}

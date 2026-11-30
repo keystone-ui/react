@@ -48,6 +48,10 @@ import {
   TableHead,
   TableCell,
   TableCaption,
+  TableColumnResizer,
+  TableEmpty,
+  TableSortButton,
+  useTableColumnWidths,
 } from "@keystoneui/react/table";
 ```
 
@@ -86,11 +90,17 @@ Action buttons sit at the end of each row.
 
 ### Sizes
 
-`size` sets the row height for the header and the body together, and each size is a rung of the control ladder: `sm` 32px, `default` 40px, `lg` 48px. The height is a minimum, so a cell that wraps to two lines still grows. Text stays 14px at every size.
+`size` sets the row height for every row, header and footer included, and each size is a rung of the control ladder: `sm` 32px, `default` 40px, `lg` 48px. The height is a minimum, so a cell that wraps to two lines still grows. Text stays 14px at every size.
 
 Pick the size from the tallest thing a row holds. Text and badges fit every size. An `icon-xs` control fits `sm`. An `icon-sm` control or a 32px avatar fits `default`. `lg` gives the same content more air. Keep cells to one line: put secondary text after the primary value, muted (`Ada Okonkwo · ada@northwind.io`), rather than stacking it underneath, which makes rows grow past their size.
 
 <ComponentPreview name="table-compact" />
+
+### Row height setting
+
+When people choose the row height (Compact, Default, Comfortable), set their choice on the `Table` and `size="default"` on `TableHeader` and `TableFooter`. Only the rows change: the header and the footer keep the 40px rung, and every column keeps the table's inline padding, so labels and totals stay over their cells.
+
+<ComponentPreview name="table-section-sizes" />
 
 ### Multi-line cells
 
@@ -195,7 +205,7 @@ Set `stickyHeader` and cap the container's height. The scroll container sets `ov
 <Table stickyHeader containerClassName="max-h-96 overflow-y-auto">
 ```
 
-The header paints `--ks-table-surface` so rows don't show through it. A filled `Card` sets that to its own fill, and anywhere else it falls back to `--background`. On another painted surface, set the variable on the surface or the table: `className="[--ks-table-surface:var(--popover)]"`.
+The header paints `--ks-table-surface` so rows don't show through it. A filled `Card` sets that to its own fill, and so do `Modal`, `AlertDialog`, `Drawer` and `Popover`; anywhere else it falls back to `--background`. On another painted surface, set the variable on the surface or the table: `className="[--ks-table-surface:var(--popover)]"`.
 
 <ComponentPreview name="table-sticky-header" />
 
@@ -214,7 +224,7 @@ The first pinned column sits at the start. Each one after it starts where the on
 <TableHead pinned style={{ "--ks-pin-offset": "160px" }}>Plan</TableHead>
 ```
 
-To pin only on wider screens, keep `pinned` and add `max-md:static` below the breakpoint. The edge appears when the table's own container scrolls; a table inside another scroll area keeps its column lines instead.
+To pin only on wider screens, keep `pinned` and add `max-md:static` below the breakpoint. On a phone, prefer keeping one narrow column pinned, such as the name capped at `40vw`, over unpinning them all: a row that scrolls away from its name can't be read. The edge appears when the table's own container scrolls; a table inside another scroll area keeps its column lines instead.
 
 <ComponentPreview name="table-pinned-columns" />
 
@@ -259,7 +269,7 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `hoverable` | `boolean` | `false` | Rows show a hover highlight |
-| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Row height for the header and body: 32, 40 or 48px |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Row height for every row, 32, 40 or 48px, unless `TableHeader` or `TableFooter` sets its own. Also sets the inline cell padding. |
 | `stickyHeader` | `boolean` | `false` | Pin the header to the top of a height-capped container |
 | `dividers` | `"rows" \| "grid"` | `"rows"` | `grid` adds lines between columns. Ignored by `variant="card"`. |
 | `layout` | `"auto" \| "fixed"` | `"auto"` | `fixed` sizes columns from the head widths and ignores content |
@@ -267,6 +277,22 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 | `containerClassName` | `string` | - | Classes for the scroll container. Cap its height and set `overflow-y-auto` for `stickyHeader`. |
 | `containerProps` | `ComponentProps<"div">` | - | Escape hatch for the scroll container element |
 | `className` | `string` | - | Additional CSS classes |
+
+### TableHeader and TableFooter
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "default" \| "lg"` | the `Table`'s | This section's row height and block padding. Inline padding stays with the `Table`, so columns line up. Use `"default"` on both when the `Table`'s `size` is a row-height setting. |
+| `className` | `string` | - | Additional CSS classes |
+
+### TableRow
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data-selected` | `boolean` | - | Paints the row as selected, pinned cells included. `data-state="selected"` does the same. |
+| `className` | `string` | - | Additional CSS classes |
+
+A row's background is `--ks-row-bg`, which pinned cells paint so the scrolled cells never show through. Set it on a row to recolor the row and its pinned cells together.
 
 ### TableHead
 

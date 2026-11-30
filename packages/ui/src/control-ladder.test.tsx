@@ -49,6 +49,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -320,26 +321,20 @@ describe("ladder: attribute-variant families", () => {
     expect(select).toHaveClass(`data-[size=sm]:${SM}`);
   });
 
-  it("TableHead declares the ladder", () => {
-    render(
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-          </TableRow>
-        </TableHeader>
-      </Table>
-    );
-    const head = screen.getByRole("columnheader");
+  // The table rungs are inherited custom properties: the Table (and a
+  // TableHeader or TableFooter with its own size) declares the row height for
+  // each size, and every cell reads it. So the ladder is asserted where it is
+  // declared, each rung scoped to its size, plus the one rule cells read it
+  // by. The rendered pixels are measured in the Table stories (Row Heights,
+  // Section Sizes) in Chromium.
+  const TABLE_RUNGS = [
+    "data-[size=sm]:[--ks-table-row-height:var(--ks-control-sm,2rem)]",
+    "data-[size=default]:[--ks-table-row-height:var(--ks-control-md,2.5rem)]",
+    "data-[size=lg]:[--ks-table-row-height:var(--ks-control-lg,3rem)]",
+  ];
+  const READS_RUNG = "h-(--ks-table-row-height,var(--ks-control-md,2.5rem))";
 
-    expect(head).toHaveClass(MD);
-    expect(head).toHaveClass(`group-data-[size=sm]/table:${SM}`);
-    expect(head).toHaveClass(`group-data-[size=lg]/table:${LG}`);
-  });
-
-  it("TableCell declares the same ladder as TableHead", () => {
-    // Body rows used to size to their content (37px for text, 49px with an
-    // icon-sm trigger) under a 40px header. They share the header's rung now.
+  it("Table declares the ladder for every size", () => {
     render(
       <Table>
         <TableBody>
@@ -349,11 +344,62 @@ describe("ladder: attribute-variant families", () => {
         </TableBody>
       </Table>
     );
-    const cell = screen.getByRole("cell");
+    expect(screen.getByRole("table")).toHaveClass(...TABLE_RUNGS);
+    // The rungs are the ladder's own steps, not table-only values.
+    expect(TABLE_RUNGS.join(" ")).toContain(SM.slice(3, -1));
+    expect(TABLE_RUNGS.join(" ")).toContain(MD.slice(3, -1));
+    expect(TABLE_RUNGS.join(" ")).toContain(LG.slice(3, -1));
+  });
 
-    expect(cell).toHaveClass(MD);
-    expect(cell).toHaveClass(`group-data-[size=sm]/table:${SM}`);
-    expect(cell).toHaveClass(`group-data-[size=lg]/table:${LG}`);
+  it("TableHead and TableCell read the same rung", () => {
+    // Body rows used to size to their content (37px for text, 49px with an
+    // icon-sm trigger) under a 40px header. They share the header's rung now.
+    render(
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>Ada</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    expect(screen.getByRole("columnheader")).toHaveClass(READS_RUNG);
+    expect(screen.getByRole("cell")).toHaveClass(READS_RUNG);
+  });
+
+  it("TableHeader and TableFooter can take their own rung", () => {
+    render(
+      <Table size="sm">
+        <TableHeader size="default">
+          <TableRow>
+            <TableHead>Name</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>Ada</TableCell>
+          </TableRow>
+        </TableBody>
+        <TableFooter size="default">
+          <TableRow>
+            <TableCell>Total</TableCell>
+          </TableRow>
+        </TableFooter>
+      </Table>
+    );
+    const header = screen.getAllByRole("rowgroup")[0];
+    const footer = screen.getAllByRole("rowgroup")[2];
+    for (const section of [header, footer]) {
+      expect(section).toHaveAttribute("data-size", "default");
+      expect(section).toHaveClass(...TABLE_RUNGS);
+    }
+    // Without a size of its own, a section leaves the rung to the Table.
+    expect(screen.getAllByRole("rowgroup")[1]).not.toHaveAttribute("data-size");
   });
 });
 

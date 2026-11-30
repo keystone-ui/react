@@ -1,7 +1,7 @@
 ---
 date: "2026-11-30"
 description: "What's coming in the next release"
-excerpt: "13 changes queued for the next release."
+excerpt: "17 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -45,7 +45,15 @@ Each row of chips grows by 2px. A chips field 32px tall still holds one row.
 
 ---
 
-### CommandList: a Command without a CommandInput is now usable from the keyboard. The list joins the tab order, so Tab reaches it, the arrow keys move through the items and Enter picks one; screen readers follow the highlighted item through the list's `aria-activedescendant`. Name the list with its `label` prop. With a CommandInput, nothing changes: focus stays in the input.
+### `CommandList` works from the keyboard without a search box
+
+CommandList: a Command without a CommandInput is now usable from the keyboard. The list joins the tab order, so Tab reaches it, the arrow keys move through the items and Enter picks one; screen readers follow the highlighted item through the list's `aria-activedescendant`. Name the list with its `label` prop. With a CommandInput, nothing changes: focus stays in the input.
+
+---
+
+### New `EmojiPicker` component
+
+EmojiPicker: a new component for picking an emoji, built on frimousse. `EmojiPicker`, `EmojiPickerSearch` (on the 32px rung), `EmojiPickerContent` (28px cells, categories, a spinner while loading, a message when nothing matches) and `EmojiPickerFooter` (a bar of one height that shows "Select an emoji…" and then the highlighted emoji and its name, so the grid never moves; `skinToneSelector` adds a skin-tone button). Arrow keys from the search move through the grid and Enter picks. The emoji data downloads from jsDelivr by default; set `emojibaseUrl` to serve it from your own origin, or `resolveEmojiData` to supply it.
 
 ---
 
@@ -54,6 +62,12 @@ Each row of chips grows by 2px. A chips field 32px tall still holds one row.
 `useMediaQuery` and the new `useReducedMotion` are registry items (`use-media-query`, `use-reduced-motion`), so a copied block can depend on them instead of carrying its own media-query hook. `npx shadcn@latest add https://keystoneui.io/r/use-media-query.json` writes the hook to your hooks directory.
 
 `useReducedMotion` reports whether the viewer has asked for reduced motion. Use it for motion that CSS cannot reach, such as the Web Animations API or a chart library that animates from script; `base.css` already stops CSS transitions under that preference. It is exported from `@keystoneui/react/hooks`.
+
+---
+
+### New `IconPicker` component
+
+IconPicker: a new component for the icon a page, project or saved view carries, as Notion and Linear pick one. An Emoji tab (the EmojiPicker) and an Icons tab with a filter, Shuffle and a color button on one 32px row, six colors from theme tokens in a small popover, recently used icons, and a grid of 28px lucide icons, edge to edge, that the arrow keys move through. The value is one string, the emoji or `"rocket blue"`, or `null` from Remove; `IconPickerValue` draws it and `parseIconPickerValue` reads it. `onValueChange` also says what changed the value, so a picker in a popover can close on a pick and stay open while a color or Shuffle changes the icon. Pass `icons` for your own set.
 
 ---
 
@@ -94,6 +108,12 @@ If you styled rows or sections with borders, move them to the cells: in the sepa
 
 ---
 
+### `TableHeader` and `TableFooter` take their own `size`
+
+Table: `TableHeader` and `TableFooter` take a `size` of their own, so a row-height setting can change the rows while the header and footer keep the 40px rung (`<Table size={rowHeight}>` with `size="default"` on both). Inline padding stays with the `Table`, so labels and totals keep lining up with their cells. Row heights are now inherited custom properties declared by the `Table` and its sections, which also lets a cell's own height class (`className="h-14"`) replace the rung at every size; it used to lose at `sm` and `lg`.
+
+---
+
 ### Horizontal line tabs sit flush with the content below them
 
 `TabsList variant="line"` in a horizontal `Tabs` no longer pads its triggers or its own sides. The underline is now exactly as wide as the label, the first label lines up with the content edge below, and the labels are spaced by a 24px gap instead of padding. Vertical line tabs, morphing line tabs (`morphing`, whose padding is part of how the active tab grows) and the default (pill) tabs are unchanged.
@@ -114,10 +134,18 @@ The marker and the line are decorative and hidden from assistive tech, so name w
 
 ## Patch changes
 
-### Command: a highlighted item now recolours only its direct children, as Select and DropdownMenu items do, and leaves a Checkbox alone. A checked Checkbox inside a highlighted item kept a white tick on its light fill in dark mode, and the tick faded out and back when the highlight moved.
+### A highlighted `CommandItem` leaves a nested Checkbox alone
+
+Command: a highlighted item now recolors only its direct children, as Select and DropdownMenu items do, and leaves a Checkbox alone. A checked Checkbox inside a highlighted item kept a white tick on its light fill in dark mode, and the tick faded out and back when the highlight moved.
 
 ---
 
 ### A non-modal Drawer leaves the page beside it usable
 
 `<Drawer modal={false}>` with `overlayClassName="hidden"` used to block clicks on the page anyway: the full-screen viewport that positions the drawer sat over everything. The viewport now lets presses through and the drawer takes them, so the page beside a non-modal drawer takes clicks. Add `disablePointerDismissal` to the root to keep the drawer open while it does. A modal drawer still blocks the page, with or without its overlay.
+
+---
+
+### Registry items list every package they import
+
+`npx shadcn add` installs a component's listed packages and nothing else. Timeline left out `@base-ui/react`; Checkbox, Radio Group, Input OTP, Copy Button and Date Input left out `lucide-react`; Field and Input Group left out `class-variance-authority`. Each now lists them, so adding one of these to an app without those packages no longer leaves an unresolved import.

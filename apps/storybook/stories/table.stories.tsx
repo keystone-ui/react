@@ -1618,6 +1618,87 @@ export const RowHeights: Story = {
   },
 };
 
+const SectionSizeFixture = ({ size }: { size: "sm" | "lg" }) => (
+  <Table data-testid={`sections-${size}`} size={size}>
+    <TableHeader size="default">
+      <TableRow>
+        <TableHead>Name</TableHead>
+        <TableHead>Amount</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <TableCell>Ada Okonkwo</TableCell>
+        <TableCell>$1,200</TableCell>
+      </TableRow>
+      <TableRow>
+        <TableCell>Bruno Silva</TableCell>
+        <TableCell>$860</TableCell>
+      </TableRow>
+      <TableRow data-testid={`override-${size}`}>
+        <TableCell className="h-14">A taller row by className</TableCell>
+        <TableCell>$40</TableCell>
+      </TableRow>
+    </TableBody>
+    <TableFooter size="default">
+      <TableRow>
+        <TableCell>Total</TableCell>
+        <TableCell>$2,100</TableCell>
+      </TableRow>
+    </TableFooter>
+  </Table>
+);
+
+/**
+ * A row-height setting changes the rows; the header and the footer keep the
+ * 40px rung with `size="default"` on their sections. Columns keep the
+ * table's horizontal padding, so header labels stay over their cells.
+ */
+export const SectionSizes: Story = {
+  name: "Section Sizes",
+  render: () => (
+    <div className="flex flex-col gap-8">
+      <SectionSizeFixture size="sm" />
+      <SectionSizeFixture size="lg" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const heights = (size: string) => {
+      const table = canvasElement.querySelector<HTMLElement>(
+        `[data-testid=sections-${size}]`
+      );
+      if (!table) {
+        throw new Error(`missing ${size} table`);
+      }
+      return [...table.querySelectorAll("tr")].map(
+        (row) => row.getBoundingClientRect().height
+      );
+    };
+    // Header, two rows, the className override, footer.
+    await expect(heights("sm")).toEqual([40, 32, 32, 56, 40]);
+    await expect(heights("lg")).toEqual([40, 48, 48, 56, 40]);
+
+    const padding = ["sm", "lg"].map((size) => {
+      const table = canvasElement.querySelector(
+        `[data-testid=sections-${size}]`
+      ) as HTMLElement;
+      const head = getComputedStyle(table.querySelector("th") as HTMLElement);
+      const cell = getComputedStyle(table.querySelector("td") as HTMLElement);
+      return {
+        cellInline: cell.paddingInlineStart,
+        headInline: head.paddingInlineStart,
+        headTop: head.paddingTop,
+      };
+    });
+    // Columns line up: the header keeps the table's inline padding (8px at
+    // sm, 12px at lg), and the 40px header carries no block padding.
+    await expect(padding).toEqual([
+      { cellInline: "8px", headInline: "8px", headTop: "0px" },
+      { cellInline: "12px", headInline: "12px", headTop: "0px" },
+    ]);
+  },
+};
+
 export const Truncate: Story = {
   render: () => (
     <Table className="mx-auto max-w-lg" layout="fixed">

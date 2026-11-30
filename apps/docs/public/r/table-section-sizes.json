@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "table-section-sizes",
+  "title": "Table Section Sizes",
+  "description": "Table example: Section Sizes.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/table.json",
+    "https://keystoneui.io/r/toggle-group.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/table/section-sizes.tsx",
+      "content": "\"use client\";\n\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableFooter,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@keystoneui/react/table\";\nimport { ToggleGroup, ToggleGroupItem } from \"@keystoneui/react/toggle-group\";\nimport { useState } from \"react\";\n\nconst invoices = [\n  { amount: \"$250.00\", customer: \"Ada Okonkwo\", id: \"INV-001\" },\n  { amount: \"$150.00\", customer: \"Bruno Silva\", id: \"INV-002\" },\n  { amount: \"$350.00\", customer: \"Chen Wei\", id: \"INV-003\" },\n];\n\ntype RowHeight = \"sm\" | \"default\" | \"lg\";\n\nexport default function TableSectionSizes() {\n  const [rowHeight, setRowHeight] = useState<RowHeight>(\"sm\");\n\n  return (\n    <div className=\"flex w-full flex-col gap-3\">\n      <ToggleGroup\n        aria-label=\"Row height\"\n        onValueChange={(next) => {\n          if (next[0]) {\n            setRowHeight(next[0] as RowHeight);\n          }\n        }}\n        size=\"sm\"\n        value={[rowHeight]}\n        variant=\"outline\"\n      >\n        <ToggleGroupItem value=\"sm\">Compact</ToggleGroupItem>\n        <ToggleGroupItem value=\"default\">Default</ToggleGroupItem>\n        <ToggleGroupItem value=\"lg\">Comfortable</ToggleGroupItem>\n      </ToggleGroup>\n      <Table size={rowHeight}>\n        <TableHeader size=\"default\">\n          <TableRow>\n            <TableHead>Invoice</TableHead>\n            <TableHead>Customer</TableHead>\n            <TableHead numeric>Amount</TableHead>\n          </TableRow>\n        </TableHeader>\n        <TableBody>\n          {invoices.map((invoice) => (\n            <TableRow key={invoice.id}>\n              <TableCell>{invoice.id}</TableCell>\n              <TableCell>{invoice.customer}</TableCell>\n              <TableCell numeric>{invoice.amount}</TableCell>\n            </TableRow>\n          ))}\n        </TableBody>\n        <TableFooter size=\"default\">\n          <TableRow>\n            <TableCell colSpan={2}>Total</TableCell>\n            <TableCell numeric>$750.00</TableCell>\n          </TableRow>\n        </TableFooter>\n      </Table>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

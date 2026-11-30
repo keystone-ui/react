@@ -803,18 +803,35 @@ describe("row ladder", () => {
   });
 
   it("gives a header and a body cell the same rung at every size", () => {
+    // The Table declares the rung as an inherited custom property; header
+    // and body cells read the same one. Pixels are measured in the Row
+    // Heights and Section Sizes stories.
     render(<OneRow size="lg" />);
-    const head = screen.getByRole("columnheader");
+    const rung = "h-(--ks-table-row-height,var(--ks-control-md,2.5rem))";
+    expect(screen.getByRole("columnheader")).toHaveClass(rung);
+    expect(screen.getByRole("cell")).toHaveClass(rung);
+    const table = screen.getByRole("table");
+    expect(table).toHaveAttribute("data-size", "lg");
+    expect(table).toHaveClass(
+      "data-[size=lg]:[--ks-table-row-height:var(--ks-control-lg,3rem)]"
+    );
+  });
+
+  it("lets a consumer's height class replace the rung", () => {
+    // The rung used to sit behind size variants, which beat a plain `h-14`
+    // at sm and lg. It is one utility now, so tailwind-merge replaces it.
+    render(
+      <Table size="sm">
+        <TableBody>
+          <TableRow>
+            <TableCell className="h-14">Tall</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
     const cell = screen.getByRole("cell");
-    for (const rung of [
-      "h-(--ks-control-md,2.5rem)",
-      "group-data-[size=sm]/table:h-(--ks-control-sm,2rem)",
-      "group-data-[size=lg]/table:h-(--ks-control-lg,3rem)",
-    ]) {
-      expect(head).toHaveClass(rung);
-      expect(cell).toHaveClass(rung);
-    }
-    expect(screen.getByRole("table")).toHaveAttribute("data-size", "lg");
+    expect(cell).toHaveClass("h-14");
+    expect(cell.className).not.toContain("--ks-table-row-height");
   });
 
   it("keeps text-sm at every size", () => {
@@ -896,11 +913,11 @@ describe("wrap", () => {
     const [wrapping, plain] = screen.getAllByRole("cell");
     expect(wrapping).toHaveAttribute("data-wrap");
     expect(wrapping).not.toHaveAttribute("wrap");
+    // The padding is the rung's wrap padding (4, 8 or 12px), declared with
+    // the rung on the Table or a section; the Wrap story measures it.
     expect(wrapping).toHaveClass(
       "data-wrap:whitespace-normal",
-      "data-wrap:py-2",
-      "group-data-[size=sm]/table:data-wrap:py-1",
-      "group-data-[size=lg]/table:data-wrap:py-3"
+      "data-wrap:py-(--ks-table-wrap-py,0.5rem)"
     );
     expect(plain).not.toHaveAttribute("data-wrap");
   });
