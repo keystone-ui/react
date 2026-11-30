@@ -3,6 +3,7 @@
   "icon": "Blocks",
   "root": true,
   "pages": [
+    "index",
     "---Sign in---",
     "signin-01",
     "signin-02",
