@@ -498,10 +498,11 @@ function moveInGrid(event: React.KeyboardEvent<HTMLElement>) {
  * 1px border insets the fill, so neighbouring fills keep a 2px gap while the
  * cells stay edge to edge. The fill is the icon's own color
  * at low strength, so a green icon sits on a green tint when it is hovered or
- * picked.
+ * picked. The fill changes at once, as the emoji grid's does: a fade trails
+ * a tint behind the pointer as it sweeps across the grid.
  */
 const CELL =
-  "flex size-7 cursor-pointer items-center justify-center rounded-full border border-transparent bg-clip-padding outline-none transition-[background-color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) hover:bg-current/15 focus-visible:bg-current/15 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-current/20";
+  "flex size-7 cursor-pointer items-center justify-center rounded-full border border-transparent bg-clip-padding outline-none hover:bg-current/15 focus-visible:bg-current/15 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-current/20";
 
 function IconsPanel({
   current,
