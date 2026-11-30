@@ -3,6 +3,9 @@
   "name": "timeline",
   "title": "Timeline",
   "description": "An ordered list of events, such as an activity feed, a record's history or an audit log, with a line joining each event to the next.",
+  "dependencies": [
+    "@base-ui/react"
+  ],
   "files": [
     {
       "path": "packages/ui/src/timeline.tsx",

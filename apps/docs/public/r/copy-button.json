@@ -3,6 +3,9 @@
   "name": "copy-button",
   "title": "Copy Button",
   "description": "An icon button that copies a value to the clipboard and confirms it.",
+  "dependencies": [
+    "lucide-react"
+  ],
   "registryDependencies": [
     "https://keystoneui.io/r/button.json"
   ],
