@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@keystoneui/react/dropdown-menu";
 import { SlidersHorizontal as SlidersHorizontalIcon } from "lucide-react";
+import { COMPACT_BUTTON, COMPACT_LABEL } from "./sort-menu";
 
 /**
  * Which columns the table shows.
@@ -33,9 +34,13 @@ export function ColumnsMenu<C extends string>({
 }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button size="sm" variant="outline" />}>
+      <DropdownMenuTrigger
+        render={
+          <Button className={COMPACT_BUTTON} size="sm" variant="outline" />
+        }
+      >
         <SlidersHorizontalIcon />
-        Columns
+        <span className={COMPACT_LABEL}>Columns</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-44">
         <DropdownMenuGroup>

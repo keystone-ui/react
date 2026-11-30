@@ -28,7 +28,12 @@ import {
 } from "@/components/payment-filters";
 import { ResultSummary } from "@/components/result-summary";
 import { SkeletonRows } from "@/components/skeleton-rows";
-import { SortableHead } from "@/components/sort-menu";
+import {
+  AFTER_CHECKBOX,
+  FOOTER_ONE_LINE,
+  PIN_ON_PHONES,
+  SortableHead,
+} from "@/components/sort-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -169,7 +174,7 @@ export function AdminPaymentsTable({
         <h1 className="font-semibold text-2xl tracking-tight">Payments</h1>
 
         <Card variant="outline">
-          <CardContent className="flex flex-col gap-4">
+          <CardContent className="@container/table-card flex flex-col gap-4">
             <AdminPaymentsToolbar columns={PAYMENT_COLUMNS} table={table} />
 
             {/* `aria-busy` is the loading announcement; the skeleton rows
@@ -177,7 +182,9 @@ export function AdminPaymentsTable({
             <Table aria-busy={loading} hoverable>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-10">
+                  {/* On a phone the payment ID stays beside the checkbox while
+                      the rest scrolls under it. */}
+                  <TableHead className={`w-10 ${PIN_ON_PHONES}`} pinned>
                     <Checkbox
                       aria-label="Select all payments on this page"
                       checked={allOnPageSelected}
@@ -187,7 +194,12 @@ export function AdminPaymentsTable({
                       }
                     />
                   </TableHead>
-                  <TableHead className="w-[136px]">Payment ID</TableHead>
+                  <TableHead
+                    className={`w-[136px] ${PIN_ON_PHONES} ${AFTER_CHECKBOX}`}
+                    pinned
+                  >
+                    Payment ID
+                  </TableHead>
                   {visible.map((column) =>
                     column.sortKey ? (
                       <SortableHead
@@ -242,14 +254,17 @@ export function AdminPaymentsTable({
                         }
                         key={row.id}
                       >
-                        <TableCell>
+                        <TableCell className={PIN_ON_PHONES} pinned>
                           <Checkbox
                             aria-label={`Select payment ${truncateId(row.id)}`}
                             checked={selected.has(row.id)}
                             onCheckedChange={() => table.toggleRow(row.id)}
                           />
                         </TableCell>
-                        <TableCell>
+                        <TableCell
+                          className={`${PIN_ON_PHONES} ${AFTER_CHECKBOX}`}
+                          pinned
+                        >
                           <div className="flex items-center gap-1">
                             {/* Middle-truncated: the head and tail are what
                                 someone eyeballs against another system, and
@@ -290,10 +305,11 @@ export function AdminPaymentsTable({
                 props-driven content is a selection count, which the
                 `SelectionBar` already states. */}
             <TablePagination
+              className={FOOTER_ONE_LINE.root}
               pageCount={result.pageCount}
               pageIndex={table.pageIndex}
             >
-              <TablePaginationInfo>
+              <TablePaginationInfo className={FOOTER_ONE_LINE.info}>
                 <ResultSummary
                   noun={["payment", "payments"]}
                   pageIndex={table.pageIndex}
@@ -302,8 +318,9 @@ export function AdminPaymentsTable({
                   totalCount={result.total}
                 />
               </TablePaginationInfo>
-              <TablePaginationControls>
+              <TablePaginationControls className={FOOTER_ONE_LINE.controls}>
                 <TablePaginationPageSize
+                  className={FOOTER_ONE_LINE.pageSize}
                   onValueChange={table.setPageSize}
                   options={PAGE_SIZES}
                   value={table.pageSize}
@@ -313,6 +330,7 @@ export function AdminPaymentsTable({
                   pageIndex={table.pageIndex}
                 />
                 <TablePaginationButtons
+                  className={FOOTER_ONE_LINE.buttons}
                   onPageIndexChange={table.setPageIndex}
                   pageCount={result.pageCount}
                   pageIndex={table.pageIndex}

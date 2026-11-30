@@ -1,14 +1,14 @@
 {
   "npm/filter-pills": {
     "checkedAgainst": "1.0.0-beta.11",
-    "digest": "67bd1218823e075dab104956ec8cb23405c48fb73dff6e115744a3121f37e382"
+    "digest": "1e083faa0767e688c35f0eb525f4535cee5f7186f1b5c163c80573b0fa05ab18"
   },
   "npm/sidebar": {
     "checkedAgainst": "1.0.0-beta.11",
     "digest": "47b1aa766a59b4be5a37999616cfea20e4d614770bfedb0d37225002f4e5ae77"
   },
   "npm/users-01": {
-    "checkedAgainst": "1.0.0-beta.11",
-    "digest": "5031b614f7c1788f01d55b3962f6403c3409513cebf062a4515c314bd5797ccc"
+    "checkedAgainst": "1.0.0-beta.19",
+    "digest": "1926e78a7aeda41a07ddda58c607dd4c3b1217a9850b35f7b12ab819c92e6edd"
   }
 }

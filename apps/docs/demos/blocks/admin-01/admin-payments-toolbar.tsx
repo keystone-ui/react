@@ -26,7 +26,7 @@ import {
   visibleKeys,
 } from "./payment-filters";
 import { PaymentFiltersDrawer } from "./payment-filters-drawer";
-import { SortMenu } from "./sort-menu";
+import { COMPACT_BUTTON, COMPACT_LABEL, SortMenu } from "./sort-menu";
 import type { PaymentColumnId, PaymentsTableState } from "./use-payments-table";
 
 /**
@@ -74,101 +74,109 @@ export function AdminPaymentsToolbar({
   });
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {/* A floor on the field's width, so a full row wraps its right-hand
+    // The toolbar measures itself: its view buttons turn to icons when it is
+    // narrow, wherever the window is (see COMPACT_BUTTON).
+    <div className="@container/toolbar">
+      <div className="flex flex-wrap items-center gap-2">
+        {/* A floor on the field's width, so a full row wraps its right-hand
           group onto a second line rather than crushing search to a stub. */}
-      <InputGroup className="min-w-0 flex-1 sm:min-w-56 sm:max-w-xs" size="sm">
-        <InputGroupAddon align="inline-start">
-          <SearchIcon />
-        </InputGroupAddon>
-        <InputGroupInput
-          aria-label="Search payments by email"
-          onChange={(event) => patchFilters({ email: event.target.value })}
-          placeholder="Search email…"
-          type="search"
-          value={filters.email}
-        />
-      </InputGroup>
-
-      <div
-        className="hidden flex-wrap items-center gap-2 sm:flex"
-        ref={row.rowRef}
-      >
-        {visibleKeys(filters, added).map((key) => (
-          <PaymentFilterPill
-            autoOpen={key === row.opening}
-            filters={filters}
-            key={key}
-            onChange={patchFilters}
-            onPin={table.addFilter}
-            onRemove={row.remove}
-            pillKey={key}
-          />
-        ))}
-
-        <AddFilterMenu
-          items={addableKeys(filters, added).map((key) => ({
-            key,
-            label: filterDef(key).label,
-          }))}
-          onAdd={row.add}
-        />
-
-        {hasActiveFilters(filters) && (
-          // Muted at rest: undoing everything is the least likely thing you
-          // came here to do, and it sits next to the control you probably did.
-          // It brightens on hover so it still answers when pointed at.
-          <Button
-            className="text-muted-foreground hover:text-foreground"
-            onClick={table.clearFilters}
-            size="sm"
-            variant="ghost"
-          >
-            <XIcon />
-            Clear all
-          </Button>
-        )}
-      </div>
-
-      <div className="hidden shrink-0 items-center gap-2 sm:ml-auto sm:flex">
-        <ColumnsMenu
-          columns={columns}
-          hidden={table.hiddenColumns}
-          onToggle={table.toggleColumn}
-        />
-        <Button
-          disabled={exportDisabled}
-          onClick={exportCsv}
+        <InputGroup
+          className="min-w-0 flex-1 sm:min-w-40 sm:max-w-xs"
           size="sm"
-          variant="outline"
         >
-          <DownloadIcon />
-          Export
-        </Button>
-        <SortMenu
-          defaultDirection={defaultDirection}
-          directionLabel={directionLabel}
-          keys={SORT_KEYS}
-          onSortChange={table.setSort}
-          sort={table.sort}
-        />
-      </div>
+          <InputGroupAddon align="inline-start">
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
+            aria-label="Search payments by email"
+            onChange={(event) => patchFilters({ email: event.target.value })}
+            placeholder="Search email…"
+            type="search"
+            value={filters.email}
+          />
+        </InputGroup>
 
-      <div className="shrink-0 sm:hidden">
-        <PaymentFiltersDrawer
-          filters={filters}
-          onChange={patchFilters}
-          onSortChange={table.setSort}
-          sort={table.sort}
-          view={{
-            columns,
-            exportDisabled,
-            hiddenColumns: table.hiddenColumns,
-            onExport: exportCsv,
-            onToggleColumn: table.toggleColumn,
-            rowCount: table.result.total,
-          }}
-        />
+        <div
+          className="hidden flex-wrap items-center gap-2 sm:flex"
+          ref={row.rowRef}
+        >
+          {visibleKeys(filters, added).map((key) => (
+            <PaymentFilterPill
+              autoOpen={key === row.opening}
+              filters={filters}
+              key={key}
+              onChange={patchFilters}
+              onPin={table.addFilter}
+              onRemove={row.remove}
+              pillKey={key}
+            />
+          ))}
+
+          <AddFilterMenu
+            items={addableKeys(filters, added).map((key) => ({
+              key,
+              label: filterDef(key).label,
+            }))}
+            onAdd={row.add}
+          />
+
+          {hasActiveFilters(filters) && (
+            // Muted at rest: undoing everything is the least likely thing you
+            // came here to do, and it sits next to the control you probably did.
+            // It brightens on hover so it still answers when pointed at.
+            <Button
+              className="text-muted-foreground hover:text-foreground"
+              onClick={table.clearFilters}
+              size="sm"
+              variant="ghost"
+            >
+              <XIcon />
+              Clear all
+            </Button>
+          )}
+        </div>
+
+        <div className="hidden shrink-0 items-center gap-2 sm:ml-auto sm:flex">
+          <ColumnsMenu
+            columns={columns}
+            hidden={table.hiddenColumns}
+            onToggle={table.toggleColumn}
+          />
+          <Button
+            className={COMPACT_BUTTON}
+            disabled={exportDisabled}
+            onClick={exportCsv}
+            size="sm"
+            variant="outline"
+          >
+            <DownloadIcon />
+            <span className={COMPACT_LABEL}>Export</span>
+          </Button>
+          <SortMenu
+            defaultDirection={defaultDirection}
+            directionLabel={directionLabel}
+            keys={SORT_KEYS}
+            onSortChange={table.setSort}
+            sort={table.sort}
+          />
+        </div>
+
+        <div className="shrink-0 sm:hidden">
+          <PaymentFiltersDrawer
+            filters={filters}
+            onChange={patchFilters}
+            onSortChange={table.setSort}
+            sort={table.sort}
+            view={{
+              columns,
+              exportDisabled,
+              hiddenColumns: table.hiddenColumns,
+              onExport: exportCsv,
+              onToggleColumn: table.toggleColumn,
+              rowCount: table.result.total,
+            }}
+          />
+        </div>
       </div>
     </div>
   );
