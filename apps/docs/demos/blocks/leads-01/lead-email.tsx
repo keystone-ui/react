@@ -59,7 +59,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { GradientAvatar } from "./lead-avatar";
 import { CURRENT_USER, type Lead, OWNERS } from "./mock-leads";
 
@@ -159,6 +159,12 @@ interface EmailComposerProps {
  */
 export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
   const [mode, setMode] = useState<ComposerMode>("popup");
+  // The drawer and full screen slide and fade out, as Keystone's Drawer and
+  // Modal do, before the composer goes: closing first asks them to leave,
+  // and their exit animation ending calls onClose.
+  const [leaving, setLeaving] = useState(false);
+  const animated = mode === "drawer" || mode === "full";
+  const close = animated ? () => setLeaving(true) : onClose;
   const [minimized, setMinimized] = useState(false);
   const [to, setTo] = useState<string[]>([lead.contact.name]);
   const [cc, setCc] = useState<string[]>([]);
@@ -243,8 +249,8 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
   // A native listener rather than onKeyDown: React bubbles events out of
   // portaled menus into their React parents, and this only wants keys
   // pressed inside the composer's own DOM.
-  const escapeState = useRef({ menuOpen, onClose, templatesOpen });
-  escapeState.current = { menuOpen, onClose, templatesOpen };
+  const escapeState = useRef({ close, menuOpen, templatesOpen });
+  escapeState.current = { close, menuOpen, templatesOpen };
   const escapeRef = useCallback((node: HTMLElement | null) => {
     if (!node) {
       return;
@@ -263,7 +269,7 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
       }
       event.preventDefault();
       event.stopPropagation();
-      state.onClose();
+      state.close();
     };
     node.addEventListener("keydown", onKeyDown);
     return () => node.removeEventListener("keydown", onKeyDown);
@@ -337,7 +343,7 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <IconButton label="Close" onClick={onClose}>
+      <IconButton label="Close" onClick={close}>
         <CloseIcon />
       </IconButton>
     </div>
@@ -507,7 +513,7 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
           tabIndex={-1}
           type="file"
         />
-        <IconButton className="ms-auto" label="Discard draft" onClick={onClose}>
+        <IconButton className="ms-auto" label="Discard draft" onClick={close}>
           <DiscardIcon />
         </IconButton>
       </div>
@@ -548,7 +554,12 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
 
   if (mode === "drawer") {
     return (
-      <ComposerDrawer initialFocus={subjectRef} onClose={onClose}>
+      <ComposerDrawer
+        initialFocus={subjectRef}
+        leaving={leaving}
+        onClose={onClose}
+        onLeave={() => setLeaving(true)}
+      >
         <TooltipProvider>{content}</TooltipProvider>
       </ComposerDrawer>
     );
@@ -559,7 +570,11 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
     // with an even margin over the dimmed page, so you can see you are still
     // in the lead. 1rem round it on a phone, 2rem from sm up.
     return (
-      <Modal onOpenChange={(open) => !open && onClose()} open>
+      <ComposerFull
+        leaving={leaving}
+        onClose={onClose}
+        onLeave={() => setLeaving(true)}
+      >
         <ModalContent
           aria-label="New email"
           className="flex h-[calc(100dvh-2rem)] max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-4rem)] sm:max-w-[calc(100vw-4rem)]"
@@ -571,7 +586,7 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
         >
           <TooltipProvider>{content}</TooltipProvider>
         </ModalContent>
-      </Modal>
+      </ComposerFull>
     );
   }
 
@@ -725,10 +740,17 @@ function useWindowFrame(ref: RefObject<HTMLElement | null>) {
     return () => window.removeEventListener("resize", onResize);
   }, [moved]);
 
-  /** Follows one pointer from press to release, passing on the distance. */
+  /**
+   * Follows one pointer from press to release, passing on the distance.
+   * While the pointer moves, the pop-up is moved on the element itself, not
+   * through state: a re-render per frame would redraw the whole composer. A
+   * move is a transform, which skips layout; a resize has to change the size.
+   * The frame goes into state once, on release.
+   */
   const follow = (
     event: React.PointerEvent<HTMLElement>,
-    next: (start: Frame, dx: number, dy: number) => Frame
+    next: (start: Frame, dx: number, dy: number) => Frame,
+    kind: "move" | "resize"
   ) => {
     const box = ref.current?.getBoundingClientRect();
     if (
@@ -755,13 +777,47 @@ function useWindowFrame(ref: RefObject<HTMLElement | null>) {
       // ends on its own at the next release.
     }
     setDragging(true);
-    const onMove = (move: PointerEvent) =>
-      setFrame(next(start, move.clientX - clientX, move.clientY - clientY));
+    const element = ref.current;
+    let last = start;
+    // A press that never moves leaves a docked pop-up docked.
+    let moving = false;
+    const onMove = (move: PointerEvent) => {
+      if (!moving) {
+        moving = true;
+        // The first move takes the pop-up out of its docked corner: give it
+        // its frame now, so the moves below start from a fixed left and top.
+        flushSync(() => setFrame(start));
+      }
+      last = next(start, move.clientX - clientX, move.clientY - clientY);
+      if (!element) {
+        return;
+      }
+      if (kind === "move") {
+        element.style.transform = `translate(${last.left - start.left}px, ${last.top - start.top}px)`;
+      } else {
+        element.style.left = `${last.left}px`;
+        element.style.top = `${last.top}px`;
+        element.style.width = `${last.width}px`;
+        element.style.height = `${last.height}px`;
+      }
+    };
     const onEnd = () => {
       target.removeEventListener("pointermove", onMove);
       target.removeEventListener("pointerup", onEnd);
       target.removeEventListener("pointercancel", onEnd);
-      setDragging(false);
+      if (!moving) {
+        setDragging(false);
+        return;
+      }
+      // Commit the frame and drop the transform in the same paint, so the
+      // pop-up doesn't jump back for a frame.
+      flushSync(() => {
+        setFrame(last);
+        setDragging(false);
+      });
+      if (element) {
+        element.style.transform = "";
+      }
     };
     target.addEventListener("pointermove", onMove);
     target.addEventListener("pointerup", onEnd);
@@ -785,17 +841,33 @@ function useWindowFrame(ref: RefObject<HTMLElement | null>) {
     if (!isHeaderPress(event)) {
       return;
     }
-    follow(event, (start, dx, dy) => ({
-      ...start,
-      left: within(start.left + dx, GAP, window.innerWidth - GAP - start.width),
-      top: within(start.top + dy, GAP, window.innerHeight - GAP - start.height),
-    }));
+    follow(
+      event,
+      (start, dx, dy) => ({
+        ...start,
+        left: within(
+          start.left + dx,
+          GAP,
+          window.innerWidth - GAP - start.width
+        ),
+        top: within(
+          start.top + dy,
+          GAP,
+          window.innerHeight - GAP - start.height
+        ),
+      }),
+      "move"
+    );
   };
 
   const startResize =
     (edge: Edge) => (event: React.PointerEvent<HTMLElement>) => {
       event.stopPropagation();
-      follow(event, (start, dx, dy) => resizeFrame(start, edge, dx, dy));
+      follow(
+        event,
+        (start, dx, dy) => resizeFrame(start, edge, dx, dy),
+        "resize"
+      );
     };
 
   const dock = (event: React.MouseEvent<HTMLElement>) => {
@@ -820,15 +892,56 @@ const DRAWER_KEY_STEP = 24;
  * edge resizes it: drag it, nudge it with the arrow keys, or double-click it
  * to go back to 640px. On a phone it takes the full width.
  */
+/**
+ * Open from the first frame after mounting, so Keystone's Drawer and Modal
+ * see the change from closed and play their entrance. Mounted already open,
+ * they have nothing to animate from and simply appear.
+ */
+function useEntered() {
+  const [entered, setEntered] = useState(false);
+  useEffect(() => setEntered(true), []);
+  return entered;
+}
+
+interface LeaveProps {
+  /** The composer has asked to close: play the exit. */
+  leaving: boolean;
+  /** Called once the exit animation has finished. */
+  onClose: () => void;
+  /** Escape, a swipe or an outside dismissal asks to close. */
+  onLeave: () => void;
+}
+
+/** Full screen: Keystone's Modal at its full size. */
+function ComposerFull({
+  children,
+  leaving,
+  onClose,
+  onLeave,
+}: LeaveProps & { children: ReactNode }) {
+  const entered = useEntered();
+  return (
+    <Modal
+      onOpenChange={(open) => !open && onLeave()}
+      onOpenChangeComplete={(open) => !open && onClose()}
+      open={entered && !leaving}
+    >
+      {children}
+    </Modal>
+  );
+}
+
 function ComposerDrawer({
   children,
   initialFocus,
+  leaving,
   onClose,
-}: {
+  onLeave,
+}: LeaveProps & {
   children: ReactNode;
   initialFocus: RefObject<HTMLInputElement | null>;
-  onClose: () => void;
 }) {
+  const entered = useEntered();
   const [width, setWidth] = useState(DRAWER_WIDTH);
   const [resizing, setResizing] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -858,12 +971,22 @@ function ComposerDrawer({
       // A pointer that is already gone ends the drag at its release.
     }
     setResizing(true);
-    const onMove = (move: PointerEvent) =>
-      setWidth(fit(startWidth + sign * (move.clientX - startX)));
+    // The width goes on the panel itself while the pointer moves, and into
+    // state once on release: a re-render per frame would redraw the composer.
+    const panel = panelRef.current;
+    let last = startWidth;
+    const onMove = (move: PointerEvent) => {
+      last = fit(startWidth + sign * (move.clientX - startX));
+      if (panel) {
+        panel.style.width = `${last}px`;
+      }
+      handle.setAttribute("aria-valuenow", String(last));
+    };
     const onEnd = () => {
       handle.removeEventListener("pointermove", onMove);
       handle.removeEventListener("pointerup", onEnd);
       handle.removeEventListener("pointercancel", onEnd);
+      setWidth(last);
       setResizing(false);
     };
     handle.addEventListener("pointermove", onMove);
@@ -887,8 +1010,9 @@ function ComposerDrawer({
     <Drawer
       disablePointerDismissal
       modal={false}
-      onOpenChange={(open) => !open && onClose()}
-      open
+      onOpenChange={(open) => !open && onLeave()}
+      onOpenChangeComplete={(open) => !open && onClose()}
+      open={entered && !leaving}
       swipeDirection="right"
     >
       <DrawerContent
@@ -945,11 +1069,14 @@ function DrawerResizeHandle({
         role="separator"
         tabIndex={0}
       >
+        {/* The sidebar rail's line: 2px in the border colour on hover and
+            while dragging, so the edge being moved shows without shouting.
+            Keyboard focus alone takes the ring colour. */}
         <span
           className={cn(
-            "h-full w-px transition-colors duration-(--duration-fast) ease-(--ease-ks-out)",
+            "h-full w-0.5 transition-colors duration-(--duration-fast) ease-(--ease-ks-out)",
             resizing
-              ? "bg-ring"
+              ? "bg-border"
               : "bg-transparent group-hover/resize:bg-border group-focus-visible/resize:bg-ring"
           )}
         />

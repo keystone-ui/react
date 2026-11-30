@@ -222,6 +222,9 @@ const STAGE_NAME: Record<LeadStage, string> = {
   won: "Won",
 };
 
+/** The fixture's today, Nov 28, 2026, as days after Sep 1. */
+const TODAY_DAY = 88;
+
 /** Sep 1, 2026 plus `days`, formatted like the rest of the fixture. */
 function dayOf(days: number) {
   const date = new Date(Date.UTC(2026, 8, 1 + days));
@@ -233,23 +236,38 @@ function dayOf(days: number) {
   });
 }
 
+/** Days since anything happened: the first nine leads are active. */
+const quietDaysOf = (index: number) =>
+  index < 9 ? 0 : Math.floor((index - 6) / 3);
+
 function recordFor(
   index: number,
   company: string,
   stage: LeadStage,
   value: number,
-  owner: string
+  owner: string,
+  quietFor: number
 ): LeadRecord {
-  const createdDay = 20 + ((index * 17) % 40);
-  const ageDays = 88 - createdDay;
   // The stages the lead passed through, oldest last, one step every few days.
   const reached =
     stage === "won" || stage === "lost"
       ? [...STAGE_ORDER, stage]
       : STAGE_ORDER.slice(0, STAGE_ORDER.indexOf(stage) + 1);
+  const moves = reached.length - 1;
+  // Created between Sep 21 and today (day 88, Nov 28), late enough in the
+  // spread that the date filter's presets each find leads, and early enough
+  // that every move fits, at least three days apart, before the lead went
+  // quiet.
+  const lastMove = TODAY_DAY - quietFor;
+  const latest = lastMove - moves * 3;
+  const createdDay = latest - ((index * 17) % (latest - 19));
+  const gap = moves
+    ? Math.min(6, Math.floor((lastMove - createdDay) / moves))
+    : 0;
+  const ageDays = TODAY_DAY - createdDay;
   const history = reached
     .map((step, i) => ({
-      at: dayOf(createdDay + i * 6),
+      at: dayOf(createdDay + i * gap),
       by: owner,
       label:
         i === 0
@@ -266,7 +284,7 @@ function recordFor(
     history,
     key: `LD-${1001 + index}`,
     location: CITIES[index % CITIES.length],
-    nextStepDue: dayOf(88 + (index % 9)),
+    nextStepDue: dayOf(TODAY_DAY + (index % 9)),
     plan,
     seats: Math.max(3, Math.round(value / (plan === "Scale" ? 3600 : 360))),
     website: `${company
@@ -300,7 +318,7 @@ const base: Omit<Lead, "upsellOf">[] = COMPANIES.map((company, index) => {
     nextStep: steps[index % steps.length],
     owner: OWNERS[(index * 7) % OWNERS.length],
     probability: STAGE_PROBABILITY[stage],
-    quietFor: index < 9 ? 0 : Math.floor((index - 6) / 3),
+    quietFor: quietDaysOf(index),
     source: SOURCES[index % SOURCES.length],
     stage,
     upsell: index % 6 === 0,
@@ -310,7 +328,8 @@ const base: Omit<Lead, "upsellOf">[] = COMPANIES.map((company, index) => {
       company,
       stage,
       value,
-      OWNERS[(index * 7) % OWNERS.length]
+      OWNERS[(index * 7) % OWNERS.length],
+      quietDaysOf(index)
     ),
   };
 });

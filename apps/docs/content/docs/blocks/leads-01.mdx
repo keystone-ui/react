@@ -13,8 +13,12 @@ npx shadcn@latest add https://keystoneui.io/r/leads-01.json
 ## Features
 
 - **Saved views** as small buttons with a count on each: `Open`, `My leads`, `Won`, `Lost` and `All`. The active view is a secondary button and the rest are ghost buttons, on the same 32px rung as the actions beside them. They scroll in a [`Reel`](/docs/components/reel) on a phone.
+- **Filter menu**: one `Filter` button in a [`Popover`](/docs/components/popover) with a [`Command`](/docs/components/command) search. Applied filters sit at the top of the menu as sentences (`Owner is not Ada Okonkwo`), and the button turns to the active style with a count, so a filter is never applied out of sight. Each filter opens its own page with an operator and its values, and a `⋯` menu with `Delete filter`: owner, stage and source as checkbox lists; company, contact and next step as text that `contains`, `does not contain` or `is`; value as `between`, `equal to`, `greater than` or `less than`; created and expected close with nine date operators, a [`Calendar`](/docs/components/calendar) and presets, shared with admin-01; upsell and has website as a [`Checkbox`](/docs/components/checkbox).
+- **View menu**: filters, sort, visible columns and row height behind one `View` button, each a row showing its current value that opens its own page, then export. However many settings there are, the toolbar stays at search, Filter, View and New lead.
+- **Each view keeps its own settings**, as Notion's views do: filters, sort, columns and row height belong to the view. `My leads` hides the Owner column and sorts by quiet time; `Won` and `Lost` hide Probability and Next step. A change makes a draft of that view, which survives switching tabs, and a dot on the `Filter` or `View` button shows it is not saved. `Save for everyone` and `Reset filters` sit in the filter menu, `Save for everyone` and `Reset view` in the View menu, and each changed row there carries the same dot.
+- **Search** by company or contact, and an [`Empty`](/docs/components/empty) state with `Clear filters` when nothing matches.
 - **Pipeline summary**: open pipeline, weighted value, win rate and days to close, each a [`StatValue`](/docs/components/stat).
-- **One row height for header and body.** Every row sits on the table's `size` rung, whatever it holds: a stage badge, a probability bar, an avatar. `Edit view` switches between `Compact` (32px), `Default` (40px) and `Comfortable` (48px).
+- **One row height for header and body.** Every row sits on the table's `size` rung, whatever it holds: a stage badge, a probability bar, an avatar. The View menu switches between `Compact` (32px), `Default` (40px) and `Comfortable` (48px).
 - **Pinned columns**: the checkbox, row number and company stay put while the rest scrolls sideways, and the company column draws an edge once something has scrolled under it.
 - **Docked header and footer**: `stickyHeader` pins the column headers to the top of the scroll area, and the footer row docks to its bottom.
 - **Footer calculations**: each column's `Calculate` shows a count, a sum, an average or a unique count for the rows in view.
@@ -31,14 +35,19 @@ npx shadcn@latest add https://keystoneui.io/r/leads-01.json
 - [Badge](/docs/components/badge)
 - [Breadcrumb](/docs/components/breadcrumb)
 - [Button](/docs/components/button)
+- [Calendar](/docs/components/calendar)
 - [Card](/docs/components/card)
 - [Checkbox](/docs/components/checkbox)
+- [Command](/docs/components/command)
 - [Dropdown Menu](/docs/components/dropdown-menu)
 - [Empty](/docs/components/empty)
+- [Input Group](/docs/components/input-group)
+- [Popover](/docs/components/popover)
 - [Reel](/docs/components/reel)
 - [Stat](/docs/components/stat)
 - [Table](/docs/components/table)
 - [Tabs](/docs/components/tabs)
+- [Toggle](/docs/components/toggle)
 
 ## Composition
 
@@ -46,7 +55,7 @@ npx shadcn@latest add https://keystoneui.io/r/leads-01.json
 LeadsView
 ├── Toolbar
 │   ├── Saved views (secondary / ghost buttons)
-│   └── Edit view · Export · New lead
+│   └── Search · Filter (Popover › Command, a page per filter) · View (Popover, a page per setting) · New lead
 ├── Pipeline summary (4 × StatValue)
 └── LeadsTable
     ├── TableHeader (sticky)

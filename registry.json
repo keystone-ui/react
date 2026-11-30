@@ -2451,11 +2451,14 @@
         "https://keystoneui.io/r/card.json",
         "https://keystoneui.io/r/checkbox.json",
         "https://keystoneui.io/r/combobox.json",
+        "https://keystoneui.io/r/command.json",
         "https://keystoneui.io/r/drawer.json",
         "https://keystoneui.io/r/dropdown-menu.json",
         "https://keystoneui.io/r/empty.json",
+        "https://keystoneui.io/r/input-group.json",
         "https://keystoneui.io/r/input.json",
         "https://keystoneui.io/r/kbd.json",
+        "https://keystoneui.io/r/label.json",
         "https://keystoneui.io/r/modal.json",
         "https://keystoneui.io/r/popover.json",
         "https://keystoneui.io/r/reel.json",
@@ -2467,6 +2470,7 @@
         "https://keystoneui.io/r/tabs.json",
         "https://keystoneui.io/r/textarea.json",
         "https://keystoneui.io/r/timeline.json",
+        "https://keystoneui.io/r/toggle.json",
         "https://keystoneui.io/r/tooltip.json",
         "https://keystoneui.io/r/use-media-query.json"
       ],
@@ -2522,6 +2526,30 @@
         },
         {
           "path": "registry/default/blocks/leads-01/components/lead-email.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-filters.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-filter-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-menu-pages.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-view-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/date-filter.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-views.ts",
           "type": "registry:component"
         }
       ],

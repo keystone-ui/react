@@ -236,8 +236,6 @@ const COLUMNS: Column[] = [
 
 /** The checkbox (44px) and row-number (48px) columns, which don't resize. */
 const PIN_FIXED_WIDTH = 44 + 48;
-/** The column that takes the leftover width. */
-const LAST_COLUMN = COLUMNS.at(-1)?.id;
 const MIN_COLUMN_WIDTH = 96;
 const DEFAULT_WIDTHS: Record<string, number> = {
   company: 256,
@@ -248,7 +246,18 @@ const DEFAULT_WIDTHS: Record<string, number> = {
 // Table
 // -----------------------------------------------------------------------------
 
+/** The columns the View menu can show or hide; Company always shows. */
+export const TOGGLEABLE_COLUMNS = COLUMNS.map(({ icon, id, label }) => ({
+  icon,
+  id,
+  label,
+}));
+
+const NO_HIDDEN: ReadonlySet<string> = new Set();
+
 interface LeadsTableProps {
+  /** Column ids to leave out, from the View menu. */
+  hiddenColumns?: ReadonlySet<string>;
   /** Opens a lead's record page; rows aren't clickable without it. */
   onOpenLead?: (id: string) => void;
   onSelectedChange: (next: ReadonlySet<string>) => void;
@@ -267,6 +276,7 @@ function nextDirection(current: "asc" | "desc" | null) {
 }
 
 export function LeadsTable({
+  hiddenColumns = NO_HIDDEN,
   onOpenLead,
   onSelectedChange,
   onSortChange,
@@ -276,10 +286,9 @@ export function LeadsTable({
   sort,
 }: LeadsTableProps) {
   const [calcs, setCalcs] = useState<ReadonlySet<string>>(new Set());
-  const { reset, setWidth, total, widths } = useTableColumnWidths(
-    DEFAULT_WIDTHS,
-    { minWidth: MIN_COLUMN_WIDTH }
-  );
+  const { reset, setWidth, widths } = useTableColumnWidths(DEFAULT_WIDTHS, {
+    minWidth: MIN_COLUMN_WIDTH,
+  });
 
   const resizer = (id: string, label: string) => (
     <TableColumnResizer
@@ -348,20 +357,26 @@ export function LeadsTable({
     );
   };
 
-  // The last column takes whatever width is left, so the table reaches the
-  // container's edge with no empty column after it. Its stored width still
-  // counts toward the total, so it never drops below it.
-  const widthOf = (id: string) => (id === LAST_COLUMN ? undefined : widths[id]);
+  const columns = COLUMNS.filter((column) => !hiddenColumns.has(column.id));
+  // The last column shown takes whatever width is left, so the table reaches
+  // the container's edge with no empty column after it. Its stored width
+  // still counts toward the table's width, so it never drops below it.
+  const lastColumn = columns.at(-1)?.id;
+  const widthOf = (id: string) => (id === lastColumn ? undefined : widths[id]);
   // The fixed checkbox and number columns plus every resizable one, so
   // widening a column scrolls the table instead of squeezing the rest, and at
   // least as wide as the scroll area.
-  const tableStyle = { minWidth: "100%", width: PIN_FIXED_WIDTH + total };
+  const shownWidth = columns.reduce(
+    (sum, column) => sum + widths[column.id],
+    widths.company
+  );
+  const tableStyle = { minWidth: "100%", width: PIN_FIXED_WIDTH + shownWidth };
   const columnWidths = (
     <colgroup>
       <col className="w-11" />
       <col className="w-12" />
       <col style={{ width: widths.company }} />
-      {COLUMNS.map((column) => (
+      {columns.map((column) => (
         <col key={column.id} style={{ width: widthOf(column.id) }} />
       ))}
     </colgroup>
@@ -412,7 +427,7 @@ export function LeadsTable({
                 {sortHead("company", "Company", BuildingIcon)}
                 {resizer("company", "Company")}
               </TableHead>
-              {COLUMNS.map((column) => (
+              {columns.map((column) => (
                 <TableHead
                   className={column.className}
                   key={column.id}
@@ -497,7 +512,7 @@ export function LeadsTable({
                       ) : null}
                     </span>
                   </TableCell>
-                  {COLUMNS.map((column) => (
+                  {columns.map((column) => (
                     <TableCell
                       className={column.className}
                       key={column.id}
@@ -539,7 +554,7 @@ export function LeadsTable({
                   value={calcs.has("company") ? count(rows) : null}
                 />
               </TableCell>
-              {COLUMNS.map((column) => (
+              {columns.map((column) => (
                 <TableCell key={column.id}>
                   <CalculateButton
                     label={column.label}

@@ -8,28 +8,39 @@ import {
 } from "@keystoneui/react/breadcrumb";
 import { Button } from "@keystoneui/react/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@keystoneui/react/dropdown-menu";
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@keystoneui/react/empty";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@keystoneui/react/input-group";
 import { Reel } from "@keystoneui/react/reel";
 import { StatValue } from "@keystoneui/react/stat";
 import {
-  Download as DownloadIcon,
   Plus as PlusIcon,
-  SlidersHorizontal as SlidersIcon,
+  Search as SearchIcon,
   Target as TargetIcon,
 } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { LeadDetail } from "./lead-detail";
 import type { SentEmail } from "./lead-email";
+import { LeadFilterMenu } from "./lead-filter-menu";
+import { type AppliedFilter, isComplete, matches } from "./lead-filters";
+import { ViewMenu } from "./lead-view-menu";
+import {
+  changesOf,
+  DEFAULT_VIEWS,
+  VIEWS,
+  type ViewKey,
+  type ViewSettings,
+} from "./lead-views";
 import { LeadsTable, type RowSize, type Sort } from "./leads-table";
 import {
-  CURRENT_USER,
   type Lead,
   type LeadEdit,
   type LeadStage,
@@ -38,33 +49,6 @@ import {
 } from "./mock-leads";
 
 const NO_EMAILS: SentEmail[] = [];
-
-type View = "open" | "mine" | "won" | "lost" | "all";
-
-const VIEWS: { key: View; label: string; match: (lead: Lead) => boolean }[] = [
-  {
-    key: "open",
-    label: "Open",
-    match: (lead) => lead.stage !== "won" && lead.stage !== "lost",
-  },
-  {
-    key: "mine",
-    label: "My leads",
-    match: (lead) =>
-      lead.owner === CURRENT_USER &&
-      lead.stage !== "won" &&
-      lead.stage !== "lost",
-  },
-  { key: "won", label: "Won", match: (lead) => lead.stage === "won" },
-  { key: "lost", label: "Lost", match: (lead) => lead.stage === "lost" },
-  { key: "all", label: "All", match: () => true },
-];
-
-const ROW_SIZES: { label: string; value: RowSize }[] = [
-  { label: "Compact", value: "sm" },
-  { label: "Default", value: "default" },
-  { label: "Comfortable", value: "lg" },
-];
 
 const money = new Intl.NumberFormat("en-US", {
   currency: "USD",
@@ -105,9 +89,15 @@ function sortRows(rows: Lead[], sort: Sort | null) {
  * the table scrolls inside it with its header and footer docked.
  */
 export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
-  const [view, setView] = useState<View>("open");
-  const [sort, setSort] = useState<Sort | null>(null);
-  const [size, setSize] = useState<RowSize>("default");
+  const [view, setView] = useState<ViewKey>("open");
+  // Each view as saved for everyone, and the draft of any view changed since:
+  // a draft survives switching tabs, as Notion keeps it, until it is saved or
+  // reset.
+  const [saved, setSaved] = useState(DEFAULT_VIEWS);
+  const [drafts, setDrafts] = useState<Partial<Record<ViewKey, ViewSettings>>>(
+    {}
+  );
+  const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   // Stage moves made on record pages, layered over the fixture.
   const [stages, setStages] = useState<Record<string, LeadStage>>({});
@@ -148,11 +138,56 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
     [stages, edits]
   );
 
-  const rows = useMemo(() => {
+  const settings = drafts[view] ?? saved[view];
+  const { filters, hidden, size, sort } = settings;
+  const changes = changesOf(settings, saved[view]);
+  const editView = (patch: Partial<ViewSettings>) =>
+    setDrafts((views) => ({
+      ...views,
+      [view]: { ...(views[view] ?? saved[view]), ...patch },
+    }));
+  const setFilters = (next: AppliedFilter[]) => editView({ filters: next });
+  const setHidden = (next: ReadonlySet<string>) => editView({ hidden: next });
+  const setSize = (next: RowSize) => editView({ size: next });
+  const setSort = (next: Sort | null) => editView({ sort: next });
+  const dropDraft = () =>
+    setDrafts((views) => {
+      const next = { ...views };
+      delete next[view];
+      return next;
+    });
+  // Saves some or all of the view for everyone. Once nothing differs from
+  // the saved view, the draft goes and so does the dot.
+  const saveView = (patch: Partial<ViewSettings>) => {
+    const next = { ...saved[view], ...patch };
+    setSaved((views) => ({ ...views, [view]: next }));
+    if (!Object.values(changesOf(settings, next)).some(Boolean)) {
+      dropDraft();
+    }
+  };
+  // Only filters that narrow something are saved.
+  const appliedFilters = filters.filter(isComplete);
+
+  // The saved view first, then the filters and the search narrow it.
+  const viewRows = useMemo(() => {
     const match =
       VIEWS.find((entry) => entry.key === view)?.match ?? (() => true);
-    return sortRows(all.filter(match), sort);
-  }, [all, view, sort]);
+    return all.filter(match);
+  }, [all, view]);
+
+  const rows = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const found = viewRows.filter(
+      (lead) =>
+        filters.every((filter) => matches(lead, filter)) &&
+        (needle === "" ||
+          lead.company.toLowerCase().includes(needle) ||
+          lead.contact.name.toLowerCase().includes(needle))
+    );
+    return sortRows(found, sort);
+  }, [viewRows, filters, query, sort]);
+
+  const narrowed = query.trim() !== "" || filters.length > 0;
 
   const stats = useMemo(() => {
     const leads = all;
@@ -300,38 +335,41 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
         </Reel>
 
         <div className="ms-auto flex items-center gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button size="sm" variant="outline">
-                  <SlidersIcon aria-hidden />
-                  Edit view
-                </Button>
-              }
+          <InputGroup className="w-48 max-sm:hidden" size="sm">
+            <InputGroupAddon>
+              <SearchIcon aria-hidden />
+            </InputGroupAddon>
+            <InputGroupInput
+              aria-label="Search leads"
+              onChange={(event) => setQuery(event.currentTarget.value)}
+              placeholder="Search leads"
+              type="search"
+              value={query}
             />
-            <DropdownMenuContent align="end" className="w-48" size="compact">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Row height</DropdownMenuLabel>
-                <DropdownMenuRadioGroup
-                  onValueChange={(next) => setSize(next as RowSize)}
-                  value={size}
-                >
-                  {ROW_SIZES.map((option) => (
-                    <DropdownMenuRadioItem
-                      key={option.value}
-                      value={option.value}
-                    >
-                      {option.label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button size="sm" variant="outline">
-            <DownloadIcon aria-hidden />
-            Export
-          </Button>
+          </InputGroup>
+          <LeadFilterMenu
+            changed={changes.filters}
+            filters={filters}
+            onChange={setFilters}
+            onReset={() => setFilters(saved[view].filters)}
+            onSave={() => saveView({ filters: appliedFilters })}
+          />
+          <ViewMenu
+            changes={changes}
+            filters={filters}
+            hidden={hidden}
+            label={VIEWS.find((entry) => entry.key === view)?.label ?? ""}
+            onFiltersChange={setFilters}
+            onHiddenChange={setHidden}
+            onReset={dropDraft}
+            onResetFilters={() => setFilters(saved[view].filters)}
+            onSave={() => saveView({ ...settings, filters: appliedFilters })}
+            onSaveFilters={() => saveView({ filters: appliedFilters })}
+            onSizeChange={setSize}
+            onSortChange={setSort}
+            size={size}
+            sort={sort}
+          />
           <Button size="sm">
             <PlusIcon aria-hidden />
             New lead
@@ -361,17 +399,42 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
       </dl>
 
       <div className="flex min-h-0 flex-1 flex-col">
-        <LeadsTable
-          onOpenLead={(id) =>
-            setOpen({ enter: "open", id, list: rows.map((lead) => lead.id) })
-          }
-          onSelectedChange={setSelected}
-          onSortChange={setSort}
-          rows={rows}
-          selected={selected}
-          size={size}
-          sort={sort}
-        />
+        {rows.length === 0 && narrowed ? (
+          <Empty className="flex-1">
+            <EmptyHeader>
+              <EmptyTitle>No leads match</EmptyTitle>
+              <EmptyDescription>
+                Nothing in {VIEWS.find((entry) => entry.key === view)?.label}{" "}
+                matches these filters. Clear them, or try another view.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button
+                onClick={() => {
+                  setFilters([]);
+                  setQuery("");
+                }}
+                size="sm"
+                variant="outline"
+              >
+                Clear filters
+              </Button>
+            </EmptyContent>
+          </Empty>
+        ) : (
+          <LeadsTable
+            hiddenColumns={hidden}
+            onOpenLead={(id) =>
+              setOpen({ enter: "open", id, list: rows.map((lead) => lead.id) })
+            }
+            onSelectedChange={setSelected}
+            onSortChange={setSort}
+            rows={rows}
+            selected={selected}
+            size={size}
+            sort={sort}
+          />
+        )}
       </div>
     </div>
   );
