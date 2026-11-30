@@ -1,0 +1,125 @@
+---
+title: Emoji Picker
+description: Searchable grid of emoji with categories and keyboard navigation, built on frimousse.
+contentType: Reference
+---
+
+<ComponentPreview name="emoji-picker-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/emoji-picker.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react@beta @base-ui/react frimousse
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="emoji-picker-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import {
+  EmojiPicker,
+  EmojiPickerContent,
+  EmojiPickerFooter,
+  EmojiPickerSearch,
+} from "@keystoneui/react/emoji-picker";
+```
+
+## Composition
+
+```text
+EmojiPicker
+├── EmojiPickerSearch
+├── EmojiPickerContent
+└── EmojiPickerFooter
+```
+
+## Examples
+
+### In a popover
+
+Open the picker from a button, as a page or a saved view picks its icon. Close the Popover in `onEmojiSelect`.
+
+<ComponentPreview name="emoji-picker-in-popover" />
+
+### Host the emoji data yourself
+
+By default the picker downloads its emoji data from jsDelivr (`cdn.jsdelivr.net/npm/emojibase-data`) the first time it renders, and caches it in `localStorage`. Each visitor's browser makes that request. To keep it on your own origin, serve the `emojibase-data` files yourself and point `emojibaseUrl` at them. The picker reads `<emojibaseUrl>/<locale>/data.json` and `<emojibaseUrl>/<locale>/messages.json`.
+
+```tsx
+<EmojiPicker emojibaseUrl="/emojibase">
+  <EmojiPickerSearch />
+  <EmojiPickerContent />
+</EmojiPicker>
+```
+
+To hand the data over in code instead, pass `resolveEmojiData`, a function that returns it.
+
+## Keyboard
+
+The arrow keys move through the grid from the search field; the first press highlights the first emoji. Enter picks the highlighted emoji.
+## API reference
+
+### EmojiPicker
+
+The root. Takes every prop of frimousse's `EmojiPicker.Root`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onEmojiSelect` | `(emoji: { emoji: string; label: string }) => void` | - | Called with the picked emoji |
+| `locale` | `string` | `"en"` | Language of the labels and search |
+| `columns` | `number` | `9` | Emoji per row |
+| `skinTone` | `"none" \| "light" \| "medium-light" \| "medium" \| "medium-dark" \| "dark"` | `"none"` | Skin tone for emoji that have one |
+| `emojibaseUrl` | `string` | jsDelivr | Where to download the emojibase data from |
+| `resolveEmojiData` | `(locale, options) => EmojiData \| Promise<EmojiData>` | - | Supplies the data instead of downloading it |
+| `emojiVersion` | `number` | Detected | Newest Emoji version to show; by default the picker checks what the system font can draw |
+| `className` | `string` | - | Additional CSS classes. The picker is `h-80` tall by default |
+
+### EmojiPickerSearch
+
+The search field, on the 32px control rung. Takes every prop of an `input`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `placeholder` | `string` | `"Search emoji"` | Placeholder text |
+
+### EmojiPickerContent
+
+The scrolling grid, with a spinner while the data loads and a message when the search matches nothing.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `empty` | `ReactNode` | `"No emoji found."` | Shown when the search matches nothing |
+| `className` | `string` | - | Additional CSS classes |
+
+### EmojiPickerFooter
+
+A bar of one fixed height, so the grid never moves: the placeholder at rest, the highlighted emoji and its name on hover.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `skinToneSelector` | `boolean` | `false` | Adds a button that cycles the skin tone of emoji that have one |
+| `placeholder` | `ReactNode` | `"Select an emoji…"` | Shown before an emoji is highlighted |
+| `className` | `string` | - | Additional CSS classes |

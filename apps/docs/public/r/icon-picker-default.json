@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-picker-default",
+  "title": "Icon Picker Default",
+  "description": "Icon Picker example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/icon-picker.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/icon-picker/default.tsx",
+      "content": "\"use client\";\n\nimport { IconPicker, IconPickerValue } from \"@keystoneui/react/icon-picker\";\nimport { useState } from \"react\";\n\nexport default function IconPickerDefault() {\n  const [value, setValue] = useState<string | null>(\"rocket blue\");\n\n  return (\n    <div className=\"flex flex-col gap-3\">\n      <p className=\"flex items-center gap-2 text-sm\">\n        <IconPickerValue fallback=\"No icon\" value={value} />\n        <code className=\"text-muted-foreground\">{value ?? \"null\"}</code>\n      </p>\n      <IconPicker\n        className=\"rounded-lg border\"\n        onValueChange={setValue}\n        value={value}\n      />\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

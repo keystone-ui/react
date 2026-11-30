@@ -78,6 +78,8 @@
     "copy-button",
     "code-block",
     "strings",
-    "timeline"
+    "timeline",
+    "emoji-picker",
+    "icon-picker"
   ]
 }

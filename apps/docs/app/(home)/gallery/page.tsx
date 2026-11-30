@@ -39,6 +39,16 @@ const categories = [
         description: "Searchable dropdown with autocomplete",
       },
       {
+        name: "Emoji Picker",
+        slug: "emoji-picker",
+        description: "Searchable emoji grid with categories",
+      },
+      {
+        name: "Icon Picker",
+        slug: "icon-picker",
+        description: "Emoji or coloured icon for a page or view",
+      },
+      {
         name: "Checkbox",
         slug: "checkbox",
         description: "Toggleable boolean input",
