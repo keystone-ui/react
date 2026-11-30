@@ -814,7 +814,8 @@
       "title": "Checkbox",
       "description": "A box that is checked or unchecked for a yes-or-no choice, with an indeterminate state for partial selections.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "lucide-react"
       ],
       "files": [
         {
@@ -887,6 +888,9 @@
       "type": "registry:ui",
       "title": "Date Input",
       "description": "A native date input, typed with the keyboard, with a button that opens the browser's date picker.",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/input-group.json"
       ],
@@ -968,6 +972,9 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "Wraps a form control with its label, description and error message, and groups fields into fieldsets.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/label.json",
         "https://keystoneui.io/r/separator.json"
@@ -1031,6 +1038,9 @@
       "type": "registry:ui",
       "title": "Input Group",
       "description": "Joins an input or textarea with buttons, icons or text add-ons inside one bordered frame.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/button.json",
         "https://keystoneui.io/r/input.json",
@@ -1050,7 +1060,8 @@
       "title": "Input OTP",
       "description": "A one-time password input with one slot per character, for verification and recovery codes.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "lucide-react"
       ],
       "files": [
         {
@@ -1186,7 +1197,8 @@
       "title": "Radio Group",
       "description": "A set of mutually exclusive options, of which exactly one is selected.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "lucide-react"
       ],
       "files": [
         {
@@ -1559,6 +1571,9 @@
       "type": "registry:ui",
       "title": "Copy Button",
       "description": "An icon button that copies a value to the clipboard and confirms it.",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/button.json"
       ],
@@ -1685,6 +1700,9 @@
       "type": "registry:ui",
       "title": "Timeline",
       "description": "An ordered list of events, such as an activity feed, a record's history or an audit log, with a line joining each event to the next.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
       "files": [
         {
           "path": "packages/ui/src/timeline.tsx",
@@ -1702,6 +1720,51 @@
         {
           "path": "packages/ui/src/relative-time.tsx",
           "target": "@ui/relative-time.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "Emoji Picker",
+      "description": "Searchable grid of emoji with categories and keyboard navigation, built on frimousse.",
+      "dependencies": [
+        "frimousse",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/emoji-picker.tsx",
+          "target": "@ui/emoji-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "icon-picker",
+      "type": "registry:ui",
+      "title": "Icon Picker",
+      "description": "Picks an emoji or a colored line icon for a page, a project or a saved view, as Notion and Linear do.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/emoji-picker.json",
+        "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/popover.json",
+        "https://keystoneui.io/r/tabs.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/icon-picker.tsx",
+          "target": "@ui/icon-picker.tsx",
           "type": "registry:ui"
         }
       ]
@@ -2455,6 +2518,7 @@
         "https://keystoneui.io/r/drawer.json",
         "https://keystoneui.io/r/dropdown-menu.json",
         "https://keystoneui.io/r/empty.json",
+        "https://keystoneui.io/r/icon-picker.json",
         "https://keystoneui.io/r/input-group.json",
         "https://keystoneui.io/r/input.json",
         "https://keystoneui.io/r/kbd.json",
@@ -5353,6 +5417,21 @@
       ]
     },
     {
+      "name": "command-without-input",
+      "type": "registry:example",
+      "title": "Command Without Input",
+      "description": "Command example: Without Input.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/command.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/command/without-input.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "copy-button-default",
       "type": "registry:example",
       "title": "Copy Button Default",
@@ -6182,6 +6261,38 @@
       ]
     },
     {
+      "name": "emoji-picker-default",
+      "type": "registry:example",
+      "title": "Emoji Picker Default",
+      "description": "Emoji Picker example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/emoji-picker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/emoji-picker/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker-in-popover",
+      "type": "registry:example",
+      "title": "Emoji Picker In Popover",
+      "description": "Emoji Picker example: In Popover.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/emoji-picker.json",
+        "https://keystoneui.io/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/emoji-picker/in-popover.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "empty-background",
       "type": "registry:example",
       "title": "Empty Background",
@@ -6805,6 +6916,38 @@
       "files": [
         {
           "path": "apps/docs/demos/form/with-validation.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "icon-picker-default",
+      "type": "registry:example",
+      "title": "Icon Picker Default",
+      "description": "Icon Picker example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/icon-picker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/icon-picker/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "icon-picker-in-popover",
+      "type": "registry:example",
+      "title": "Icon Picker In Popover",
+      "description": "Icon Picker example: In Popover.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/icon-picker.json",
+        "https://keystoneui.io/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/icon-picker/in-popover.tsx",
           "type": "registry:example"
         }
       ]
@@ -9595,6 +9738,22 @@
       "files": [
         {
           "path": "apps/docs/demos/table/resizable.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "table-section-sizes",
+      "type": "registry:example",
+      "title": "Table Section Sizes",
+      "description": "Table example: Section Sizes.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json",
+        "https://keystoneui.io/r/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/section-sizes.tsx",
           "type": "registry:example"
         }
       ]

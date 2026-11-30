@@ -94,6 +94,12 @@ A keyboard shortcut opens the command palette.
 
 <ComponentPreview name="command-keyboard-trigger" />
 
+### Without a search box
+
+A short list of options, such as a setting in a menu, can leave out `CommandInput`. The list then joins the tab order: Tab reaches it, the arrow keys move through the items and Enter picks one. Name the list with `label`.
+
+<ComponentPreview name="command-without-input" />
+
 ### Disabled items
 
 A menu in which some items are disabled.
@@ -151,6 +157,14 @@ The search input, with a built-in search icon.
 | `onValueChange` | `(value: string) => void` | - | Callback when search value changes |
 | `placeholder` | `string` | - | Placeholder text |
 
+### CommandList
+
+The scrolling list of groups and items. With a `CommandInput`, focus stays in the input and the list follows it. Without one, the list takes focus itself and screen readers follow the highlighted item through its `aria-activedescendant`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | - | Accessible name for the list. Give one whenever the Command has no `CommandInput` |
+
 ### CommandItem
 
 One command. It becomes active when the pointer enters it.
@@ -161,6 +175,7 @@ One command. It becomes active when the pointer enters it.
 | `onSelect` | `(value: string) => void` | - | Callback when item is selected |
 | `disabled` | `boolean` | `false` | Whether the item is disabled |
 | `keywords` | `string[]` | - | Additional keywords for filtering |
+| `data-checked` | `boolean` | - | Shows the trailing check, for the current choice in a list of options |
 
 ### CommandGroup
 

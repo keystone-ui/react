@@ -833,6 +833,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("command-with-shortcuts", m.default),
     }))
   ),
+  "command-without-input": dynamic(() =>
+    import("./command/without-input").then((m) => ({
+      default: hydrated("command-without-input", m.default),
+    }))
+  ),
   "copy-button-default": dynamic(() =>
     import("./copy-button/default").then((m) => ({
       default: hydrated("copy-button-default", m.default),
@@ -1083,6 +1088,16 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("dropdown-menu-with-icons", m.default),
     }))
   ),
+  "emoji-picker-default": dynamic(() =>
+    import("./emoji-picker/default").then((m) => ({
+      default: hydrated("emoji-picker-default", m.default),
+    }))
+  ),
+  "emoji-picker-in-popover": dynamic(() =>
+    import("./emoji-picker/in-popover").then((m) => ({
+      default: hydrated("emoji-picker-in-popover", m.default),
+    }))
+  ),
   "empty-background": dynamic(() =>
     import("./empty/background").then((m) => ({
       default: hydrated("empty-background", m.default),
@@ -1271,6 +1286,16 @@ const loaders: Record<string, ComponentType> = {
   "form-with-validation": dynamic(() =>
     import("./form/with-validation").then((m) => ({
       default: hydrated("form-with-validation", m.default),
+    }))
+  ),
+  "icon-picker-default": dynamic(() =>
+    import("./icon-picker/default").then((m) => ({
+      default: hydrated("icon-picker-default", m.default),
+    }))
+  ),
+  "icon-picker-in-popover": dynamic(() =>
+    import("./icon-picker/in-popover").then((m) => ({
+      default: hydrated("icon-picker-in-popover", m.default),
     }))
   ),
   "input-default": dynamic(() =>
@@ -2176,6 +2201,11 @@ const loaders: Record<string, ComponentType> = {
   "table-resizable": dynamic(() =>
     import("./table/resizable").then((m) => ({
       default: hydrated("table-resizable", m.default),
+    }))
+  ),
+  "table-section-sizes": dynamic(() =>
+    import("./table/section-sizes").then((m) => ({
+      default: hydrated("table-section-sizes", m.default),
     }))
   ),
   "table-selected-rows": dynamic(() =>

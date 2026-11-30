@@ -31,7 +31,7 @@ You can also run the init helper from the `@keystoneui/mcp` package to write the
 |---|---|
 | `get_docs` | Full docs page for a component, block, kit, or package flavour (a kit or flavour resolves to the page section that documents it), **including the API reference table**. Props live only here -- `view_component` returns source, not prop docs. |
 | `get_project_context` | **Call first** when the server is connected through a launch configuration trusted for this project. Install mode, path aliases, theme CSS file, icon library, RSC, package manager. Import style depends on it. |
-| `list_components` | Browse all components, blocks, kits, or named examples. Params: `limit`, `offset`, `type` (`ui \| block \| example \| kit \| style \| theme \| item`), `category`. A package flavour (`npm/users-01`) is its own entry with a `Flavour of:` line; a kit has `Kind: kit` and `Part of:` lines. |
+| `list_components` | Browse all components, blocks, kits, or named examples. Params: `limit`, `offset`, `type` (`ui \| block \| example \| kit \| hook \| style \| theme \| item`), `category`. A package flavour (`npm/users-01`) is its own entry with a `Flavour of:` line; a kit has `Kind: kit` and `Part of:` lines. |
 | `search_components` | Fuzzy search by name, description, keywords, or category. Use when the exact name isn't known. Params: `query`, `limit`, `type`, `category`. |
 | `view_component` | Get full source, dependencies, and registry deps for one or more components, blocks, kits, or package flavours. |
 | `get_examples` | Fetch live demo files (TSX source) for a component or block. Use to see real-world usage. |

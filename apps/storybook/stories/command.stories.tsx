@@ -39,7 +39,7 @@ import {
   ZoomOut as ZoomOutIcon,
 } from "lucide-react";
 import * as React from "react";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 
 const meta = {
   title: "Components/Command",
@@ -581,5 +581,46 @@ export const WithCheckboxes: Story = {
     await expect(icon && getComputedStyle(icon).color).toBe(
       getComputedStyle(highlighted).color
     );
+  },
+};
+
+const HEIGHTS = ["Compact", "Default", "Comfortable"];
+
+function WithoutInputExample() {
+  const [height, setHeight] = React.useState("Default");
+  return (
+    <Command className="w-56 rounded-lg border" loop>
+      <CommandList label="Row height">
+        <CommandGroup heading="Row height">
+          {HEIGHTS.map((option) => (
+            <CommandItem
+              data-checked={option === height}
+              key={option}
+              onSelect={() => setHeight(option)}
+              value={option}
+            >
+              {option}
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      </CommandList>
+    </Command>
+  );
+}
+
+/** A short list of options with no search box works from the keyboard. */
+export const WithoutInput: Story = {
+  render: () => <WithoutInputExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // The group shares the name, so find the list by its part.
+    const list = canvasElement.querySelector("[cmdk-list]");
+    await expect(list).toHaveAttribute("aria-label", "Row height");
+    await userEvent.tab();
+    await expect(list).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+    await expect(
+      canvas.getByText("Comfortable").closest("[cmdk-item]")
+    ).toHaveAttribute("data-checked", "true");
   },
 };

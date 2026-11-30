@@ -80,6 +80,7 @@ const TYPES: readonly ItemType[] = [
   "block",
   "example",
   "kit",
+  "hook",
   "style",
   "theme",
   "item",
@@ -165,7 +166,7 @@ async function runSearch(args: string[]): Promise<void> {
   const { flags, positional } = parseArgs(args);
   if (positional.length === 0) {
     console.error(
-      "Usage: keystoneui search <query> [--type ui|block|example|kit|style|theme|item] [--category C] [--limit N]"
+      "Usage: keystoneui search <query> [--type ui|block|example|kit|hook|style|theme|item] [--category C] [--limit N]"
     );
     process.exitCode = 1;
     return;

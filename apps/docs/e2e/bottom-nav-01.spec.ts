@@ -32,16 +32,25 @@ const DOCS = readFileSync(
   join(import.meta.dirname, "../content/docs/blocks/bottom-nav-01.mdx"),
   "utf8"
 );
-const CSS_FENCES = [...DOCS.matchAll(/```css\n([\s\S]*?)```/g)].map(
-  (match) => match[1] ?? ""
+// The page-padding recipes, the headerless form's among them, moved from the
+// block page to a guide in #172.
+const GUIDE = readFileSync(
+  join(
+    import.meta.dirname,
+    "../content/docs/(getting-started)/guides/keep-content-clear-of-the-bottom-nav.mdx"
+  ),
+  "utf8"
 );
+const fencesOf = (mdx: string) =>
+  [...mdx.matchAll(/```css\n([\s\S]*?)```/g)].map((match) => match[1] ?? "");
+const CSS_FENCES = fencesOf(DOCS);
 // The rule the docs tell an app with a strict style policy to put in its own
 // stylesheet: the docs page's first css block, the bar's own rule.
 const DOCUMENTED_CSS = CSS_FENCES[0] ?? "";
 // The page-owned start offset the docs give a headerless form of padded
 // native inputs, for the app's own stylesheet.
 const HEADERLESS_FORM_CSS =
-  CSS_FENCES.find((css) => css.includes("data-headerless-form")) ?? "";
+  fencesOf(GUIDE).find((css) => css.includes("data-headerless-form")) ?? "";
 const STRICT_CSS_URL = "/__bottom-nav-global.css";
 
 function bar(page: Page) {

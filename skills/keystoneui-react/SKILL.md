@@ -193,6 +193,15 @@ import { Modal, ModalTrigger, ModalContent, ModalTitle } from "@keystoneui/react
 </Button>
 ```
 
+### Hooks
+
+`@keystoneui/react/hooks` exports `useMediaQuery` and `useReducedMotion`; in registry mode they install as `use-media-query` and `use-reduced-motion`. Don't write your own media-query hook.
+
+- Lay out with CSS breakpoints first (`max-sm:hidden` on one copy, `sm:hidden` on the other). Reach for `useMediaQuery` only to render a different component, such as a Drawer on a phone instead of a Popover. It is `false` on the server.
+- `base.css` already stops CSS transitions and animations under reduced motion. Use `useReducedMotion` only for motion driven from script: the Web Animations API, or a chart library.
+
+Reference: https://keystoneui.io/docs/reference/hooks
+
 ## Updating vendored components
 
 Only applies when `installMode` is `registry`. Keystone's registry is
@@ -261,7 +270,7 @@ Full guidance, including which tokens the shadcn sidebar reads:
 | Date / time | `DateInput` (native browser field), `Calendar`; a date picker is not a component: compose `Popover` + `Calendar` (+ `Button` or `InputGroup`), see the Date Picker page (`https://keystoneui.io/llms.mdx/docs/components/date-picker`); `Countdown` for the time left until a deadline, such as an offer or a bet closing (compact `01:36:53` or `variant="labelled"`; set `target` in an effect or an event handler, never during render; a deadline that matters must be enforced on the server); `useCountdown` returns the same parts as numbers, for a layout of your own; `RelativeTime` for a time in the past shown relative to now, such as last active or an activity feed ("2 weeks ago", a `<time>` with `dateTime`; never format "ago" strings by hand; `useRelativeTime` returns the value and unit) |
 | Files | `FileUpload` (picker, drop, opt-in paste; the app uploads and sets each row's status) |
 | Overlays | `Modal`, `Drawer`, `AlertDialog`, `Popover`, `Tooltip` |
-| Menus | `DropdownMenu`, `Command` (palette) |
+| Menus | `DropdownMenu`, `Command` (palette); `IconPicker` for the icon a user gives a page, project or saved view: an emoji or a colored line icon, stored as one string and drawn with `IconPickerValue`; `EmojiPicker` when only an emoji will do (put either in a `Popover`; emoji data downloads from jsDelivr unless you set `emojibaseUrl` or `resolveEmojiData`) |
 | Navigation | `Tabs`, `Breadcrumb`, `Pagination`, `Stepper`; `Reel` around a row of links that can be wider than its container |
 | Data display | `Table` (+ `TableSortButton`, `TableEmpty`, `numeric`), `Card`, `DescriptionList`, `Avatar`, `Badge`, `Tag`, `TagGroup` |
 | Activity feed, history, audit log | `Timeline` (+ `TimelineGroup` for periods, `TimelineMarker` with an avatar or icon, `TimelineTime` with `dateTime`); never a list with a hand-drawn line |
@@ -300,9 +309,9 @@ Install a block: `npx shadcn@latest add https://keystoneui.io/r/<name>.json`. Or
 
 ## Component List
 
-66 components, all importable from `@keystoneui/react/{kebab-case-name}`:
+68 components, all importable from `@keystoneui/react/{kebab-case-name}`:
 
-`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `spinner`, `stat`, `stepper`, `strings`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`.
+`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `spinner`, `stat`, `stepper`, `strings`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`.
 
 ## Workflow
 
@@ -311,7 +320,7 @@ the keystone monorepo.
 
 1. **Discover** — MCP `search_components` / `list_components`, or the CLI:
    `keystoneui search "table pagination"`, `keystoneui list --type block`.
-   Filter with `--type ui|block|example|kit|style|theme|item` and `--category`.
+   Filter with `--type ui|block|example|kit|hook|style|theme|item` and `--category`.
 2. **Find an example** — for "X with Y" patterns ("table with pagination",
    "card with image"), use `get_examples({ name: "table" })` over MCP or
    `keystoneui examples table`. Both return every demo file for that name as a

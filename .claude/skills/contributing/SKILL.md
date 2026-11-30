@@ -155,7 +155,7 @@ different values across ten files).
 
 Drift between component source and the skill / AGENTS.md / MCP registry is the single biggest reliability risk for AI consumers. The `6adc8c2` commit is the canonical example: motion/layering tokens were added to `AGENTS.md` but not to `SKILL.md`, leaving the skill stale until manual reflow. Treat the agent surface as code — synced together, not as an afterthought.
 
-The eval suite at `skills/keystoneui-react/evals/evals.json` exists to catch this kind of drift; run it (or extend it) when you change a rule.
+The eval suite in `evals/` at the repo root (one directory per case: `prompt.md` plus `graders/*.md`) exists to catch this kind of drift; run it, or add a case, when you change a rule.
 
 ## Demo File Pattern
 
@@ -231,7 +231,7 @@ Authoring rules:
 
 ### AI agent surfaces
 - Skill (consumers): `skills/keystoneui-react/SKILL.md` + `mcp.md`, `cli.md`, `customization.md`, `rules/*.md`
-- Skill evals: `skills/keystoneui-react/evals/evals.json`
+- Skill evals: `evals/<case>/{prompt.md,graders/}` (repo root, not shipped with the skill)
 - AGENTS.md (root): `/AGENTS.md`
 - AGENTS.md route: `apps/docs/app/agents-md/route.ts`
 - LLMs.txt routes: `apps/docs/app/llms{,-full,-components}.txt/route.ts`

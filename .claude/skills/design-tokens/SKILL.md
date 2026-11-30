@@ -202,8 +202,8 @@ A sticky table header (`<Table stickyHeader>`) has to be opaque, so it paints
 fill; in dark mode `--card` and `--background` differ, and the page colour
 showed as a band. `Modal`, `Drawer`, `AlertDialog` and `Popover` set it to
 `var(--popover)`, their own fill. On any other painted surface, set the
-variable on that surface. Pinned columns in a block (leads-01) paint the same
-variable, for the same reason.
+variable on that surface. `pinned` table cells paint the same variable (through
+the row's `--ks-row-bg`), for the same reason.
 
 ## Disabled States
 
@@ -322,9 +322,14 @@ visual bug in this library's history; it has shipped five times.
 | tier | px | class | radius | families |
 | --- | --- | --- | --- | --- |
 | `xs` | 24 | `h-6` | `rounded-sm` | Button, InputGroupButton |
-| `sm` | 32 | `h-8` | `rounded-md` | Button, Input, InputGroup, SelectTrigger, NativeSelect, Toggle/ToggleGroup, TableHead, TabsTrigger (all sizes), Pagination, TablePagination |
-| `default` | 40 | `h-10` | `rounded-md` | Button, Input, InputGroup, SelectTrigger, NativeSelect, Toggle/ToggleGroup, TableHead, InputOTPSlot, CommandInput, ComboboxChips (`min-h-10`) |
+| `sm` | 32 | `h-8` | `rounded-md` | Button, Input, InputGroup, SelectTrigger, NativeSelect, Toggle/ToggleGroup, Table rows, TabsTrigger (all sizes), Pagination, TablePagination, CommandInput (`size="sm"`), EmojiPicker and IconPicker search |
+| `default` | 40 | `h-10` | `rounded-md` | Button, Input, InputGroup, SelectTrigger, NativeSelect, Toggle/ToggleGroup, Table rows, InputOTPSlot, CommandInput, ComboboxChips (`min-h-10`) |
 | `lg` | 48 | `h-12` | `rounded-md` | Button, Toggle/ToggleGroup |
+
+"Table rows" means every `TableHead` and `TableCell` row: `Table size` sets the
+rung for all of them, and `TableHeader` / `TableFooter` take their own `size`
+so a row-height setting leaves the header and totals at 40px. A table's `lg`
+rows are 48px too, but hold text, not controls.
 
 The radius column is flat on purpose — see "Rounded Corners" above for why, and
 for the two container rules that are **not** on this ladder.
