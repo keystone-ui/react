@@ -1,7 +1,7 @@
 ---
 date: "2026-11-30"
 description: "What's coming in the next release"
-excerpt: "19 changes queued for the next release."
+excerpt: "20 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -161,3 +161,9 @@ Command: a highlighted item now recolors only its direct children, as Select and
 ### `SelectionBarLink` no longer underlines on hover
 
 The link already fills its background on hover, so the underline doubled it and broke into pieces under a count such as "Select all 20". Hover shows the fill alone.
+
+---
+
+### Pinned cells match the footer and skip hidden columns
+
+A `pinned` cell in a `TableFooter` painted the page color, an opaque block in the footer's muted band; it now paints the footer's own fill. The edge a pinned column draws once the table scrolls now goes on the last pinned column even when a hidden column sits between pinned ones, such as an ID hidden on phones.

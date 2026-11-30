@@ -264,6 +264,10 @@ const TableFooter = ({
   <tfoot
     className={cn(
       "bg-muted/50 font-medium group-data-[variant=card]/table:bg-transparent [&>tr:first-child>*]:border-t [&>tr:last-child>*]:border-b-0 group-data-[variant=card]/table:[&>tr>*]:border-0",
+      // A pinned cell paints its row's --ks-row-bg, opaque, so it has to be
+      // the color the footer band shows: muted at 50% over the surface.
+      // Set it again with the footer's background when you change that.
+      "[&>tr]:[--ks-row-bg:color-mix(in_oklab,var(--muted)_50%,var(--ks-table-surface,var(--background)))]",
       RUNGS,
       className
     )}
@@ -400,8 +404,8 @@ const CELL_DIVIDER =
  */
 const PINNED_CELL = [
   "sticky start-(--ks-pin-offset,0px) z-10 bg-(--ks-row-bg,var(--ks-table-surface,var(--background))) print:static",
-  "[&:not(:has(+[data-pinned]))]:border-e [&:not(:has(+[data-pinned]))]:border-e-transparent",
-  "group-data-[scrolled]/table-container:[&:not(:has(+[data-pinned]))]:border-e-border group-data-[dividers=grid]/table:[&:not(:has(+[data-pinned]))]:border-e-border",
+  "[&:not(:has(~[data-pinned]))]:border-e [&:not(:has(~[data-pinned]))]:border-e-transparent",
+  "group-data-[scrolled]/table-container:[&:not(:has(~[data-pinned]))]:border-e-border group-data-[dividers=grid]/table:[&:not(:has(~[data-pinned]))]:border-e-border",
 ].join(" ");
 
 const ARIA_SORT = {
@@ -621,7 +625,7 @@ function TableSortButton({
           </>
         ),
         className: cn(
-          "inline-flex cursor-pointer items-center gap-1 rounded-sm text-inherit transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 group-data-numeric/table-head:flex-row-reverse [&_svg]:pointer-events-none",
+          "inline-flex cursor-pointer items-center gap-1 rounded-sm text-inherit transition-colors duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 group-data-numeric/table-head:flex-row-reverse [&_svg]:pointer-events-none",
           className
         ),
         type: "button",

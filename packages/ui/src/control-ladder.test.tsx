@@ -424,12 +424,11 @@ describe("popup item height", () => {
    *
    * Enumerating components by hand only guards the ones someone remembered to
    * list. This instead asserts that *nothing* in the library declares a bare
-   * 36px height, so a component cannot quietly drift onto the popup tier the
-   * way Toggle did. `POPUP_ITEM_HEIGHT` is the single sanctioned exception;
-   * `BreadcrumbEllipsis` uses `size-9`, which is an icon box, not a control
-   * tier.
+   * 36px height, so a component cannot quietly drift onto the old popup tier
+   * the way Toggle did. `BreadcrumbEllipsis` uses `size-9`, which is an icon
+   * box, not a control tier.
    */
-  it("is the only thing in the library declaring a 36px height", () => {
+  it("has nothing in the library declaring a 36px height", () => {
     const srcDir = join(import.meta.dirname, ".");
     const offenders: string[] = [];
 
