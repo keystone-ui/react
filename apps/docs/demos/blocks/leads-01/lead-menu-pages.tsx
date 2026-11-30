@@ -106,6 +106,7 @@ export function MenuSurface({
   className,
   label,
   onOpenChange,
+  onOpenChangeComplete,
   open,
   trigger,
   triggerContent,
@@ -116,6 +117,11 @@ export function MenuSurface({
   /** The sheet's name for screen readers; the popover is named by its button. */
   label: string;
   onOpenChange?: (open: boolean) => void;
+  /**
+   * After the open or close animation ends. Reset a menu's pages here, not
+   * in onOpenChange, or it changes page while it is still fading out.
+   */
+  onOpenChangeComplete?: (open: boolean) => void;
   open?: boolean;
   trigger: ReactElement;
   triggerContent: ReactNode;
@@ -126,7 +132,11 @@ export function MenuSurface({
   const phone = useMediaQuery(PHONE);
   if (phone) {
     return (
-      <Drawer onOpenChange={onOpenChange} open={open}>
+      <Drawer
+        onOpenChange={onOpenChange}
+        onOpenChangeComplete={onOpenChangeComplete}
+        open={open}
+      >
         <DrawerTrigger render={trigger}>{triggerContent}</DrawerTrigger>
         {/* Nothing takes focus as the sheet opens: a focused search would
             raise the keyboard over it before anyone asked to type. */}
@@ -138,7 +148,11 @@ export function MenuSurface({
     );
   }
   return (
-    <Popover onOpenChange={onOpenChange} open={open}>
+    <Popover
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+      open={open}
+    >
       <PopoverTrigger render={trigger}>{triggerContent}</PopoverTrigger>
       <PopoverContent align="end" className={className} onKeyDown={cycleTab}>
         {children}
@@ -258,9 +272,11 @@ export function MenuPage({
       return;
     }
     const tokens = getComputedStyle(node);
+    // Forward is toward the inline end, so the sign flips right to left.
+    const side = tokens.direction === "rtl" ? -direction : direction;
     node.animate(
       [
-        { opacity: 0, translate: `${direction * 12}px 0` },
+        { opacity: 0, translate: `${side * 12}px 0` },
         { opacity: 1, translate: "0 0" },
       ],
       {

@@ -1,7 +1,7 @@
 "use client";
 
 import { CloseIcon, PlusIcon, SearchIcon, TargetIcon } from "lucide-react";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { LeadDetail } from "@/components/lead-detail";
 import type { SentEmail } from "@/components/lead-email";
 import { LeadFilterMenu } from "@/components/lead-filter-menu";
@@ -123,6 +123,20 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
     list: string[];
   } | null>(null);
 
+  // The lead whose record just closed: its name in the list takes focus
+  // back, so the keyboard carries on from the row it left (or the last one
+  // stepped to with J / K).
+  const returnTo = useRef<string | null>(null);
+  useEffect(() => {
+    if (open || !returnTo.current) {
+      return;
+    }
+    document
+      .querySelector<HTMLElement>(`[data-open-lead="${returnTo.current}"]`)
+      ?.focus();
+    returnTo.current = null;
+  }, [open]);
+
   const all = useMemo(
     () =>
       leads.map((lead) => {
@@ -223,7 +237,7 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
     return sortRows(found, sort);
   }, [viewRows, filters, query, sort]);
 
-  const narrowed = query.trim() !== "" || filters.length > 0;
+  const narrowed = query.trim() !== "" || appliedFilters.length > 0;
 
   const stats = useMemo(() => {
     const leads = all;
@@ -281,7 +295,10 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
         enter={open.enter}
         lead={openLead}
         leading={leading}
-        onClose={() => setOpen(null)}
+        onClose={() => {
+          returnTo.current = open.id;
+          setOpen(null);
+        }}
         onNext={go(1)}
         onPrevious={go(-1)}
         onEdit={(edit) =>

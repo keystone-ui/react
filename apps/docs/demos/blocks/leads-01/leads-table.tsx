@@ -513,6 +513,8 @@ export function LeadsTable({
                       {onOpenLead ? (
                         <button
                           className="min-w-0 cursor-pointer truncate rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+                          // Where focus returns when the record closes.
+                          data-open-lead={lead.id}
                           onClick={(event) => {
                             event.stopPropagation();
                             onOpenLead(lead.id);
@@ -574,7 +576,7 @@ export function LeadsTable({
           {columnWidths}
           <TableFooter
             size="default"
-            className="bg-(--ks-table-surface,var(--background)) font-normal"
+            className="bg-(--ks-table-surface,var(--background)) font-normal [&>tr]:[--ks-row-bg:var(--ks-table-surface,var(--background))]"
           >
             <TableRow>
               <TableCell pinned className={PIN_CHECK} />
@@ -617,14 +619,14 @@ function CalculateButton({
       aria-label={
         value ? `${label}: ${value}. Hide calculation` : `Calculate ${label}`
       }
-      className="-mx-1.5 inline-flex h-6 max-w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-muted-foreground transition-colors duration-(--duration-fast) hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+      className="-mx-1.5 inline-flex h-6 max-w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-muted-foreground transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
       onClick={onClick}
       type="button"
     >
       <ChevronDownIcon
         aria-hidden
         className={cn(
-          "size-3.5 shrink-0 transition-[rotate] duration-(--duration-fast)",
+          "size-3.5 shrink-0 transition-[rotate] duration-(--duration-fast) ease-(--ease-ks-out)",
           value && "-rotate-90"
         )}
       />

@@ -249,24 +249,62 @@ export function LeadDetail({
 
   // Opening rises the record 6px into place; Next comes up from below and
   // Previous down from above, matching the arrows. Durations come from the
-  // motion tokens, which the reduced-motion rule sets to 0.01ms.
+  // motion tokens, which the reduced-motion rule sets to 0.01ms. A record
+  // reached from the keyboard (J / K, or Enter on a button) appears at once:
+  // holding J would otherwise restart the fade on every step.
   const bodyRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // The list's row that opened the record unmounts with the list, taking
+  // focus with it: start the keyboard at the record's name instead.
+  useEffect(() => {
+    if (!bodyRef.current?.contains(document.activeElement)) {
+      headingRef.current?.focus({ preventScroll: true });
+    }
+  }, []);
+  const byKeyboard = useRef<boolean>(false);
+  useEffect(() => {
+    const onKey = () => {
+      byKeyboard.current = true;
+    };
+    const onPointer = () => {
+      byKeyboard.current = false;
+    };
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("pointerdown", onPointer, true);
+    };
+  }, []);
   // biome-ignore lint/correctness/useExhaustiveDependencies: replays per lead
   useLayoutEffect(() => {
     const body = bodyRef.current;
     if (!body?.animate) {
       return;
     }
+    // A step still playing is stopped, not stacked under the next one.
+    for (const animation of body.getAnimations()) {
+      animation.cancel();
+    }
+    if (byKeyboard.current) {
+      return;
+    }
     const tokens = getComputedStyle(body);
-    const duration = toMs(tokens.getPropertyValue("--duration-slow"), 250);
+    // Opening is a change of place; stepping is a quick hand-off.
+    const duration = toMs(
+      tokens.getPropertyValue(
+        enter === "open" ? "--duration-slow" : "--duration-fast"
+      ),
+      enter === "open" ? 250 : 150
+    );
     const easing =
       tokens.getPropertyValue("--ease-ks-out").trim() ||
       "cubic-bezier(0.23, 1, 0.32, 1)";
     const offset = { next: 12, open: 6, previous: -12 }[enter];
     body.animate(
       [
-        { opacity: 0, transform: `translateY(${offset}px)` },
-        { opacity: 1, transform: "none" },
+        { opacity: 0, translate: `0 ${offset}px` },
+        { opacity: 1, translate: "0 0" },
       ],
       { duration, easing }
     );
@@ -280,7 +318,15 @@ export function LeadDetail({
       <div className="flex flex-col gap-4 border-b p-5">
         <GradientAvatar seed={lead.company} shape="square" size="lg" />
         <div className="flex flex-col gap-1.5">
-          <h2 className="font-medium text-lg leading-tight">{lead.company}</h2>
+          <h2
+            className="font-medium text-lg leading-tight outline-none"
+            ref={headingRef}
+            // Focus lands here when the record opens, so the keyboard starts
+            // in the record instead of at the top of the page.
+            tabIndex={-1}
+          >
+            {lead.company}
+          </h2>
           <div className="flex items-center gap-2">
             <span className="font-mono text-muted-foreground text-sm">
               {record.key}

@@ -166,12 +166,9 @@ export function ViewMenu({
 }: ViewMenuProps) {
   const [open, setOpen] = useState(false);
   const pages = useMenuPages<Page>();
-  // Closing from an action (save, delete, export) skips onOpenChange, so the
-  // page stack is reset here too: the menu opens on its first page again.
-  const close = () => {
-    setOpen(false);
-    pages.reset();
-  };
+  // Closing from an action (save, delete, export) skips onOpenChange; the
+  // page stack resets once the close animation ends, as for any close.
+  const close = () => setOpen(false);
   // The new view's name and icon live here, not in its page, so they survive
   // a trip to the icon page and back.
   const [draft, setDraft] = useState<NewViewDraft>({ icon: null, label: "" });
@@ -215,8 +212,10 @@ export function ViewMenu({
   return (
     <MenuSurface
       label="View settings"
-      onOpenChange={(next) => {
-        setOpen(next);
+      onOpenChange={setOpen}
+      // Once the menu has faded out, not while: resetting earlier jumped it
+      // back to its first page and dropped unfinished filter rows mid-fade.
+      onOpenChangeComplete={(next) => {
         if (!next) {
           pages.reset();
           pruneFilters(filters, onFiltersChange);

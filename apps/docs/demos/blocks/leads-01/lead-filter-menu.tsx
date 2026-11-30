@@ -105,7 +105,8 @@ export function LeadFilterMenu(props: Omit<FilterPanelProps, "onExit">) {
     <MenuSurface
       className="w-80 overflow-hidden p-1"
       label="Filter"
-      onOpenChange={(next) => {
+      // Once the menu has faded out, so unfinished rows don't vanish mid-fade.
+      onOpenChangeComplete={(next) => {
         if (!next) {
           pruneFilters(filters, onChange);
         }
