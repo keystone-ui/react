@@ -165,12 +165,21 @@ function CommandList({
   // Without one (a short list of options in a menu), nothing in the Command
   // could take focus, so the arrow keys had nowhere to work. cmdk already
   // gives the list role="listbox" and aria-activedescendant, but writes
-  // tabIndex -1 after our props, so it is set on the element instead.
+  // tabIndex -1 after our props, so it is set on the element instead, and
+  // again whenever a CommandInput comes or goes after the list has mounted.
   useEffect(() => {
     const list = local.current;
-    if (list && !list.closest("[cmdk-root]")?.querySelector("[cmdk-input]")) {
-      list.tabIndex = 0;
+    const root = list?.closest("[cmdk-root]");
+    if (!(list && root)) {
+      return;
     }
+    const sync = () => {
+      list.tabIndex = root.querySelector("[cmdk-input]") ? -1 : 0;
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, []);
   const setRef = useCallback(
     (node: HTMLDivElement | null) => {

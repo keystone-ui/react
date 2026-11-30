@@ -236,6 +236,8 @@ const TableBody = ({
       // footer's top border), so it goes.
       "[&>tr:last-child>*]:border-b-0",
       "group-data-[variant=card]/table:[&_tr]:bg-muted/50 group-data-[hoverable]/table:group-data-[variant=card]/table:[&_tr]:hover:bg-muted/70",
+      // The same fills as opaque --ks-row-bg, which pinned cells paint.
+      "group-data-[variant=card]/table:[&_tr]:[--ks-row-bg:color-mix(in_oklab,var(--muted)_50%,var(--ks-table-surface,var(--background)))] group-data-[hoverable]/table:group-data-[variant=card]/table:[&_tr]:hover:[--ks-row-bg:color-mix(in_oklab,var(--muted)_70%,var(--ks-table-surface,var(--background)))]",
       "group-data-[variant=card]/table:[&_td:first-child]:rounded-s-lg group-data-[variant=card]/table:[&_td:last-child]:rounded-e-lg",
       className
     )}

@@ -2108,3 +2108,55 @@ export const PinnedColumns: Story = {
     }
   },
 };
+
+/**
+ * A pinned cell paints its row's fill opaquely, so it has to match the fill
+ * around it: the muted footer band, and the muted rows of `variant="card"`.
+ * Both used to paint the page color, an opaque block in a muted band.
+ */
+export const PinnedInFooterAndCard: Story = {
+  render: () => (
+    <div className="flex w-80 flex-col gap-6">
+      <Table data-testid="plain">
+        <TableBody>
+          <TableRow>
+            <TableCell pinned>Body</TableCell>
+            <TableCell>Value</TableCell>
+          </TableRow>
+        </TableBody>
+        <TableFooter>
+          <TableRow>
+            <TableCell pinned>Footer</TableCell>
+            <TableCell>Total</TableCell>
+          </TableRow>
+        </TableFooter>
+      </Table>
+      <Table variant="card">
+        <TableBody>
+          <TableRow>
+            <TableCell pinned>Card</TableCell>
+            <TableCell>Value</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const fill = (text: string) => {
+      const cell = [...canvasElement.querySelectorAll("td")].find(
+        (td) => td.textContent === text
+      ) as HTMLElement;
+      return getComputedStyle(cell).backgroundColor;
+    };
+    const body = fill("Body");
+    await expect(fill("Footer")).not.toBe(body);
+    await expect(fill("Card")).not.toBe(body);
+    for (const color of [fill("Footer"), fill("Card")]) {
+      // Opaque, so the cells scrolling under it never show through.
+      // biome-ignore lint/performance/noAwaitInLoops: two cells
+      await expect(color.includes("/ 0.") || color.startsWith("rgba")).toBe(
+        false
+      );
+    }
+  },
+};

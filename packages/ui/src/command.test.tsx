@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -130,5 +130,27 @@ describe("CommandList without an input", () => {
     expect(screen.getByPlaceholderText("Search")).toHaveFocus();
     await user.tab();
     expect(screen.getByRole("listbox", { name: "Results" })).not.toHaveFocus();
+  });
+
+  it("follows a CommandInput that comes or goes after it mounts", async () => {
+    function Toggle({ search }: { search: boolean }) {
+      return (
+        <Command>
+          {search ? <CommandInput placeholder="Search" /> : null}
+          <CommandList label="Results">
+            <CommandItem value="Ada">Ada</CommandItem>
+          </CommandList>
+        </Command>
+      );
+    }
+    const { rerender } = render(<Toggle search={false} />);
+    const list = screen.getByRole("listbox", { name: "Results" });
+    expect(list.tabIndex).toBe(0);
+
+    rerender(<Toggle search />);
+    await waitFor(() => expect(list.tabIndex).toBe(-1));
+
+    rerender(<Toggle search={false} />);
+    await waitFor(() => expect(list.tabIndex).toBe(0));
   });
 });
