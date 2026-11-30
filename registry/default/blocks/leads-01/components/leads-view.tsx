@@ -1,7 +1,7 @@
 "use client";
 
-import { PlusIcon, SearchIcon, TargetIcon } from "lucide-react";
-import { type ReactNode, useMemo, useState } from "react";
+import { CloseIcon, PlusIcon, SearchIcon, TargetIcon } from "lucide-react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { LeadDetail } from "@/components/lead-detail";
 import type { SentEmail } from "@/components/lead-email";
 import { LeadFilterMenu } from "@/components/lead-filter-menu";
@@ -13,7 +13,9 @@ import {
 import { ViewMenu } from "@/components/lead-view-menu";
 import {
   changesOf,
+  countOf,
   DEFAULT_VIEWS,
+  type SavedView,
   VIEWS,
   type ViewKey,
   type ViewSettings,
@@ -40,6 +42,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { IconPickerValue } from "@/components/ui/icon-picker";
 import {
   InputGroup,
   InputGroupAddon,
@@ -93,11 +96,17 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
   // Each view as saved for everyone, and the draft of any view changed since:
   // a draft survives switching tabs, as Notion keeps it, until it is saved or
   // reset.
-  const [saved, setSaved] = useState(DEFAULT_VIEWS);
+  const [saved, setSaved] =
+    useState<Record<ViewKey, ViewSettings>>(DEFAULT_VIEWS);
   const [drafts, setDrafts] = useState<Partial<Record<ViewKey, ViewSettings>>>(
     {}
   );
+  // The built-in views, then the ones saved from them.
+  const [viewList, setViewList] = useState<SavedView[]>(VIEWS);
+  const nextViewId = useRef(1);
   const [query, setQuery] = useState("");
+  // Below sm the search is a button that opens a row of its own.
+  const [searching, setSearching] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   // Stage moves made on record pages, layered over the fixture.
   const [stages, setStages] = useState<Record<string, LeadStage>>({});
@@ -167,13 +176,40 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
   };
   // Only filters that narrow something are saved.
   const appliedFilters = filters.filter(isComplete);
+  const currentView =
+    viewList.find((entry) => entry.key === view) ?? viewList[0];
+
+  // Save as new view: the draft becomes a view of its own, built on the same
+  // leads as the view it came from, and that view goes back to how it was.
+  const saveAsNewView = (label: string, icon: string | null) => {
+    const key = `saved-${nextViewId.current}`;
+    nextViewId.current += 1;
+    setViewList((list) => [
+      ...list,
+      { custom: true, icon, key, label, match: currentView.match },
+    ]);
+    setSaved((byKey) => ({
+      ...byKey,
+      [key]: { ...settings, filters: appliedFilters },
+    }));
+    dropDraft();
+    setView(key);
+  };
+  const updateView = (patch: Pick<Partial<SavedView>, "icon" | "label">) =>
+    setViewList((list) =>
+      list.map((entry) => (entry.key === view ? { ...entry, ...patch } : entry))
+    );
+  const deleteView = () => {
+    setViewList((list) => list.filter((entry) => entry.key !== view));
+    dropDraft();
+    setView(VIEWS[0].key);
+  };
 
   // The saved view first, then the filters and the search narrow it.
-  const viewRows = useMemo(() => {
-    const match =
-      VIEWS.find((entry) => entry.key === view)?.match ?? (() => true);
-    return all.filter(match);
-  }, [all, view]);
+  const viewRows = useMemo(
+    () => all.filter(currentView.match),
+    [all, currentView]
+  );
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -303,38 +339,39 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
           </BreadcrumbList>
         </Breadcrumb>
       </header>
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b px-4 py-2">
-        {/* The views overflow a phone's width, so they scroll in a Reel. */}
-        <Reel className="min-w-0 max-w-full">
+      {/* Below sm the actions are icons and share one row with the views,
+          which scroll; from sm up they are labelled and the row wraps. */}
+      <div className="flex shrink-0 items-center gap-2 border-b px-4 py-2 sm:flex-wrap">
+        <Reel className="min-w-0 max-w-full max-sm:flex-1">
           {/* Saved views as buttons: secondary for the active view, ghost
               for the rest, on the same 32px rung as the actions at the other
-              end of the row. aria-pressed carries the state. */}
+              end of the row. aria-pressed carries the state. The views
+              people save follow the built-in ones; their icon tells them
+              apart. */}
           <div
             aria-label="Saved views"
             className="flex w-max gap-1"
             role="group"
           >
-            {VIEWS.map((entry) => {
-              const active = entry.key === view;
-              return (
-                <Button
-                  aria-pressed={active}
-                  key={entry.key}
-                  onClick={() => setView(entry.key)}
-                  size="sm"
-                  variant={active ? "secondary" : "ghost"}
-                >
-                  {entry.label}
-                  <span className="text-muted-foreground tabular-nums">
-                    {all.filter(entry.match).length}
-                  </span>
-                </Button>
-              );
-            })}
+            {viewList.map((entry) => (
+              <Button
+                aria-pressed={entry.key === view}
+                key={entry.key}
+                onClick={() => setView(entry.key)}
+                size="sm"
+                variant={entry.key === view ? "secondary" : "ghost"}
+              >
+                <IconPickerValue value={entry.icon} />
+                {entry.label.trim() || "Untitled"}
+                <span className="text-muted-foreground tabular-nums">
+                  {countOf(entry, drafts[entry.key] ?? saved[entry.key], all)}
+                </span>
+              </Button>
+            ))}
           </div>
         </Reel>
 
-        <div className="ms-auto flex items-center gap-2">
+        <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <InputGroup className="w-48 max-sm:hidden" size="sm">
             <InputGroupAddon>
               <SearchIcon aria-hidden />
@@ -347,6 +384,16 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
               value={query}
             />
           </InputGroup>
+          <Button
+            aria-expanded={searching}
+            aria-label="Search leads"
+            className="sm:hidden"
+            onClick={() => setSearching((current) => !current)}
+            size="icon-sm"
+            variant={query ? "secondary" : "outline"}
+          >
+            <SearchIcon aria-hidden />
+          </Button>
           <LeadFilterMenu
             changed={changes.filters}
             filters={filters}
@@ -358,7 +405,10 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
             changes={changes}
             filters={filters}
             hidden={hidden}
-            label={VIEWS.find((entry) => entry.key === view)?.label ?? ""}
+            onDeleteView={deleteView}
+            onSaveAsNew={saveAsNewView}
+            onViewChange={updateView}
+            view={currentView}
             onFiltersChange={setFilters}
             onHiddenChange={setHidden}
             onReset={dropDraft}
@@ -370,21 +420,53 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
             size={size}
             sort={sort}
           />
-          <Button size="sm">
+          <Button className="max-sm:w-8 max-sm:px-0" size="sm">
             <PlusIcon aria-hidden />
-            New lead
+            <span className="max-sm:sr-only">New lead</span>
           </Button>
         </div>
       </div>
 
-      <dl className="grid shrink-0 grid-cols-2 border-b lg:grid-cols-4">
+      {searching ? (
+        <div className="flex shrink-0 items-center gap-2 border-b px-4 py-2 sm:hidden">
+          <InputGroup className="flex-1" size="sm">
+            <InputGroupAddon>
+              <SearchIcon aria-hidden />
+            </InputGroupAddon>
+            <InputGroupInput
+              aria-label="Search leads"
+              // Opened on purpose, so typing starts at once.
+              autoFocus
+              onChange={(event) => setQuery(event.currentTarget.value)}
+              placeholder="Search leads"
+              type="search"
+              value={query}
+            />
+          </InputGroup>
+          <Button
+            aria-label="Close search"
+            onClick={() => {
+              setQuery("");
+              setSearching(false);
+            }}
+            size="icon-sm"
+            variant="ghost"
+          >
+            <CloseIcon aria-hidden />
+          </Button>
+        </div>
+      ) : null}
+
+      {/* One scrolling row on a phone, where a 2 × 2 grid pushed the table
+          down by half the screen; a grid from sm up. */}
+      <dl className="no-scrollbar flex shrink-0 overflow-x-auto border-b sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4">
         {stats.map((stat, index) => (
           <div
-            className={
-              index % 2 === 1
-                ? "flex flex-col gap-1 border-s px-4 py-3 lg:border-s"
-                : "flex flex-col gap-1 px-4 py-3 lg:border-s lg:first:border-s-0"
-            }
+            className={[
+              "flex shrink-0 flex-col gap-1 px-4 py-3 max-sm:min-w-40 max-sm:py-2.5",
+              index % 2 === 1 ? "border-s" : "",
+              index === 2 ? "max-sm:border-s lg:border-s" : "",
+            ].join(" ")}
             key={stat.label}
           >
             <dt className="text-muted-foreground text-sm">{stat.label}</dt>
@@ -404,8 +486,8 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
             <EmptyHeader>
               <EmptyTitle>No leads match</EmptyTitle>
               <EmptyDescription>
-                Nothing in {VIEWS.find((entry) => entry.key === view)?.label}{" "}
-                matches these filters. Clear them, or try another view.
+                Nothing in {currentView.label.trim() || "this view"} matches
+                these filters. Clear them, or try another view.
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>

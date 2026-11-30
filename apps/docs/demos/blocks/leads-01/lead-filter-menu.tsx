@@ -22,11 +22,6 @@ import {
 } from "@keystoneui/react/dropdown-menu";
 import { Input } from "@keystoneui/react/input";
 import { Label } from "@keystoneui/react/label";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@keystoneui/react/popover";
 import { Toggle } from "@keystoneui/react/toggle";
 import {
   ChevronDown as ChevronDownIcon,
@@ -66,10 +61,10 @@ import {
 } from "./lead-filters";
 import {
   ChangedDot,
-  cycleTab,
   FLUSH_COMMAND,
   MenuPage,
   MenuPageHeader,
+  MenuSurface,
   NO_CHECK,
   useMenuPages,
 } from "./lead-menu-pages";
@@ -107,44 +102,50 @@ export function LeadFilterMenu(props: Omit<FilterPanelProps, "onExit">) {
   const { changed, filters, onChange } = props;
   const applied = filters.filter(isComplete);
   return (
-    <Popover
+    <MenuSurface
+      className="w-80 overflow-hidden p-1"
+      label="Filter"
       onOpenChange={(next) => {
         if (!next) {
           pruneFilters(filters, onChange);
         }
       }}
-    >
-      <PopoverTrigger
-        render={
-          <Button
-            size="sm"
-            variant={applied.length ? "secondary" : "outline"}
-          />
-        }
-      >
-        <FilterIcon aria-hidden />
-        {applied.length ? (
-          <>
-            Filter
+      trigger={
+        <Button
+          // Below sm the toolbar shares the views row, so the button is its
+          // icon, plus the count once a filter applies.
+          className={
+            applied.length
+              ? "relative max-sm:px-2"
+              : "relative max-sm:w-8 max-sm:px-0"
+          }
+          size="sm"
+          variant={applied.length ? "secondary" : "outline"}
+        />
+      }
+      triggerContent={
+        <>
+          <FilterIcon aria-hidden />
+          {applied.length ? (
+            <>
+              <span className="max-sm:sr-only">Filter</span>
+              <ChangedDot changed={changed}>
+                <span className="text-muted-foreground tabular-nums">
+                  {applied.length}
+                  <span className="sr-only"> applied</span>
+                </span>
+              </ChangedDot>
+            </>
+          ) : (
             <ChangedDot changed={changed}>
-              <span className="text-muted-foreground tabular-nums">
-                {applied.length}
-                <span className="sr-only"> applied</span>
-              </span>
+              <span className="max-sm:sr-only">Filter</span>
             </ChangedDot>
-          </>
-        ) : (
-          <ChangedDot changed={changed}>Filter</ChangedDot>
-        )}
-      </PopoverTrigger>
-      <PopoverContent
-        align="end"
-        className="w-80 overflow-hidden p-1"
-        onKeyDown={cycleTab}
-      >
-        <FilterPanel {...props} />
-      </PopoverContent>
-    </Popover>
+          )}
+        </>
+      }
+    >
+      <FilterPanel {...props} />
+    </MenuSurface>
   );
 }
 
@@ -230,7 +231,9 @@ function RootPage({
     <>
       {onExit ? <MenuPageHeader onBack={onExit} title="Filter" /> : null}
       <Command className={FLUSH_COMMAND} data-size="compact" loop>
-        <CommandInput autoFocus placeholder="Filter by…" size="sm" />
+        {/* MenuPage focuses this search with a mouse or keyboard, and the
+            list on a touch screen, where focus would raise the keyboard. */}
+        <CommandInput placeholder="Filter by…" size="sm" />
         <CommandList label="Filters">
           <CommandEmpty>No filter matches.</CommandEmpty>
           {applied.length ? (
@@ -534,7 +537,6 @@ function OptionValues({
     <Command className={FLUSH_COMMAND} data-size="compact" loop>
       {field.options.length > 5 ? (
         <CommandInput
-          autoFocus
           placeholder={`Search ${field.label.toLowerCase()}…`}
           size="sm"
         />

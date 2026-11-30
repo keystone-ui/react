@@ -3,6 +3,7 @@
 import { BackIcon } from "lucide-react";
 import {
   type KeyboardEvent,
+  type ReactElement,
   type ReactNode,
   useCallback,
   useEffect,
@@ -11,6 +12,18 @@ import {
   useState,
 } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 /**
  * Pages inside one popover, as Notion and Linear do their view menus: a root
@@ -37,13 +50,15 @@ export function ChangedDot({
   children: ReactNode;
 }) {
   return (
-    <span className="relative">
+    // Below sm the label is read but not shown, so the dot moves to the
+    // button's corner: the button sets `relative` for it.
+    <span className="relative max-sm:static">
       {children}
       {changed ? (
         <>
           <span
             aria-hidden
-            className="absolute -end-1.5 -top-0.5 size-1.5 rounded-full bg-warning"
+            className="absolute -end-1.5 -top-0.5 size-1.5 rounded-full bg-warning max-sm:end-1 max-sm:top-1"
           />
           <span className="sr-only">, not saved</span>
         </>
@@ -76,6 +91,60 @@ export function cycleTab(event: KeyboardEvent<HTMLElement>) {
     event.preventDefault();
     (event.shiftKey ? last : first).focus();
   }
+}
+
+/** Below Tailwind's `sm` breakpoint, where the toolbar turns to icons. */
+const PHONE = "(max-width: 39.999rem)";
+
+/**
+ * Where a toolbar menu opens: a popover under its button on a desktop, a
+ * bottom sheet on a phone, where a 320px popover under a 32px button leaves
+ * the thumb reaching across the screen. The pages inside are the same.
+ */
+export function MenuSurface({
+  children,
+  className,
+  label,
+  onOpenChange,
+  open,
+  trigger,
+  triggerContent,
+}: {
+  children: ReactNode;
+  /** The popover's classes: its width. The sheet is always full width. */
+  className: string;
+  /** The sheet's name for screen readers; the popover is named by its button. */
+  label: string;
+  onOpenChange?: (open: boolean) => void;
+  open?: boolean;
+  trigger: ReactElement;
+  triggerContent: ReactNode;
+}) {
+  // The server has no screen, so it renders the popover and a phone swaps in
+  // the sheet as it hydrates. The trigger is the same either way, so nothing
+  // visible moves.
+  const phone = useMediaQuery(PHONE);
+  if (phone) {
+    return (
+      <Drawer onOpenChange={onOpenChange} open={open}>
+        <DrawerTrigger render={trigger}>{triggerContent}</DrawerTrigger>
+        {/* Nothing takes focus as the sheet opens: a focused search would
+            raise the keyboard over it before anyone asked to type. */}
+        <DrawerContent initialFocus={false} onKeyDown={cycleTab}>
+          <DrawerTitle className="sr-only">{label}</DrawerTitle>
+          <div className="flex min-h-0 flex-col px-2 pt-2 pb-4">{children}</div>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+  return (
+    <Popover onOpenChange={onOpenChange} open={open}>
+      <PopoverTrigger render={trigger}>{triggerContent}</PopoverTrigger>
+      <PopoverContent align="end" className={className} onKeyDown={cycleTab}>
+        {children}
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 /** A page stack: the root is `null`. */
@@ -155,14 +224,20 @@ export function MenuPage({
       return;
     }
     // The row that opened this page is gone, and focus with it. Put it where
-    // the keyboard works: the page's search, its first field, or its list,
-    // where the arrow keys move and Enter picks.
+    // the keyboard works, in this order: the page's search, its list (where
+    // the arrow keys move and Enter picks), or its first field. A page that
+    // wants its field first, such as a new view's name, autofocuses it.
+    // On a touch screen a focused search would raise the keyboard over the
+    // sheet before anyone asked to type, so the list takes focus there.
     if (!node.contains(document.activeElement)) {
-      node
-        .querySelector<HTMLElement>(
-          "[cmdk-input], input:not([type=hidden]), [cmdk-list]"
-        )
-        ?.focus({ preventScroll: true });
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      const order = touch
+        ? ["[cmdk-list]"]
+        : ["[cmdk-input]", "[cmdk-list]", "input:not([type=hidden])"];
+      const target = order
+        .map((selector) => node.querySelector<HTMLElement>(selector))
+        .find(Boolean);
+      target?.focus({ preventScroll: true });
     }
     if (first.current) {
       first.current = false;

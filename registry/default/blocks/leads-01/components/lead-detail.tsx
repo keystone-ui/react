@@ -655,8 +655,10 @@ export function LeadDetail({
       <TooltipProvider>
         <div className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
           {leading}
+          {/* One line at any width: below sm "Leads" is its icon and the
+              position goes, so the company name keeps the room. */}
           <Breadcrumb className="min-w-0">
-            <BreadcrumbList>
+            <BreadcrumbList className="flex-nowrap">
               <BreadcrumbItem>
                 <BreadcrumbLink
                   className="flex items-center gap-2"
@@ -667,7 +669,7 @@ export function LeadDetail({
                   }}
                 >
                   <LeadsIcon aria-hidden className="size-4" />
-                  Leads
+                  <span className="max-sm:sr-only">Leads</span>
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
@@ -681,7 +683,7 @@ export function LeadDetail({
           {/* Where you are in the list, then how to move through it and
               leave: Previous, Next, Close, so Close sits at the edge. */}
           <div className="ms-auto flex shrink-0 items-center gap-1.5">
-            <span className="me-1 text-muted-foreground text-xs tabular-nums">
+            <span className="me-1 text-muted-foreground text-xs tabular-nums max-sm:hidden">
               {position}
             </span>
             <BarButton

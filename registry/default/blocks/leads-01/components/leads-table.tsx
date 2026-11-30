@@ -15,7 +15,7 @@ import {
   StageIcon,
   StepIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { GradientAvatar } from "@/components/lead-avatar";
 import { money, STAGE } from "@/components/lead-format";
 import type { Lead } from "@/components/mock-leads";
@@ -63,16 +63,26 @@ function lastActivity(days: number) {
 
 /**
  * The checkbox, row number and company columns are `pinned`: they stay put
- * while the rest scrolls sideways. On a phone the three would take 348px of a
- * 375px screen, so below `md` they unpin and scroll with everything else.
- * Each pinned column after the first starts where the ones before it end:
- * the checkbox is 44px and the number 48px, so the number sits 44px in and
- * the company 92px in.
+ * while the rest scrolls sideways. Each pinned column after the first starts
+ * where the ones before it end: the checkbox is 44px and the number 48px, so
+ * the number sits 44px in and the company 92px in.
+ *
+ * Below `md` all three would take 348px of a 375px screen. The row number
+ * goes, the company moves up beside the checkbox and stops at 40% of the
+ * screen, so a row keeps its name in view while the rest scrolls under it.
  */
-const UNPIN_ON_PHONES = "max-md:static";
 const PIN_CHECK = "w-11 min-w-11";
-const PIN_NUMBER = "w-12 min-w-12 [--ks-pin-offset:2.75rem]";
-const PIN_COMPANY = "[--ks-pin-offset:5.75rem]";
+const PIN_NUMBER = "w-12 min-w-12 [--ks-pin-offset:2.75rem] max-md:hidden";
+const PIN_COMPANY =
+  "[--ks-pin-offset:5.75rem] max-md:[--ks-pin-offset:2.75rem]";
+/** The company's width: as set, or 40% of a phone's screen if that's less. */
+const COMPANY_WIDTH = "w-(--company-w) max-md:w-[min(var(--company-w),40vw)]";
+/**
+ * The table's width is the sum of its columns. On a phone that drops the
+ * 48px number and whatever the company gives up to its cap.
+ */
+const TABLE_WIDTH =
+  "w-(--table-w) max-md:w-[calc(var(--table-w)-3rem-var(--company-w)+min(var(--company-w),40vw))]";
 
 // -----------------------------------------------------------------------------
 // Footer calculations
@@ -95,7 +105,6 @@ interface Column {
   label: string;
   numeric?: boolean;
   sortKey?: SortKey;
-  truncate?: boolean;
   /** Default width in px; the user can drag it wider or narrower. */
   width: number;
 }
@@ -191,7 +200,6 @@ const COLUMNS: Column[] = [
     id: "contact",
     icon: ContactIcon,
     label: "Contact",
-    truncate: true,
   },
   {
     calculate: count,
@@ -200,7 +208,6 @@ const COLUMNS: Column[] = [
     id: "nextStep",
     icon: StepIcon,
     label: "Next step",
-    truncate: true,
   },
   {
     calculate: unique((lead) => lead.source),
@@ -337,15 +344,18 @@ export function LeadsTable({
     label: string,
     Icon: LucideIcon
   ) => {
+    // A column can be dragged narrower than its label: the label gives way
+    // with an ellipsis, as the cells below do, while the icon and the sort
+    // arrow stay.
     const content = (
       <>
         <Icon aria-hidden className="size-4 shrink-0" />
-        {label}
+        <span className="min-w-0 truncate">{label}</span>
       </>
     );
     return key ? (
       <TableSortButton
-        className="gap-2"
+        className="min-w-0 max-w-full gap-2"
         direction={directionOf(key)}
         onClick={() => toggleSort(key)}
         revealOnHover
@@ -353,7 +363,9 @@ export function LeadsTable({
         {content}
       </TableSortButton>
     ) : (
-      <span className="inline-flex items-center gap-2">{content}</span>
+      <span className="inline-flex min-w-0 max-w-full items-center gap-2">
+        {content}
+      </span>
     );
   };
 
@@ -370,12 +382,12 @@ export function LeadsTable({
     (sum, column) => sum + widths[column.id],
     widths.company
   );
-  const tableStyle = { minWidth: "100%", width: PIN_FIXED_WIDTH + shownWidth };
+  const tableStyle = { minWidth: "100%" };
   const columnWidths = (
     <colgroup>
       <col className="w-11" />
-      <col className="w-12" />
-      <col style={{ width: widths.company }} />
+      <col className="w-12 max-md:hidden" />
+      <col className={COMPANY_WIDTH} />
       {columns.map((column) => (
         <col key={column.id} style={{ width: widthOf(column.id) }} />
       ))}
@@ -386,7 +398,15 @@ export function LeadsTable({
     // One scroll area for the rows and the totals. The tables inside don't
     // scroll themselves (`overflow-visible`), so the sticky header, the
     // pinned columns and the docked footer all pin to this element.
-    <div className="min-h-0 flex-1 overflow-auto">
+    <div
+      className="min-h-0 flex-1 overflow-auto"
+      style={
+        {
+          "--company-w": `${widths.company}px`,
+          "--table-w": `${PIN_FIXED_WIDTH + shownWidth}px`,
+        } as CSSProperties
+      }
+    >
       <div className="flex min-h-full w-max min-w-full flex-col">
         <Table
           aria-label="Leads"
@@ -398,12 +418,16 @@ export function LeadsTable({
           layout="fixed"
           size={size}
           stickyHeader
+          className={TABLE_WIDTH}
           style={tableStyle}
         >
           {columnWidths}
-          <TableHeader>
+          {/* Row height changes the rows only: the header and the totals keep
+              the 40px rung, so the frame holds still while the rows change
+              density. */}
+          <TableHeader size="default">
             <TableRow>
-              <TableHead pinned className={cn(UNPIN_ON_PHONES, PIN_CHECK)}>
+              <TableHead pinned className={PIN_CHECK}>
                 <Checkbox
                   aria-label="Select all leads"
                   checked={allSelected}
@@ -415,21 +439,20 @@ export function LeadsTable({
                   }
                 />
               </TableHead>
-              <TableHead pinned className={cn(UNPIN_ON_PHONES, PIN_NUMBER)}>
+              <TableHead pinned className={PIN_NUMBER}>
                 <span className="sr-only">Row number</span>
               </TableHead>
               <TableHead
                 pinned
-                className={cn(UNPIN_ON_PHONES, PIN_COMPANY)}
+                className={cn(PIN_COMPANY, COMPANY_WIDTH)}
                 sortDirection={directionOf("company")}
-                style={{ width: widths.company }}
               >
                 {sortHead("company", "Company", BuildingIcon)}
                 {resizer("company", "Company")}
               </TableHead>
               {columns.map((column) => (
                 <TableHead
-                  className={column.className}
+                  className={cn(column.className)}
                   key={column.id}
                   numeric={column.numeric}
                   sortDirection={
@@ -460,7 +483,7 @@ export function LeadsTable({
                 >
                   <TableCell
                     pinned
-                    className={cn(UNPIN_ON_PHONES, PIN_CHECK)}
+                    className={PIN_CHECK}
                     // Selecting a row must not open it.
                     onClick={(event) => event.stopPropagation()}
                   >
@@ -473,7 +496,6 @@ export function LeadsTable({
                   <TableCell
                     pinned
                     className={cn(
-                      UNPIN_ON_PHONES,
                       PIN_NUMBER,
                       "text-center text-muted-foreground"
                     )}
@@ -481,10 +503,7 @@ export function LeadsTable({
                   >
                     {index + 1}
                   </TableCell>
-                  <TableCell
-                    pinned
-                    className={cn(UNPIN_ON_PHONES, PIN_COMPANY)}
-                  >
+                  <TableCell pinned className={PIN_COMPANY}>
                     <span className="flex min-w-0 items-center gap-2.5">
                       <GradientAvatar
                         shape="square"
@@ -505,19 +524,28 @@ export function LeadsTable({
                       ) : (
                         <span className="truncate">{lead.company}</span>
                       )}
+                      {/* At a phone's 40% width the badge would leave the
+                          name five letters; the record page still shows it. */}
                       {lead.upsell ? (
-                        <Badge size="sm" variant="outline">
+                        <Badge
+                          className="max-md:hidden"
+                          size="sm"
+                          variant="outline"
+                        >
                           Upsell
                         </Badge>
                       ) : null}
                     </span>
                   </TableCell>
+                  {/* Every column can be dragged narrow, so every cell
+                      clips: text ends in an ellipsis, a badge or a bar is
+                      cut at the column's edge instead of spilling over. */}
                   {columns.map((column) => (
                     <TableCell
                       className={column.className}
                       key={column.id}
                       numeric={column.numeric}
-                      truncate={column.truncate}
+                      truncate
                     >
                       {column.cell(lead)}
                     </TableCell>
@@ -540,14 +568,18 @@ export function LeadsTable({
           dividers="grid"
           layout="fixed"
           size={size}
+          className={TABLE_WIDTH}
           style={tableStyle}
         >
           {columnWidths}
-          <TableFooter className="bg-(--ks-table-surface,var(--background)) font-normal">
+          <TableFooter
+            size="default"
+            className="bg-(--ks-table-surface,var(--background)) font-normal"
+          >
             <TableRow>
-              <TableCell pinned className={cn(UNPIN_ON_PHONES, PIN_CHECK)} />
-              <TableCell pinned className={cn(UNPIN_ON_PHONES, PIN_NUMBER)} />
-              <TableCell pinned className={cn(UNPIN_ON_PHONES, PIN_COMPANY)}>
+              <TableCell pinned className={PIN_CHECK} />
+              <TableCell pinned className={PIN_NUMBER} />
+              <TableCell pinned className={PIN_COMPANY}>
                 <CalculateButton
                   label="Company"
                   onClick={() => toggleCalc("company")}

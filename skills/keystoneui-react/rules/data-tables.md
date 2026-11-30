@@ -255,6 +255,19 @@ meant to change was identical to an unset control's.
   grows, but text, a badge or the tier's row-actions trigger never makes a row
   taller than its header. Never set a row or cell height by hand (`h-12`,
   `py-3`); pick the size instead.
+- **A row-height setting changes the rows, not the frame.** When people pick
+  Compact, Default or Comfortable, put the choice on `Table size` and
+  `size="default"` on `TableHeader` and `TableFooter`. The header and the
+  totals stay at 40px while the rows change density; columns keep the table's
+  inline padding, so labels stay over their cells.
+
+  ```tsx
+  <Table size={rowHeight}>
+    <TableHeader size="default">…</TableHeader>
+    <TableBody>…</TableBody>
+    <TableFooter size="default">…</TableFooter>
+  </Table>
+  ```
 - **Pick the size from the tallest thing a row holds.** Text and badges fit
   every size. An `icon-xs` / `xs` control fits `sm`. An `icon-sm` trigger, a
   32px avatar fits `default`. `lg` is the comfortable size: the same content
@@ -367,11 +380,11 @@ Render nothing at zero results — the empty row already says nothing matched.
 
 ## Pinned columns use `pinned`
 
-A wide table that keeps its identifying column in view (a name, a record number, the selection checkbox) marks that column's head and cells `pinned`. Never hand-build it with `sticky`, `start-*` and a background: a sticky cell must paint its row's hover and selected fills itself, and `pinned` does that through the row's `--ks-row-bg`. Each pinned column after the first starts at `--ks-pin-offset`, the combined width of the pinned columns before it. Pin only what identifies the row, and on a phone unpin with `max-md:static`, because three pinned columns can fill a 375px screen.
+A wide table that keeps its identifying column in view (a name, a record number, the selection checkbox) marks that column's head and cells `pinned`. Never hand-build it with `sticky`, `start-*` and a background: a sticky cell must paint its row's hover and selected fills itself, and `pinned` does that through the row's `--ks-row-bg`. Each pinned column after the first starts at `--ks-pin-offset`, the combined width of the pinned columns before it. Pin only what identifies the row. Three pinned columns can fill a 375px screen, but a phone row that scrolls away from its name can't be read either, so below `md` keep the name pinned and narrow: hide extra pinned columns such as a row number (`max-md:hidden` on its `col`, head and cells), move the name's offset up, and cap its width at `40vw`. Unpin a column with `max-md:static` only when it doesn't name the row.
 
 ```tsx
 <TableHead className="w-11" pinned><Checkbox aria-label="Select all" /></TableHead>
-<TableHead className="max-md:static [--ks-pin-offset:2.75rem]" pinned>Company</TableHead>
+<TableHead className="w-40 max-md:w-[min(10rem,40vw)] [--ks-pin-offset:2.75rem]" pinned>Company</TableHead>
 ```
 
 ## The mobile fold

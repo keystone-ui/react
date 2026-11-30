@@ -1,14 +1,21 @@
-import { type AppliedFilter, isComplete } from "@/components/lead-filters";
+import {
+  type AppliedFilter,
+  isComplete,
+  matches,
+} from "@/components/lead-filters";
 import type { RowSize, Sort } from "@/components/leads-table";
 import { CURRENT_USER, type Lead } from "@/components/mock-leads";
 
 /**
  * Saved views, as Notion keeps them: each tab owns its filters, sort, columns
  * and row height. Changing any of them makes a draft of that view, shown by a
- * dot on the Filter or View button, until it is saved for everyone or reset.
+ * dot on the Filter or View button, until it is saved for everyone, saved as
+ * a new view, or reset. The five built-in views can't be renamed or deleted;
+ * the ones people save can, and carry an icon: an emoji or a coloured icon.
  */
 
-export type ViewKey = "open" | "mine" | "won" | "lost" | "all";
+/** The built-in views' keys, or a saved view's generated one. */
+export type ViewKey = string;
 
 export interface ViewSettings {
   filters: AppliedFilter[];
@@ -18,6 +25,13 @@ export interface ViewSettings {
 }
 
 export interface SavedView {
+  /** Saved by someone: it can be renamed, given an icon and deleted. */
+  custom?: boolean;
+  /**
+   * Shown before the name in its tab: an emoji, or an icon and its colour
+   * (`"rocket blue"`), as IconPicker stores it. Saved views only.
+   */
+  icon?: string | null;
   key: ViewKey;
   label: string;
   /** Which leads belong to the view at all, before its filters. */
@@ -93,3 +107,22 @@ export function changesOf(
     sort: JSON.stringify(draft.sort) !== JSON.stringify(saved.sort),
   };
 }
+
+/**
+ * How many leads a view holds: its own leads, narrowed by its filters. A view
+ * saved with filters shows the count of what it shows, not of its base.
+ */
+export function countOf(
+  view: SavedView,
+  viewSettings: ViewSettings,
+  leads: Lead[]
+): number {
+  const filters = viewSettings.filters.filter(isComplete);
+  return leads.filter(
+    (lead) =>
+      view.match(lead) && filters.every((filter) => matches(lead, filter))
+  ).length;
+}
+
+/** The icon a new view starts with, until one is picked. */
+export const NEW_VIEW_ICON = "📌";
