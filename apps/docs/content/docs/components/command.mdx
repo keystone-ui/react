@@ -104,6 +104,14 @@ A menu in which some items are disabled.
 
 Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Leads 01](/docs/blocks/leads-01): A CRM leads list with saved views, a pipeline summary and a dense leads table that has pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.
+
+{/* backlinks:end */}
 ## API reference
 
 Command is built on [cmdk](https://github.com/dip/cmdk). The [cmdk documentation](https://github.com/dip/cmdk) lists the full API.
@@ -139,6 +147,7 @@ The search input, with a built-in search icon.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string` | - | Controlled search value |
+| `size` | `"sm" \| "default"` | `"default"` | The input's height on the control ladder: `sm` is 32px, for a compact popup on a dense screen; `default` is 40px |
 | `onValueChange` | `(value: string) => void` | - | Callback when search value changes |
 | `placeholder` | `string` | - | Placeholder text |
 

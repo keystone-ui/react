@@ -1,4 +1,5 @@
 import { Button } from "@keystoneui/react/button";
+import { Checkbox } from "@keystoneui/react/checkbox";
 import {
   Command,
   CommandDialog,
@@ -38,6 +39,7 @@ import {
   ZoomOut as ZoomOutIcon,
 } from "lucide-react";
 import * as React from "react";
+import { expect, within } from "storybook/test";
 
 const meta = {
   title: "Components/Command",
@@ -527,6 +529,57 @@ export const DisabledItems: Story = {
           </Command>
         </CommandDialog>
       </div>
+    );
+  },
+};
+
+/**
+ * A highlighted row recolours its own icons and text, but not a component
+ * inside it that paints its own colours: a checked Checkbox keeps its tick.
+ */
+export const WithCheckboxes: Story = {
+  name: "With Checkboxes",
+  render: () => (
+    <Command className="w-72 border">
+      <CommandList>
+        <CommandGroup heading="Owner">
+          {["Ada Okonkwo", "Bruno Silva", "Chen Wei"].map((person) => (
+            <CommandItem data-testid={person} key={person} value={person}>
+              <UserIcon />
+              {person}
+              <Checkbox
+                aria-hidden
+                checked={person !== "Chen Wei"}
+                className="pointer-events-none"
+                tabIndex={-1}
+              />
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      </CommandList>
+    </Command>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // cmdk highlights the first row; the second is checked but not.
+    const highlighted = canvas.getByTestId("Ada Okonkwo");
+    const plain = canvas.getByTestId("Bruno Silva");
+    await expect(highlighted).toHaveAttribute("data-selected", "true");
+    await expect(plain).toHaveAttribute("data-selected", "false");
+
+    const tick = (row: HTMLElement) => {
+      const path = row.querySelector("[data-slot=checkbox] svg path");
+      if (!path) {
+        throw new Error("No tick in the row");
+      }
+      return getComputedStyle(path).color;
+    };
+    await expect(tick(highlighted)).toBe(tick(plain));
+
+    // The row's own icon still takes the highlight colour.
+    const icon = highlighted.querySelector(":scope > svg");
+    await expect(icon && getComputedStyle(icon).color).toBe(
+      getComputedStyle(highlighted).color
     );
   },
 };

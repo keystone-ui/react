@@ -3,7 +3,7 @@
 import { Command as CommandPrimitive } from "cmdk";
 import { Check as CheckIcon, Search as SearchIcon } from "lucide-react";
 import type * as React from "react";
-import { Children } from "react";
+import { Children, useCallback, useEffect, useRef } from "react";
 import { InputGroup, InputGroupAddon } from "./input-group";
 import {
   Modal,
@@ -113,20 +113,32 @@ function CommandDialog({
 // =============================================================================
 // CommandInput
 // =============================================================================
+export interface CommandInputProps
+  extends Omit<React.ComponentProps<typeof CommandPrimitive.Input>, "size"> {
+  /**
+   * The input's rung on the control ladder: `sm` (32px) for a compact popup,
+   * such as a filter menu on a dense screen, `default` (40px) elsewhere.
+   * @default "default"
+   */
+  size?: "sm" | "default";
+}
+
 function CommandInput({
   className,
   enterKeyHint = "search",
+  size = "default",
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: CommandInputProps) {
   return (
     <div className="p-1 pb-0" data-slot="command-input-wrapper">
-      <InputGroup>
+      <InputGroup size={size}>
         <InputGroupAddon>
           <SearchIcon />
         </InputGroupAddon>
         <CommandPrimitive.Input
           className={cn(
-            "flex h-10 flex-1 rounded-none border-0 bg-transparent px-3 py-1 pointer-fine:text-sm text-base shadow-none outline-hidden dark:bg-transparent",
+            // Fills the group, so the group's size alone sets the height.
+            "flex h-full flex-1 rounded-none border-0 bg-transparent px-3 py-1 pointer-fine:text-sm text-base shadow-none outline-hidden dark:bg-transparent",
             "placeholder:text-muted-foreground/70",
             "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
             className
@@ -145,8 +157,32 @@ function CommandInput({
 // =============================================================================
 function CommandList({
   className,
+  ref,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.List>) {
+  const local = useRef<HTMLDivElement | null>(null);
+  // With a CommandInput, focus stays in the input and the list follows it.
+  // Without one (a short list of options in a menu), nothing in the Command
+  // could take focus, so the arrow keys had nowhere to work. cmdk already
+  // gives the list role="listbox" and aria-activedescendant, but writes
+  // tabIndex -1 after our props, so it is set on the element instead.
+  useEffect(() => {
+    const list = local.current;
+    if (list && !list.closest("[cmdk-root]")?.querySelector("[cmdk-input]")) {
+      list.tabIndex = 0;
+    }
+  }, []);
+  const setRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      local.current = node;
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref) {
+        ref.current = node;
+      }
+    },
+    [ref]
+  );
   return (
     <CommandPrimitive.List
       className={cn(
@@ -154,6 +190,7 @@ function CommandList({
         className
       )}
       data-slot="command-list"
+      ref={setRef}
       {...props}
     />
   );
@@ -222,7 +259,12 @@ function CommandItem({
     <CommandPrimitive.Item
       className={cn(
         "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground",
-        "not-data-[variant=destructive]:data-[selected=true]:**:text-accent-foreground",
+        // The row's own icons and text take the highlight colour, as Select
+        // and DropdownMenu items do: direct children only, so a component
+        // nested deeper keeps its colours. A Checkbox is a direct child that
+        // paints its own tick, so it is left out too; repainting it turned a
+        // checked box's tick white on a light fill, then faded it back.
+        "not-data-[variant=destructive]:data-[selected=true]:*:not-data-[slot=checkbox]:text-accent-foreground",
         `group/command-item relative flex ${POPUP_ITEM_HEIGHT} min-w-0 cursor-pointer select-none items-center gap-1.5 rounded-md px-1.5 text-sm outline-hidden`,
         "data-[disabled=true]:pointer-events-none data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50",
         "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
