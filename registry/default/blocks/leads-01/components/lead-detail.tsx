@@ -326,7 +326,7 @@ export function LeadDetail({
             >
               <MoreIcon aria-hidden />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-48" size="compact">
+            <DropdownMenuContent align="start" className="w-48">
               <DropdownMenuItem>
                 <SummariseIcon aria-hidden />
                 Summarise

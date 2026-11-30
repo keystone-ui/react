@@ -110,7 +110,7 @@ export function ActivityFeed({ extra = [], lead }: ActivityFeedProps) {
                 </span>
               ) : null}
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56" size="compact">
+            <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Show</DropdownMenuLabel>
                 {ACTIVITY_KINDS.map(({ kind, label }) => (
@@ -142,7 +142,7 @@ export function ActivityFeed({ extra = [], lead }: ActivityFeedProps) {
               Log activity
               <ChevronDownIcon aria-hidden className="text-muted-foreground" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44" size="compact">
+            <DropdownMenuContent align="end" className="w-44">
               {LOG_OPTIONS.map(({ icon: Icon, kind, label, verb }) => (
                 <DropdownMenuItem
                   key={kind}

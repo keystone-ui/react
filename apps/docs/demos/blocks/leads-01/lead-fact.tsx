@@ -159,11 +159,7 @@ export function WebsiteFact({ onChange, website }: WebsiteFactProps) {
       </DropdownMenuTrigger>
       {/* Choosing Edit hands focus to the input, so the menu must not take
           it back to the button as it closes. */}
-      <DropdownMenuContent
-        align="end"
-        finalFocus={() => !editChosen.current}
-        size="compact"
-      >
+      <DropdownMenuContent align="end" finalFocus={() => !editChosen.current}>
         <DropdownMenuItem
           onClick={() => {
             editChosen.current = true;
@@ -275,7 +271,7 @@ export function OwnerFact({ onChange, owner, owners }: OwnerFactProps) {
           <OwnerAvatar name={owner} />
           <span className="truncate">{owner}</span>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-56" size="compact">
+        <DropdownMenuContent align="start" className="w-56">
           <DropdownMenuRadioGroup
             onValueChange={(next) => onChange(String(next))}
             value={owner}

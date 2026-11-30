@@ -106,7 +106,7 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
   const [viewList, setViewList] = useState<SavedView[]>(VIEWS);
   const nextViewId = useRef(1);
   const [query, setQuery] = useState("");
-  // Below sm the search is a button that opens a row of its own.
+  // In a narrow view the search is a button that opens a row of its own.
   const [searching, setSearching] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   // Stage moves made on record pages, layered over the fixture.
@@ -321,7 +321,10 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    // The toolbar measures the view, not the window: beside a sidebar the
+    // view is narrow on a wide screen. Below 56rem search is a button, and
+    // below 42rem Filter, View and New lead are icons.
+    <div className="@container/leads flex h-full min-h-0 flex-col">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
         {leading}
         {/* The same breadcrumb the record bar shows, so opening a lead
@@ -340,10 +343,11 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
           </BreadcrumbList>
         </Breadcrumb>
       </header>
-      {/* Below sm the actions are icons and share one row with the views,
-          which scroll; from sm up they are labelled and the row wraps. */}
-      <div className="flex shrink-0 items-center gap-2 border-b px-4 py-2 sm:flex-wrap">
-        <Reel className="min-w-0 max-w-full max-sm:flex-1">
+      {/* One row at every width: the actions keep their size (icons in a
+          narrow view, labelled in a wide one) and the views take what is
+          left, scrolling in the Reel when they don't fit. */}
+      <div className="flex shrink-0 items-center gap-2 border-b px-4 py-2">
+        <Reel className="min-w-0 flex-1">
           {/* Saved views as buttons: secondary for the active view, ghost
               for the rest, on the same 32px rung as the actions at the other
               end of the row. aria-pressed carries the state. The views
@@ -373,7 +377,7 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
         </Reel>
 
         <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
-          <InputGroup className="w-48 max-sm:hidden" size="sm">
+          <InputGroup className="@max-4xl/leads:hidden w-48" size="sm">
             <InputGroupAddon>
               <SearchIcon aria-hidden />
             </InputGroupAddon>
@@ -388,7 +392,7 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
           <Button
             aria-expanded={searching}
             aria-label="Search leads"
-            className="sm:hidden"
+            className="@4xl/leads:hidden"
             onClick={() => setSearching((current) => !current)}
             size="icon-sm"
             variant={query ? "secondary" : "outline"}
@@ -421,15 +425,18 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
             size={size}
             sort={sort}
           />
-          <Button className="max-sm:w-8 max-sm:px-0" size="sm">
+          <Button
+            className="@max-2xl/leads:w-8 @max-2xl/leads:gap-0 @max-2xl/leads:px-0"
+            size="sm"
+          >
             <PlusIcon aria-hidden />
-            <span className="max-sm:sr-only">New lead</span>
+            <span className="@max-2xl/leads:sr-only">New lead</span>
           </Button>
         </div>
       </div>
 
       {searching ? (
-        <div className="flex shrink-0 items-center gap-2 border-b px-4 py-2 sm:hidden">
+        <div className="flex @4xl/leads:hidden shrink-0 items-center gap-2 border-b px-4 py-2">
           <InputGroup className="flex-1" size="sm">
             <InputGroupAddon>
               <SearchIcon aria-hidden />

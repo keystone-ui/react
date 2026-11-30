@@ -273,7 +273,7 @@ function SelectField({ label, options }: { label: string; options: string[] }) {
             className="size-4 shrink-0 text-muted-foreground"
           />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-56" size="compact">
+        <DropdownMenuContent align="start" className="w-56">
           <DropdownMenuRadioGroup
             onValueChange={(next) => setValue(String(next))}
             value={value ?? ""}

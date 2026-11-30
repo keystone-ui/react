@@ -225,8 +225,9 @@ export function ViewMenu({
       open={open}
       trigger={
         <Button
-          // Below sm, the icon alone: the toolbar shares the views row.
-          className="relative max-sm:w-8 max-sm:px-0"
+          // In a narrow view, the icon alone: the toolbar shares the views row. No
+          // gap, or the dot's empty wrapper would push the icon off center.
+          className="relative @max-2xl/leads:w-8 @max-2xl/leads:gap-0 @max-2xl/leads:px-0"
           size="sm"
           variant="outline"
         />
@@ -237,7 +238,7 @@ export function ViewMenu({
           {/* Filters have their own button and dot; this one is for the
               rest of the view. */}
           <ChangedDot changed={layoutChanged}>
-            <span className="max-sm:sr-only">View</span>
+            <span className="@max-2xl/leads:sr-only">View</span>
           </ChangedDot>
         </>
       }
@@ -323,7 +324,7 @@ export function ViewMenu({
               onLabelChange={(label) => onViewChange({ label })}
               onPickIcon={() => pages.push("icon")}
             />
-            <Command className={FLUSH_COMMAND} data-size="compact" loop>
+            <Command className={FLUSH_COMMAND} loop>
               <CommandList label="View settings">
                 <CommandGroup>
                   {(
@@ -410,11 +411,7 @@ function SortPage({
                 {field[sort.direction]}
                 <ChevronDownIcon aria-hidden className="size-3.5" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="start"
-                className="w-40"
-                size="compact"
-              >
+              <DropdownMenuContent align="start" className="w-40">
                 <DropdownMenuRadioGroup
                   onValueChange={(next) =>
                     onSortChange({
@@ -446,11 +443,7 @@ function SortPage({
               >
                 <MoreIcon aria-hidden />
               </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                className="min-w-44"
-                size="compact"
-              >
+              <DropdownMenuContent align="end" className="min-w-44">
                 <DropdownMenuItem
                   onClick={() => onSortChange(null)}
                   variant="destructive"
@@ -463,7 +456,7 @@ function SortPage({
           </>
         ) : null}
       </MenuPageHeader>
-      <Command className={FLUSH_COMMAND} data-size="compact" loop>
+      <Command className={FLUSH_COMMAND} loop>
         <CommandList label="Sort by">
           <CommandGroup>
             {SORT_FIELDS.map((entry) => {
@@ -524,7 +517,7 @@ function ColumnsPage({
           </Button>
         ) : null}
       </MenuPageHeader>
-      <Command className={FLUSH_COMMAND} data-size="compact" loop>
+      <Command className={FLUSH_COMMAND} loop>
         <CommandList label="Columns">
           <CommandGroup>
             <CommandItem data-checked disabled value="Company">
@@ -567,7 +560,7 @@ function RowsPage({
   return (
     <>
       <MenuPageHeader onBack={onBack} title="Row height" />
-      <Command className={FLUSH_COMMAND} data-size="compact" loop>
+      <Command className={FLUSH_COMMAND} loop>
         <CommandList label="Row height">
           <CommandGroup>
             {ROW_SIZES.map((entry) => (

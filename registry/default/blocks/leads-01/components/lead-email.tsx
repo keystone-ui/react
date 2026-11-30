@@ -318,7 +318,7 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
           </TooltipTrigger>
           <TooltipContent>Open as</TooltipContent>
         </Tooltip>
-        <DropdownMenuContent align="end" className="w-44" size="compact">
+        <DropdownMenuContent align="end" className="w-44">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Open as</DropdownMenuLabel>
             <DropdownMenuRadioGroup
@@ -472,12 +472,7 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
               </Button>
             }
           />
-          <DropdownMenuContent
-            align="start"
-            className="w-48"
-            side="top"
-            size="compact"
-          >
+          <DropdownMenuContent align="start" className="w-48" side="top">
             <DropdownMenuGroup>
               <DropdownMenuLabel>Templates</DropdownMenuLabel>
               {EMAIL_TEMPLATES.map((template) => (
@@ -1238,7 +1233,7 @@ function RecipientRow({
             )}
           </ComboboxValue>
         </ComboboxChips>
-        <ComboboxContent anchor={anchor} className="min-w-64" size="compact">
+        <ComboboxContent anchor={anchor} className="min-w-64">
           <ComboboxList>
             {(name: string) => (
               <ComboboxItem key={name} value={name}>

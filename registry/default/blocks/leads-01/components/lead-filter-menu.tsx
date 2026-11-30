@@ -112,12 +112,14 @@ export function LeadFilterMenu(props: Omit<FilterPanelProps, "onExit">) {
       }}
       trigger={
         <Button
-          // Below sm the toolbar shares the views row, so the button is its
-          // icon, plus the count once a filter applies.
+          // In a narrow view the toolbar shares the views row, so the button is its
+          // icon, plus the count once a filter applies. No gap then: the
+          // dot's wrapper is still a flex item, and the gap beside it would
+          // push the icon off center.
           className={
             applied.length
-              ? "relative max-sm:px-2"
-              : "relative max-sm:w-8 max-sm:px-0"
+              ? "relative @max-2xl/leads:px-2"
+              : "relative @max-2xl/leads:w-8 @max-2xl/leads:gap-0 @max-2xl/leads:px-0"
           }
           size="sm"
           variant={applied.length ? "secondary" : "outline"}
@@ -128,7 +130,7 @@ export function LeadFilterMenu(props: Omit<FilterPanelProps, "onExit">) {
           <FilterIcon aria-hidden />
           {applied.length ? (
             <>
-              <span className="max-sm:sr-only">Filter</span>
+              <span className="@max-2xl/leads:sr-only">Filter</span>
               <ChangedDot changed={changed}>
                 <span className="text-muted-foreground tabular-nums">
                   {applied.length}
@@ -138,7 +140,7 @@ export function LeadFilterMenu(props: Omit<FilterPanelProps, "onExit">) {
             </>
           ) : (
             <ChangedDot changed={changed}>
-              <span className="max-sm:sr-only">Filter</span>
+              <span className="@max-2xl/leads:sr-only">Filter</span>
             </ChangedDot>
           )}
         </>
@@ -230,7 +232,7 @@ function RootPage({
   return (
     <>
       {onExit ? <MenuPageHeader onBack={onExit} title="Filter" /> : null}
-      <Command className={FLUSH_COMMAND} data-size="compact" loop>
+      <Command className={FLUSH_COMMAND} loop>
         {/* MenuPage focuses this search with a mouse or keyboard, and the
             list on a touch screen, where focus would raise the keyboard. */}
         <CommandInput placeholder="Filter by…" size="sm" />
@@ -416,7 +418,7 @@ function FieldActions({
       >
         <MoreIcon aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-44" size="compact">
+      <DropdownMenuContent align="end" className="min-w-44">
         <DropdownMenuItem onClick={onRemove} variant="destructive">
           <RemoveIcon aria-hidden />
           Delete filter
@@ -494,7 +496,7 @@ function LeadOperatorMenu({
           className="size-3.5 text-muted-foreground"
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-48" size="compact">
+      <DropdownMenuContent align="start" className="w-48">
         <DropdownMenuRadioGroup
           onValueChange={(next) => onValueChange(String(next))}
           value={value}
@@ -534,7 +536,7 @@ function OptionValues({
     }
   };
   return (
-    <Command className={FLUSH_COMMAND} data-size="compact" loop>
+    <Command className={FLUSH_COMMAND} loop>
       {field.options.length > 5 ? (
         <CommandInput
           placeholder={`Search ${field.label.toLowerCase()}…`}

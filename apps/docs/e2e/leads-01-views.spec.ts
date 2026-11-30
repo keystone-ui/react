@@ -97,6 +97,21 @@ test.describe("leads-01 on a phone", () => {
       expect(box?.width, names[index]).toBe(32);
       expect(Math.abs((box?.y ?? 0) - viewsTop), names[index]).toBeLessThan(8);
     });
+    // Each icon sits in the middle of its button.
+    const offsets = await Promise.all(
+      names.map((name) =>
+        page.getByRole("button", { exact: true, name }).evaluate((button) => {
+          const outer = button.getBoundingClientRect();
+          const icon = button.querySelector("svg")?.getBoundingClientRect();
+          return icon
+            ? icon.left + icon.width / 2 - (outer.left + outer.width / 2)
+            : Number.NaN;
+        })
+      )
+    );
+    offsets.forEach((offset, index) => {
+      expect(Math.abs(offset), names[index]).toBeLessThan(0.5);
+    });
 
     await page.getByRole("button", { exact: true, name: "Filter" }).click();
     const sheet = page.locator('[data-slot="drawer-content"]');

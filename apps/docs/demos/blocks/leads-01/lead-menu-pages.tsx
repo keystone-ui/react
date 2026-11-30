@@ -32,7 +32,7 @@ import {
  * needs it.
  */
 
-/** A Command that sits flush inside the popover, at the compact size. */
+/** A Command that sits flush inside the popover. */
 export const FLUSH_COMMAND = "rounded-none bg-transparent p-0";
 /** For rows that end in a summary or a chevron: hides Command's check. */
 export const NO_CHECK = "[&>svg:last-child]:hidden";
@@ -50,15 +50,15 @@ export function ChangedDot({
   children: ReactNode;
 }) {
   return (
-    // Below sm the label is read but not shown, so the dot moves to the
+    // In a narrow view the label is read but not shown, so the dot moves to the
     // button's corner: the button sets `relative` for it.
-    <span className="relative max-sm:static">
+    <span className="@max-2xl/leads:static relative">
       {children}
       {changed ? (
         <>
           <span
             aria-hidden
-            className="absolute -end-1.5 -top-0.5 size-1.5 rounded-full bg-warning max-sm:end-1 max-sm:top-1"
+            className="absolute -end-1.5 @max-2xl/leads:end-1 -top-0.5 @max-2xl/leads:top-1 size-1.5 rounded-full bg-warning"
           />
           <span className="sr-only">, not saved</span>
         </>
@@ -293,8 +293,9 @@ export function MenuPageHeader({
 }) {
   return (
     // admin-01's filter header: no divider, the label muted and the
-    // operator beside it in bold, the actions at the end.
-    <div className="flex h-9 shrink-0 items-center gap-1 pe-0.5">
+    // operator beside it in bold, the actions at the end. 32px, the height
+    // of the rows under it.
+    <div className="flex h-8 shrink-0 items-center gap-1 pe-0.5">
       <Button
         aria-label="Back"
         className="text-muted-foreground"
