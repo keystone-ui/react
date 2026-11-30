@@ -235,25 +235,25 @@ Import from `packages/ui/src/utils.ts`:
 All popup item components (DropdownMenuItem, SelectItem, ComboboxItem, and their variants) use the `POPUP_ITEM_HEIGHT` constant to ensure consistent sizing:
 
 ```
-h-9 [[data-size=compact]_&]:h-8
+h-8 [[data-size=compact]_&]:h-7
 ```
 
 | Size | Height | Pixels | When to use |
 |---|---|---|---|
-| `default` | `h-9` | 36px | Standard menus and dropdowns — comfortable touch targets |
-| `compact` | `h-8` | 32px | Dense lists with many items — set `size="compact"` on the Content component |
+| `default` | `h-8` | 32px | Every menu, select, combobox and command list: the `sm` rung, so it matches a dense toolbar |
+| `compact` | `h-7` | 28px | A long list inside a dense popup (a filter's values) — set `size="compact"` on the Content component |
 
 The `size` prop is available on `DropdownMenuContent`, `SelectContent`, and `ComboboxContent`:
 
 ```tsx
-// Default (36px items)
+// Default (32px items)
 <DropdownMenuContent>...</DropdownMenuContent>
 
-// Compact (32px items)
+// Compact (28px items)
 <DropdownMenuContent size="compact">...</DropdownMenuContent>
 ```
 
-The compact size activates via `data-size="compact"` on the content container, which the `POPUP_ITEM_HEIGHT` class detects using Tailwind's `[[data-size=compact]_&]:` descendant selector. Always use the shared constant — never hardcode `h-9` or `h-8` on popup items directly.
+The compact size activates via `data-size="compact"` on the content container, which the `POPUP_ITEM_HEIGHT` class detects using Tailwind's `[[data-size=compact]_&]:` descendant selector. Always use the shared constant — never hardcode `h-8` or `h-7` on popup items directly.
 
 ## Popup Patterns
 
@@ -348,12 +348,11 @@ Use `size-*` (not `h-*`) for square controls: Checkbox (`size-4`), Radio
 (`size-4`), Button icon-xs (`size-6`), icon-sm (`size-8`), icon (`size-10`),
 icon-lg (`size-12`).
 
-### The popup tier is separate
+### Popup rows sit on the `sm` rung
 
-`h-9` (36px) is the popup item height, shared via `POPUP_ITEM_HEIGHT` and
-dropping to `h-8` under `data-size="compact"`. It is **not** a control tier —
-a menu row is not something you place beside a button, and popups carry their
-own density switch. Nothing else in the library may declare a bare `h-9`;
+`h-8` (32px) is the popup item height, shared via `POPUP_ITEM_HEIGHT` and
+dropping to `h-7` (28px, off the ladder) under `data-size="compact"`. It used
+to be `h-9` (36px); nothing in the library may declare a bare `h-9` now, and
 `packages/ui/src/control-ladder.test.tsx` fails if anything does.
 
 ### Why 40px

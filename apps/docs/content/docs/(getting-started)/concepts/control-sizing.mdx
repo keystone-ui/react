@@ -83,14 +83,15 @@ changes.
 `lg` exists only on Button, Toggle and ToggleGroup. The input family stops at
 `default`, so a 48px row cannot contain a text field.
 
-### Popup rows sit off the ladder
+### Popup rows sit on the `sm` rung
 
-A row inside a menu, select or combobox popup is 36px, and 32px when you pass
-`size="compact"` to `SelectContent`, `DropdownMenuContent` or
-`ComboboxContent`. A menu row is not something you place beside a button, so
-it has its own height and its own density switch. A unit test fails if
-anything else in the library declares a 36px height, so the popup tier can't
-leak into a control.
+A row inside a menu, select, combobox or command popup is 32px, the `sm` rung,
+so a menu opened from a `size="sm"` toolbar has rows the height of the buttons
+beside it. Pass `size="compact"` to `SelectContent`, `DropdownMenuContent` or
+`ComboboxContent` for 28px rows, for a long list in a dense popup such as a
+filter's values. Compact sits off the ladder on purpose: a menu row is not
+something you place beside a button. A unit test fails if anything in the
+library declares 36px, the old popup height, so no control drifts onto it.
 
 ### Filter chips sit one rung below
 
@@ -147,8 +148,8 @@ variables.
   each row. Leave a row at its defaults when the screen is a standalone form.
 - Reach for a `size` prop before a height class. A literal height opts that
   control out of density.
-- Use `size="compact"` on popup content when menu rows need to be tighter;
-  it is independent of the control ladder.
+- Leave popup content at its default, 32px rows, on any screen. Use
+  `size="compact"` only for a long list that needs tighter rows.
 - Change density with the `--ks-control-*` variables or the
   `density/compact` item, as described in
   [Customize the theme](/docs/guides/customize-the-theme#change-the-control-density).

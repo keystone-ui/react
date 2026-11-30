@@ -7,9 +7,10 @@
  * for 2.5 months at 36/32/40 -- shadcn's ladder, inherited when the component
  * was reworked and never revisited -- which is what this file exists to catch.
  *
- * Popup items are deliberately NOT on the ladder: a menu row is not a control,
- * and it has its own density switch (`size="compact"`). Pinned below so nobody
- * "fixes" it into alignment.
+ * Popup items are 32px, the `sm` rung, and 28px under their own density
+ * switch (`size="compact"`). Nothing in the library declares 36px any more:
+ * that was the old popup tier, and a control drifting onto it is the bug this
+ * file exists to catch. Pinned below.
  *
  * Filter chips sit one rung below by design: their `sm` / `default` / `lg` read
  * the `xs` / `sm` / `default` rungs (24 / 32 / 40). A chip row is a secondary
@@ -94,7 +95,7 @@ const ALL_RADII = [R_XS, R_CONTROL, "rounded-lg", "rounded-xl"];
 const SOURCE_FILE = /\.tsx?$/;
 const WHITESPACE = /\s+/;
 
-/** The popup tier. Sanctioned only in `POPUP_ITEM_HEIGHT`. */
+/** The old 36px popup tier. Nothing in the library declares it. */
 const BARE_H9 = /(?:^|[\s"'`])h-9(?:$|[\s"'`])/;
 
 /** Every `h-*` token in a class string, so we can assert what is NOT there. */
@@ -404,18 +405,18 @@ describe("ladder: attribute-variant families", () => {
 });
 
 // =============================================================================
-// The popup tier is deliberately off the ladder
+// The popup item height
 // =============================================================================
 describe("popup item height", () => {
-  it("is 36px, and 32px when compact", () => {
-    // Not a control tier. A menu row is not something you put beside a button,
-    // and popups have their own density switch. If you are here because you
-    // want this to be h-10, read the comment at the top of this file.
-    expect(POPUP_ITEM_HEIGHT).toBe("h-9 [[data-size=compact]_&]:h-8");
+  it("is 32px, and 28px when compact", () => {
+    // 32px is the `sm` rung, so a menu opened from a `size="sm"` toolbar has
+    // rows the height of the buttons beside it. Compact is for a long list in
+    // a dense popup.
+    expect(POPUP_ITEM_HEIGHT).toBe("h-8 [[data-size=compact]_&]:h-7");
   });
 
-  it("sits off the control ladder", () => {
-    expect(ALL_TIERS).not.toContain("h-9");
+  it("keeps compact off the control ladder", () => {
+    expect(ALL_TIERS).not.toContain("h-7");
   });
 
   /**
@@ -438,7 +439,7 @@ describe("popup item height", () => {
       }
       const source = readFileSync(join(srcDir, file), "utf-8");
       for (const line of source.split("\n")) {
-        if (BARE_H9.test(line) && !line.includes("POPUP_ITEM_HEIGHT")) {
+        if (BARE_H9.test(line)) {
           offenders.push(`${file}: ${line.trim().slice(0, 70)}`);
         }
       }

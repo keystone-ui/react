@@ -156,6 +156,12 @@ Body rows now sit on the same height as the header: 32, 40 or 48px for `size="sm
 
 Chips in a multiple `Combobox` take `Tag`'s shape: a 24px pill instead of a 22px rounded rectangle, with a round remove button that fills on hover. Each row of chips grows by 2px, and a chips field 32px tall still fits one row. To style the remove button, pass `removeClassName` instead of reaching for its `data-slot`.
 
+{/* changeset: popup-item-32 */}
+
+### Popup rows are 32px
+
+Rows in `DropdownMenu`, `Select`, `Combobox` and `Command` drop from 36px to 32px, the `sm` rung, and `size="compact"` now gives 28px instead of 32px. If you set `size="compact"` to match a dense screen, remove it: the default is that height now. Keep it only for a long list that needs tighter rows.
+
 ### Popups and overlays
 
 Check these 3 changes if you style popups:

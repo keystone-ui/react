@@ -1896,7 +1896,7 @@ export const CompactItems: Story = {
   render: () => (
     <div className="flex items-start gap-8">
       <div className="flex flex-col items-center gap-2">
-        <span className="text-muted-foreground text-xs">Default (36px)</span>
+        <span className="text-muted-foreground text-xs">Default (32px)</span>
         <Combobox items={frameworks}>
           <ComboboxInput placeholder="Select a framework" />
           <ComboboxContent>
@@ -1912,7 +1912,7 @@ export const CompactItems: Story = {
         </Combobox>
       </div>
       <div className="flex flex-col items-center gap-2">
-        <span className="text-muted-foreground text-xs">Compact (32px)</span>
+        <span className="text-muted-foreground text-xs">Compact (28px)</span>
         <Combobox items={frameworks}>
           <ComboboxInput placeholder="Select a framework" />
           <ComboboxContent size="compact">
@@ -1933,7 +1933,7 @@ export const CompactItems: Story = {
     docs: {
       description: {
         story:
-          'Use `size="compact"` on `ComboboxContent` to reduce item height from 36px to 32px.',
+          'Use `size="compact"` on `ComboboxContent` to reduce item height from 32px to 28px.',
       },
     },
   },
@@ -1999,7 +1999,7 @@ export const MultipleInPopover: Story = {
             <ComboboxEmpty className="px-2 py-1.5 text-muted-foreground text-sm">
               No match
             </ComboboxEmpty>
-            <ComboboxList className="max-h-none p-0" data-size="compact">
+            <ComboboxList className="max-h-none p-0">
               {(item: IssueLabel) => (
                 <ComboboxItem key={item} value={item}>
                   {item}
