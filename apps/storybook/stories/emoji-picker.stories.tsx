@@ -45,17 +45,24 @@ export const Default: Story = {
     >
       <EmojiPickerSearch />
       <EmojiPickerContent />
-      <EmojiPickerFooter skinToneSelector />
+      <EmojiPickerFooter />
     </EmojiPicker>
   ),
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const search = await canvas.findByPlaceholderText("Search emoji");
     await waitFor(() => expect(canvas.getByLabelText("rocket")).toBeVisible());
-    // Before anything is highlighted, the footer says what to do.
+    // Before anything is highlighted, the footer says what to do, at 12px,
+    // with the skin-tone button at its end by default.
+    const bar = canvasElement.querySelector(
+      "[data-slot=emoji-picker-footer]"
+    ) as HTMLElement;
+    await expect(bar).toHaveTextContent("Select an emoji…");
+    const hint = bar.querySelector("span") as HTMLElement;
+    await expect(getComputedStyle(hint).fontSize).toBe("12px");
     await expect(
-      canvasElement.querySelector("[data-slot=emoji-picker-footer]")
-    ).toHaveTextContent("Select an emoji…");
+      bar.querySelector("[data-slot=emoji-picker-skin-tone]")
+    ).not.toBeNull();
 
     // Search narrows the grid; a word that matches nothing says so.
     await userEvent.type(search, "deal");
@@ -98,7 +105,7 @@ export const Default: Story = {
     await waitFor(() => expect(footer).toHaveTextContent("rocket"));
     await expect(footer.getBoundingClientRect().height).toBe(restHeight);
 
-    // With skinToneSelector, a button cycles the tone and says which is next.
+    // The footer's skin-tone button cycles the tone and says which is next.
     const tone = canvasElement.querySelector(
       "[data-slot=emoji-picker-skin-tone]"
     ) as HTMLElement;

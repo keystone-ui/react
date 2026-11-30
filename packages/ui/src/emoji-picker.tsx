@@ -205,7 +205,7 @@ function ActiveEmoji({
         >
           {emoji.emoji}
         </span>
-        <span className="min-w-0 truncate text-sm">{emoji.label}</span>
+        <span className="min-w-0 truncate text-xs">{emoji.label}</span>
       </>
     );
   }
@@ -213,7 +213,7 @@ function ActiveEmoji({
     return null;
   }
   return (
-    <span className="truncate px-0.5 text-muted-foreground text-sm">
+    <span className="truncate px-0.5 text-muted-foreground text-xs">
       {placeholder}
     </span>
   );
@@ -222,9 +222,9 @@ export interface EmojiPickerFooterProps extends React.ComponentProps<"div"> {
   /** Shown before an emoji is highlighted. */
   placeholder?: React.ReactNode;
   /**
-   * Adds a button at the end that cycles the skin tone of emoji that have
-   * one.
-   * @default false
+   * Shows a button at the end that cycles the skin tone of emoji that have
+   * one, as frimousse's own picker does. `false` leaves the bar to the name.
+   * @default true
    */
   skinToneSelector?: boolean;
 }
@@ -232,7 +232,7 @@ export interface EmojiPickerFooterProps extends React.ComponentProps<"div"> {
 function EmojiPickerFooter({
   className,
   placeholder = "Select an emoji…",
-  skinToneSelector = false,
+  skinToneSelector = true,
   ...props
 }: EmojiPickerFooterProps) {
   // The bar is always there, at one height, so the grid above never moves

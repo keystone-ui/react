@@ -1,7 +1,7 @@
 ---
 date: "2026-11-30"
 description: "What's coming in the next release"
-excerpt: "17 changes queued for the next release."
+excerpt: "19 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -53,7 +53,7 @@ CommandList: a Command without a CommandInput is now usable from the keyboard. T
 
 ### New `EmojiPicker` component
 
-EmojiPicker: a new component for picking an emoji, built on frimousse. `EmojiPicker`, `EmojiPickerSearch` (on the 32px rung), `EmojiPickerContent` (28px cells, categories, a spinner while loading, a message when nothing matches) and `EmojiPickerFooter` (a bar of one height that shows "Select an emoji…" and then the highlighted emoji and its name, so the grid never moves; `skinToneSelector` adds a skin-tone button). Arrow keys from the search move through the grid and Enter picks. The emoji data downloads from jsDelivr by default; set `emojibaseUrl` to serve it from your own origin, or `resolveEmojiData` to supply it.
+EmojiPicker: a new component for picking an emoji, built on frimousse. `EmojiPicker`, `EmojiPickerSearch` (on the 32px rung), `EmojiPickerContent` (28px cells, categories, a spinner while loading, a message when nothing matches) and `EmojiPickerFooter` (a bar of one height that shows "Select an emoji…" and then the highlighted emoji and its name, so the grid never moves; with a skin-tone button at the end, as frimousse has, which `skinToneSelector={false}` removes). Arrow keys from the search move through the grid and Enter picks. The emoji data downloads from jsDelivr by default; set `emojibaseUrl` to serve it from your own origin, or `resolveEmojiData` to supply it.
 
 ---
 
@@ -68,6 +68,12 @@ EmojiPicker: a new component for picking an emoji, built on frimousse. `EmojiPic
 ### New `IconPicker` component
 
 IconPicker: a new component for the icon a page, project or saved view carries, as Notion and Linear pick one. An Emoji tab (the EmojiPicker) and an Icons tab with a filter, Shuffle and a color button on one 32px row, six colors from theme tokens in a small popover, recently used icons, and a grid of 28px lucide icons, edge to edge, that the arrow keys move through. The value is one string, the emoji or `"rocket blue"`, or `null` from Remove; `IconPickerValue` draws it and `parseIconPickerValue` reads it. `onValueChange` also says what changed the value, so a picker in a popover can close on a pick and stay open while a color or Shuffle changes the icon. Pass `icons` for your own set.
+
+---
+
+### Popup rows are 32px, and 28px when compact
+
+Menu, select, combobox and command rows drop from 36px to 32px, the `sm` rung of the control ladder, so a menu opened from a `size="sm"` toolbar has rows the height of the buttons beside it without a prop. `size="compact"` on `DropdownMenuContent`, `SelectContent` or `ComboboxContent` now gives 28px rows, for a long list in a dense popup. Breaking: a popup that set `size="compact"` to get 32px rows now gets 28px; remove the prop to keep 32px.
 
 ---
 
@@ -149,3 +155,9 @@ Command: a highlighted item now recolors only its direct children, as Select and
 ### Registry items list every package they import
 
 `npx shadcn add` installs a component's listed packages and nothing else. Timeline left out `@base-ui/react`; Checkbox, Radio Group, Input OTP, Copy Button and Date Input left out `lucide-react`; Field and Input Group left out `class-variance-authority`. Each now lists them, so adding one of these to an app without those packages no longer leaves an unresolved import.
+
+---
+
+### `SelectionBarLink` no longer underlines on hover
+
+The link already fills its background on hover, so the underline doubled it and broke into pieces under a count such as "Select all 20". Hover shows the fill alone.
