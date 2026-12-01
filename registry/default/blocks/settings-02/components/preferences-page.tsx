@@ -18,13 +18,6 @@ import {
   SettingsSection,
   settingsLabelId,
 } from "@/components/settings-parts";
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldLabel,
-  FieldTitle,
-} from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
@@ -124,16 +117,20 @@ export function PreferencesPage({
         description="Only you see these. They follow you to every device."
         title="Appearance"
       >
-        <SettingsRow id="preferences-theme" label="Theme" stacked>
+        <SettingsRow
+          description="System matches your device and switches with it."
+          id="preferences-theme"
+          label="Theme"
+          stacked
+        >
           <RadioGroup
             aria-labelledby={settingsLabelId("preferences-theme")}
-            className="grid-cols-3"
+            className="grid grid-cols-3 gap-3 sm:flex sm:flex-wrap"
             onValueChange={(value) => update("theme", value as ThemePreference)}
             value={prefs.theme}
           >
             {THEMES.map((theme) => (
               <ChoiceCard
-                description={theme.description}
                 id={`preferences-theme-${theme.value}`}
                 key={theme.value}
                 label={theme.label}
@@ -143,10 +140,15 @@ export function PreferencesPage({
             ))}
           </RadioGroup>
         </SettingsRow>
-        <SettingsRow id="preferences-density" label="Density" stacked>
+        <SettingsRow
+          description="Compact shows more rows at once by tightening the space around them."
+          id="preferences-density"
+          label="Density"
+          stacked
+        >
           <RadioGroup
             aria-labelledby={settingsLabelId("preferences-density")}
-            className="grid-cols-2"
+            className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap"
             onValueChange={(value) =>
               update("density", value as DensityPreference)
             }
@@ -154,7 +156,6 @@ export function PreferencesPage({
           >
             {DENSITIES.map((density) => (
               <ChoiceCard
-                description={density.description}
                 id={`preferences-density-${density.value}`}
                 key={density.value}
                 label={density.label}
@@ -164,10 +165,15 @@ export function PreferencesPage({
             ))}
           </RadioGroup>
         </SettingsRow>
-        <SettingsRow id="preferences-layout" label="Layout style" stacked>
+        <SettingsRow
+          description="Modern sets the page on an inset panel next to the sidebar; Classic runs it to the edges. Phones always get Classic."
+          id="preferences-layout"
+          label="Layout style"
+          stacked
+        >
           <RadioGroup
             aria-labelledby={settingsLabelId("preferences-layout")}
-            className="grid-cols-2"
+            className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap"
             onValueChange={(value) =>
               update("layout", value as LayoutPreference)
             }
@@ -175,7 +181,6 @@ export function PreferencesPage({
           >
             {LAYOUTS.map((layout) => (
               <ChoiceCard
-                description={layout.description}
                 id={`preferences-layout-${layout.value}`}
                 key={layout.value}
                 label={layout.label}
@@ -335,34 +340,46 @@ export function PreferencesPage({
 }
 
 /** A radio drawn as a card: a small picture of the choice, then its name. */
+/**
+ * A radio drawn as a compact tile: a picture of the choice with its name
+ * underneath. The chosen tile takes a foreground ring, neutral like the
+ * rest of the selection states, and keyboard focus draws the outline. The
+ * radio itself stays in the page for screen readers and arrow keys.
+ */
 function ChoiceCard({
-  description,
   id,
   label,
   preview,
   value,
 }: {
-  description: string;
   id: string;
   label: string;
   preview: ReactNode;
   value: string;
 }) {
   return (
-    <FieldLabel className="cursor-pointer overflow-hidden" htmlFor={id}>
-      <div aria-hidden className="border-b bg-muted/40 p-2.5">
+    <label
+      className="group/choice flex w-full min-w-0 cursor-pointer flex-col items-center gap-2 sm:w-40"
+      htmlFor={id}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "block w-full rounded-lg bg-muted/40 p-1.5 ring-1 ring-border-muted",
+          "transition-[box-shadow,outline-color] duration-(--duration-fast) ease-(--ease-ks-out)",
+          "outline-2 outline-transparent outline-offset-2",
+          "group-hover/choice:ring-border",
+          "group-has-[[data-checked]]/choice:ring-2 group-has-[[data-checked]]/choice:ring-foreground",
+          "group-has-focus-visible/choice:outline-ring/50"
+        )}
+      >
         {preview}
-      </div>
-      <Field orientation="horizontal">
-        <FieldContent>
-          <FieldTitle>{label}</FieldTitle>
-          <FieldDescription className="hidden sm:block">
-            {description}
-          </FieldDescription>
-        </FieldContent>
-        <RadioGroupItem id={id} value={value} />
-      </Field>
-    </FieldLabel>
+      </span>
+      <span className="text-muted-foreground text-sm group-has-[[data-checked]]/choice:font-medium group-has-[[data-checked]]/choice:text-foreground">
+        {label}
+      </span>
+      <RadioGroupItem className="sr-only" id={id} value={value} />
+    </label>
   );
 }
 

@@ -106,7 +106,7 @@ test.describe("settings-02", () => {
   test("saved values survive switching pages", async ({ page }) => {
     await gotoPreview(page, "block-settings-02", "#preferences");
     const nav = page.getByRole("navigation", { name: "Settings" });
-    await page.getByRole("radio", { name: DARK }).click();
+    await page.locator('label[for="preferences-theme-dark"]').click();
 
     await nav.getByRole("link", { name: "Profile" }).click();
     await page.getByLabel("Full name").fill("Ada King");
