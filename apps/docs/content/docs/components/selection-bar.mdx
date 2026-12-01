@@ -128,5 +128,6 @@ The bar is a Base UI [Toolbar](https://base-ui.com/react/components/toolbar): on
 | `confirmLabel`   | `string`                                   | —           | Asks for a second click first, showing this text as the button's name until it is clicked, blurred or four seconds pass. |
 | `doneLabel`      | `string`                                   | —           | Shown with a check for 1.5 seconds after the click and announced. Skipped when the handler calls `preventDefault()`.  |
 | `disabledReason` | `string`                                   | —           | Why a disabled button is disabled, in a tooltip and as its description. Disabled buttons stay focusable.              |
+| `collapseLabel`  | `boolean`                                  | `true`      | Below 42rem of room, an action with an icon and text shows the icon alone and keeps the text as its accessible name. Keyboard hints hide too. |
 
 Pass to a `DropdownMenuTrigger` via `render={<SelectionBarButton />}` to combine selection-bar styling with menu behavior.

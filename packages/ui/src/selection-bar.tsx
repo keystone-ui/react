@@ -4,9 +4,11 @@ import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Check as CheckIcon, X as XIcon } from "lucide-react";
 import {
+  Children,
   createContext,
   type FocusEvent,
   type HTMLAttributes,
+  isValidElement,
   type ReactNode,
   type RefAttributes,
   type TransitionEvent,
@@ -269,7 +271,10 @@ function SelectionBar({
   if (position === "inline") {
     bar = (
       <div
-        className={cn("flex w-full justify-center", className)}
+        className={cn(
+          "@container/selection-bar flex w-full justify-center",
+          className
+        )}
         style={style}
         {...shared}
         {...props}
@@ -283,7 +288,7 @@ function SelectionBar({
     bar = (
       <div
         className={cn(
-          "pointer-events-none sticky z-(--z-sticky,30) h-0 w-full px-1 sm:px-2 print:static",
+          "@container/selection-bar pointer-events-none sticky z-(--z-sticky,30) h-0 w-full px-1 sm:px-2 print:static",
           className
         )}
         style={{ bottom, ...style }}
@@ -297,7 +302,7 @@ function SelectionBar({
     bar = (
       <div
         className={cn(
-          "pointer-events-none fixed z-(--z-sticky,30) flex justify-center px-1 sm:px-2",
+          "@container/selection-bar pointer-events-none fixed z-(--z-sticky,30) flex justify-center px-1 sm:px-2",
           className
         )}
         style={{ bottom, left: 0, width: "100%", ...style }}
@@ -471,8 +476,80 @@ const selectionBarButtonVariants = cva(
 const confirmingClass =
   "bg-destructive/15 text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))] hover:bg-destructive/25 hover:text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))]";
 
+// Below 42rem of room (a phone, or a narrow column) an action that has an icon
+// shows the icon alone: its text stays as the accessible name, visually
+// hidden. Keyboard hints go too; a phone has no keys to press.
+const NARROW_LABEL = "@max-2xl/selection-bar:sr-only";
+const NARROW_ICON_BUTTON =
+  "@max-2xl/selection-bar:w-8 @max-2xl/selection-bar:px-0";
+
 const kbdClass =
-  "ml-0.5 border-background/20 bg-transparent text-background/60";
+  "ml-0.5 border-background/20 bg-transparent text-background/60 @max-2xl/selection-bar:hidden";
+
+/**
+ * Wraps the text beside an icon in a span the bar can hide when narrow.
+ * Text-only children (a menu trigger reading "Assign") are left alone: with
+ * nothing to fall back to, they keep their words and the bar scrolls.
+ */
+function collapsibleContent(children: ReactNode): {
+  content: ReactNode;
+  collapses: boolean;
+} {
+  const items = Children.toArray(children);
+  const isText = (child: ReactNode) =>
+    typeof child === "string" || typeof child === "number";
+  if (!(items.some(isValidElement) && items.some(isText))) {
+    return { content: children, collapses: false };
+  }
+  return {
+    collapses: true,
+    content: items.map((child, index) =>
+      isText(child) ? (
+        <span
+          className={NARROW_LABEL}
+          data-slot="selection-bar-button-label"
+          // biome-ignore lint/suspicious/noArrayIndexKey: children order is stable within one render
+          key={`label-${index}`}
+        >
+          {child}
+        </span>
+      ) : (
+        child
+      )
+    ),
+  };
+}
+
+/** What the button shows: the confirm prompt, the done label, or its children. */
+function buttonContent({
+  children,
+  collapseLabel,
+  confirmLabel,
+  doneLabel,
+}: {
+  children: ReactNode;
+  collapseLabel: boolean;
+  confirmLabel?: string;
+  doneLabel?: string;
+}): { content: ReactNode; collapses: boolean } {
+  if (confirmLabel) {
+    return { content: confirmLabel, collapses: false };
+  }
+  if (doneLabel) {
+    return {
+      collapses: false,
+      content: (
+        <>
+          <CheckIcon />
+          {doneLabel}
+        </>
+      ),
+    };
+  }
+  return collapseLabel
+    ? collapsibleContent(children)
+    : { content: children, collapses: false };
+}
 
 type SelectionBarButtonShape = "text" | "icon";
 type SelectionBarButtonTone = "default" | "success" | "destructive";
@@ -480,6 +557,12 @@ type SelectionBarButtonTone = "default" | "success" | "destructive";
 interface SelectionBarButtonProps
   extends Omit<ButtonProps, "size" | "variant">,
     VariantProps<typeof selectionBarButtonVariants> {
+  /**
+   * Below 42rem of room, show only the icon and keep the text as the
+   * accessible name. Applies when the children are an icon plus text.
+   * @default true
+   */
+  collapseLabel?: boolean;
   /**
    * Ask for a second click first. The button shows this text (and takes it
    * as its accessible name) until it is clicked again, loses focus, gets
@@ -517,6 +600,7 @@ const SelectionBarButton = ({
   confirmLabel,
   doneLabel,
   disabledReason,
+  collapseLabel = true,
   disabled,
   children,
   onClick,
@@ -576,17 +660,13 @@ const SelectionBarButton = ({
   };
 
   const showReason = Boolean(disabledReason && disabled);
-  let content: ReactNode = children;
-  if (confirming) {
-    content = confirmLabel;
-  } else if (done) {
-    content = (
-      <>
-        <CheckIcon />
-        {doneLabel}
-      </>
-    );
-  }
+  const collapsible = buttonContent({
+    children,
+    collapseLabel,
+    confirmLabel: confirming ? confirmLabel : undefined,
+    doneLabel: done ? doneLabel : undefined,
+  });
+  const content = collapsible.content;
   // A transient label needs room: an icon button widens to fit it.
   const effectiveShape = confirming || done ? "text" : shape;
 
@@ -618,7 +698,10 @@ const SelectionBarButton = ({
           className={mergeClassName(
             cn(
               selectionBarButtonVariants({ shape: effectiveShape, tone }),
-              confirming && confirmingClass
+              confirming && confirmingClass,
+              collapsible.collapses &&
+                effectiveShape === "text" &&
+                NARROW_ICON_BUTTON
             ),
             className
           )}

@@ -367,6 +367,41 @@ describe("SelectionBarButton", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it("wraps the text beside an icon so a narrow bar can hide it", () => {
+    render(
+      <SelectionBar open>
+        <SelectionBarButton>
+          <svg aria-hidden="true" />
+          Export
+        </SelectionBarButton>
+        <SelectionBarButton>Assign</SelectionBarButton>
+        <SelectionBarButton collapseLabel={false}>
+          <svg aria-hidden="true" />
+          Delete
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+    const exportButton = screen.getByRole("button", { name: "Export" });
+    const label = exportButton.querySelector(
+      '[data-slot="selection-bar-button-label"]'
+    );
+    expect(label?.textContent).toBe("Export");
+    expect(label?.className).toContain("@max-2xl/selection-bar:sr-only");
+    // Text alone has nothing to fall back to; opting out keeps the text.
+    for (const name of ["Assign", "Delete"]) {
+      expect(
+        screen
+          .getByRole("button", { name })
+          .querySelector('[data-slot="selection-bar-button-label"]')
+      ).toBeNull();
+    }
+    expect(
+      document
+        .querySelector('[data-slot="selection-bar"]')
+        ?.className.includes("@container/selection-bar")
+    ).toBe(true);
+  });
+
   it("works as a DropdownMenu trigger", async () => {
     const user = userEvent.setup();
     render(
