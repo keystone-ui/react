@@ -198,6 +198,88 @@ function toMs(value: string, fallback: number) {
  * changes. The motion tokens drive it, so reduced motion (which shortens
  * every token) stops it too.
  */
+/** The popover or sheet a menu page sits in, whose height follows the page. */
+const SURFACE = '[data-slot="popover-content"], [data-slot="drawer-content"]';
+const GROWING = "menu-page-height";
+
+/**
+ * Eases the surface from the old page's height to the new one's, on the
+ * same tokens as the slide, instead of snapping. The surface clips while it
+ * grows, and remembers the new height when it is done.
+ */
+function growSurface(
+  surface: HTMLElement | null,
+  timing: KeyframeAnimationOptions,
+  settled: { current: number | null }
+) {
+  if (!surface) {
+    return;
+  }
+  // Already growing: carry on from where it is now, not from where it began.
+  const growing = surface.getAnimations().find((a) => a.id === GROWING);
+  const from = growing
+    ? surface.getBoundingClientRect().height
+    : settled.current;
+  growing?.cancel();
+  const to = surface.offsetHeight;
+  if (from === null || Math.abs(to - from) <= 1) {
+    return;
+  }
+  const overflow = surface.style.overflow;
+  surface.style.overflow = "hidden";
+  const animation = surface.animate(
+    [{ height: `${from}px` }, { height: `${to}px` }],
+    timing
+  );
+  animation.id = GROWING;
+  const done = () => {
+    surface.style.overflow = overflow;
+    settled.current = surface.offsetHeight;
+  };
+  animation.addEventListener("finish", done);
+  animation.addEventListener("cancel", done);
+}
+
+/**
+ * The row that opened a page is gone, and focus with it. Put it where the
+ * keyboard works, in this order: the page's search, its list (where the
+ * arrow keys move and Enter picks), or its first field. A page that wants
+ * its field first, such as a new view's name, autofocuses it. On a touch
+ * screen a focused search would raise the keyboard over the sheet before
+ * anyone asked to type, so the list takes focus there.
+ */
+function focusPage(node: HTMLElement) {
+  if (node.contains(document.activeElement)) {
+    return;
+  }
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  const order = touch
+    ? ["[cmdk-list]"]
+    : ["[cmdk-input]", "[cmdk-list]", "input:not([type=hidden])"];
+  const target = order
+    .map((selector) => node.querySelector<HTMLElement>(selector))
+    .find(Boolean);
+  target?.focus({ preventScroll: true });
+}
+
+/**
+ * Stops a page's slide, and its surface's growth, if one is still running.
+ * Returns whether anything was.
+ */
+function stopMotion(node: HTMLElement) {
+  const running = [
+    ...node.getAnimations(),
+    ...(node
+      .closest<HTMLElement>(SURFACE)
+      ?.getAnimations()
+      .filter((animation) => animation.id === GROWING) ?? []),
+  ];
+  for (const animation of running) {
+    animation.cancel();
+  }
+  return running.length > 0;
+}
+
 export function MenuPage({
   children,
   direction,
@@ -213,6 +295,23 @@ export function MenuPage({
   // keyboard appears at once: keyboard navigation is repeated too often to
   // wait on motion.
   const byKeyboard = useRef(false);
+  // The surface's height as it last settled, so a page change knows where
+  // it is growing from: the new page is already laid out when the effect
+  // below runs, and the observer has not reported it yet.
+  const settled = useRef<number | null>(null);
+  useEffect(() => {
+    const surface = ref.current?.closest<HTMLElement>(SURFACE);
+    if (!surface) {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      if (!surface.getAnimations().some((a) => a.id === GROWING)) {
+        settled.current = surface.offsetHeight;
+      }
+    });
+    observer.observe(surface);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     const node = ref.current;
     if (!node) {
@@ -237,22 +336,7 @@ export function MenuPage({
     if (!node) {
       return;
     }
-    // The row that opened this page is gone, and focus with it. Put it where
-    // the keyboard works, in this order: the page's search, its list (where
-    // the arrow keys move and Enter picks), or its first field. A page that
-    // wants its field first, such as a new view's name, autofocuses it.
-    // On a touch screen a focused search would raise the keyboard over the
-    // sheet before anyone asked to type, so the list takes focus there.
-    if (!node.contains(document.activeElement)) {
-      const touch = window.matchMedia("(pointer: coarse)").matches;
-      const order = touch
-        ? ["[cmdk-list]"]
-        : ["[cmdk-input]", "[cmdk-list]", "input:not([type=hidden])"];
-      const target = order
-        .map((selector) => node.querySelector<HTMLElement>(selector))
-        .find(Boolean);
-      target?.focus({ preventScroll: true });
-    }
+    focusPage(node);
     if (first.current) {
       first.current = false;
       return;
@@ -260,11 +344,7 @@ export function MenuPage({
     // A slide still running means pages are changing faster than it plays:
     // stop it and show this page as it is, rather than flash back to
     // transparent and start again.
-    const running = node.getAnimations();
-    if (running.length > 0) {
-      for (const animation of running) {
-        animation.cancel();
-      }
+    if (stopMotion(node)) {
       return;
     }
     // biome-ignore lint/suspicious/noUnnecessaryConditions: the key and pointer listeners above set it
@@ -272,6 +352,12 @@ export function MenuPage({
       return;
     }
     const tokens = getComputedStyle(node);
+    const timing = {
+      duration: toMs(tokens.getPropertyValue("--duration-fast"), 150),
+      easing:
+        tokens.getPropertyValue("--ease-ks-out").trim() ||
+        "cubic-bezier(0.23, 1, 0.32, 1)",
+    };
     // Forward is toward the inline end, so the sign flips right to left.
     const side = tokens.direction === "rtl" ? -direction : direction;
     node.animate(
@@ -279,13 +365,9 @@ export function MenuPage({
         { opacity: 0, translate: `${side * 12}px 0` },
         { opacity: 1, translate: "0 0" },
       ],
-      {
-        duration: toMs(tokens.getPropertyValue("--duration-fast"), 150),
-        easing:
-          tokens.getPropertyValue("--ease-ks-out").trim() ||
-          "cubic-bezier(0.23, 1, 0.32, 1)",
-      }
+      timing
     );
+    growSurface(node.closest<HTMLElement>(SURFACE), timing, settled);
   }, [pageKey]);
   return (
     <div className="flex min-h-0 flex-col" ref={ref}>

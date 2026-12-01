@@ -164,7 +164,16 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
   // and their exit animation ending calls onClose.
   const [leaving, setLeaving] = useState(false);
   const animated = mode === "drawer" || mode === "full";
-  const close = animated ? () => setLeaving(true) : onClose;
+  // The docked pop-up and the minimized bar leave the same way, with a short
+  // fade and drop that ends in onClose (see DOCKED_MOTION). Escape is
+  // repeated too often to wait on motion, so it closes them at once.
+  const close = () => setLeaving(true);
+  const closeByKey = animated ? close : onClose;
+  const { dockedClass, onDockedExit } = useDockedExit(
+    leaving,
+    animated,
+    onClose
+  );
   const [minimized, setMinimized] = useState(false);
   const [to, setTo] = useState<string[]>([lead.contact.name]);
   const [cc, setCc] = useState<string[]>([]);
@@ -249,8 +258,8 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
   // A native listener rather than onKeyDown: React bubbles events out of
   // portaled menus into their React parents, and this only wants keys
   // pressed inside the composer's own DOM.
-  const escapeState = useRef({ close, menuOpen, templatesOpen });
-  escapeState.current = { close, menuOpen, templatesOpen };
+  const escapeState = useRef({ close: closeByKey, menuOpen, templatesOpen });
+  escapeState.current = { close: closeByKey, menuOpen, templatesOpen };
   const escapeRef = useCallback((node: HTMLElement | null) => {
     if (!node) {
       return;
@@ -521,7 +530,11 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
       <Docked>
         <div
           aria-label="New email"
-          className="fixed end-4 bottom-4 z-(--z-drawer,40) flex h-12 w-80 max-w-[calc(100vw-2rem)] items-center gap-1 rounded-xl border bg-popover ps-3 pe-2 text-popover-foreground shadow-lg"
+          className={cn(
+            "fixed end-4 bottom-4 z-(--z-drawer,40) flex h-12 w-80 max-w-[calc(100vw-2rem)] items-center gap-1 rounded-xl border bg-popover ps-3 pe-2 text-popover-foreground shadow-lg",
+            dockedClass
+          )}
+          onTransitionEnd={onDockedExit}
           ref={escapeRef}
           role="dialog"
         >
@@ -539,7 +552,7 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
           <IconButton label="Restore" onClick={restore} ref={expandRef}>
             <RestoreIcon />
           </IconButton>
-          <IconButton label="Close" onClick={onClose}>
+          <IconButton label="Close" onClick={close}>
             <CloseIcon />
           </IconButton>
         </div>
@@ -594,11 +607,13 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
         aria-label="New email"
         className={cn(
           "fixed z-(--z-drawer,40) flex flex-col border bg-popover text-popover-foreground shadow-lg",
+          dockedClass,
           frame
             ? "rounded-xl"
             : "inset-x-0 bottom-0 h-[min(600px,calc(100dvh-4rem))] rounded-t-xl sm:inset-x-auto sm:end-4 sm:bottom-4 sm:w-[560px] sm:max-w-[calc(100vw-2rem)] sm:rounded-xl",
           dragging && "select-none"
         )}
+        onTransitionEnd={onDockedExit}
         ref={frameRef}
         role="dialog"
         style={frame ?? undefined}
@@ -624,6 +639,44 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
     </Docked>
   );
 }
+
+/**
+ * Ends a docked shell's exit: onClose once its own fade has finished, or
+ * after 400ms if no transition runs (a background tab, or styles that drop
+ * it). Returns the shells' classes and their onTransitionEnd.
+ */
+function useDockedExit(
+  leaving: boolean,
+  animated: boolean,
+  onClose: () => void
+) {
+  // The drawer and full screen run their own exit; this is for the rest.
+  const docked = leaving && !animated;
+  useEffect(() => {
+    if (!docked) {
+      return;
+    }
+    const timer = setTimeout(onClose, 400);
+    return () => clearTimeout(timer);
+  }, [docked, onClose]);
+  return {
+    dockedClass: cn(DOCKED_MOTION, docked && DOCKED_GONE),
+    onDockedExit: (event: React.TransitionEvent<HTMLElement>) => {
+      if (docked && event.target === event.currentTarget) {
+        onClose();
+      }
+    },
+  };
+}
+
+/**
+ * The docked pop-up and minimized bar rise 8px into place as they mount
+ * (`@starting-style`) and drop back as they leave. `translate`, not
+ * `transform`: dragging the pop-up writes `transform`, and the two compose.
+ */
+const DOCKED_MOTION =
+  "transition-[opacity,translate] duration-(--duration-base) ease-(--ease-ks-out) starting:translate-y-2 starting:opacity-0";
+const DOCKED_GONE = "pointer-events-none translate-y-2 opacity-0";
 
 /** Where the pop-up sits once it has been moved or resized, in viewport px. */
 interface Frame {

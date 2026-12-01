@@ -30,7 +30,7 @@ import {
   CircleDot as StageIcon,
   Footprints as StepIcon,
 } from "lucide-react";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useMemo, useState } from "react";
 import { GradientAvatar } from "./lead-avatar";
 import { money, STAGE } from "./lead-format";
 import type { Lead } from "./mock-leads";
@@ -318,16 +318,6 @@ export function LeadsTable({
     onSortChange(next ? { direction: next, key } : null);
   };
 
-  const toggleRow = (id: string, on: boolean) => {
-    const next = new Set(selected);
-    if (on) {
-      next.add(id);
-    } else {
-      next.delete(id);
-    }
-    onSelectedChange(next);
-  };
-
   const toggleCalc = (id: string) =>
     setCalcs((current) => {
       const next = new Set(current);
@@ -369,7 +359,10 @@ export function LeadsTable({
     );
   };
 
-  const columns = COLUMNS.filter((column) => !hiddenColumns.has(column.id));
+  const columns = useMemo(
+    () => COLUMNS.filter((column) => !hiddenColumns.has(column.id)),
+    [hiddenColumns]
+  );
   // The last column shown takes whatever width is left, so the table reaches
   // the container's edge with no empty column after it. Its stored width
   // still counts toward the table's width, so it never drops below it.
@@ -382,6 +375,114 @@ export function LeadsTable({
     (sum, column) => sum + widths[column.id],
     widths.company
   );
+  // The rows don't read the column widths (the <col>s and the CSS variables
+  // carry them), so dragging a resizer re-renders the header alone, not
+  // every row on every pointer move.
+  const body = useMemo(
+    () => (
+      <>
+        {/* The last row keeps its divider: the totals sit in their own table,
+      docked to the bottom, so nothing else closes the rows off. */}
+        <TableBody className="[&>tr:last-child>*]:border-b">
+          {rows.map((lead, index) => {
+            const isSelected = selected.has(lead.id);
+            return (
+              <TableRow
+                className={cn("group/row", onOpenLead && "cursor-pointer")}
+                data-selected={isSelected || undefined}
+                key={lead.id}
+                // A convenience for the pointer; the company name is the
+                // keyboard-reachable way in.
+                onClick={onOpenLead ? () => onOpenLead(lead.id) : undefined}
+              >
+                <TableCell
+                  pinned
+                  className={PIN_CHECK}
+                  // Selecting a row must not open it.
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <Checkbox
+                    aria-label={`Select ${lead.company}`}
+                    checked={isSelected}
+                    onCheckedChange={(on) => {
+                      const next = new Set(selected);
+                      if (on) {
+                        next.add(lead.id);
+                      } else {
+                        next.delete(lead.id);
+                      }
+                      onSelectedChange(next);
+                    }}
+                  />
+                </TableCell>
+                <TableCell
+                  pinned
+                  className={cn(
+                    PIN_NUMBER,
+                    "text-center text-muted-foreground"
+                  )}
+                  numeric
+                >
+                  {index + 1}
+                </TableCell>
+                <TableCell pinned className={PIN_COMPANY}>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <GradientAvatar
+                      shape="square"
+                      seed={lead.company}
+                      size="xs"
+                    />
+                    {onOpenLead ? (
+                      <button
+                        className="min-w-0 cursor-pointer truncate rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+                        // Where focus returns when the record closes.
+                        data-open-lead={lead.id}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onOpenLead(lead.id);
+                        }}
+                        type="button"
+                      >
+                        {lead.company}
+                      </button>
+                    ) : (
+                      <span className="truncate">{lead.company}</span>
+                    )}
+                    {/* At a phone's 40% width the badge would leave the
+                      name five letters; the record page still shows it. */}
+                    {lead.upsell ? (
+                      <Badge
+                        className="max-md:hidden"
+                        size="sm"
+                        variant="outline"
+                      >
+                        Upsell
+                      </Badge>
+                    ) : null}
+                  </span>
+                </TableCell>
+                {/* Every column can be dragged narrow, so every cell
+                  clips: text ends in an ellipsis, a badge or a bar is
+                  cut at the column's edge instead of spilling over. */}
+                {columns.map((column) => (
+                  <TableCell
+                    className={column.className}
+                    key={column.id}
+                    numeric={column.numeric}
+                    truncate
+                  >
+                    {column.cell(lead)}
+                  </TableCell>
+                ))}
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </>
+    ),
+    [rows, columns, selected, onOpenLead, onSelectedChange]
+  );
+
   const tableStyle = { minWidth: "100%" };
   const columnWidths = (
     <colgroup>
@@ -467,95 +568,7 @@ export function LeadsTable({
             </TableRow>
           </TableHeader>
 
-          {/* The last row keeps its divider: the totals sit in their own table,
-          docked to the bottom, so nothing else closes the rows off. */}
-          <TableBody className="[&>tr:last-child>*]:border-b">
-            {rows.map((lead, index) => {
-              const isSelected = selected.has(lead.id);
-              return (
-                <TableRow
-                  className={cn("group/row", onOpenLead && "cursor-pointer")}
-                  data-selected={isSelected || undefined}
-                  key={lead.id}
-                  // A convenience for the pointer; the company name is the
-                  // keyboard-reachable way in.
-                  onClick={onOpenLead ? () => onOpenLead(lead.id) : undefined}
-                >
-                  <TableCell
-                    pinned
-                    className={PIN_CHECK}
-                    // Selecting a row must not open it.
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    <Checkbox
-                      aria-label={`Select ${lead.company}`}
-                      checked={isSelected}
-                      onCheckedChange={(on) => toggleRow(lead.id, on)}
-                    />
-                  </TableCell>
-                  <TableCell
-                    pinned
-                    className={cn(
-                      PIN_NUMBER,
-                      "text-center text-muted-foreground"
-                    )}
-                    numeric
-                  >
-                    {index + 1}
-                  </TableCell>
-                  <TableCell pinned className={PIN_COMPANY}>
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <GradientAvatar
-                        shape="square"
-                        seed={lead.company}
-                        size="xs"
-                      />
-                      {onOpenLead ? (
-                        <button
-                          className="min-w-0 cursor-pointer truncate rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
-                          // Where focus returns when the record closes.
-                          data-open-lead={lead.id}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            onOpenLead(lead.id);
-                          }}
-                          type="button"
-                        >
-                          {lead.company}
-                        </button>
-                      ) : (
-                        <span className="truncate">{lead.company}</span>
-                      )}
-                      {/* At a phone's 40% width the badge would leave the
-                          name five letters; the record page still shows it. */}
-                      {lead.upsell ? (
-                        <Badge
-                          className="max-md:hidden"
-                          size="sm"
-                          variant="outline"
-                        >
-                          Upsell
-                        </Badge>
-                      ) : null}
-                    </span>
-                  </TableCell>
-                  {/* Every column can be dragged narrow, so every cell
-                      clips: text ends in an ellipsis, a badge or a bar is
-                      cut at the column's edge instead of spilling over. */}
-                  {columns.map((column) => (
-                    <TableCell
-                      className={column.className}
-                      key={column.id}
-                      numeric={column.numeric}
-                      truncate
-                    >
-                      {column.cell(lead)}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              );
-            })}
-          </TableBody>
+          {body}
         </Table>
 
         {/* Takes the free height, so the totals dock to the bottom of the
