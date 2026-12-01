@@ -7559,7 +7559,8 @@
       "title": "Input Group Search",
       "description": "Input Group example: Search.",
       "registryDependencies": [
-        "https://keystoneui.io/r/input-group.json"
+        "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/kbd.json"
       ],
       "files": [
         {
