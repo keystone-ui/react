@@ -278,11 +278,6 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-profile-dropdown-01", m.default),
     }))
   ),
-  "block-settings-01": dynamic(() =>
-    import("./blocks/settings-01/index").then((m) => ({
-      default: hydrated("block-settings-01", m.default),
-    }))
-  ),
   "block-settings-02": dynamic(() =>
     import("./blocks/settings-02/index").then((m) => ({
       default: hydrated("block-settings-02", m.default),

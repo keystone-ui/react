@@ -296,8 +296,7 @@ Blocks are full-page or feature-level compositions, not primitives. **If the use
 | CRM leads list: saved views, pipeline stats, dense table with pinned columns and footer totals | `leads-01` | `data`, `dashboard` |
 | Analytics dashboard / KPIs + charts | `dashboard-01` | `dashboard` |
 | Admin panel / app shell with sidebar | `admin-01` | `admin` |
-| Account settings (profile form, notifications, sessions, delete account) | `settings-01` | `admin`, `settings` |
-| Multi-page settings (page nav, search across settings, deep links, profile, preferences, notifications, workspace, people, security, billing, audit log, tags, API keys) | `settings-02` | `admin`, `settings` |
+| Settings (page nav, search across settings, deep links, profile, preferences, notifications, workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps, API keys) | `settings-02` | `admin`, `settings` |
 | Filterable data table (transactions, payments, records) | `admin-01`, `tickets-01` | `admin`, `data` |
 | Users table with filters, selection and a user record page, without an app shell | `users-01` | `data`, `admin` |
 | Betting panel / wager UI | `betting-panel-01`, `betting-panel-02`, `betting-panel-03`, `betting-panel-04` | `betting` |
