@@ -59,28 +59,48 @@ export interface SelectTriggerProps extends SelectPrimitive.Trigger.Props {
    * @default "default"
    */
   size?: "sm" | "default";
+  /**
+   * `"ghost"` drops the edge and fill until hover, focus or open, for a value
+   * inside a table row, where a boxed control in every row reads as a form.
+   * Keep the default anywhere else.
+   * @default "default"
+   */
+  variant?: "default" | "ghost";
 }
+
+/**
+ * Ghost: no edge or fill at rest; the hover fill and the focus ring show it
+ * is a control. It pulls 9px toward the start (its 8px padding and 1px
+ * edge), so its text lines up with the column's header and other cells,
+ * while the hover fill reaches into the cell's padding. Each override repeats the state it keeps (`focus:`,
+ * `data-[popup-open]:`) so it outranks the base edge without relying on
+ * class order.
+ */
+const GHOST =
+  "data-[variant=ghost]:-ms-[9px] data-[variant=ghost]:border-transparent data-[variant=ghost]:bg-transparent data-[variant=ghost]:pl-2 data-[variant=ghost]:shadow-none data-[variant=ghost]:hover:bg-muted data-[variant=ghost]:focus:border-ring data-[variant=ghost]:data-[popup-open]:border-ring";
 
 function SelectTrigger({
   className,
   size = "default",
+  variant = "default",
   children,
   ...props
 }: SelectTriggerProps) {
   return (
     <SelectPrimitive.Trigger
       className={mergeClassName(
-        "group flex w-fit min-w-0 max-w-full select-none items-center justify-between gap-1.5 whitespace-nowrap rounded-md border border-input bg-input-bg py-2 pr-2 pl-3 text-sm shadow-xs outline-none transition-[color] focus:border-ring focus:ring-1 focus:ring-ring focus:ring-inset disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive data-[size=default]:h-(--ks-control-md,2.5rem) data-[size=sm]:h-(--ks-control-sm,2rem) data-[popup-open]:border-ring data-placeholder:text-muted-foreground/70 data-[popup-open]:ring-1 data-[popup-open]:ring-ring data-[popup-open]:ring-inset dark:aria-invalid:ring-destructive [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        `group flex w-fit min-w-0 max-w-full select-none items-center justify-between gap-1.5 whitespace-nowrap rounded-md border border-input bg-input-bg py-2 pr-2 pl-3 text-sm shadow-xs outline-none transition-[color,background-color] duration-(--duration-fast,125ms) focus:border-ring focus:ring-1 focus:ring-ring focus:ring-inset disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive data-[size=default]:h-(--ks-control-md,2.5rem) data-[size=sm]:h-(--ks-control-sm,2rem) data-[popup-open]:border-ring data-placeholder:text-muted-foreground/70 data-[popup-open]:ring-1 data-[popup-open]:ring-ring data-[popup-open]:ring-inset dark:aria-invalid:ring-destructive [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 ${GHOST}`,
         className
       )}
       data-size={size}
       data-slot="select-trigger"
+      data-variant={variant}
       {...props}
     >
       {children}
       <SelectPrimitive.Icon
         render={
-          <ChevronDownIcon className="pointer-events-none size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) group-data-[popup-open]:rotate-180" />
+          <ChevronDownIcon className="pointer-events-none size-4 shrink-0 text-muted-foreground/70 transition-[rotate,color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) group-hover:text-muted-foreground group-focus-visible:text-muted-foreground group-data-[popup-open]:rotate-180 group-data-[popup-open]:text-muted-foreground" />
         }
       />
     </SelectPrimitive.Trigger>

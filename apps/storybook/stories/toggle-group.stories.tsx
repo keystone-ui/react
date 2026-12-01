@@ -15,7 +15,8 @@ import {
   Underline as UnderlineIcon,
 } from "lucide-react";
 import { type CSSProperties, useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import ToggleGroupWithIndicator from "../../docs/demos/toggle-group/with-indicator";
 
 const meta = {
   title: "Components/ToggleGroup",
@@ -1403,4 +1404,32 @@ export const PressMatrixSecondaryDark: Story = {
 export const PressMatrixSecondaryDarkNoHover: Story = {
   ...matrixStory("secondary", "dark", true),
   name: "Press Matrix Secondary Dark No Hover",
+};
+
+// A constant, so the stories/demos lint does not read it as a story name.
+const SMS_CHANNEL = "SMS";
+
+/**
+ * `indicator` on the group reaches every item: pressing one draws its check
+ * and widens it by the check and its gap; an item at rest has no extra room.
+ */
+export const WithIndicator: Story = {
+  render: () => <ToggleGroupWithIndicator />,
+  play: async ({ canvasElement }) => {
+    const item = within(canvasElement).getByRole("button", {
+      name: SMS_CHANNEL,
+    });
+    const before = item.getBoundingClientRect().width;
+    await expect(item).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(item);
+    const path = item.querySelector(
+      '[data-slot="toggle-indicator"] path'
+    ) as SVGPathElement;
+    await waitFor(() =>
+      expect(getComputedStyle(path).strokeDashoffset).toBe("0px")
+    );
+    await waitFor(() =>
+      expect(item.getBoundingClientRect().width - before).toBeCloseTo(20, 0)
+    );
+  },
 };

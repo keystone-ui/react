@@ -158,6 +158,15 @@ function ToggleCheckbox() {
   );
 }
 
+/**
+ * The check a toggle shows before its label while pressed. `Toggle` and
+ * `ToggleGroupItem` render it from their `indicator` prop; it reads the
+ * pressed state from the toggle it sits in.
+ */
+function ToggleIndicator({ kind }: { kind: "check" | "checkbox" }) {
+  return kind === "check" ? <ToggleCheck /> : <ToggleCheckbox />;
+}
+
 function Toggle({
   children,
   className,
@@ -177,7 +186,7 @@ function Toggle({
     >
       {indicator ? (
         <>
-          {indicator === "check" ? <ToggleCheck /> : <ToggleCheckbox />}
+          <ToggleIndicator kind={indicator} />
           {children}
         </>
       ) : (
@@ -192,4 +201,4 @@ function Toggle({
 // ---------------------------------------------------------------------------
 
 export type { ToggleVariantsProps };
-export { Toggle, toggleVariants };
+export { Toggle, ToggleIndicator, toggleVariants };
