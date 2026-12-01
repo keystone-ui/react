@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -82,7 +82,8 @@ describe("ColorPicker", () => {
     ).toBeVisible();
     expect(screen.getByRole("slider", { name: "Hue" })).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
-    expect(screen.queryByRole("slider")).toBeNull();
+    // The panel collapses first, then unmounts.
+    await waitFor(() => expect(screen.queryByRole("slider")).toBeNull());
   });
 
   it("starts the picker from a swatch color, not a fixed default", async () => {

@@ -93,7 +93,7 @@ The `filter-pills` kit has per-dimension triggers (`Status: All`) that open a me
 
 Chips wrap with an 8px gap between them; a chip's label never wraps. A label wider than the row overflows it, so shorten the label or give the row more room. The focus outline reaches 4px outside a chip, and the row adds no padding of its own, so give a clipping (`overflow`) container at least 4px of padding (`p-1`).
 
-For one line that scrolls sideways instead of wrapping, put the row in a [Reel](/docs/components/reel) with `className="w-max flex-nowrap"` on the row; the Reel brings the selected chip into view.
+For one line that scrolls sideways instead of wrapping, put the row in a [Reel](/docs/components/reel). Inside a Reel the row stays on one line by itself, and the Reel brings the selected chip into view.
 
 `sm`, `default` and `lg` are 24, 32 and 40px tall, and 24, 28 and 32px under the compact density. That's one rung below the control tiers, as [Control sizing](/docs/concepts/control-sizing#filter-chips-sit-one-rung-below) explains. The tabs list keeps its 40px under compact density, so a compact chip row doesn't line up with it.
 

@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -389,6 +390,43 @@ function CustomPanel({
       requestAnimationFrame(() => setGrown(true));
     }
   }, []);
+  // Closing mirrors opening: the rows shrink back to 0fr, then the panel
+  // unmounts. A timer backs up transitionend, which never fires where there
+  // is no transition (reduced motion off by script, or a test DOM).
+  const closing = useRef<number | null>(null);
+  const finish = useCallback(() => {
+    if (closing.current !== null) {
+      window.clearTimeout(closing.current);
+      closing.current = null;
+      onDone();
+    }
+  }, [onDone]);
+  const close = useCallback(() => {
+    if (closing.current !== null) {
+      return;
+    }
+    setGrown(false);
+    closing.current = window.setTimeout(finish, 400);
+  }, [finish]);
+  const handleGrowEnd = useCallback(
+    (event: React.TransitionEvent<HTMLDivElement>) => {
+      if (
+        event.target === event.currentTarget &&
+        event.propertyName === "grid-template-rows"
+      ) {
+        finish();
+      }
+    },
+    [finish]
+  );
+  useEffect(
+    () => () => {
+      if (closing.current !== null) {
+        window.clearTimeout(closing.current);
+      }
+    },
+    []
+  );
 
   const apply = useCallback(
     (next: Hsv) => {
@@ -430,7 +468,7 @@ function CustomPanel({
             "focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
           )}
           data-slot="color-picker-done"
-          onClick={onDone}
+          onClick={close}
           type="button"
         >
           {/* The same 20px dot as a swatch, so the header lines up with the row it replaced. */}
@@ -469,7 +507,7 @@ function CustomPanel({
             />
           </span>
         </label>
-        <CustomButton chosen disabled={disabled} onClick={onDone} pressed />
+        <CustomButton chosen disabled={disabled} onClick={close} pressed />
       </div>
       {/* Rows animate from 0fr to 1fr: the panel grows to its own height. */}
       <div
@@ -478,6 +516,7 @@ function CustomPanel({
           MOTION,
           grown ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
         )}
+        onTransitionEnd={handleGrowEnd}
         ref={growRef}
       >
         <div className="flex min-h-0 gap-3 overflow-hidden pt-3">
