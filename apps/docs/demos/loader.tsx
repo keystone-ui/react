@@ -2083,6 +2083,21 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("slider-with-label", m.default),
     }))
   ),
+  "sortable-list-default": dynamic(() =>
+    import("./sortable-list/default").then((m) => ({
+      default: hydrated("sortable-list-default", m.default),
+    }))
+  ),
+  "sortable-list-disabled": dynamic(() =>
+    import("./sortable-list/disabled").then((m) => ({
+      default: hydrated("sortable-list-disabled", m.default),
+    }))
+  ),
+  "sortable-list-with-actions": dynamic(() =>
+    import("./sortable-list/with-actions").then((m) => ({
+      default: hydrated("sortable-list-with-actions", m.default),
+    }))
+  ),
   "spinner-default": dynamic(() =>
     import("./spinner/default").then((m) => ({
       default: hydrated("spinner-default", m.default),

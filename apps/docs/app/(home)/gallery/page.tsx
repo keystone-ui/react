@@ -49,6 +49,11 @@ const categories = [
         description: "Swatches and a custom hex for a label's color",
       },
       {
+        name: "Sortable List",
+        slug: "sortable-list",
+        description: "Reorder a list by dragging a handle or with the keyboard",
+      },
+      {
         name: "Icon Picker",
         slug: "icon-picker",
         description: "Emoji or coloured icon for a page or view",

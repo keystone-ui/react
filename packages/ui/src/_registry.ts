@@ -463,4 +463,16 @@ export const ui: RegistryItem[] = [
     dependencies: ["@base-ui/react", "lucide-react"],
     files: [{ path: "ui/color-picker.tsx", type: "registry:ui" }],
   },
+  {
+    name: "sortable-list",
+    type: "registry:ui",
+    dependencies: [
+      "@dnd-kit/core",
+      "@dnd-kit/modifiers",
+      "@dnd-kit/sortable",
+      "@dnd-kit/utilities",
+      "lucide-react",
+    ],
+    files: [{ path: "ui/sortable-list.tsx", type: "registry:ui" }],
+  },
 ];

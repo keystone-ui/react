@@ -81,6 +81,7 @@
     "timeline",
     "emoji-picker",
     "icon-picker",
-    "color-picker"
+    "color-picker",
+    "sortable-list"
   ]
 }

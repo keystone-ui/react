@@ -272,6 +272,7 @@ Full guidance, including which tokens the shadcn sidebar reads:
 | Overlays | `Modal`, `Drawer`, `AlertDialog`, `Popover`, `Tooltip` |
 | Menus | `DropdownMenu`, `Command` (palette); `IconPicker` for the icon a user gives a page, project or saved view: an emoji or a colored line icon, stored as one string and drawn with `IconPickerValue`; `ColorPicker` for a label, tag or status color (a row of swatches chosen like radios, plus an optional custom hex; put it in a `Popover` opened from the color dot); `EmojiPicker` when only an emoji will do (put either in a `Popover`; emoji data downloads from jsDelivr unless you set `emojibaseUrl` or `resolveEmojiData`) |
 | Navigation | `Tabs`, `Breadcrumb`, `Pagination`, `Stepper`; `Reel` around a row of links that can be wider than its container |
+| Reorder a list (stages, sidebar pages) | `SortableList` + `SortableItem` + `SortableHandle`: drag the handle or use the keyboard; pass `getItemLabel` so moves are announced by name |
 | Data display | `Table` (+ `TableSortButton`, `TableEmpty`, `numeric`), `Card`, `DescriptionList`, `Avatar`, `Badge`, `Tag`, `TagGroup` |
 | Activity feed, history, audit log | `Timeline` (+ `TimelineGroup` for periods, `TimelineMarker` with an avatar or icon, `TimelineTime` with `dateTime`); never a list with a hand-drawn line |
 | Table footer | `TablePagination` for rows-per-page + "page N of M" + navigation. `Pagination` is for page *links* with their own URLs — do not use it as a data-table footer. |
@@ -310,9 +311,9 @@ Install a block: `npx shadcn@latest add https://keystoneui.io/r/<name>.json`. Or
 
 ## Component List
 
-69 components, all importable from `@keystoneui/react/{kebab-case-name}`:
+70 components, all importable from `@keystoneui/react/{kebab-case-name}`:
 
-`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `color-picker`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `spinner`, `stat`, `stepper`, `strings`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`.
+`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `color-picker`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `sortable-list`, `spinner`, `stat`, `stepper`, `strings`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`.
 
 ## Workflow
 

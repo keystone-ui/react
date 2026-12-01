@@ -1787,6 +1787,26 @@
       ]
     },
     {
+      "name": "sortable-list",
+      "type": "registry:ui",
+      "title": "Sortable List",
+      "description": "A vertical list whose items people reorder by dragging a handle or with the keyboard, with each move announced to screen readers.",
+      "dependencies": [
+        "@dnd-kit/core",
+        "@dnd-kit/modifiers",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/sortable-list.tsx",
+          "target": "@ui/sortable-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "signin-01",
       "type": "registry:block",
       "title": "Sign in 01",
@@ -9557,6 +9577,52 @@
       "files": [
         {
           "path": "apps/docs/demos/slider/with-label.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list-default",
+      "type": "registry:example",
+      "title": "Sortable List Default",
+      "description": "Sortable List example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/sortable-list.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/sortable-list/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list-disabled",
+      "type": "registry:example",
+      "title": "Sortable List Disabled",
+      "description": "Sortable List example: Disabled.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/sortable-list.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/sortable-list/disabled.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list-with-actions",
+      "type": "registry:example",
+      "title": "Sortable List With Actions",
+      "description": "Sortable List example: With Actions.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/sortable-list.json",
+        "https://keystoneui.io/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/sortable-list/with-actions.tsx",
           "type": "registry:example"
         }
       ]
