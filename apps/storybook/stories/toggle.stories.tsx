@@ -7,7 +7,7 @@ import {
   Star as StarIcon,
   Underline as UnderlineIcon,
 } from "lucide-react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 const meta = {
   title: "Components/Toggle",
@@ -237,4 +237,94 @@ export const PressedState: Story = {
       </Toggle>
     </div>
   ),
+};
+
+/**
+ * `indicator="check"`: at rest a toggle is its plain width; pressed, a check
+ * slides in and the toggle widens by the check and the gap.
+ */
+// A constant, so the stories/demos lint does not read it as a story name.
+const RECORDS = "Records";
+
+export const WithCheck: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Toggle data-testid="plain" size="sm" variant="outline">
+        Records
+      </Toggle>
+      <Toggle data-testid="check" indicator="check" size="sm" variant="outline">
+        Records
+      </Toggle>
+      <Toggle defaultPressed indicator="check" size="sm" variant="outline">
+        Notes
+      </Toggle>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const plain = canvas.getByTestId("plain");
+    const check = canvas.getByTestId("check");
+    // At rest the indicator takes no room at all.
+    await expect(check.getBoundingClientRect().width).toBeCloseTo(
+      plain.getBoundingClientRect().width,
+      0
+    );
+    await userEvent.click(check);
+    await expect(check).toHaveAttribute("aria-pressed", "true");
+    // Pressed: 16px of check plus the 8px gap, once the column has opened.
+    await waitFor(() =>
+      expect(
+        check.getBoundingClientRect().width -
+          plain.getBoundingClientRect().width
+      ).toBeCloseTo(24, 0)
+    );
+    // The check draws itself in: its dash offset runs from 1 to 0.
+    const path = check.querySelector(
+      '[data-slot="toggle-indicator"] path'
+    ) as SVGPathElement;
+    await waitFor(() =>
+      expect(getComputedStyle(path).strokeDashoffset).toBe("0px")
+    );
+    await expect(
+      canvas.getByRole("button", { name: RECORDS, pressed: true })
+    ).toBe(check);
+  },
+};
+
+/** `indicator="checkbox"`: the box is always there, so pressing moves nothing. */
+export const WithCheckbox: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Toggle
+        data-testid="box"
+        indicator="checkbox"
+        size="sm"
+        variant="outline"
+      >
+        Files
+      </Toggle>
+      <Toggle defaultPressed indicator="checkbox" size="sm" variant="outline">
+        Notes
+      </Toggle>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByTestId("box");
+    const before = box.getBoundingClientRect().width;
+    await userEvent.click(box);
+    await expect(box).toHaveAttribute("aria-pressed", "true");
+    const path = box.querySelector(
+      '[data-slot="toggle-indicator"] path'
+    ) as SVGPathElement;
+    await waitFor(() =>
+      expect(getComputedStyle(path).strokeDashoffset).toBe("0px")
+    );
+    await expect(box.getBoundingClientRect().width).toBe(before);
+    const fill = box.querySelector(
+      '[data-slot="toggle-indicator"]'
+    ) as HTMLElement;
+    await expect(getComputedStyle(fill).backgroundColor).not.toBe(
+      "rgba(0, 0, 0, 0)"
+    );
+  },
 };

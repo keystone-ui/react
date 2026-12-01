@@ -503,6 +503,8 @@
   "toggle-pressed": "toggle/pressed.tsx",
   "toggle-secondary": "toggle/secondary.tsx",
   "toggle-sizes": "toggle/sizes.tsx",
+  "toggle-with-check": "toggle/with-check.tsx",
+  "toggle-with-checkbox": "toggle/with-checkbox.tsx",
   "toggle-with-text": "toggle/with-text.tsx",
   "tooltip-default": "tooltip/default.tsx",
   "tooltip-disabled-button": "tooltip/disabled-button.tsx",

@@ -651,6 +651,8 @@
     "toggle-pressed",
     "toggle-secondary",
     "toggle-sizes",
+    "toggle-with-check",
+    "toggle-with-checkbox",
     "toggle-with-text",
     "tooltip-default",
     "tooltip-disabled-button",

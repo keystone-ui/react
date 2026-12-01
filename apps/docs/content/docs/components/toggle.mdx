@@ -80,6 +80,18 @@ A disabled toggle can't be pressed.
 
 <ComponentPreview name="toggle-pressed" />
 
+### With a check
+
+`indicator="check"` slides a check in before the label and draws it while a toggle is pressed. Use it for a row of toggles that each turn something on. At rest the toggle keeps its usual width, and pressing it widens it smoothly so the toggles beside it slide over.
+
+<ComponentPreview name="toggle-with-check" />
+
+### With a checkbox
+
+`indicator="checkbox"` keeps a box before the label that fills and draws a check while the toggle is pressed. Nothing moves when you press it, so use it for a long row or one that wraps.
+
+<ComponentPreview name="toggle-with-checkbox" />
+
 ## RTL
 
 Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
@@ -104,3 +116,4 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 | `pressed` | `boolean` | - | Controlled pressed state |
 | `onPressedChange` | `(pressed: boolean) => void` | - | Callback when pressed state changes |
 | `disabled` | `boolean` | `false` | Whether the toggle is disabled |
+| `indicator` | `"check" \| "checkbox"` | - | `"check"` slides a check in while pressed; `"checkbox"` keeps a box that fills and draws a check |

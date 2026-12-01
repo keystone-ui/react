@@ -10861,6 +10861,36 @@
       ]
     },
     {
+      "name": "toggle-with-check",
+      "type": "registry:example",
+      "title": "Toggle With Check",
+      "description": "Toggle example: With Check.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/toggle.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/toggle/with-check.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "toggle-with-checkbox",
+      "type": "registry:example",
+      "title": "Toggle With Checkbox",
+      "description": "Toggle example: With Checkbox.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/toggle.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/toggle/with-checkbox.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "toggle-with-text",
       "type": "registry:example",
       "title": "Toggle With Text",

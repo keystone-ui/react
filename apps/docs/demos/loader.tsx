@@ -2553,6 +2553,16 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("toggle-sizes", m.default),
     }))
   ),
+  "toggle-with-check": dynamic(() =>
+    import("./toggle/with-check").then((m) => ({
+      default: hydrated("toggle-with-check", m.default),
+    }))
+  ),
+  "toggle-with-checkbox": dynamic(() =>
+    import("./toggle/with-checkbox").then((m) => ({
+      default: hydrated("toggle-with-checkbox", m.default),
+    }))
+  ),
   "toggle-with-text": dynamic(() =>
     import("./toggle/with-text").then((m) => ({
       default: hydrated("toggle-with-text", m.default),

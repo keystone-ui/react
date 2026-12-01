@@ -57,6 +57,16 @@ export interface ToggleProps
   extends TogglePrimitive.Props,
     ToggleVariantsProps {
   /**
+   * A check for a row of toggles that each turn something on (sources an
+   * agent can read, channels to notify):
+   * - `"check"` slides a check in before the label while pressed. At rest
+   *   the toggle is its usual width; pressing it widens it smoothly, so its
+   *   neighbours slide over rather than jump.
+   * - `"checkbox"` keeps a box before the label that fills and draws a
+   *   check while pressed. Nothing moves, so it suits long or wrapping rows.
+   */
+  indicator?: "check" | "checkbox";
+  /**
    * The size of the toggle.
    * @default "default"
    */
@@ -68,7 +78,92 @@ export interface ToggleProps
   variant?: "default" | "outline" | "secondary";
 }
 
-function Toggle({ className, variant, size, ...props }: ToggleProps) {
+const EASE = "ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))";
+
+/**
+ * The check is drawn, not faded: `pathLength` makes the stroke one unit
+ * long, so a dash offset of 1 hides it and 0 draws it in. The draw waits a
+ * beat (60% of the fast duration) so it follows the motion around it.
+ */
+function DrawnCheck({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      viewBox="0 0 16 16"
+    >
+      <path
+        className={cn(
+          "transition-[stroke-dashoffset] delay-[calc(var(--duration-fast,125ms)*0.6)] duration-(--duration-base,180ms) [stroke-dasharray:1] [stroke-dashoffset:1] group-aria-pressed/toggle:[stroke-dashoffset:0]",
+          EASE
+        )}
+        d="M3.5 8.5l3 3 6-6.5"
+        pathLength={1}
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2.25}
+      />
+    </svg>
+  );
+}
+
+/**
+ * The check's column animates from 0 to its width, and a negative margin the
+ * size of the toggle's gap cancels that gap at rest, so an unpressed toggle
+ * measures exactly what it would without the indicator.
+ */
+function ToggleCheck() {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "-me-2 grid grid-cols-[0fr] transition-[grid-template-columns,margin] duration-(--duration-base,180ms) group-aria-pressed/toggle:me-0 group-aria-pressed/toggle:grid-cols-[1fr]",
+        EASE
+      )}
+      data-indicator="check"
+      data-slot="toggle-indicator"
+    >
+      <span className="min-w-0 overflow-hidden">
+        <DrawnCheck
+          className={cn(
+            "size-4 -translate-x-1 transition-[translate] duration-(--duration-base,180ms) group-aria-pressed/toggle:translate-x-0",
+            EASE
+          )}
+        />
+      </span>
+    </span>
+  );
+}
+
+/** A box held in place before the label; pressed, it fills and draws a check. */
+function ToggleCheckbox() {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input bg-input-bg shadow-xs",
+        "transition-[background-color,border-color,color] duration-(--duration-fast,125ms)",
+        "group-aria-pressed/toggle:border-primary group-aria-pressed/toggle:bg-primary group-aria-pressed/toggle:text-primary-foreground",
+        EASE
+      )}
+      data-indicator="checkbox"
+      data-slot="toggle-indicator"
+    >
+      <DrawnCheck className="size-3.5" />
+    </span>
+  );
+}
+
+function Toggle({
+  children,
+  className,
+  indicator,
+  variant,
+  size,
+  ...props
+}: ToggleProps) {
   return (
     <TogglePrimitive
       className={mergeClassName(
@@ -77,7 +172,16 @@ function Toggle({ className, variant, size, ...props }: ToggleProps) {
       )}
       data-slot="toggle"
       {...props}
-    />
+    >
+      {indicator ? (
+        <>
+          {indicator === "check" ? <ToggleCheck /> : <ToggleCheckbox />}
+          {children}
+        </>
+      ) : (
+        children
+      )}
+    </TogglePrimitive>
   );
 }
 

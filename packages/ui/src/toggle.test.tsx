@@ -206,3 +206,34 @@ describe("Toggle pressed fill", () => {
     expect(toggle.className).not.toContain(PRESSED);
   });
 });
+
+describe("Toggle indicator", () => {
+  it("adds a hidden check that leaves the name alone", () => {
+    render(
+      <Toggle defaultPressed indicator="check">
+        Notes
+      </Toggle>
+    );
+    const toggle = screen.getByRole("button", { name: "Notes" });
+    const indicator = toggle.querySelector('[data-slot="toggle-indicator"]');
+    expect(indicator).toHaveAttribute("aria-hidden", "true");
+    expect(indicator?.querySelector("svg")).not.toBeNull();
+  });
+
+  it("keeps a box for the checkbox indicator, hidden from the name", () => {
+    render(<Toggle indicator="checkbox">Files</Toggle>);
+    const toggle = screen.getByRole("button", { name: "Files" });
+    const indicator = toggle.querySelector('[data-slot="toggle-indicator"]');
+    expect(indicator).toHaveAttribute("data-indicator", "checkbox");
+    expect(indicator).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("renders no indicator unless asked", () => {
+    render(<Toggle>Notes</Toggle>);
+    expect(
+      screen
+        .getByRole("button", { name: "Notes" })
+        .querySelector('[data-slot="toggle-indicator"]')
+    ).toBeNull();
+  });
+});

@@ -432,6 +432,7 @@ function AgentCard({
                         access: toggleDataSource(agent.access, source.id),
                       })
                     }
+                    indicator="check"
                     pressed={agent.access.includes(source.id)}
                     size="sm"
                     variant="outline"
