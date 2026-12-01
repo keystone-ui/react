@@ -1,7 +1,7 @@
 ---
 date: "2026-12-01"
 description: "What's coming in the next release"
-excerpt: "22 changes queued for the next release."
+excerpt: "34 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -24,6 +24,12 @@ Behavior change for consumers: a status Badge (`success`, `warning`, `info`, `er
 - **Hover only where it can be clicked.** Every variant's hover style, including `link`'s underline, now applies only when the Badge renders as a link or a button, which also get `cursor-pointer`. A static label no longer reacts to the pointer. `outline` and `ghost` hover with the same tint as `secondary`, which stays visible on a selected row.
 
 To restore the old look on one Badge: `secondary` takes `className="bg-secondary text-secondary-foreground font-medium"`; `outline` and `ghost` take `className="text-foreground font-medium"`; a soft tone's old border is `className="border-current/30"`.
+
+---
+
+### New ColorPicker
+
+A row of color swatches chosen like radio buttons, with an optional custom swatch that opens a saturation, hue and hex picker in place: the swatches fade and the picker grows below them, so a popover holding it grows instead of opening a second popup. It takes a controlled or uncontrolled `value`, reports `#rrggbb` as you drag or type (never a half-typed hex), and accepts your own palette through `colors`. `COLOR_PICKER_COLORS`, `normalizeHexColor`, `hexToHsv` and `hsvToHex` are exported. Put it in a `Popover` opened from the color dot it changes, as label editors do.
 
 ---
 
@@ -57,6 +63,12 @@ EmojiPicker: a new component for picking an emoji, built on frimousse. `EmojiPic
 
 ---
 
+### FilterChips are soft by default, and never primary
+
+The selected chip is now a faint foreground fill with full-strength text, and the other chips are an edge and muted text, so a filter row no longer competes with the primary button or tab above it. `appearance="solid"` fills the selected chip instead, with the foreground rather than `--primary`. Breaking: a row that relied on the solid primary pill now renders soft; add `appearance="solid"` to keep a filled pill. The root's `className` and `render` state gains `appearance`, and the row carries `data-appearance`.
+
+---
+
 ### Hooks install from the registry, and a new `useReducedMotion` hook
 
 `useMediaQuery` and the new `useReducedMotion` are registry items (`use-media-query`, `use-reduced-motion`), so a copied block can depend on them instead of carrying its own media-query hook. `npx shadcn@latest add https://keystoneui.io/r/use-media-query.json` writes the hook to your hooks directory.
@@ -80,6 +92,18 @@ Menu, select, combobox and command rows drop from 36px to 32px, the `sm` rung of
 ### Add RelativeTime and useRelativeTime, how long ago something happened
 
 `@keystoneui/react/relative-time` renders a `<time>` element whose text says how long ago `date` was, such as "5 minutes ago" or "2 weeks ago", with `dateTime` set to the ISO string. `date` takes a `Date`, epoch milliseconds or an ISO string. It formats with `Intl.RelativeTimeFormat` in `locale` (default `en-US`), picks one unit from the elapsed time (now under a minute, then minutes, hours, days, weeks under 35 days, months and years) and rounds down. `numeric="auto"` switches to Intl's natural wording, "yesterday" or "last week". A future date reads "in 3 days"; use Countdown for deadlines. Every mounted RelativeTime shares one timer, which wakes when any instance's text changes and stops when the last one unmounts; `live={false}` turns updates off. Without `now`, the server and the hydrating client render an empty `<time>` with its `dateTime`; with `now`, both render the text against it, then the device clock takes over. The default `title`, the full date and time, appears after hydration. The root renders text only, so it can sit inside a paragraph, and sets no color. `useRelativeTime` returns the signed value and unit for a custom layout.
+
+---
+
+### Add the `settings-02` block, and retire `settings-01`
+
+`settings-02` is a multi-page settings area: grouped page nav, a search that finds any setting and jumps to its row, a drawer nav on phones, and pages for profile, preferences, notifications, the workspace, people, security, billing, the audit log, tags, statuses, the sidebar, AI agents, an app library and API keys. Breaking: `settings-01` is retired and its registry item no longer exists; install `settings-02` instead.
+
+---
+
+### New SortableList
+
+A vertical list whose items people reorder by dragging a handle or with the keyboard (Space to pick up, the arrow keys to move, Space to drop, Escape to cancel), with each move announced by the item's name. `SortableList` takes the ids in order and reports the new order through `onValueChange`; `SortableItem` moves as a whole and only `SortableHandle` starts a drag, so controls inside an item keep working. Built on dnd-kit, which `@keystoneui/react` now depends on.
 
 ---
 
@@ -144,6 +168,10 @@ Breaking: if you relied on the old padding, add `className="px-2"` to each `Tabs
 
 The marker and the line are decorative and hidden from assistive tech, so name who or what in the sentence.
 
+---
+
+### Toggle: an `indicator` prop for a row of toggles that each turn something on. `"check"` slides a check in before the label while pressed, widening the toggle smoothly from its usual width. `"checkbox"` keeps a box before the label that fills and draws a check, so nothing moves. Both draw the check with a stroke rather than fading it in.
+
 ## Patch changes
 
 ### A highlighted `CommandItem` leaves a nested Checkbox alone
@@ -164,9 +192,33 @@ The list checked for a search box only when it mounted, so an input rendered lat
 
 ---
 
+### FilterChips inside a `Reel` stays on one line, so the Reel scrolls it with its arrows and fade instead of the row wrapping. You no longer need `w-max flex-nowrap` on the row.
+
+---
+
+### InputGroup: an addon holding only a `Kbd` now sits as far from the side as from the top and bottom, at `sm` and `default`, instead of 12px in from the side.
+
+---
+
+### Pickers keep a popover's rounded corners
+
+`IconPicker` and `EmojiPicker` take their container's corner radius. Inside a `Popover`, their square background used to paint over the popover's rounded corners and its ring. To round a picker on its own, pass a radius in `className` (for example `rounded-lg`).
+
+---
+
 ### Registry items list every package they import
 
 `npx shadcn add` installs a component's listed packages and nothing else. Timeline left out `@base-ui/react`; Checkbox, Radio Group, Input OTP, Copy Button and Date Input left out `lucide-react`; Field and Input Group left out `class-variance-authority`. Each now lists them, so adding one of these to an app without those packages no longer leaves an unresolved import.
+
+---
+
+### Select: options inside a `SelectGroup` sit 4px from the popup's sides, the same as ungrouped options and as their top inset; the group no longer adds 4px of its own. A `SelectLabel` lines up with its options' text.
+
+---
+
+### Select options sit inside the popup
+
+`SelectContent` now pads its list on every side (`p-1`), as `DropdownMenuContent` and `ComboboxList` already did. A highlighted option no longer runs edge to edge in the popup, and an option's text now sits 12px in, lined up with the trigger's text.
 
 ---
 
@@ -176,6 +228,18 @@ The link already fills its background on hover, so the underline doubled it and 
 
 ---
 
+### Softer control edges in dark mode
+
+Dark `--input` drops from 15% to 10% white and `--input-bg` from 5% to 3%, the "input at 30%" the fill was always meant to be. Inputs, select triggers, outline buttons, toggles and filter chips lose about a third of their edge contrast against a card, and their hover fill (`bg-input/50`) still reads above the resting one. Light mode is unchanged. An app that preferred the stronger edge can set `--input: oklch(1 0 0 / 15%)` and `--input-bg: oklch(1 0 0 / 5%)` in its `.dark` block.
+
+---
+
 ### Pinned cells match the footer and card rows, and skip hidden columns
 
 A `pinned` cell in a `TableFooter` painted the page color, an opaque block in the footer's muted band; it now paints the footer's own fill, and a pinned cell in a `variant="card"` row paints the row's. The edge a pinned column draws once the table scrolls now goes on the last pinned column even when a hidden column sits between pinned ones, such as an ID hidden on phones.
+
+---
+
+### A pressed toggle reads as pressed
+
+Toggle and ToggleGroup fill a pressed item with the foreground at 8% (10% in dark), with full-strength text, the selected filter chip's recipe. In dark mode the outline variant's own resting fill used to outrank the pressed fill, so a pressed outline toggle looked identical to an unpressed one but for its text color. `secondary` keeps its solid fill, and a consumer's `active:` or `dark:active:` classes still win as before.

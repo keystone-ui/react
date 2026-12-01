@@ -124,8 +124,8 @@ function ToggleGroup({
 // So its colour comes from `--ks-toggle-press` (internal to this component:
 // not a theme token, not documented API): the hover fill
 // (`input/50`) for an off item, and for an on item exactly what Toggle shows
-// it while held without this rule (`input-bg`, or `input/50` under a
-// hovering pointer). The setters only set the property, so a consumer's
+// it while held without this rule: its pressed fill, the foreground at
+// 10%. The setters only set the property, so a consumer's
 // `dark:active:bg-*` still replaces the fill itself.
 const joinedPressVariants = {
   default: "active:bg-muted active:text-foreground",
@@ -133,8 +133,8 @@ const joinedPressVariants = {
     "active:bg-accent active:text-accent-foreground",
     "dark:active:bg-(color:--ks-toggle-press)",
     "dark:[--ks-toggle-press:color-mix(in_oklab,var(--input)_50%,transparent)]",
-    "dark:aria-pressed:[--ks-toggle-press:var(--input-bg)]",
-    "dark:aria-pressed:hover:[--ks-toggle-press:color-mix(in_oklab,var(--input)_50%,transparent)]",
+    "dark:aria-pressed:[--ks-toggle-press:color-mix(in_oklab,var(--foreground)_10%,transparent)]",
+    "dark:aria-pressed:hover:[--ks-toggle-press:color-mix(in_oklab,var(--foreground)_10%,transparent)]",
   ].join(" "),
   secondary: "active:bg-secondary-hover active:text-secondary-foreground",
 } as const;

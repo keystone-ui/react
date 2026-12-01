@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-with-checkbox",
+  "title": "Toggle With Checkbox",
+  "description": "Toggle example: With Checkbox.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/toggle.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/toggle/with-checkbox.tsx",
+      "content": "\"use client\";\n\nimport { Toggle } from \"@keystoneui/react/toggle\";\n\nconst SOURCES = [\"Records\", \"Notes\", \"Email\", \"Files\", \"Calendar\"];\n\nexport default function ToggleWithCheckbox() {\n  return (\n    <fieldset className=\"flex flex-wrap gap-2\">\n      <legend className=\"sr-only\">Can read</legend>\n      {SOURCES.map((source, index) => (\n        <Toggle\n          defaultPressed={index < 2}\n          indicator=\"checkbox\"\n          key={source}\n          size=\"sm\"\n          variant=\"outline\"\n        >\n          {source}\n        </Toggle>\n      ))}\n    </fieldset>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

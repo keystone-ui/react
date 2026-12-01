@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sortable-list-disabled",
+  "title": "Sortable List Disabled",
+  "description": "Sortable List example: Disabled.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/sortable-list.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/sortable-list/disabled.tsx",
+      "content": "\"use client\";\n\nimport {\n  SortableHandle,\n  SortableItem,\n  SortableList,\n} from \"@keystoneui/react/sortable-list\";\n\nconst STAGES = [\"Lead\", \"Qualified\", \"Proposal\", \"Won\"];\n\nexport default function SortableListDisabled() {\n  return (\n    <SortableList\n      aria-label=\"Stages\"\n      className=\"w-full max-w-xs rounded-xl border border-border-muted bg-card\"\n      disabled\n      onValueChange={() => undefined}\n      value={STAGES}\n    >\n      {STAGES.map((stage) => (\n        <SortableItem\n          className=\"flex items-center gap-2 border-border-muted not-last:border-b px-2 py-2 text-sm\"\n          id={stage}\n          key={stage}\n        >\n          <SortableHandle aria-label={`Reorder ${stage}`} />\n          {stage}\n        </SortableItem>\n      ))}\n    </SortableList>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

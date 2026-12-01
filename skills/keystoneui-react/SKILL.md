@@ -270,8 +270,9 @@ Full guidance, including which tokens the shadcn sidebar reads:
 | Date / time | `DateInput` (native browser field), `Calendar`; a date picker is not a component: compose `Popover` + `Calendar` (+ `Button` or `InputGroup`), see the Date Picker page (`https://keystoneui.io/llms.mdx/docs/components/date-picker`); `Countdown` for the time left until a deadline, such as an offer or a bet closing (compact `01:36:53` or `variant="labelled"`; set `target` in an effect or an event handler, never during render; a deadline that matters must be enforced on the server); `useCountdown` returns the same parts as numbers, for a layout of your own; `RelativeTime` for a time in the past shown relative to now, such as last active or an activity feed ("2 weeks ago", a `<time>` with `dateTime`; never format "ago" strings by hand; `useRelativeTime` returns the value and unit) |
 | Files | `FileUpload` (picker, drop, opt-in paste; the app uploads and sets each row's status) |
 | Overlays | `Modal`, `Drawer`, `AlertDialog`, `Popover`, `Tooltip` |
-| Menus | `DropdownMenu`, `Command` (palette); `IconPicker` for the icon a user gives a page, project or saved view: an emoji or a colored line icon, stored as one string and drawn with `IconPickerValue`; `EmojiPicker` when only an emoji will do (put either in a `Popover`; emoji data downloads from jsDelivr unless you set `emojibaseUrl` or `resolveEmojiData`) |
+| Menus | `DropdownMenu`, `Command` (palette); `IconPicker` for the icon a user gives a page, project or saved view: an emoji or a colored line icon, stored as one string and drawn with `IconPickerValue`; `ColorPicker` for a label, tag or status color (a row of swatches chosen like radios, plus an optional custom hex; put it in a `Popover` opened from the color dot); `EmojiPicker` when only an emoji will do (put either in a `Popover`; emoji data downloads from jsDelivr unless you set `emojibaseUrl` or `resolveEmojiData`) |
 | Navigation | `Tabs`, `Breadcrumb`, `Pagination`, `Stepper`; `Reel` around a row of links that can be wider than its container |
+| Reorder a list (stages, sidebar pages) | `SortableList` + `SortableItem` + `SortableHandle`: drag the handle or use the keyboard; pass `getItemLabel` so moves are announced by name |
 | Data display | `Table` (+ `TableSortButton`, `TableEmpty`, `numeric`), `Card`, `DescriptionList`, `Avatar`, `Badge`, `Tag`, `TagGroup` |
 | Activity feed, history, audit log | `Timeline` (+ `TimelineGroup` for periods, `TimelineMarker` with an avatar or icon, `TimelineTime` with `dateTime`); never a list with a hand-drawn line |
 | Table footer | `TablePagination` for rows-per-page + "page N of M" + navigation. `Pagination` is for page *links* with their own URLs — do not use it as a data-table footer. |
@@ -295,7 +296,7 @@ Blocks are full-page or feature-level compositions, not primitives. **If the use
 | CRM leads list: saved views, pipeline stats, dense table with pinned columns and footer totals | `leads-01` | `data`, `dashboard` |
 | Analytics dashboard / KPIs + charts | `dashboard-01` | `dashboard` |
 | Admin panel / app shell with sidebar | `admin-01` | `admin` |
-| Account settings (profile form, notifications, sessions, delete account) | `settings-01` | `admin`, `settings` |
+| Settings (page nav, search across settings, deep links, profile, preferences, notifications, workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps, API keys) | `settings-02` | `admin`, `settings` |
 | Filterable data table (transactions, payments, records) | `admin-01`, `tickets-01` | `admin`, `data` |
 | Users table with filters, selection and a user record page, without an app shell | `users-01` | `data`, `admin` |
 | Betting panel / wager UI | `betting-panel-01`, `betting-panel-02`, `betting-panel-03`, `betting-panel-04` | `betting` |
@@ -309,9 +310,9 @@ Install a block: `npx shadcn@latest add https://keystoneui.io/r/<name>.json`. Or
 
 ## Component List
 
-68 components, all importable from `@keystoneui/react/{kebab-case-name}`:
+70 components, all importable from `@keystoneui/react/{kebab-case-name}`:
 
-`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `spinner`, `stat`, `stepper`, `strings`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`.
+`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `color-picker`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `sortable-list`, `spinner`, `stat`, `stepper`, `strings`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`.
 
 ## Workflow
 

@@ -53,8 +53,8 @@
       "border": "oklch(1 0 0 / 10%)",
       "border-muted": "oklch(1 0 0 / 5%)",
       "popup-ring": "oklch(1 0 0 / 3%)",
-      "input": "oklch(1 0 0 / 15%)",
-      "input-bg": "oklch(1 0 0 / 5%)",
+      "input": "oklch(1 0 0 / 10%)",
+      "input-bg": "oklch(1 0 0 / 3%)",
       "ring": "oklch(0.556 0 0)",
       "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
       "radius": "0.625rem"

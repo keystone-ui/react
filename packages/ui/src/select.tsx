@@ -22,7 +22,7 @@ export interface SelectGroupProps extends SelectPrimitive.Group.Props {}
 function SelectGroup({ className, ...props }: SelectGroupProps) {
   return (
     <SelectPrimitive.Group
-      className={mergeClassName("scroll-my-1 px-1", className)}
+      className={mergeClassName("scroll-my-1", className)}
       data-slot="select-group"
       {...props}
     />
@@ -154,7 +154,10 @@ function SelectContent({
           data-slot="select-content"
           {...props}
         >
-          <SelectPrimitive.List className="max-h-(--available-height) overflow-y-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {/* Padded on every side, as DropdownMenu and Combobox are: a
+              highlighted row never meets the popup's edge, and with the
+              item's pl-2 its text lines up with the trigger's px-3. */}
+          <SelectPrimitive.List className="max-h-(--available-height) overflow-y-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <SelectScrollUpButton />
             {children}
             <SelectScrollDownButton />
@@ -174,7 +177,7 @@ function SelectLabel({ className, ...props }: SelectLabelProps) {
   return (
     <SelectPrimitive.GroupLabel
       className={mergeClassName(
-        "px-1.5 py-1 text-muted-foreground text-xs",
+        "px-2 py-1 text-muted-foreground text-xs",
         className
       )}
       data-slot="select-label"
@@ -210,7 +213,7 @@ function SelectItem({
       className={mergeClassName(
         cn(
           `relative flex focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:*:text-accent-foreground ${POPUP_ITEM_HEIGHT} w-full cursor-pointer select-none items-center gap-1.5 rounded-md text-sm outline-hidden data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2`,
-          showDefaultIndicator ? "pr-8 pl-1.5" : "px-2"
+          showDefaultIndicator ? "pr-8 pl-2" : "px-2"
         ),
         className
       )}

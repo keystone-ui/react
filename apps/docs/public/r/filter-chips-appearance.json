@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "filter-chips-appearance",
+  "title": "Filter Chips Appearance",
+  "description": "Filter Chips example: Appearance.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/filter-chips.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/filter-chips/appearance.tsx",
+      "content": "\"use client\";\n\nimport { FilterChip, FilterChips } from \"@keystoneui/react/filter-chips\";\n\nconst TOPICS = [\n  { count: 6, label: \"All\", value: \"all\" },\n  { count: 3, label: \"Typography\", value: \"typography\" },\n  { count: 2, label: \"Color\", value: \"color\" },\n];\n\nexport default function FilterChipsAppearance() {\n  return (\n    <div className=\"flex flex-col items-start gap-4\">\n      {([\"soft\", \"solid\"] as const).map((appearance) => (\n        <FilterChips\n          appearance={appearance}\n          aria-label={`Topic, ${appearance}`}\n          defaultValue=\"all\"\n          key={appearance}\n        >\n          {TOPICS.map((t) => (\n            <FilterChip count={t.count} key={t.value} value={t.value}>\n              {t.label}\n            </FilterChip>\n          ))}\n        </FilterChips>\n      ))}\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

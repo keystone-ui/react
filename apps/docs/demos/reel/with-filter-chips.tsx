@@ -22,7 +22,7 @@ export default function ReelWithFilterChips() {
       <Reel>
         <FilterChips
           aria-label="Topic"
-          className="mx-auto w-max flex-nowrap"
+          className="mx-auto"
           onValueChange={setTopic}
           value={topic}
         >
