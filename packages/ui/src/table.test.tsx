@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, renderHook, screen } from "@testing-library/react";
 import type * as React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   Table,
@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
   TableSortButton,
+  useTableColumnWidths,
 } from "./table";
 
 // =============================================================================
@@ -1057,5 +1058,68 @@ describe("pinned columns", () => {
     ) as HTMLElement;
     scroller.dispatchEvent(new Event("scroll"));
     expect(onScroll).toHaveBeenCalledTimes(1);
+  });
+});
+
+// =============================================================================
+// useTableColumnWidths: saved widths
+// =============================================================================
+describe("useTableColumnWidths with a storageKey", () => {
+  const KEY = "test:widths";
+  const DEFAULTS = { company: 200, value: 120 };
+
+  afterEach(() => {
+    localStorage.clear();
+    vi.useRealTimers();
+  });
+
+  it("restores the saved widths after mounting, clamped, ignoring the rest", () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ company: 260, stray: 50, value: 9000 })
+    );
+    const { result } = renderHook(() =>
+      useTableColumnWidths(DEFAULTS, { maxWidth: 400, storageKey: KEY })
+    );
+    expect(result.current.widths).toEqual({ company: 260, value: 400 });
+  });
+
+  it("saves a change once the drag settles", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() =>
+      useTableColumnWidths(DEFAULTS, { storageKey: KEY })
+    );
+    act(() => result.current.setWidth("company", 240));
+    expect(localStorage.getItem(KEY)).toBeNull();
+    act(() => vi.runAllTimers());
+    expect(JSON.parse(localStorage.getItem(KEY) ?? "{}")).toEqual({
+      company: 240,
+      value: 120,
+    });
+  });
+
+  it("forgets the saved widths when everything is reset", () => {
+    vi.useFakeTimers();
+    localStorage.setItem(KEY, JSON.stringify({ company: 260 }));
+    const { result } = renderHook(() =>
+      useTableColumnWidths(DEFAULTS, { storageKey: KEY })
+    );
+    act(() => result.current.reset());
+    act(() => vi.runAllTimers());
+    expect(localStorage.getItem(KEY)).toBeNull();
+    expect(result.current.widths).toEqual(DEFAULTS);
+  });
+
+  it("survives a storage that throws", () => {
+    const get = vi
+      .spyOn(Storage.prototype, "getItem")
+      .mockImplementation(() => {
+        throw new Error("blocked");
+      });
+    const { result } = renderHook(() =>
+      useTableColumnWidths(DEFAULTS, { storageKey: KEY })
+    );
+    expect(result.current.widths).toEqual(DEFAULTS);
+    get.mockRestore();
   });
 });

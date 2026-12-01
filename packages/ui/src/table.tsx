@@ -8,7 +8,7 @@ import {
   ArrowUp as ArrowUpIcon,
 } from "lucide-react";
 import type * as React from "react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "./utils";
 
 // =============================================================================
@@ -809,13 +809,48 @@ export interface UseTableColumnWidthsOptions {
   maxWidth?: number;
   /** @default 48 */
   minWidth?: number;
+  /**
+   * Keeps the widths in `localStorage` under this key, so they survive a
+   * reload. Saved widths are read after the first render, so a server render
+   * and hydration use the defaults and agree.
+   */
+  storageKey?: string;
+}
+
+/** How long a resize settles before its widths are saved. */
+const SAVE_DELAY = 300;
+
+/** The saved widths for known columns, clamped; nothing if unreadable. */
+function readSavedWidths<Id extends string>(
+  key: string,
+  ids: readonly Id[],
+  minWidth: number,
+  maxWidth: number
+): Partial<Record<Id, number>> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "null") as unknown;
+    if (!saved || typeof saved !== "object") {
+      return {};
+    }
+    const widths: Partial<Record<Id, number>> = {};
+    for (const id of ids) {
+      const width = (saved as Record<string, unknown>)[id];
+      if (typeof width === "number" && Number.isFinite(width)) {
+        widths[id] = clampWidth(width, minWidth, maxWidth);
+      }
+    }
+    return widths;
+  } catch {
+    // Storage blocked, or a value that isn't JSON: use the defaults.
+    return {};
+  }
 }
 
 /**
  * Column widths for a resizable table: the state, a clamped setter, a reset
  * and the total, which is the width to give the `Table`.
  *
- * Widths live in React state only. To keep them across visits, save
+ * Pass `storageKey` to keep them across visits in `localStorage`, or save
  * `widths` where you keep other preferences and pass them back as `initial`.
  */
 function useTableColumnWidths<Id extends string>(
@@ -824,6 +859,7 @@ function useTableColumnWidths<Id extends string>(
     minWidth = 48,
     maxWidth = 960,
     initial,
+    storageKey,
   }: UseTableColumnWidthsOptions & {
     initial?: Partial<Record<Id, number>>;
   } = {}
@@ -856,6 +892,49 @@ function useTableColumnWidths<Id extends string>(
       ),
     []
   );
+
+  // Saved widths arrive after the first render; until then nothing is
+  // written back, so the defaults never overwrite them.
+  const restored = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per key; the columns are read as they are now
+  useEffect(() => {
+    restored.current = false;
+    if (!storageKey) {
+      return;
+    }
+    const saved = readSavedWidths(
+      storageKey,
+      Object.keys(defaultsRef.current) as Id[],
+      minWidth,
+      maxWidth
+    );
+    if (Object.keys(saved).length > 0) {
+      setWidths((current) => ({ ...current, ...saved }));
+    }
+    restored.current = true;
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!(storageKey && restored.current)) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      try {
+        const ids = Object.keys(defaultsRef.current) as Id[];
+        const changed = ids.some(
+          (id) => widths[id] !== defaultsRef.current[id]
+        );
+        if (changed) {
+          localStorage.setItem(storageKey, JSON.stringify(widths));
+        } else {
+          localStorage.removeItem(storageKey);
+        }
+      } catch {
+        // Storage full or blocked: the widths still apply for this visit.
+      }
+    }, SAVE_DELAY);
+    return () => clearTimeout(timer);
+  }, [storageKey, widths]);
 
   let total = 0;
   for (const id of Object.keys(widths) as Id[]) {

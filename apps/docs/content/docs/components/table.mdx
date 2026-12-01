@@ -336,7 +336,9 @@ A row's background is `--ks-row-bg`, which pinned cells paint so the scrolled ce
 
 ### useTableColumnWidths
 
-`useTableColumnWidths(defaults, { minWidth, maxWidth, initial })` returns `{ widths, setWidth, reset, total }`. `setWidth(id, width)` clamps and rounds, `reset(id)` restores one column and `reset()` restores all of them, and `total` is the width to give the `Table`.
+`useTableColumnWidths(defaults, { minWidth, maxWidth, initial, storageKey })` returns `{ widths, setWidth, reset, total }`. `setWidth(id, width)` clamps and rounds, `reset(id)` restores one column and `reset()` restores all of them, and `total` is the width to give the `Table`.
+
+Pass `storageKey` to keep the widths across reloads in `localStorage`. Saved widths load after the first render, so a server render uses the defaults and hydration matches. A change is saved once a drag settles, and `reset()` clears the saved entry. Use a key per table, such as `"leads:column-widths"`.
 
 ### TableEmpty
 
