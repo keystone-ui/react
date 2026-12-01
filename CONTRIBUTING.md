@@ -189,7 +189,7 @@ pnpm add:component <Name>       # Scaffold a new component
 
 ## Release Workflow
 
-The library uses [Changesets](https://github.com/changesets/changesets) in **pre-release mode** to publish beta versions to npm. The package is published as `@keystoneui/react` and consumers install with `pnpm add @keystoneui/react@beta`. Inside Claude Code, the `/release` skill wraps the entire local-side flow (bump → sync → commit → push).
+The library uses [Changesets](https://github.com/changesets/changesets) in **pre-release mode** to publish beta versions to npm. The package is published as `@keystoneui/react` and consumers install with `pnpm add @keystoneui/react`. Inside Claude Code, the `/release` skill wraps the entire local-side flow (bump → sync → commit → push).
 
 ### Two changelogs, one source of truth
 
@@ -221,7 +221,7 @@ flowchart TD
     C --> G{Time to release?}
     G -->|Not yet| H[Keep merging changes;<br/>Unreleased page<br/>stays in sync]
     G -->|Yes| I[Run /release<br/>= pnpm version-packages<br/>+ commit + push]
-    I --> J[CI publishes to npm<br/>@beta tag]
+    I --> J[CI publishes to npm<br/>latest tag]
     H --> A
 ```
 
@@ -245,7 +245,7 @@ Skip the changeset for anything internal to the repo:
 - Test additions or fixes
 - Dev tooling changes
 
-Commits without a changeset push to GitHub but do not trigger an npm publish. The `@beta` tag on npm stays at the previous version until you explicitly release.
+Commits without a changeset push to GitHub but do not trigger an npm publish. The `latest` tag on npm stays at the previous version until you explicitly release.
 
 ### Day-to-day flow
 
@@ -296,20 +296,11 @@ CI runs `.github/workflows/release.yml` on push to `main`. While unconsumed chan
 
 ### Dist-tags: releases need no manual step
 
-`changeset publish` sets only one dist-tag per package, and picks differently for each: `@keystoneui/react` lands on `beta`, while `@keystoneui/mcp` (which has only ever published prereleases) lands on `latest`. It refuses a custom `--tag` in pre mode, and a Trusted Publishing credential can't move tags afterwards (`E403 … This trusted publisher cannot manage dist-tags`).
+Every release publishes to the `latest` dist-tag, for both packages, so `pnpm add @keystoneui/react` and `npx @keystoneui/mcp@latest` install it with no tag to move by hand.
 
-So the docs install from the tag CI does move: every install command says `@keystoneui/react@beta`, and the MCP server runs via `npx @keystoneui/mcp@latest`. `apps/docs/tests/install-dist-tag.test.ts` enforces this while in pre mode — and requires `@beta` to be dropped once you exit it.
+`changeset publish` would choose differently: in pre mode it puts `@keystoneui/react` on `beta` (an old 0.0.0 stub on npm means the package has not published only prereleases) and refuses a custom `--tag`, and a Trusted Publishing credential can't move tags afterwards (`E403 … This trusted publisher cannot manage dist-tags`). So `pnpm release` publishes through `scripts/publish-latest.mjs`, which sets `.changeset/pre.json` aside for the publish only and passes `--tag latest`. The beta version numbers are already written by `changeset version` in the Version Packages PR, so they are unaffected.
 
-Optional: the other tag (react's `latest`, mcp's `beta`) stays on an older version unless you move it. The Release run lists the commands in its job summary; run them with your own npm login:
-
-```bash
-npm dist-tag add @keystoneui/react@<version> latest
-npm dist-tag add @keystoneui/react@<version> beta
-npm dist-tag add @keystoneui/mcp@<version> latest
-npm dist-tag add @keystoneui/mcp@<version> beta
-```
-
-Each command is a no-op when the tag already points there. Verify with `npm view @keystoneui/react dist-tags`.
+`apps/docs/tests/install-dist-tag.test.ts` keeps every install command free of a tag to match. The `beta` dist-tag stopped moving at `1.0.0-beta.20`; nothing installs it any more. Verify the tags with `curl https://registry.npmjs.org/-/package/@keystoneui%2freact/dist-tags` (`npm view` can show a cached tag for a while after a publish).
 
 ### Version progression
 
@@ -334,11 +325,9 @@ pnpm changeset              # create a changeset for the stable release
 pnpm version-packages       # bumps to stable version (e.g. 1.0.0)
 git add . && git commit -m "chore: release stable version"
 git push origin main        # publishes to @latest tag
-# then drop `@beta` from every install command in the docs --
-# apps/docs/tests/install-dist-tag.test.ts fails until you do
 ```
 
-After this, `pnpm add @keystoneui/react` (without `@beta`) installs the stable version.
+After this, `pnpm add @keystoneui/react` installs the stable version.
 
 ## LLMs.txt Endpoints
 

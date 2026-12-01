@@ -6,19 +6,12 @@ import { describe, expect, it } from "vitest";
 import { REPO_ROOT } from "./registry-paths";
 
 /**
- * Install commands name the dist-tag that release CI actually moves.
+ * Install commands carry no dist-tag.
  *
- * While Changesets is in pre-release mode, `changeset publish` puts
- * `@keystoneui/react` on the `beta` dist-tag only -- it refuses `--tag` in pre
- * mode, and a Trusted Publishing credential can't move tags afterwards. So
- * `latest` stays on whatever it last pointed at, and a bare
- * `pnpm add @keystoneui/react` installs a stale beta. Every install command a
- * reader or agent copies has to say `@beta` until the beta ends.
- *
- * Once `changeset pre exit` lands, stable versions publish to `latest` and the
- * `@beta` suffix becomes the stale one -- so the same test then requires it to
- * be gone, and shipping 1.0 flags the docs cleanup instead of leaving it to
- * memory.
+ * Release CI publishes every version, beta or stable, to `latest` (see
+ * scripts/publish-latest.mjs), so a bare `pnpm add @keystoneui/react` installs
+ * the newest release. A command pinned to `@beta` would install whatever that
+ * tag last pointed at: it stopped moving at 1.0.0-beta.20.
  *
  * The blog and changelogs are dated records and are left out on purpose.
  */
@@ -60,14 +53,6 @@ function installCommands() {
   );
 }
 
-function inPreMode() {
-  const preJson = join(REPO_ROOT, ".changeset/pre.json");
-  return (
-    existsSync(preJson) &&
-    JSON.parse(readFileSync(preJson, "utf8")).mode === "pre"
-  );
-}
-
 describe("install commands", () => {
   const commands = installCommands();
 
@@ -76,10 +61,9 @@ describe("install commands", () => {
     expect(commands.length).toBeGreaterThan(10);
   });
 
-  it("name the dist-tag release CI moves", () => {
-    const expected = inPreMode() ? "@beta" : null;
+  it("name no dist-tag, since every release lands on latest", () => {
     const wrong = commands
-      .filter((c) => c.tag !== expected)
+      .filter((c) => c.tag !== null)
       .map((c) => `${c.where}: ${c.command}`);
     expect(wrong).toEqual([]);
   });
