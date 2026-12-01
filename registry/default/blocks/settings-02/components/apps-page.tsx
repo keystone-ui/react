@@ -70,20 +70,9 @@ import {
 } from "@/components/ui/modal";
 import { Reel } from "@/components/ui/reel";
 import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/utils";
 
 const ALL_CATEGORIES = "all";
 const CONNECTED = "connected";
-
-/**
- * A 1px gradient ring: the gradient fills the box, and the mask keeps only
- * the border box minus the padding box.
- */
-const CONNECTED_EDGE: React.CSSProperties = {
-  background:
-    "linear-gradient(180deg, color-mix(in oklab, var(--success) 45%, transparent), var(--border-muted)) border-box",
-  mask: "linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box",
-};
 
 const categoryLabel = (id: AppCategory) =>
   APP_CATEGORIES.find((c) => c.id === id)?.label ?? id;
@@ -368,22 +357,8 @@ function AppCard({
   return (
     <article
       aria-label={app.name}
-      className={cn(
-        "relative flex h-full flex-col gap-3 rounded-xl border border-border-muted bg-card p-4",
-        // Connected: a faint success wash at the top, and an edge that runs
-        // from success at the top to the usual border at the bottom.
-        connection &&
-          "border-transparent bg-[linear-gradient(180deg,color-mix(in_oklab,var(--success)_6%,var(--card)),var(--card)_70%)]"
-      )}
-      data-connected={connection ? "" : undefined}
+      className="flex h-full flex-col gap-3 rounded-xl border border-border-muted bg-card p-4"
     >
-      {connection ? (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-px rounded-[inherit] border border-transparent"
-          style={CONNECTED_EDGE}
-        />
-      ) : null}
       <div className="flex items-center gap-3">
         <AppTile app={app} />
         <div className="flex min-w-0 flex-col">
