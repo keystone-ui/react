@@ -273,16 +273,22 @@ export function DangerRow({
 
 /** A page's heading, with the line that says what lives on it. */
 export function SettingsPageHeader({
+  actions,
   description,
   title,
 }: {
+  /** Sits beside the title from `sm` up, such as a page's own search. */
+  actions?: React.ReactNode;
   description: string;
   title: string;
 }) {
   return (
-    <header className="flex flex-col gap-1">
-      <h1 className="font-semibold text-2xl tracking-tight">{title}</h1>
-      <p className="text-muted-foreground text-sm">{description}</p>
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h1 className="font-semibold text-2xl tracking-tight">{title}</h1>
+        <p className="text-muted-foreground text-sm">{description}</p>
+      </div>
+      {actions ? <div className="shrink-0">{actions}</div> : null}
     </header>
   );
 }

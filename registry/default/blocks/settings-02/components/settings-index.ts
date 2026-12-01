@@ -48,6 +48,8 @@ export interface SettingsPageInfo {
   group: SettingsGroup;
   icon: LucideIcon;
   id: SettingsPageId;
+  /** The page's own search takes the "/" shortcut, so the nav hides its hint. */
+  ownsSlash?: boolean;
   title: string;
   /** A grid page (the app library) takes 1024px instead of 768px. */
   wide?: boolean;
@@ -148,6 +150,7 @@ export const SETTINGS_PAGES: readonly SettingsPageInfo[] = [
     group: "Integrations",
     icon: BlocksIcon,
     id: "apps",
+    ownsSlash: true,
     title: "Apps",
     wide: true,
   },

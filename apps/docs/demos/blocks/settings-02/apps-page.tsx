@@ -41,6 +41,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@keystoneui/react/input-group";
+import { Kbd } from "@keystoneui/react/kbd";
 import {
   Modal,
   ModalClose,
@@ -52,13 +53,12 @@ import {
 } from "@keystoneui/react/modal";
 import { Reel } from "@keystoneui/react/reel";
 import { Switch } from "@keystoneui/react/switch";
-import { Tabs, TabsList, TabsTrigger } from "@keystoneui/react/tabs";
 import {
   Check as CheckIcon,
   Ellipsis as EllipsisIcon,
   Search as SearchIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { APP_COLOR_LOGOS, APP_LOGOS } from "./app-logos";
 import {
   type Agent,
@@ -72,10 +72,14 @@ import {
   countAppsByCategory,
   searchApps,
 } from "./integrations-model";
-import { settingsHref } from "./settings-index";
+import { opensSearch, settingsHref } from "./settings-index";
 import { SettingsPageHeader, settingsRowId } from "./settings-parts";
 
 const ALL_CATEGORIES = "all";
+const CONNECTED = "connected";
+
+const categoryLabel = (id: AppCategory) =>
+  APP_CATEGORIES.find((c) => c.id === id)?.label ?? id;
 
 /** Where Manage opens the dialog: a new connection starts at sign-in. */
 interface Connecting {
@@ -96,72 +100,94 @@ export function AppsPage({
   description: string;
   onConnectionsChange: (connections: AppConnection[]) => void;
 }) {
-  const [tab, setTab] = useState<AppTab>("all");
-  const [category, setCategory] = useState<string>(ALL_CATEGORIES);
+  // One chip row: All, Connected, then the categories.
+  const [filter, setFilter] = useState<string>(ALL_CATEGORIES);
   const [query, setQuery] = useState("");
   const [connecting, setConnecting] = useState<Connecting | null>(null);
   const [disconnecting, setDisconnecting] = useState<App | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  const searched = searchApps(apps, connections, { query, tab });
-  const counts = countAppsByCategory(searched);
-  const sections = appSections(apps, connections, {
-    category: category === ALL_CATEGORIES ? null : (category as AppCategory),
+  const tab: AppTab = filter === CONNECTED ? "connected" : "all";
+  const category =
+    filter === ALL_CATEGORIES || filter === CONNECTED
+      ? null
+      : (filter as AppCategory);
+  const searched = searchApps(apps, connections, { query, tab: "all" });
+  const connectedCount = searchApps(apps, connections, {
     query,
-    tab,
-  });
+    tab: "connected",
+  }).length;
+  const counts = countAppsByCategory(searched);
+  const sections = appSections(apps, connections, { category, query, tab });
   const connectionFor = (app: App) =>
     connections.find((c) => c.appId === app.id) ?? null;
 
+  // On this page "/" focuses the app search instead of the settings search.
+  // Capture runs before the shell's listener, which skips a handled key.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (opensSearch(event)) {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown, { capture: true });
+    return () =>
+      document.removeEventListener("keydown", onKeyDown, { capture: true });
+  }, []);
+
   const clearFilters = () => {
     setQuery("");
-    setCategory(ALL_CATEGORIES);
-    setTab("all");
+    setFilter(ALL_CATEGORIES);
   };
 
   return (
     <div className="@container/apps flex flex-col gap-6">
-      <SettingsPageHeader description={description} title="Apps" />
+      <SettingsPageHeader
+        actions={
+          <InputGroup className="w-full sm:w-64" size="sm">
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput
+              aria-keyshortcuts="/"
+              aria-label="Search apps"
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search apps"
+              ref={searchRef}
+              type="search"
+              value={query}
+            />
+            <InputGroupAddon align="inline-end">
+              <Kbd>/</Kbd>
+            </InputGroupAddon>
+          </InputGroup>
+        }
+        description={description}
+        title="Apps"
+      />
 
       <section
         aria-label="App library"
         className="flex scroll-mt-6 flex-col gap-4 rounded-sm outline-2 outline-transparent outline-offset-4 transition-[outline-color] duration-(--duration-slow) ease-(--ease-ks-out) data-highlighted:outline-ring/60"
         id={settingsRowId("apps-library")}
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Tabs onValueChange={(value) => setTab(value as AppTab)} value={tab}>
-            <TabsList>
-              <TabsTrigger value="all">All apps</TabsTrigger>
-              <TabsTrigger value="connected">
-                Connected
-                <span className="text-muted-foreground tabular-nums">
-                  {connections.length}
-                </span>
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-          {/* Default height: the tabs list beside it is 40px. */}
-          <InputGroup className="w-full sm:w-64">
-            <InputGroupAddon>
-              <SearchIcon />
-            </InputGroupAddon>
-            <InputGroupInput
-              aria-label="Search apps"
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search apps"
-              type="search"
-              value={query}
-            />
-          </InputGroup>
-        </div>
         <Reel>
           <FilterChips
-            aria-label="Category"
-            onValueChange={(value) => setCategory(value ?? ALL_CATEGORIES)}
-            value={category}
+            aria-label="Show"
+            onValueChange={(value) => setFilter(value ?? ALL_CATEGORIES)}
+            value={filter}
           >
             <FilterChip count={searched.length} value={ALL_CATEGORIES}>
               All
             </FilterChip>
+            <FilterChip count={connectedCount} value={CONNECTED}>
+              Connected
+            </FilterChip>
+            <span
+              aria-hidden="true"
+              className="mx-1 h-4 w-px shrink-0 self-center bg-border"
+            />
             {APP_CATEGORIES.map((c) => (
               <FilterChip count={counts[c.id]} key={c.id} value={c.id}>
                 {c.label}
@@ -174,7 +200,7 @@ export function AppsPage({
           <Empty className="rounded-xl border border-dashed">
             <EmptyHeader>
               <EmptyTitle>
-                {tab === "connected" && !query && category === ALL_CATEGORIES
+                {filter === CONNECTED && !query
                   ? "No apps connected yet"
                   : "No apps match"}
               </EmptyTitle>
@@ -339,10 +365,15 @@ function AppCard({
     >
       <div className="flex items-center gap-3">
         <AppTile app={app} />
-        <h3 className="flex min-w-0 items-center gap-2 font-medium text-sm">
-          <span className="truncate">{app.name}</span>
-          {app.badge ? <Badge variant="outline">{app.badge}</Badge> : null}
-        </h3>
+        <div className="flex min-w-0 flex-col">
+          <h3 className="flex min-w-0 items-center gap-2 font-medium text-sm">
+            <span className="truncate">{app.name}</span>
+            {app.badge ? <Badge variant="outline">{app.badge}</Badge> : null}
+          </h3>
+          <p className="truncate text-muted-foreground text-xs">
+            {categoryLabel(app.category)}
+          </p>
+        </div>
         <div className="ms-auto shrink-0">
           {connection ? (
             // Connected reads as a status, not a button; its actions sit

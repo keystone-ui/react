@@ -425,7 +425,7 @@ function SettingsNav({
       >
         <SearchIcon />
         <span className="flex-1 text-start">Search settings</span>
-        <Kbd>/</Kbd>
+        {pageInfo(current).ownsSlash ? null : <Kbd>/</Kbd>}
       </Button>
       {SETTINGS_GROUPS.map((group, index) => (
         <div className="flex flex-col gap-0.5" key={group}>

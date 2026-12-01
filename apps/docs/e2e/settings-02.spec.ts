@@ -14,6 +14,7 @@ const NIGHTLY = /Nightly export/;
 const CHANGED_PLAN = /changed the plan to/;
 const JUST_MINE = /^Just mine/;
 const BILLING_CHIP = /^Billing/;
+const CONNECTED_CHIP = /^Connected/;
 const AUDIT_ROW = /Billing · IP/;
 
 test.describe("settings-02", () => {
@@ -429,7 +430,7 @@ test.describe("settings-02", () => {
     await dialog.getByRole("button", { name: "Connect Linear" }).click();
     await expect(dialog).toBeHidden();
 
-    await page.getByRole("tab", { name: "Connected" }).click();
+    await page.getByRole("radio", { name: CONNECTED_CHIP }).click();
     await expect(page.getByRole("article")).toHaveCount(3);
     await page.getByRole("button", { name: "Manage Linear" }).click();
     await page.getByRole("menuitem", { name: "Disconnect" }).click();
