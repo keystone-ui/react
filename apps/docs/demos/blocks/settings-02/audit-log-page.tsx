@@ -141,12 +141,12 @@ export function AuditLogPage({
               <span>{day.label}</span>
               <span className="tabular-nums">{day.events.length}</span>
             </h3>
-            <ItemGroup className="bg-card">
+            <ItemGroup className="rounded-xl bg-card">
               {day.events.map((event, index) => (
                 <Fragment key={event.id}>
                   {index > 0 ? <ItemSeparator /> : null}
                   <Item
-                    className="cursor-pointer rounded-none text-start first:rounded-t-lg last:rounded-b-lg hover:bg-muted/50"
+                    className="cursor-pointer rounded-none text-start first:rounded-t-xl last:rounded-b-xl hover:bg-muted/50"
                     onClick={() => setSelected(event)}
                     render={<button type="button" />}
                   >

@@ -200,12 +200,16 @@ export function SettingsShell({
           ref={paneRef}
           tabIndex={-1}
         >
-          <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-10 md:px-8 md:pt-10">
-            <SettingsPageView
-              description={page.description}
-              id={location.page}
-              state={state}
-            />
+          {/* The gutter sits outside the cap, so the content itself is
+              max-w-3xl (768px) wide. */}
+          <div className="px-4 pt-6 pb-10 md:px-8 md:pt-10">
+            <div className="mx-auto w-full max-w-3xl">
+              <SettingsPageView
+                description={page.description}
+                id={location.page}
+                state={state}
+              />
+            </div>
           </div>
         </main>
       </div>

@@ -182,7 +182,7 @@ export function PeoplePage({
           </Alert>
         ) : null}
 
-        <div className="overflow-hidden rounded-xl border">
+        <div className="overflow-hidden rounded-xl border bg-card [--ks-table-surface:var(--card)]">
           <Table size="lg">
             <TableHeader>
               <TableRow>
@@ -355,7 +355,7 @@ function InvitesSection({
       ) : (
         // A list of records, not a grid of values: an Item per invitation,
         // the address over its role and age, actions at the end.
-        <ItemGroup className="bg-card">
+        <ItemGroup className="rounded-xl bg-card">
           {invites.map((invite, index) => (
             <Fragment key={invite.id}>
               {index > 0 ? <ItemSeparator /> : null}
