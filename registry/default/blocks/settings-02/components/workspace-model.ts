@@ -383,28 +383,9 @@ export function slackPresetFor(updates: readonly SlackUpdate[]): SlackPreset {
 // Tags
 // ---------------------------------------------------------------------------
 
-/**
- * Tag colours are the chart slots, so a tag reads the same in a chart as in
- * a list, and the palette keeps its tested separation under colour-vision
- * deficiency. Names follow the default theme's hues.
- */
-export const TAG_COLORS = {
-  blue: { dot: "bg-(--chart-1)", fill: "fill-(--chart-1)", label: "Blue" },
-  gray: {
-    dot: "bg-muted-foreground",
-    fill: "fill-muted-foreground",
-    label: "Gray",
-  },
-  green: { dot: "bg-(--chart-2)", fill: "fill-(--chart-2)", label: "Green" },
-  pink: { dot: "bg-(--chart-4)", fill: "fill-(--chart-4)", label: "Pink" },
-  red: { dot: "bg-(--chart-3)", fill: "fill-(--chart-3)", label: "Red" },
-  yellow: { dot: "bg-(--chart-5)", fill: "fill-(--chart-5)", label: "Yellow" },
-} as const;
-
-export type TagColor = keyof typeof TAG_COLORS;
-
 export interface Tag {
-  color: TagColor;
+  /** A CSS color, from ColorPicker: a palette value or a custom #rrggbb. */
+  color: string;
   /** Records carrying the tag. */
   count: number;
   /** Hidden tags stay on records but are not shown in lists or filters. */

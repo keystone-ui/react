@@ -530,11 +530,11 @@ export const AUDIT_EVENTS: AuditEvent[] = [
 // ---------------------------------------------------------------------------
 
 export const TAGS: Tag[] = [
-  { color: "green", count: 25, hidden: false, id: "t1", name: "B2B" },
-  { color: "blue", count: 25, hidden: false, id: "t2", name: "B2C" },
-  { color: "red", count: 50, hidden: false, id: "t3", name: "Education" },
-  { color: "yellow", count: 25, hidden: false, id: "t4", name: "Enterprise" },
-  { color: "pink", count: 13, hidden: false, id: "t5", name: "Pre-seed" },
-  { color: "pink", count: 12, hidden: true, id: "t6", name: "Seed" },
-  { color: "gray", count: 0, hidden: false, id: "t7", name: "Partner" },
+  { color: "#4ade80", count: 25, hidden: false, id: "t1", name: "B2B" },
+  { color: "#38bdf8", count: 25, hidden: false, id: "t2", name: "B2C" },
+  { color: "#f87171", count: 50, hidden: false, id: "t3", name: "Education" },
+  { color: "#facc15", count: 25, hidden: false, id: "t4", name: "Enterprise" },
+  { color: "#f9a8d4", count: 13, hidden: false, id: "t5", name: "Pre-seed" },
+  { color: "#6366f1", count: 12, hidden: true, id: "t6", name: "Seed" },
+  { color: "#a1a1aa", count: 0, hidden: false, id: "t7", name: "Partner" },
 ];

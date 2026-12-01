@@ -325,11 +325,19 @@ test.describe("settings-02", () => {
       dialog.getByText("There is already a tag called “B2B”.")
     ).toBeVisible();
     await dialog.getByLabel("Name").fill("Fintech");
-    await dialog.getByRole("button", { name: "Green" }).click();
+    await dialog.getByRole("radio", { name: "Green" }).click();
     await dialog.getByRole("button", { name: "Create tag" }).click();
     await expect(dialog).toBeHidden();
     const fintech = page.getByRole("listitem").filter({ hasText: "Fintech" });
     await expect(fintech).toContainText("0 records");
+
+    // The row's color tile opens the picker; a choice applies at once.
+    await page.getByRole("button", { name: "Change color of B2B" }).click();
+    await page.getByRole("radio", { name: "Red" }).click();
+    await expect(
+      page.getByRole("button", { name: "Change color of B2B" }).locator("span")
+    ).toHaveCSS("background-color", "rgb(248, 113, 113)");
+    await page.keyboard.press("Escape");
 
     await page.getByRole("button", { name: "Hide B2C" }).click();
     await expect(

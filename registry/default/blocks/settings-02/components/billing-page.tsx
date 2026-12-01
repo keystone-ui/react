@@ -303,7 +303,7 @@ export function BillingPage({
               <Item role="listitem">
                 <ItemMedia
                   className={cn(
-                    "flex h-7 w-11 items-center justify-center rounded-md font-bold text-[10px] italic tracking-wide",
+                    "flex h-6 w-9 items-center justify-center rounded-[5px] font-bold text-[9px] italic tracking-wide",
                     BRANDS[card.brand].className
                   )}
                 >

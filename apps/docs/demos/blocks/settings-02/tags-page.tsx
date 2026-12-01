@@ -12,6 +12,7 @@ import {
 } from "@keystoneui/react/alert-dialog";
 import { Badge, BadgeDot } from "@keystoneui/react/badge";
 import { Button } from "@keystoneui/react/button";
+import { ColorPicker } from "@keystoneui/react/color-picker";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,7 +38,11 @@ import {
   ModalHeader,
   ModalTitle,
 } from "@keystoneui/react/modal";
-import { ToggleGroup, ToggleGroupItem } from "@keystoneui/react/toggle-group";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@keystoneui/react/popover";
 import { cn } from "@keystoneui/react/utils";
 import {
   Ellipsis as EllipsisIcon,
@@ -48,12 +53,11 @@ import {
 import { Fragment, useState } from "react";
 
 import { SettingsPageHeader, settingsRowId } from "./settings-parts";
-import {
-  TAG_COLORS,
-  type Tag,
-  type TagColor,
-  tagNameError,
-} from "./workspace-model";
+import { type Tag, tagNameError } from "./workspace-model";
+
+/** BadgeDot reads its fill from --badge-dot. */
+const dotStyle = (color: string) =>
+  ({ "--badge-dot": color }) as React.CSSProperties;
 
 const plural = (n: number) => `${n} ${n === 1 ? "record" : "records"}`;
 
@@ -97,13 +101,16 @@ export function TagsPage({
             <Fragment key={tag.id}>
               {index > 0 ? <ItemSeparator /> : null}
               <Item role="listitem">
-                <ItemMedia className="flex size-8 items-center justify-center rounded-lg border bg-background">
-                  <span
-                    className={cn(
-                      "size-2.5 rounded-full",
-                      TAG_COLORS[tag.color].dot,
-                      tag.hidden && "opacity-40"
-                    )}
+                <ItemMedia>
+                  <TagColorButton
+                    color={tag.color}
+                    dimmed={tag.hidden}
+                    name={tag.name}
+                    onChange={(color) =>
+                      onChange(
+                        tags.map((t) => (t.id === tag.id ? { ...t, color } : t))
+                      )
+                    }
                   />
                 </ItemMedia>
                 <ItemContent>
@@ -118,7 +125,7 @@ export function TagsPage({
                 </ItemContent>
                 <ItemActions>
                   <Badge className="hidden sm:inline-flex" variant="outline">
-                    <BadgeDot className={TAG_COLORS[tag.color].fill} />
+                    <BadgeDot style={dotStyle(tag.color)} />
                     {tag.name}
                   </Badge>
                   <span className="w-24 text-end text-muted-foreground text-sm tabular-nums">
@@ -261,7 +268,7 @@ function TagForm({
   tags: readonly Tag[];
 }) {
   const [name, setName] = useState(editing?.name ?? "");
-  const [color, setColor] = useState<TagColor>(editing?.color ?? "blue");
+  const [color, setColor] = useState(editing?.color ?? "#38bdf8");
   const [submitted, setSubmitted] = useState(false);
   const error = submitted ? tagNameError(name, tags, editing?.id) : null;
 
@@ -299,34 +306,16 @@ function TagForm({
       </Field>
       <Field>
         <FieldLabel id="tag-color-label">Color</FieldLabel>
-        <ToggleGroup
+        <ColorPicker
           aria-labelledby="tag-color-label"
-          onValueChange={(value) => {
-            if (value[0]) {
-              setColor(value[0] as TagColor);
-            }
-          }}
-          size="sm"
-          spacing={1}
-          value={[color]}
-          variant="outline"
-        >
-          {(Object.keys(TAG_COLORS) as TagColor[]).map((c) => (
-            <ToggleGroupItem
-              aria-label={TAG_COLORS[c].label}
-              className="w-(--ks-control-sm,2rem)"
-              key={c}
-              value={c}
-            >
-              <span className={cn("size-3 rounded-full", TAG_COLORS[c].dot)} />
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          onValueChange={setColor}
+          value={color}
+        />
       </Field>
       <div className="flex items-center gap-2 text-muted-foreground text-sm">
         Preview
         <Badge variant="outline">
-          <BadgeDot className={TAG_COLORS[color].fill} />
+          <BadgeDot style={dotStyle(color)} />
           {name.trim() || "Tag name"}
         </Badge>
       </div>
@@ -335,5 +324,48 @@ function TagForm({
         <Button type="submit">{editing ? "Save tag" : "Create tag"}</Button>
       </ModalFooter>
     </form>
+  );
+}
+
+/**
+ * The tag's color as a soft tile; it opens the picker, and a change applies
+ * at once, as a label editor's color dot does.
+ */
+function TagColorButton({
+  color,
+  dimmed,
+  name,
+  onChange,
+}: {
+  color: string;
+  dimmed: boolean;
+  name: string;
+  onChange: (color: string) => void;
+}) {
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button
+            aria-label={`Change color of ${name}`}
+            className="bg-muted hover:bg-accent"
+            size="icon-sm"
+            variant="ghost"
+          />
+        }
+      >
+        <span
+          className={cn("size-2.5 rounded-full", dimmed && "opacity-40")}
+          style={{ backgroundColor: color }}
+        />
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-fit p-2">
+        <ColorPicker
+          aria-label={`Color of ${name}`}
+          onValueChange={onChange}
+          value={color}
+        />
+      </PopoverContent>
+    </Popover>
   );
 }
