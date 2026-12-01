@@ -3,6 +3,16 @@
 import { useState } from "react";
 
 import type { AccountProfile, Preferences } from "@/components/account-model";
+import type {
+  Agent,
+  AgentMemory,
+  AppConnection,
+} from "@/components/integrations-model";
+import {
+  AGENT_MEMORY,
+  AGENTS,
+  APP_CONNECTIONS,
+} from "@/components/mock-integrations";
 import {
   API_KEYS,
   type ApiKey,
@@ -63,6 +73,10 @@ export function useSettingsState() {
   const [tags, setTags] = useState<Tag[]>(TAGS);
   const [apiKeys, setApiKeys] = useState<ApiKey[]>(API_KEYS);
   const [webhooks, setWebhooks] = useState<Webhook[]>(WEBHOOKS);
+  const [agents, setAgents] = useState<Agent[]>(AGENTS);
+  const [agentMemory, setAgentMemory] = useState<AgentMemory>(AGENT_MEMORY);
+  const [appConnections, setAppConnections] =
+    useState<AppConnection[]>(APP_CONNECTIONS);
 
   /** The owner becomes an admin; the chosen member becomes the owner. */
   const transferOwnership = (memberId: string) =>
@@ -76,7 +90,13 @@ export function useSettingsState() {
     );
 
   return {
+    agentMemory,
+    agents,
     apiKeys,
+    appConnections,
+    setAgentMemory,
+    setAgents,
+    setAppConnections,
     auditEvents: AUDIT_EVENTS,
     billing,
     cards,

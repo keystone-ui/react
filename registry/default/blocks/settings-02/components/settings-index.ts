@@ -9,6 +9,8 @@
 
 import {
   BellIcon,
+  BlocksIcon,
+  BotIcon,
   BracesIcon,
   CreditCardIcon,
   HistoryIcon,
@@ -31,6 +33,8 @@ export type SettingsPageId =
   | "billing"
   | "audit-log"
   | "api-keys"
+  | "ai-agents"
+  | "apps"
   | "tags";
 
 export type SettingsGroup =
@@ -127,6 +131,22 @@ export const SETTINGS_PAGES: readonly SettingsPageInfo[] = [
     icon: TagIcon,
     id: "tags",
     title: "Tags",
+  },
+  {
+    description:
+      "Agents answer from your workspace. Turn one off and it leaves the agent picker; the default agent stays on.",
+    group: "Features",
+    icon: BotIcon,
+    id: "ai-agents",
+    title: "AI agents",
+  },
+  {
+    description:
+      "Tools the workspace connects to, and what agents may do in them.",
+    group: "Integrations",
+    icon: BlocksIcon,
+    id: "apps",
+    title: "Apps",
   },
   {
     description: "Keys for the API, and the addresses we send events to.",
@@ -376,6 +396,24 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     keywords: ["labels", "categories", "colour", "color", "hide"],
     label: "Tags",
     page: "tags",
+  },
+  {
+    id: "ai-agents-list",
+    keywords: ["ai", "assistant", "bot", "model", "instructions", "prompt"],
+    label: "Agents",
+    page: "ai-agents",
+  },
+  {
+    id: "ai-agents-memory",
+    keywords: ["history", "conversations", "retention", "chat"],
+    label: "Agent memory",
+    page: "ai-agents",
+  },
+  {
+    id: "apps-library",
+    keywords: ["integrations", "connect", "marketplace", "slack", "stripe"],
+    label: "App library",
+    page: "apps",
   },
   {
     id: "api-keys-list",

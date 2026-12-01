@@ -345,6 +345,103 @@ test.describe("settings-02", () => {
     ).toContainText("Hidden");
   });
 
+  test("AI agents switch, set what they read, and save instructions", async ({
+    page,
+  }) => {
+    await gotoPreview(page, "block-settings-02", "#ai-agents");
+    // The default agent stays on; the others switch.
+    await expect(
+      page.getByRole("switch", {
+        name: "Assistant is the default agent and stays on",
+      })
+    ).toBeDisabled();
+    const writer = page.getByRole("switch", { name: "Writer on" });
+    await expect(writer).not.toBeChecked();
+    await writer.click();
+    await expect(writer).toBeChecked();
+
+    // The default agent starts open: a source applies at once.
+    const summary = page.getByText("Balanced · 5 data sources");
+    await expect(summary).toBeVisible();
+    await page.getByRole("button", { name: "Billing", exact: true }).click();
+    await expect(page.getByText("Balanced · 6 data sources")).toBeVisible();
+
+    // Instructions wait for Save.
+    const instructions = page.getByRole("textbox", { name: "Instructions" });
+    await instructions.fill("Answer in two sentences.");
+    await page.getByRole("button", { name: "Save instructions" }).click();
+    await expect(
+      page.getByRole("button", { name: "Save instructions" })
+    ).toBeHidden();
+
+    // A custom agent can be created, and deleted.
+    await page.getByRole("button", { name: "New agent" }).click();
+    const dialog = page.getByRole("dialog", { name: "New agent" });
+    await dialog.getByLabel("Name").fill("assistant");
+    await dialog.getByRole("button", { name: "Create agent" }).click();
+    await expect(
+      dialog.getByText("An agent already has this name.")
+    ).toBeVisible();
+    await dialog.getByLabel("Name").fill("Support triage");
+    await dialog.getByRole("button", { name: "Create agent" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("Balanced · 1 data source")).toBeVisible();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Delete agent" })
+      .click();
+    await expect(page.getByText("Support triage")).toBeHidden();
+  });
+
+  test("Apps filter, connect in three steps, and disconnect", async ({
+    page,
+  }) => {
+    await gotoPreview(page, "block-settings-02", "#apps");
+    await expect(
+      page.getByRole("heading", { name: "Recommended" })
+    ).toBeVisible();
+    await page
+      .getByRole("searchbox", { name: "Search apps" })
+      .fill("pull requests");
+    await expect(page.getByRole("article")).toHaveCount(1);
+    await expect(page.getByRole("article")).toHaveAccessibleName("GitHub");
+    await page.getByRole("searchbox", { name: "Search apps" }).fill("");
+
+    await page.getByRole("button", { name: "Connect Linear" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Continue" }).click();
+    await expect(
+      dialog.getByText("Enter the account you sign in with.")
+    ).toBeVisible();
+    await dialog.getByLabel("Linear account").fill("ada@keystoneui.io");
+    await dialog.getByRole("button", { name: "Continue" }).click();
+    await expect(dialog).toContainText("Signed in as ada@keystoneui.io");
+    await dialog.getByRole("switch", { name: "Read issues" }).click();
+    await dialog.getByRole("switch", { name: "Create issues" }).click();
+    await dialog.getByRole("button", { name: "Continue" }).click();
+    await expect(dialog.getByText("at least one")).toBeVisible();
+    await dialog.getByRole("switch", { name: "Read issues" }).click();
+    await dialog.getByRole("button", { name: "Continue" }).click();
+    await expect(
+      dialog.getByRole("checkbox", { name: "Assistant" })
+    ).toBeChecked();
+    await dialog.getByRole("button", { name: "Connect Linear" }).click();
+    await expect(dialog).toBeHidden();
+
+    await page.getByRole("tab", { name: "Connected" }).click();
+    await expect(page.getByRole("article")).toHaveCount(3);
+    await page
+      .getByRole("button", { name: "Linear is connected. Manage" })
+      .click();
+    await page.getByRole("menuitem", { name: "Disconnect" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Disconnect" })
+      .click();
+    await expect(page.getByRole("article")).toHaveCount(2);
+  });
+
   test("Slack presets and the custom list agree", async ({ page }) => {
     await gotoPreview(page, "block-settings-02", "#notifications");
     const card = page.locator("#setting-notifications-slack");

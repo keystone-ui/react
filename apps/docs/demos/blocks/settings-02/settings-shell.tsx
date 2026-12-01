@@ -23,10 +23,13 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { AiAgentsPage } from "./ai-agents-page";
 import { ApiKeysPage } from "./api-keys-page";
+import { AppsPage } from "./apps-page";
 import { AuditLogPage } from "./audit-log-page";
 import { BillingPage } from "./billing-page";
 import { GeneralPage } from "./general-page";
+import { APPS } from "./mock-integrations";
 import { NotificationsPage } from "./notifications-page";
 import { PeoplePage } from "./people-page";
 import { PreferencesPage } from "./preferences-page";
@@ -341,6 +344,26 @@ function SettingsPageView({
           description={description}
           onChange={state.setTags}
           tags={state.tags}
+        />
+      );
+    case "ai-agents":
+      return (
+        <AiAgentsPage
+          agents={state.agents}
+          description={description}
+          memory={state.agentMemory}
+          onAgentsChange={state.setAgents}
+          onMemoryChange={state.setAgentMemory}
+        />
+      );
+    case "apps":
+      return (
+        <AppsPage
+          agents={state.agents}
+          apps={APPS}
+          connections={state.appConnections}
+          description={description}
+          onConnectionsChange={state.setAppConnections}
         />
       );
     case "api-keys":
