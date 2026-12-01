@@ -1,7 +1,7 @@
 ---
 date: "2026-12-01"
 description: "What's coming in the next release"
-excerpt: "26 changes queued for the next release."
+excerpt: "27 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -203,3 +203,9 @@ Dark `--input` drops from 15% to 10% white and `--input-bg` from 5% to 3%, the "
 ### Pinned cells match the footer and card rows, and skip hidden columns
 
 A `pinned` cell in a `TableFooter` painted the page color, an opaque block in the footer's muted band; it now paints the footer's own fill, and a pinned cell in a `variant="card"` row paints the row's. The edge a pinned column draws once the table scrolls now goes on the last pinned column even when a hidden column sits between pinned ones, such as an ID hidden on phones.
+
+---
+
+### A pressed toggle reads as pressed
+
+Toggle and ToggleGroup fill a pressed item with the foreground at 8% (10% in dark), with full-strength text, the selected filter chip's recipe. In dark mode the outline variant's own resting fill used to outrank the pressed fill, so a pressed outline toggle looked identical to an unpressed one but for its text color. `secondary` keeps its solid fill, and a consumer's `active:` or `dark:active:` classes still win as before.

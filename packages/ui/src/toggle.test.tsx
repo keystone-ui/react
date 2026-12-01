@@ -160,3 +160,49 @@ describe("Toggle sizes", () => {
     expect(screen.getByRole("button")).toHaveClass("h-(--ks-control-lg,3rem)");
   });
 });
+
+describe("Toggle pressed fill", () => {
+  const PRESSED =
+    "aria-pressed:bg-[color-mix(in_oklab,var(--foreground)_var(--ks-toggle-on,8%),transparent)]";
+
+  it("fills a pressed toggle with the neutral foreground, raised in dark", () => {
+    for (const variant of ["default", "outline"] as const) {
+      const { unmount } = render(
+        <Toggle aria-label={variant} defaultPressed variant={variant}>
+          B
+        </Toggle>
+      );
+      const toggle = screen.getByRole("button", { name: variant });
+      expect(toggle.className).toContain(PRESSED);
+      expect(toggle.className).toContain("dark:[--ks-toggle-on:10%]");
+      expect(toggle.className).toContain("aria-pressed:text-foreground");
+      expect(toggle.className).not.toContain("aria-pressed:bg-accent");
+      unmount();
+    }
+  });
+
+  it("keeps outline's dark resting fill off a pressed toggle", () => {
+    render(
+      <Toggle aria-label="outline" defaultPressed variant="outline">
+        B
+      </Toggle>
+    );
+    const toggle = screen.getByRole("button", { name: "outline" });
+    expect(toggle.className).toContain("dark:bg-(--ks-toggle-dark-rest)");
+    expect(toggle.className).toContain(
+      "aria-pressed:[--ks-toggle-dark-rest:color-mix(in_oklab,var(--foreground)_10%,transparent)]"
+    );
+    expect(toggle.className.split(" ")).not.toContain("dark:bg-input-bg");
+  });
+
+  it("keeps secondary's solid foreground fill", () => {
+    render(
+      <Toggle aria-label="secondary" defaultPressed variant="secondary">
+        B
+      </Toggle>
+    );
+    const toggle = screen.getByRole("button", { name: "secondary" });
+    expect(toggle.className).toContain("aria-pressed:bg-foreground");
+    expect(toggle.className).not.toContain(PRESSED);
+  });
+});
