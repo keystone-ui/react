@@ -63,38 +63,45 @@ describe("agents", () => {
 });
 
 describe("app library", () => {
-  it("leads with Connected, then Recommended, with each app once", () => {
+  it("splits into Connected and Available, each app once", () => {
     const sections = appSections(APPS, APP_CONNECTIONS, BROWSE);
-    expect(sections.map((s) => s.id).slice(0, 2)).toEqual([
-      "connected",
-      "recommended",
-    ]);
+    expect(sections.map((s) => s.id)).toEqual(["connected", "available"]);
     expect(sections[0]?.apps.map((a) => a.id)).toEqual(["slack", "stripe"]);
-    // Slack and Stripe are recommended too, but show only under Connected.
-    expect(sections[1]?.apps.map((a) => a.id)).not.toContain("slack");
+    expect(sections[1]?.description).toBe("10 to connect");
     const ids = sections.flatMap((s) => s.apps.map((a) => a.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toHaveLength(APPS.length);
   });
 
-  it("drops Recommended once anything narrows the list", () => {
-    for (const filter of [
-      { ...BROWSE, query: "a" },
-      { ...BROWSE, category: "finance" as const },
-      { ...BROWSE, tab: "connected" as const },
-    ]) {
-      const sections = appSections(APPS, APP_CONNECTIONS, filter);
-      expect(sections.some((s) => s.id === "recommended")).toBe(false);
-      expect(sections.some((s) => s.id === "connected")).toBe(false);
-    }
+  it("puts recommended apps first among the available ones", () => {
+    const available = appSections(APPS, APP_CONNECTIONS, BROWSE)[1];
+    const flags = available?.apps.map((a) => Boolean(a.recommended)) ?? [];
+    expect(flags.indexOf(false)).toBeGreaterThan(0);
+    expect(flags.slice(flags.indexOf(false))).not.toContain(true);
   });
 
-  it("keeps a category's recommended app in it when filtering by category", () => {
-    const [finance] = appSections(APPS, APP_CONNECTIONS, {
+  it("narrows both sections by category, and drops an empty one", () => {
+    const sections = appSections(APPS, APP_CONNECTIONS, {
       ...BROWSE,
       category: "finance",
     });
-    expect(finance?.apps.map((a) => a.id)).toContain("stripe");
+    expect(sections.map((s) => [s.id, s.apps.map((a) => a.id)])).toEqual([
+      ["connected", ["stripe"]],
+      ["available", ["quickbooks"]],
+    ]);
+    const storage = appSections(APPS, APP_CONNECTIONS, {
+      ...BROWSE,
+      category: "storage",
+    });
+    expect(storage.map((s) => s.id)).toEqual(["available"]);
+  });
+
+  it("shows only Connected on the Connected chip", () => {
+    const sections = appSections(APPS, APP_CONNECTIONS, {
+      ...BROWSE,
+      tab: "connected",
+    });
+    expect(sections.map((s) => s.id)).toEqual(["connected"]);
   });
 
   it("limits Connected to connected apps", () => {

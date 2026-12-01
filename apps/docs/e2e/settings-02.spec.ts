@@ -15,6 +15,7 @@ const CHANGED_PLAN = /changed the plan to/;
 const JUST_MINE = /^Just mine/;
 const BILLING_CHIP = /^Billing/;
 const CONNECTED_CHIP = /^Connected/;
+const AVAILABLE_HEADING = /^Available/;
 const AUDIT_ROW = /Billing · IP/;
 
 test.describe("settings-02", () => {
@@ -400,7 +401,7 @@ test.describe("settings-02", () => {
   }) => {
     await gotoPreview(page, "block-settings-02", "#apps");
     await expect(
-      page.getByRole("heading", { name: "Recommended" })
+      page.getByRole("heading", { name: AVAILABLE_HEADING })
     ).toBeVisible();
     await page
       .getByRole("searchbox", { name: "Search apps" })

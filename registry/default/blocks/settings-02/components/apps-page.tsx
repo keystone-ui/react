@@ -218,12 +218,15 @@ export function AppsPage({
               key={section.id}
             >
               <h2
-                className="font-medium text-muted-foreground text-sm"
+                className="flex items-baseline gap-2 font-medium text-sm"
                 id={`apps-section-${section.id}`}
               >
                 {section.label}
+                <span className="font-normal text-muted-foreground">
+                  {section.description}
+                </span>
               </h2>
-              <ul className="grid @4xl/apps:grid-cols-3 @xl/apps:grid-cols-2 gap-3">
+              <ul className="grid @2xl/apps:grid-cols-3 @md/apps:grid-cols-2 gap-3">
                 {section.apps.map((app) => (
                   <li key={app.id}>
                     <AppCard
@@ -370,64 +373,63 @@ function AppCard({
             {categoryLabel(app.category)}
           </p>
         </div>
-        <div className="ms-auto shrink-0">
-          {connection ? (
-            // Connected reads as a status, not a button; its actions sit
-            // behind the ellipsis beside it.
-            <div className="flex items-center gap-1">
-              <span className="flex items-center gap-1.5 text-muted-foreground text-sm">
-                <CheckIcon
-                  aria-hidden="true"
-                  className="size-4 text-(--success-text,var(--success))"
-                />
-                Connected
-              </span>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      aria-label={`Manage ${app.name}`}
-                      size="icon-xs"
-                      variant="ghost"
-                    />
-                  }
-                >
-                  <EllipsisIcon />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={onConnect}>
-                    Manage access
-                  </DropdownMenuItem>
-                  {app.id === "slack" ? (
-                    <DropdownMenuItem
-                      render={<a href={settingsHref("notifications-slack")} />}
-                    >
-                      Notification settings
-                    </DropdownMenuItem>
-                  ) : null}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={onDisconnect}
-                    variant="destructive"
-                  >
-                    Disconnect
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          ) : (
-            <Button
-              aria-label={`Connect ${app.name}`}
-              onClick={onConnect}
-              size="xs"
-              variant="outline"
-            >
-              Connect
-            </Button>
-          )}
-        </div>
       </div>
       <p className="text-muted-foreground text-sm">{app.blurb}</p>
+      {/* The action sits at the foot, so a card stays narrow enough for three
+          a row: Connect, or the Connected status with its menu. */}
+      <div className="mt-auto flex min-h-6 items-center justify-end">
+        {connection ? (
+          // Connected reads as a status, not a button; its actions sit
+          // behind the ellipsis beside it.
+          <div className="flex w-full items-center justify-between gap-1">
+            <span className="flex items-center gap-1.5 text-muted-foreground text-sm">
+              <CheckIcon
+                aria-hidden="true"
+                className="size-4 text-(--success-text,var(--success))"
+              />
+              Connected
+            </span>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    aria-label={`Manage ${app.name}`}
+                    size="icon-xs"
+                    variant="ghost"
+                  />
+                }
+              >
+                <EllipsisIcon />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={onConnect}>
+                  Manage access
+                </DropdownMenuItem>
+                {app.id === "slack" ? (
+                  <DropdownMenuItem
+                    render={<a href={settingsHref("notifications-slack")} />}
+                  >
+                    Notification settings
+                  </DropdownMenuItem>
+                ) : null}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={onDisconnect} variant="destructive">
+                  Disconnect
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        ) : (
+          <Button
+            aria-label={`Connect ${app.name}`}
+            onClick={onConnect}
+            size="xs"
+            variant="outline"
+          >
+            Connect
+          </Button>
+        )}
+      </div>
     </article>
   );
 }
