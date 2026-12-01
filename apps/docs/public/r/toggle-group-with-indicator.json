@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-group-with-indicator",
+  "title": "Toggle Group With Indicator",
+  "description": "Toggle Group example: With Indicator.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/toggle-group.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/toggle-group/with-indicator.tsx",
+      "content": "\"use client\";\n\nimport { ToggleGroup, ToggleGroupItem } from \"@keystoneui/react/toggle-group\";\n\nconst CHANNELS = [\"Email\", \"Slack\", \"SMS\", \"Push\"];\n\nexport default function ToggleGroupWithIndicator() {\n  return (\n    <ToggleGroup\n      aria-label=\"Notify me by\"\n      defaultValue={[\"Email\", \"Slack\"]}\n      indicator=\"check\"\n      multiple\n      size=\"sm\"\n      spacing={1}\n      variant=\"outline\"\n    >\n      {CHANNELS.map((channel) => (\n        <ToggleGroupItem key={channel} value={channel}>\n          {channel}\n        </ToggleGroupItem>\n      ))}\n    </ToggleGroup>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

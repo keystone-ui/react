@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { expect, userEvent, within } from "storybook/test";
+import CollapsibleWithSwitch from "../../docs/demos/collapsible/with-switch";
 
 const meta = {
   title: "Components/Collapsible",
@@ -352,5 +353,29 @@ export const FileTree: Story = {
         </CardContent>
       </Card>
     );
+  },
+};
+
+// Constants, so the stories/demos lint does not read them as story names.
+const SWITCH = "Assistant on";
+const TRIGGER = /Assistant/;
+
+/**
+ * The switch sits beside the trigger, not inside it: flipping it leaves the
+ * card closed, and the trigger opens the card without touching the switch.
+ */
+export const WithSwitch: Story = {
+  render: () => <CollapsibleWithSwitch />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole("switch", { name: SWITCH });
+    const trigger = canvas.getByRole("button", { name: TRIGGER });
+    await expect(trigger.contains(toggle)).toBe(false);
+    await userEvent.click(toggle);
+    await expect(toggle).not.toBeChecked();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(toggle).not.toBeChecked();
   },
 };

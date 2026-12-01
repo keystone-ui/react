@@ -104,6 +104,12 @@ Custom-styled toggle items with `spacing`, `className` overrides, and integratio
 
 <ComponentPreview name="toggle-group-custom" />
 
+### With a check
+
+`indicator="check"` on a `multiple` group slides a check in before each pressed item's label, for a row whose items each turn something on. Set it once on the group; `indicator="checkbox"` keeps a box in place instead, for a long or wrapping row.
+
+<ComponentPreview name="toggle-group-with-indicator" />
+
 ### Disabled
 
 A disabled group disables every item.
@@ -142,10 +148,12 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 | `value` | `string[]` | - | Controlled selected value(s) |
 | `onValueChange` | `(value: string[]) => void` | - | Callback when value changes |
 | `disabled` | `boolean` | `false` | Whether the entire group is disabled |
+| `indicator` | `"check" \| "checkbox"` | - | A check before each pressed item's label, for a `multiple` group |
 
 ### ToggleGroupItem
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string` | - | Unique value for the item |
+| `indicator` | `"check" \| "checkbox"` | - | Overrides the group's `indicator` for this item |
 | `disabled` | `boolean` | `false` | Whether the item is disabled |

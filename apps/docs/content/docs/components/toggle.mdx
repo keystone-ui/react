@@ -42,6 +42,15 @@ pnpm add @keystoneui/react@beta @base-ui/react
 import { Toggle } from "@keystoneui/react/toggle";
 ```
 
+## Composition
+
+```text
+Toggle
+└── ToggleIndicator  (rendered for you by the indicator prop)
+```
+
+`ToggleIndicator` is the check that `indicator` adds. `Toggle` and `ToggleGroupItem` render it for you; use it directly only inside a toggle you build from the Base UI primitive.
+
 ## Examples
 
 ### Outline
@@ -109,6 +118,8 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 {/* backlinks:end */}
 ## API reference
 
+### Toggle
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "outline" \| "secondary"` | `"default"` | Visual style variant |
@@ -117,3 +128,9 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 | `onPressedChange` | `(pressed: boolean) => void` | - | Callback when pressed state changes |
 | `disabled` | `boolean` | `false` | Whether the toggle is disabled |
 | `indicator` | `"check" \| "checkbox"` | - | `"check"` slides a check in while pressed; `"checkbox"` keeps a box that fills and draws a check |
+
+### ToggleIndicator
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `kind` | `"check" \| "checkbox"` | - | Which check to draw while the toggle it sits in is pressed |

@@ -5280,6 +5280,22 @@
       ]
     },
     {
+      "name": "collapsible-with-switch",
+      "type": "registry:example",
+      "title": "Collapsible With Switch",
+      "description": "Collapsible example: With Switch.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/collapsible.json",
+        "https://keystoneui.io/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/collapsible/with-switch.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "color-picker-custom-palette",
       "type": "registry:example",
       "title": "Color Picker Custom Palette",
@@ -9164,6 +9180,22 @@
       ]
     },
     {
+      "name": "select-ghost",
+      "type": "registry:example",
+      "title": "Select Ghost",
+      "description": "Select example: Ghost.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/select.json",
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/select/ghost.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "select-groups",
       "type": "registry:example",
       "title": "Select Groups",
@@ -11095,6 +11127,21 @@
       "files": [
         {
           "path": "apps/docs/demos/toggle-group/vertical.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group-with-indicator",
+      "type": "registry:example",
+      "title": "Toggle Group With Indicator",
+      "description": "Toggle Group example: With Indicator.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/toggle-group/with-indicator.tsx",
           "type": "registry:example"
         }
       ]
