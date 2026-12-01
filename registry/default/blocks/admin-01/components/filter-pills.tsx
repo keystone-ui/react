@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusIcon, TrashIcon } from "lucide-react";
+import { PlusIcon, Trash2 as TrashIcon } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { Bound } from "@/components/drawer-parts";
 import { FilterTrigger } from "@/components/filter-trigger";

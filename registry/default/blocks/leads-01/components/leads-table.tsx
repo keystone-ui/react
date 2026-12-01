@@ -1,20 +1,20 @@
 "use client";
 
 import {
-  BuildingIcon,
-  CalendarIcon,
+  Building2 as BuildingIcon,
+  CalendarDays as CalendarIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   ClockIcon,
-  ContactIcon,
-  DollarIcon,
+  User as ContactIcon,
+  CircleDollarSign as DollarIcon,
   GaugeIcon,
   HistoryIcon,
   type LucideIcon,
-  OwnerIcon,
-  SourceIcon,
-  StageIcon,
-  StepIcon,
+  CircleUser as OwnerIcon,
+  Megaphone as SourceIcon,
+  CircleDot as StageIcon,
+  Footprints as StepIcon,
 } from "lucide-react";
 import {
   type CSSProperties,

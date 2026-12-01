@@ -69,7 +69,7 @@ const ALIAS_SPLIT_RE = /\s+as\s+/;
 const KEYSTONE_COMPONENT_RE = /(["'])@keystoneui\/react\/([a-z0-9-]+)\1/g;
 const RELATIVE_IMPORT_RE = /(from\s*["'])\.\/([^"']+)(["'])/g;
 const LUCIDE_BLOCK_RE = /import\s*\{([^}]*)\}\s*from\s*(["'])lucide-react\2/g;
-const LUCIDE_ALIAS_RE = /\b[A-Za-z0-9_]+\s+as\s+([A-Za-z0-9_]+)/g;
+const LUCIDE_ALIAS_RE = /\b([A-Za-z0-9_]+)\s+as\s+([A-Za-z0-9_]+)/g;
 const SOURCE_FILE_RE = /\.(tsx?|ts)$/;
 const REGISTRY_JSON = join(ROOT, "registry.json");
 /** The demo-only preview shell: the default export, always the file's tail. */
@@ -81,11 +81,17 @@ const JSX_COMPONENT_RE = /<([A-Z][A-Za-z0-9]*)\b/g;
  * Demos import the base name and alias it (`Table as TableIcon`) so the
  * identifier does not collide with a component of the same name. lucide also
  * exports the `*Icon` name directly, and the registry copies use that, so the
- * alias is redundant there.
+ * alias is redundant there and goes. An alias that renames the icon
+ * (`Phone as CallIcon`) stays: lucide has no `CallIcon` to import.
  */
 function deAliasLucide(source) {
   return source.replace(LUCIDE_BLOCK_RE, (match, specifiers) =>
-    match.replace(specifiers, specifiers.replace(LUCIDE_ALIAS_RE, "$1"))
+    match.replace(
+      specifiers,
+      specifiers.replace(LUCIDE_ALIAS_RE, (specifier, name, alias) =>
+        alias === `${name}Icon` ? alias : specifier
+      )
+    )
   );
 }
 

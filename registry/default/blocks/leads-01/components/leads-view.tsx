@@ -1,6 +1,6 @@
 "use client";
 
-import { CloseIcon, PlusIcon, SearchIcon, TargetIcon } from "lucide-react";
+import { X as CloseIcon, PlusIcon, SearchIcon, TargetIcon } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { LeadDetail } from "@/components/lead-detail";
 import type { SentEmail } from "@/components/lead-email";

@@ -4,7 +4,7 @@ import {
   ChevronDownIcon,
   CircleXIcon,
   EllipsisIcon,
-  TrashIcon,
+  Trash2 as TrashIcon,
 } from "lucide-react";
 import { type RefObject, useRef } from "react";
 import { FilterTrigger } from "@/components/filter-trigger";

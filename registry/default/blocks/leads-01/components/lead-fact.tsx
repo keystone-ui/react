@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  CloseIcon,
+  CalendarDays as CloseIcon,
   CopyIcon,
-  EditIcon,
-  MoreIcon,
-  OwnerIcon,
-  RemoveIcon,
-  WebsiteIcon,
+  Pencil as EditIcon,
+  Ellipsis as MoreIcon,
+  CircleUser as OwnerIcon,
+  Trash2 as RemoveIcon,
+  Globe as WebsiteIcon,
 } from "lucide-react";
 import {
   type ComponentType,

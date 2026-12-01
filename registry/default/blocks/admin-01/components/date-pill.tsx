@@ -1,6 +1,6 @@
 "use client";
 
-import { EllipsisIcon, TrashIcon } from "lucide-react";
+import { EllipsisIcon, Trash2 as TrashIcon } from "lucide-react";
 import {
   clearDateValue,
   DATE_OPERATORS,

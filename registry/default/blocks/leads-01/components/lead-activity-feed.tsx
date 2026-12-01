@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  CallIcon,
+  Phone as CallIcon,
   ChevronDownIcon,
-  FilterIcon,
-  MeetingIcon,
-  NoteIcon,
+  ListFilter as FilterIcon,
+  Video as MeetingIcon,
+  NotebookPen as NoteIcon,
   PlusIcon,
 } from "lucide-react";
 import { useMemo, useState } from "react";

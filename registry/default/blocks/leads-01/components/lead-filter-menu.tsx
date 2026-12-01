@@ -2,12 +2,12 @@
 
 import {
   ChevronDownIcon,
-  ClearIcon,
-  FilterIcon,
-  MoreIcon,
-  RemoveIcon,
-  ResetIcon,
-  SaveIcon,
+  X as ClearIcon,
+  ListFilter as FilterIcon,
+  Ellipsis as MoreIcon,
+  Trash2 as RemoveIcon,
+  RotateCcw as ResetIcon,
+  ArrowDownToLine as SaveIcon,
 } from "lucide-react";
 import { useId, useState } from "react";
 import {

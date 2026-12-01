@@ -1,22 +1,22 @@
 "use client";
 
 import {
-  AddIconIcon,
+  SmilePlus as AddIconIcon,
   ChevronDownIcon,
   ChevronRightIcon,
-  ColumnsIcon,
-  DuplicateIcon,
-  ExportIcon,
-  FilterIcon,
+  Columns3 as ColumnsIcon,
+  Copy as DuplicateIcon,
+  Download as ExportIcon,
+  ListFilter as FilterIcon,
   GroupIcon,
-  MoreIcon,
-  RemoveIcon,
-  ResetIcon,
-  RowHeightIcon,
-  SaveAsNewIcon,
-  SaveIcon,
-  SortIcon,
-  ViewIcon,
+  Ellipsis as MoreIcon,
+  Trash2 as RemoveIcon,
+  RotateCcw as ResetIcon,
+  Rows3 as RowHeightIcon,
+  CopyPlus as SaveAsNewIcon,
+  ArrowDownToLine as SaveIcon,
+  ArrowUpDown as SortIcon,
+  SlidersHorizontal as ViewIcon,
 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { FilterPanel, pruneFilters } from "@/components/lead-filter-menu";

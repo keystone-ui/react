@@ -5,7 +5,7 @@ import {
   ChevronDownIcon,
   DownloadIcon,
   FileSpreadsheetIcon,
-  MoreHorizontalIcon,
+  Ellipsis as MoreHorizontalIcon,
   PlusIcon,
   TrashIcon,
 } from "lucide-react";

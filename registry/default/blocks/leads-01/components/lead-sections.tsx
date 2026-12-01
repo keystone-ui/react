@@ -2,11 +2,11 @@
 
 import {
   ChevronDownIcon,
-  ManageIcon,
-  NumberIcon,
-  PipelineIcon,
+  SlidersHorizontal as ManageIcon,
+  Hash as NumberIcon,
+  Target as PipelineIcon,
   PlusIcon,
-  SelectIcon,
+  ListFilter as SelectIcon,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { GradientAvatar } from "@/components/lead-avatar";

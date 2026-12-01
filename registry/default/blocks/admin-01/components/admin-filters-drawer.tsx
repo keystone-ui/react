@@ -1,6 +1,6 @@
 "use client";
 
-import { FilterIcon } from "lucide-react";
+import { Funnel as FilterIcon } from "lucide-react";
 import { useState } from "react";
 import {
   activeCount,

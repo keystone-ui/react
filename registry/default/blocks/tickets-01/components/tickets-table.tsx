@@ -26,7 +26,7 @@ import {
   MailIcon,
   MessageSquareIcon,
   MinusIcon,
-  MoreHorizontalIcon,
+  Ellipsis as MoreHorizontalIcon,
   TagIcon,
   TriangleAlertIcon,
 } from "lucide-react";

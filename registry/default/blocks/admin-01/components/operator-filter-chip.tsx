@@ -1,6 +1,6 @@
 "use client";
 
-import { EllipsisIcon, TrashIcon } from "lucide-react";
+import { EllipsisIcon, Trash2 as TrashIcon } from "lucide-react";
 import { type RefObject, useRef } from "react";
 import { Bound } from "@/components/drawer-parts";
 import { FilterTrigger } from "@/components/filter-trigger";

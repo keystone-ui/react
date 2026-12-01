@@ -1,19 +1,19 @@
 "use client";
 
 import {
-  AddIcon,
-  AttachIcon,
+  Plus as AddIcon,
+  Paperclip as AttachIcon,
   ChevronDownIcon,
-  CloseIcon,
-  DiscardIcon,
-  DrawerIcon,
-  FullScreenIcon,
-  MinimizeIcon,
-  PopUpIcon,
-  RestoreIcon,
+  X as CloseIcon,
+  Trash2 as DiscardIcon,
+  PanelRight as DrawerIcon,
+  Maximize as FullScreenIcon,
+  Minus as MinimizeIcon,
+  PictureInPicture2 as PopUpIcon,
+  ChevronUp as RestoreIcon,
   SendIcon,
   SparklesIcon,
-  TemplateIcon,
+  FileText as TemplateIcon,
 } from "lucide-react";
 import {
   type ReactNode,

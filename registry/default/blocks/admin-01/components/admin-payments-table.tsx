@@ -4,7 +4,7 @@ import {
   CopyIcon,
   DownloadIcon,
   EyeIcon,
-  MoreHorizontalIcon,
+  Ellipsis as MoreHorizontalIcon,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { AdminPaymentsToolbar } from "@/components/admin-payments-toolbar";

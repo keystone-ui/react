@@ -1,6 +1,6 @@
 "use client";
 
-import { BackIcon } from "lucide-react";
+import { ChevronLeft as BackIcon } from "lucide-react";
 import {
   type KeyboardEvent,
   type ReactElement,

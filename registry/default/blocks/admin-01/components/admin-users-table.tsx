@@ -5,7 +5,7 @@ import {
   DownloadIcon,
   EyeIcon,
   HashIcon,
-  MoreHorizontalIcon,
+  Ellipsis as MoreHorizontalIcon,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import {
