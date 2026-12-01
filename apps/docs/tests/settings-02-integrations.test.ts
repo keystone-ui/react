@@ -63,9 +63,15 @@ describe("agents", () => {
 });
 
 describe("app library", () => {
-  it("shows Recommended first while browsing, with each app once", () => {
+  it("leads with Connected, then Recommended, with each app once", () => {
     const sections = appSections(APPS, APP_CONNECTIONS, BROWSE);
-    expect(sections[0]?.id).toBe("recommended");
+    expect(sections.map((s) => s.id).slice(0, 2)).toEqual([
+      "connected",
+      "recommended",
+    ]);
+    expect(sections[0]?.apps.map((a) => a.id)).toEqual(["slack", "stripe"]);
+    // Slack and Stripe are recommended too, but show only under Connected.
+    expect(sections[1]?.apps.map((a) => a.id)).not.toContain("slack");
     const ids = sections.flatMap((s) => s.apps.map((a) => a.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toHaveLength(APPS.length);
@@ -79,6 +85,7 @@ describe("app library", () => {
     ]) {
       const sections = appSections(APPS, APP_CONNECTIONS, filter);
       expect(sections.some((s) => s.id === "recommended")).toBe(false);
+      expect(sections.some((s) => s.id === "connected")).toBe(false);
     }
   });
 

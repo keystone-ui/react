@@ -207,9 +207,9 @@ export function countAppsByCategory(
 }
 
 /**
- * The library as a store shows it: Recommended first while nothing narrows
- * the list, then one section per category. An app sits in one section only,
- * so a recommended app leaves its category while Recommended is shown.
+ * The library as a store shows it: while nothing narrows the list, the
+ * connected apps come first, then Recommended, then one section per
+ * category. An app sits in one section only.
  */
 export function appSections(
   apps: readonly App[],
@@ -221,19 +221,27 @@ export function appSections(
   );
   const browsing =
     filter.tab === "all" && !filter.query.trim() && filter.category === null;
+  const connected = new Set(connections.map((c) => c.appId));
+  // While browsing, an app shows once: connected first, then recommended,
+  // then the rest by category.
+  const placed = (app: App) =>
+    browsing && (connected.has(app.id) || Boolean(app.recommended));
   const sections: AppSection[] = [];
   if (browsing) {
     sections.push({
-      apps: pool.filter((app) => app.recommended),
+      apps: pool.filter((app) => connected.has(app.id)),
+      id: "connected",
+      label: "Connected",
+    });
+    sections.push({
+      apps: pool.filter((app) => app.recommended && !connected.has(app.id)),
       id: "recommended",
       label: "Recommended",
     });
   }
   for (const category of APP_CATEGORIES) {
     sections.push({
-      apps: pool.filter(
-        (app) => app.category === category.id && !(browsing && app.recommended)
-      ),
+      apps: pool.filter((app) => app.category === category.id && !placed(app)),
       id: category.id,
       label: category.label,
     });
