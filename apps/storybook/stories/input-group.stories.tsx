@@ -43,6 +43,7 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "@keystoneui/react/input-group";
+import { Kbd } from "@keystoneui/react/kbd";
 import {
   Popover,
   PopoverContent,
@@ -1206,5 +1207,39 @@ export const PhoneInputWithCountryPicker: Story = {
           "A phone input with a `Combobox` country picker composed inside a `ButtonGroup`. Select a country to set the dialing code, then enter the phone number.",
       },
     },
+  },
+};
+
+/**
+ * A Kbd alone in an end addon sits as far from the side as from the top and
+ * bottom, at both heights.
+ */
+export const KbdInset: Story = {
+  render: () => (
+    <div className="flex max-w-sm flex-col gap-3">
+      {(["sm", "default"] as const).map((size) => (
+        <InputGroup data-testid={`kbd-${size}`} key={size} size={size}>
+          <InputGroupAddon>
+            <SearchIcon className="size-4" />
+          </InputGroupAddon>
+          <InputGroupInput aria-label={`Search ${size}`} type="search" />
+          <InputGroupAddon align="inline-end">
+            <Kbd>/</Kbd>
+          </InputGroupAddon>
+        </InputGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const size of ["sm", "default"]) {
+      const group = within(canvasElement).getByTestId(`kbd-${size}`);
+      const kbd = group.querySelector("kbd") as HTMLElement;
+      const g = group.getBoundingClientRect();
+      const k = kbd.getBoundingClientRect();
+      const top = k.top - g.top;
+      const end = g.right - k.right;
+      // biome-ignore lint/performance/noAwaitInLoops: two sizes, in order
+      await expect(Math.abs(end - top)).toBeLessThanOrEqual(0.5);
+    }
   },
 };

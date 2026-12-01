@@ -9,6 +9,7 @@ import {
   type FilterChipsSize,
   type FilterChipsState,
 } from "@keystoneui/react/filter-chips";
+import { Reel } from "@keystoneui/react/reel";
 import { Tabs, TabsList, TabsTrigger } from "@keystoneui/react/tabs";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
@@ -2202,6 +2203,35 @@ export const Wrapping: Story = {
       await expect(r.right + reach).toBeLessThanOrEqual(clip.right);
       await expect(r.bottom + reach).toBeLessThanOrEqual(clip.bottom);
     }
+  },
+};
+
+/** In a Reel the row stays on one line and the Reel scrolls it. */
+export const InReel: Story = {
+  render: () => (
+    <div className="w-60" data-testid="reel-box">
+      <Reel>
+        <FilterChips aria-label="Topic" defaultValue="a">
+          {["All", "Typography", "Color", "Motion", "Layout", "Icons"].map(
+            (label) => (
+              <FilterChip key={label} value={label === "All" ? "a" : label}>
+                {label}
+              </FilterChip>
+            )
+          )}
+        </FilterChips>
+      </Reel>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByTestId("reel-box");
+    const chips = [...box.querySelectorAll<HTMLElement>('[role="radio"]')];
+    const tops = new Set(chips.map((c) => c.getBoundingClientRect().top));
+    await expect(tops.size).toBe(1);
+    const viewport = box.querySelector(
+      '[data-slot="reel-viewport"]'
+    ) as HTMLElement;
+    await expect(viewport.scrollWidth).toBeGreaterThan(viewport.clientWidth);
   },
 };
 

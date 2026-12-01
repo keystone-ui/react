@@ -1,7 +1,7 @@
 ---
 date: "2026-12-01"
 description: "What's coming in the next release"
-excerpt: "28 changes queued for the next release."
+excerpt: "30 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -173,6 +173,14 @@ The list checked for a search box only when it mounted, so an input rendered lat
 ### A non-modal Drawer leaves the page beside it usable
 
 `<Drawer modal={false}>` with `overlayClassName="hidden"` used to block clicks on the page anyway: the full-screen viewport that positions the drawer sat over everything. The viewport now lets presses through and the drawer takes them, so the page beside a non-modal drawer takes clicks. Add `disablePointerDismissal` to the root to keep the drawer open while it does. A modal drawer still blocks the page, with or without its overlay.
+
+---
+
+### FilterChips inside a `Reel` stays on one line, so the Reel scrolls it with its arrows and fade instead of the row wrapping. You no longer need `w-max flex-nowrap` on the row.
+
+---
+
+### InputGroup: an addon holding only a `Kbd` now sits as far from the side as from the top and bottom, at `sm` and `default`, instead of 12px in from the side.
 
 ---
 

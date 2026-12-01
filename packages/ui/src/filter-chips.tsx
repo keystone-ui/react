@@ -904,7 +904,12 @@ function FilterChips({
     <FilterChipsContext.Provider value={context}>
       <RadioGroupPrimitive
         {...without(props, ROW_DROPPED)}
-        className={mapClassName("flex flex-wrap gap-2", className, state)}
+        className={mapClassName(
+          // In a Reel the row stays one line wide, so the Reel scrolls it.
+          "flex in-data-[slot=reel-viewport]:w-max flex-wrap in-data-[slot=reel-viewport]:flex-nowrap gap-2",
+          className,
+          state
+        )}
         data-appearance={appearance}
         data-disabled={disabled ? "" : undefined}
         data-size={size}
