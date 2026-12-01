@@ -296,6 +296,7 @@ Blocks are full-page or feature-level compositions, not primitives. **If the use
 | Analytics dashboard / KPIs + charts | `dashboard-01` | `dashboard` |
 | Admin panel / app shell with sidebar | `admin-01` | `admin` |
 | Account settings (profile form, notifications, sessions, delete account) | `settings-01` | `admin`, `settings` |
+| Multi-page settings (page nav, search across settings, deep links, profile, preferences) | `settings-02` | `admin`, `settings` |
 | Filterable data table (transactions, payments, records) | `admin-01`, `tickets-01` | `admin`, `data` |
 | Users table with filters, selection and a user record page, without an app shell | `users-01` | `data`, `admin` |
 | Betting panel / wager UI | `betting-panel-01`, `betting-panel-02`, `betting-panel-03`, `betting-panel-04` | `betting` |

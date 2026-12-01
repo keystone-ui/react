@@ -1,0 +1,229 @@
+"use client";
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@keystoneui/react/alert-dialog";
+import { Avatar, AvatarFallback } from "@keystoneui/react/avatar";
+import { Button } from "@keystoneui/react/button";
+import { Input } from "@keystoneui/react/input";
+import { type ChangeEvent, useState } from "react";
+
+import {
+  type AccountProfile,
+  cleanProfile,
+  nameInitials,
+  profileChanges,
+  profileErrors,
+  typedEmailMatches,
+} from "./account-model";
+import {
+  SettingsPageHeader,
+  SettingsRow,
+  SettingsSection,
+  UnsavedChangesBar,
+} from "./settings-parts";
+
+const FORM_ID = "settings-profile-form";
+
+/**
+ * The saved profile comes from the shell, so it survives a trip to another
+ * page; the draft is this page's own and is dropped when you leave.
+ */
+export function ProfilePage({
+  description,
+  onSave,
+  saved,
+}: {
+  description: string;
+  onSave: (profile: AccountProfile) => void;
+  saved: AccountProfile;
+}) {
+  const [draft, setDraft] = useState(saved);
+  const [submitted, setSubmitted] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+
+  const errors = submitted ? profileErrors(draft) : {};
+  const dirty = profileChanges(saved, draft).length > 0;
+
+  const field = (key: keyof AccountProfile) => ({
+    "aria-invalid": Boolean(errors[key]) || undefined,
+    onChange: (event: ChangeEvent<HTMLInputElement>) => {
+      const value = event.target.value;
+      setAnnouncement("");
+      setDraft((prev) => ({ ...prev, [key]: value }));
+    },
+    size: "sm" as const,
+    value: draft[key],
+  });
+
+  return (
+    <div className="flex flex-col gap-6">
+      <SettingsPageHeader description={description} title="Profile" />
+
+      <form
+        id={FORM_ID}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (Object.keys(profileErrors(draft)).length > 0) {
+            setSubmitted(true);
+            return;
+          }
+          const clean = cleanProfile(draft);
+          onSave(clean);
+          setDraft(clean);
+          setSubmitted(false);
+          setAnnouncement("Profile saved.");
+        }}
+      >
+        <SettingsSection
+          description="Your teammates see this next to your comments and assignments."
+          title="Personal details"
+        >
+          <div className="flex items-center gap-3 pb-4">
+            <Avatar className="size-12">
+              <AvatarFallback>{nameInitials(saved.name)}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 text-sm">
+              <p className="truncate font-medium">{saved.name}</p>
+              <p className="truncate text-muted-foreground">
+                {saved.jobTitle || saved.email}
+              </p>
+            </div>
+          </div>
+          <SettingsRow
+            error={errors.name}
+            htmlFor="profile-name-input"
+            id="profile-name"
+            label="Full name"
+          >
+            <Input
+              autoComplete="name"
+              id="profile-name-input"
+              {...field("name")}
+            />
+          </SettingsRow>
+          <SettingsRow
+            description="Optional."
+            htmlFor="profile-job-title-input"
+            id="profile-job-title"
+            label="Job title"
+          >
+            <Input
+              autoComplete="organization-title"
+              id="profile-job-title-input"
+              {...field("jobTitle")}
+            />
+          </SettingsRow>
+          <SettingsRow
+            description="Where we send sign-in links and notifications."
+            error={errors.email}
+            htmlFor="profile-email-input"
+            id="profile-email"
+            label="Email"
+          >
+            <Input
+              autoComplete="email"
+              id="profile-email-input"
+              type="email"
+              {...field("email")}
+            />
+          </SettingsRow>
+          <SettingsRow
+            description="Optional. Used only for sign-in codes."
+            error={errors.phone}
+            htmlFor="profile-phone-input"
+            id="profile-phone"
+            label="Phone"
+          >
+            <Input
+              autoComplete="tel"
+              id="profile-phone-input"
+              inputMode="tel"
+              placeholder="+44 20 7946 0958"
+              type="tel"
+              {...field("phone")}
+            />
+          </SettingsRow>
+        </SettingsSection>
+      </form>
+
+      <DeleteAccountSection email={saved.email} />
+
+      <p aria-live="polite" className="sr-only" role="status">
+        {announcement}
+      </p>
+
+      {dirty ? (
+        <UnsavedChangesBar
+          form={FORM_ID}
+          onDiscard={() => {
+            setDraft(saved);
+            setSubmitted(false);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function DeleteAccountSection({ email }: { email: string }) {
+  const [typed, setTyped] = useState("");
+  const [deleted, setDeleted] = useState(false);
+
+  return (
+    <SettingsSection
+      description={
+        deleted
+          ? "Account scheduled for deletion. You have 30 days to change your mind."
+          : "Permanently remove your account, your sessions and your personal data."
+      }
+      footer={
+        <AlertDialog onOpenChange={(open) => (open ? null : setTyped(""))}>
+          <AlertDialogTrigger
+            disabled={deleted}
+            render={<Button size="sm" variant="destructive" />}
+          >
+            Delete account
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+              <AlertDialogDescription>
+                We remove your profile and sessions after 30 days. Type{" "}
+                <strong>{email}</strong> to confirm.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <Input
+              aria-label="Type your email to confirm"
+              autoComplete="off"
+              onChange={(event) => setTyped(event.target.value)}
+              value={typed}
+            />
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                disabled={!typedEmailMatches(email, typed)}
+                onClick={() => setDeleted(true)}
+                variant="destructive"
+              >
+                Delete account
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      }
+      settingId="profile-delete"
+      title="Delete account"
+      tone="destructive"
+    />
+  );
+}

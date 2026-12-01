@@ -1,0 +1,332 @@
+"use client";
+
+import { ArrowLeftIcon, MenuIcon, SearchIcon } from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import type { AccountProfile, Preferences } from "@/components/account-model";
+import { SAVED_PREFERENCES, SAVED_PROFILE } from "@/components/mock-settings";
+import { PreferencesPage } from "@/components/preferences-page";
+import { ProfilePage } from "@/components/profile-page";
+import {
+  opensSearch,
+  pageInfo,
+  resolveSettingsHash,
+  SETTINGS_GROUPS,
+  SETTINGS_PAGES,
+  type SettingsPageId,
+  settingsHref,
+} from "@/components/settings-index";
+import { settingsRowId } from "@/components/settings-parts";
+import { SettingsSearch } from "@/components/settings-search";
+import { Button } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
+import { Kbd } from "@/components/ui/kbd";
+import { cn } from "@/lib/utils";
+
+/** How long a row stays outlined after a search result or link lands on it. */
+const HIGHLIGHT_MS = 1600;
+
+function subscribeToHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
+/**
+ * The URL hash, read so the server render (no hash) and the first browser
+ * render agree; the real hash takes over straight after hydration.
+ */
+function useHash(): string {
+  return useSyncExternalStore(
+    subscribeToHash,
+    () => window.location.hash,
+    () => ""
+  );
+}
+
+/**
+ * A settings area: grouped page nav, search across every setting (press
+ * <kbd>/</kbd>), and one page at a time. Where you are lives in the URL hash,
+ * so every page and every setting has a link you can share.
+ *
+ * It fills its parent's height and scrolls its own content pane, so give the
+ * parent a height: `h-svh` for a full page, or the space your app shell
+ * leaves.
+ */
+export function SettingsShell({
+  backHref = "/",
+  className,
+}: {
+  /** Where "Back to app" goes. */
+  backHref?: string;
+  className?: string;
+}) {
+  const hash = useHash();
+  const location = resolveSettingsHash(hash);
+  const page = pageInfo(location.page);
+
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  // Bumped to reveal the same setting again when its hash is already current,
+  // because setting an unchanged hash fires no hashchange.
+  const [revealRequest, setRevealRequest] = useState(0);
+  const paneRef = useRef<HTMLElement | null>(null);
+  // What each page has saved lives here, above the pages, so it survives
+  // switching between them. In an app, load it from and save it to your API.
+  const [profile, setProfile] = useState<AccountProfile>(SAVED_PROFILE);
+  const [prefs, setPrefs] = useState<Preferences>(SAVED_PREFERENCES);
+
+  const navigate = (target: string) => {
+    if (window.location.hash === settingsHref(target)) {
+      setRevealRequest((n) => n + 1);
+    } else {
+      window.location.hash = settingsHref(target);
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (opensSearch(event)) {
+        event.preventDefault();
+        setNavOpen(false);
+        setSearchOpen(true);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  // Scroll the pane, never the page around it: inside an iframe or an app
+  // shell, scrollIntoView would also move every scrolling ancestor.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: revealRequest re-runs the reveal on purpose
+  useEffect(() => {
+    const pane = paneRef.current;
+    if (!pane) {
+      return;
+    }
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (!location.setting) {
+      pane.scrollTo({ top: 0 });
+      return;
+    }
+    const row = document.getElementById(settingsRowId(location.setting));
+    if (!row) {
+      return;
+    }
+    const top =
+      row.getBoundingClientRect().top -
+      pane.getBoundingClientRect().top +
+      pane.scrollTop -
+      24;
+    pane.scrollTo({ behavior: reduce ? "auto" : "smooth", top });
+    focusableIn(row)?.focus({ preventScroll: true });
+    row.setAttribute("data-highlighted", "");
+    const timer = window.setTimeout(
+      () => row.removeAttribute("data-highlighted"),
+      HIGHLIGHT_MS
+    );
+    return () => {
+      window.clearTimeout(timer);
+      row.removeAttribute("data-highlighted");
+    };
+  }, [location.page, location.setting, revealRequest]);
+
+  const openSearch = () => {
+    setNavOpen(false);
+    setSearchOpen(true);
+  };
+
+  return (
+    <div
+      className={cn(
+        "flex h-full min-h-0 w-full bg-background text-foreground",
+        className
+      )}
+      data-slot="settings-shell"
+    >
+      <aside className="hidden w-64 shrink-0 overflow-y-auto border-e bg-muted/40 p-3 md:block">
+        <SettingsNav
+          backHref={backHref}
+          current={location.page}
+          onOpenSearch={openSearch}
+        />
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-center gap-2 border-b px-2 py-2 md:hidden">
+          <Button
+            aria-label="Open settings menu"
+            onClick={() => setNavOpen(true)}
+            size="icon-sm"
+            variant="ghost"
+          >
+            <MenuIcon />
+          </Button>
+          <p className="min-w-0 flex-1 truncate font-medium text-sm">
+            {page.title}
+          </p>
+          <Button
+            aria-label="Search settings"
+            onClick={openSearch}
+            size="icon-sm"
+            variant="ghost"
+          >
+            <SearchIcon />
+          </Button>
+        </div>
+
+        <main
+          className="min-h-0 flex-1 overflow-y-auto"
+          ref={paneRef}
+          tabIndex={-1}
+        >
+          <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-10 md:px-8 md:pt-10">
+            {location.page === "preferences" ? (
+              <PreferencesPage
+                description={page.description}
+                onChange={setPrefs}
+                prefs={prefs}
+              />
+            ) : (
+              <ProfilePage
+                description={page.description}
+                onSave={setProfile}
+                saved={profile}
+              />
+            )}
+          </div>
+        </main>
+      </div>
+
+      <Drawer onOpenChange={setNavOpen} open={navOpen} swipeDirection="left">
+        <DrawerContent className="max-w-72">
+          <DrawerHeader className="sr-only">
+            <DrawerTitle>Settings</DrawerTitle>
+          </DrawerHeader>
+          <DrawerBody className="p-3">
+            <SettingsNav
+              backHref={backHref}
+              current={location.page}
+              onNavigate={() => setNavOpen(false)}
+              onOpenSearch={openSearch}
+            />
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
+
+      <SettingsSearch
+        onNavigate={navigate}
+        onOpenChange={setSearchOpen}
+        open={searchOpen}
+      />
+    </div>
+  );
+}
+
+/**
+ * The control a deep link should focus: the chosen radio of a group, else the
+ * first real control. Base UI's hidden native inputs are skipped.
+ */
+function focusableIn(row: HTMLElement): HTMLElement | null {
+  return (
+    row.querySelector<HTMLElement>("[role=radio][aria-checked=true]") ??
+    row.querySelector<HTMLElement>(
+      "[role=radio], [role=switch], [role=combobox], input:not([type=hidden]):not([aria-hidden=true]), textarea, button"
+    )
+  );
+}
+
+function SettingsNav({
+  backHref,
+  current,
+  onNavigate,
+  onOpenSearch,
+}: {
+  backHref: string;
+  current: SettingsPageId;
+  onNavigate?: () => void;
+  onOpenSearch: () => void;
+}) {
+  // The nav renders twice (aside and drawer), so its ids come from useId.
+  const idPrefix = useId();
+  return (
+    <nav aria-label="Settings" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <a
+          className={cn(navLinkClass, "text-muted-foreground")}
+          href={backHref}
+        >
+          <ArrowLeftIcon />
+          Back to app
+        </a>
+        <p className="px-2 pt-2 font-semibold text-lg tracking-tight">
+          Settings
+        </p>
+      </div>
+      <Button
+        className="w-full justify-start gap-2 font-normal text-muted-foreground"
+        onClick={onOpenSearch}
+        size="sm"
+        variant="outline"
+      >
+        <SearchIcon />
+        <span className="flex-1 text-start">Search settings</span>
+        <Kbd>/</Kbd>
+      </Button>
+      {SETTINGS_GROUPS.map((group, index) => (
+        <div className="flex flex-col gap-0.5" key={group}>
+          <p
+            className="px-2 pb-1 font-medium text-muted-foreground text-xs"
+            id={`${idPrefix}-group-${index}`}
+          >
+            {group}
+          </p>
+          <ul
+            aria-labelledby={`${idPrefix}-group-${index}`}
+            className="flex flex-col gap-0.5"
+          >
+            {SETTINGS_PAGES.filter((p) => p.group === group).map((p) => {
+              const Icon = p.icon;
+              return (
+                <li key={p.id}>
+                  <a
+                    aria-current={p.id === current ? "page" : undefined}
+                    className={cn(
+                      navLinkClass,
+                      "aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"
+                    )}
+                    href={settingsHref(p.id)}
+                    onClick={onNavigate}
+                  >
+                    <Icon />
+                    {p.title}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+const navLinkClass = cn(
+  "flex h-(--ks-control-sm,2rem) cursor-pointer items-center gap-2 rounded-md px-2 text-sm",
+  "transition-[background-color,color] duration-(--duration-fast) ease-(--ease-ks-out)",
+  "hover:bg-accent hover:text-accent-foreground",
+  "focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
+  "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0"
+);
