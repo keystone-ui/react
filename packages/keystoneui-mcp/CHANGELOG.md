@@ -1,5 +1,13 @@
 # @keystoneui/mcp
 
+## 0.2.0-beta.8
+
+### Minor Changes
+
+- b1b4e98: List and search hooks with `type: "hook"`
+  
+  `list_components` and `search_components` take `type: "hook"`, and the CLI takes `--type hook`, to find the registry's React hooks (`use-media-query`, `use-reduced-motion`). Before, no type selected them, so they appeared only in an unfiltered list.
+
 ## 0.2.0-beta.7
 
 ### Patch Changes
