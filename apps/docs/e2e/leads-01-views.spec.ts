@@ -138,3 +138,40 @@ test.describe("leads-01 on a phone", () => {
     expect((await company.boundingBox())?.x).toBe(44);
   });
 });
+
+const GROUP_ROW = '[data-slot="leads-group-row"]';
+const GROUP_OPTION = /^Group/;
+
+/**
+ * Group by: the View menu's Group page splits the rows into a section per
+ * value, in the pipeline's order, and a section header folds its rows away.
+ */
+test.describe("leads-01 group by", () => {
+  test("groups by stage, folds a section, and marks the view changed", async ({
+    page,
+  }) => {
+    await gotoPreview(page, "block-leads-01");
+    const allRows = await page.locator("tbody tr").count();
+
+    await page.getByRole("button", { name: VIEW }).click();
+    await menu(page).getByRole("option", { name: GROUP_OPTION }).click();
+    await menu(page).getByRole("option", { name: "Stage" }).click();
+    await page.keyboard.press("Escape");
+
+    const headers = page.locator(GROUP_ROW);
+    await expect(headers.first()).toContainText("New");
+    const sections = await headers.count();
+    expect(sections).toBeGreaterThan(1);
+    await expect(page.getByRole("button", { name: VIEW })).toHaveAccessibleName(
+      NOT_SAVED
+    );
+
+    // Folding the first section leaves its header and hides its leads.
+    const fold = headers.first().getByRole("button");
+    await expect(fold).toHaveAttribute("aria-expanded", "true");
+    await fold.click();
+    await expect(fold).toHaveAttribute("aria-expanded", "false");
+    const folded = await page.locator("tbody tr").count();
+    expect(folded).toBeLessThan(allRows + sections);
+  });
+});

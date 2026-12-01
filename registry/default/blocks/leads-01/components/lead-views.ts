@@ -4,7 +4,11 @@ import {
   matches,
 } from "@/components/lead-filters";
 import type { RowSize, Sort } from "@/components/leads-table";
-import { CURRENT_USER, type Lead } from "@/components/mock-leads";
+import {
+  CURRENT_USER,
+  type Lead,
+  type LeadStage,
+} from "@/components/mock-leads";
 
 /**
  * Saved views, as Notion keeps them: each tab owns its filters, sort, columns
@@ -17,12 +21,58 @@ import { CURRENT_USER, type Lead } from "@/components/mock-leads";
 /** The built-in views' keys, or a saved view's generated one. */
 export type ViewKey = string;
 
+/** What a view's rows can be grouped by: one section per value. */
+export type GroupKey = "stage" | "owner" | "source";
+
 export interface ViewSettings {
   filters: AppliedFilter[];
+  /** Splits the rows into a section per value, or keeps one list. */
+  group: GroupKey | null;
   hidden: ReadonlySet<string>;
   size: RowSize;
   sort: Sort | null;
 }
+
+const STAGE_ORDER: LeadStage[] = [
+  "new",
+  "qualified",
+  "proposal",
+  "negotiation",
+  "won",
+  "lost",
+];
+
+/**
+ * Each way to group: its name, the value a lead falls under, and the order
+ * of the sections. Stages follow the pipeline; owners and sources are
+ * alphabetical. Within a section the rows keep the view's sort.
+ */
+export const GROUP_FIELDS: {
+  compare: (a: string, b: string) => number;
+  key: GroupKey;
+  label: string;
+  of: (lead: Lead) => string;
+}[] = [
+  {
+    compare: (a, b) =>
+      STAGE_ORDER.indexOf(a as LeadStage) - STAGE_ORDER.indexOf(b as LeadStage),
+    key: "stage",
+    label: "Stage",
+    of: (lead) => lead.stage,
+  },
+  {
+    compare: (a, b) => a.localeCompare(b),
+    key: "owner",
+    label: "Owner",
+    of: (lead) => lead.owner,
+  },
+  {
+    compare: (a, b) => a.localeCompare(b),
+    key: "source",
+    label: "Source",
+    of: (lead) => lead.source,
+  },
+];
 
 export interface SavedView {
   /** Saved by someone: it can be renamed, given an icon and deleted. */
@@ -54,6 +104,7 @@ export const VIEWS: SavedView[] = [
 
 const settings = (patch: Partial<ViewSettings> = {}): ViewSettings => ({
   filters: [],
+  group: null,
   hidden: new Set(),
   size: "default",
   sort: null,
@@ -89,6 +140,7 @@ const filterKey = (filters: AppliedFilter[]) =>
 export interface ViewChanges {
   columns: boolean;
   filters: boolean;
+  group: boolean;
   rows: boolean;
   sort: boolean;
 }
@@ -103,6 +155,7 @@ export function changesOf(
       draft.hidden.size !== saved.hidden.size ||
       [...draft.hidden].some((id) => !saved.hidden.has(id)),
     filters: filterKey(draft.filters) !== filterKey(saved.filters),
+    group: draft.group !== saved.group,
     rows: draft.size !== saved.size,
     sort: JSON.stringify(draft.sort) !== JSON.stringify(saved.sort),
   };

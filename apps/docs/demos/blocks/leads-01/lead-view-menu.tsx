@@ -30,6 +30,7 @@ import {
   Copy as DuplicateIcon,
   Download as ExportIcon,
   ListFilter as FilterIcon,
+  Group as GroupIcon,
   Ellipsis as MoreIcon,
   Trash2 as RemoveIcon,
   RotateCcw as ResetIcon,
@@ -51,7 +52,13 @@ import {
   NO_CHECK,
   useMenuPages,
 } from "./lead-menu-pages";
-import { NEW_VIEW_ICON, type SavedView, type ViewChanges } from "./lead-views";
+import {
+  GROUP_FIELDS,
+  type GroupKey,
+  NEW_VIEW_ICON,
+  type SavedView,
+  type ViewChanges,
+} from "./lead-views";
 import {
   type RowSize,
   type Sort,
@@ -98,6 +105,7 @@ type Page =
   | "filters"
   | "sort"
   | "columns"
+  | "group"
   | "rows"
   | "new-view"
   | "icon"
@@ -113,10 +121,13 @@ interface ViewMenuProps {
   /** Which parts differ from how the view was saved. */
   changes: ViewChanges;
   filters: AppliedFilter[];
+  /** What the rows are grouped by, or null for one list. */
+  group: GroupKey | null;
   hidden: ReadonlySet<string>;
   /** Deletes a saved view. Built-in views can't be deleted. */
   onDeleteView: () => void;
   onFiltersChange: (next: AppliedFilter[]) => void;
+  onGroupChange: (next: GroupKey | null) => void;
   onHiddenChange: (next: ReadonlySet<string>) => void;
   /** Back to the saved view, every part of it. */
   onReset: () => void;
@@ -138,6 +149,38 @@ interface ViewMenuProps {
   view: SavedView;
 }
 
+/** What each row of the root page shows at its end: the current value. */
+function summariesOf({
+  applied,
+  group,
+  hidden,
+  size,
+  sort,
+}: {
+  applied: number;
+  group: GroupKey | null;
+  hidden: ReadonlySet<string>;
+  size: RowSize;
+  sort: Sort | null;
+}): Record<Page, string> {
+  const sortField = SORT_FIELDS.find((field) => field.key === sort?.key);
+  const shown = TOGGLEABLE_COLUMNS.length - hidden.size;
+  return {
+    filters: applied ? String(applied) : "None",
+    icon: "",
+    "new-view": "",
+    "new-view-icon": "",
+    columns:
+      hidden.size === 0 ? "All" : `${shown} of ${TOGGLEABLE_COLUMNS.length}`,
+    group: GROUP_FIELDS.find((field) => field.key === group)?.label ?? "None",
+    rows: ROW_SIZES.find((entry) => entry.value === size)?.label ?? "",
+    sort:
+      sort && sortField
+        ? `${sortField.label}, ${sortField[sort.direction].toLowerCase()}`
+        : "None",
+  };
+}
+
 /**
  * The View button and its menu: the whole saved view in one place, as
  * Notion's view settings are. Filter, sort, columns and row height are each a
@@ -148,9 +191,11 @@ interface ViewMenuProps {
 export function ViewMenu({
   changes,
   filters,
+  group,
   hidden,
   onDeleteView,
   onFiltersChange,
+  onGroupChange,
   onHiddenChange,
   onReset,
   onResetFilters,
@@ -189,25 +234,11 @@ export function ViewMenu({
         pages.back();
       }
     };
-  const sortField = SORT_FIELDS.find((field) => field.key === sort?.key);
-  const shown = TOGGLEABLE_COLUMNS.length - hidden.size;
-
   const applied = filters.filter(isComplete).length;
   const changed = Object.values(changes).some(Boolean);
-  const layoutChanged = changes.sort || changes.columns || changes.rows;
-  const summaries: Record<Page, string> = {
-    filters: applied ? String(applied) : "None",
-    icon: "",
-    "new-view": "",
-    "new-view-icon": "",
-    columns:
-      hidden.size === 0 ? "All" : `${shown} of ${TOGGLEABLE_COLUMNS.length}`,
-    rows: ROW_SIZES.find((entry) => entry.value === size)?.label ?? "",
-    sort:
-      sort && sortField
-        ? `${sortField.label}, ${sortField[sort.direction].toLowerCase()}`
-        : "None",
-  };
+  const layoutChanged =
+    changes.sort || changes.columns || changes.group || changes.rows;
+  const summaries = summariesOf({ applied, group, hidden, size, sort });
 
   return (
     <MenuSurface
@@ -304,6 +335,13 @@ export function ViewMenu({
             onHiddenChange={onHiddenChange}
           />
         ) : null}
+        {pages.page === "group" ? (
+          <GroupPage
+            group={group}
+            onBack={pages.back}
+            onGroupChange={onGroupChange}
+          />
+        ) : null}
         {pages.page === "rows" ? (
           <RowsPage
             onBack={pages.back}
@@ -331,6 +369,7 @@ export function ViewMenu({
                       ["filters", "Filter", FilterIcon],
                       ["sort", "Sort", SortIcon],
                       ["columns", "Columns", ColumnsIcon],
+                      ["group", "Group", GroupIcon],
                       ["rows", "Row height", RowHeightIcon],
                     ] as const
                   ).map(([page, name, Icon]) => (
@@ -540,6 +579,43 @@ function ColumnsPage({
                 </CommandItem>
               );
             })}
+          </CommandGroup>
+        </CommandList>
+      </Command>
+    </>
+  );
+}
+
+/** None, or one of the fields a view can split its rows by. */
+function GroupPage({
+  group,
+  onBack,
+  onGroupChange,
+}: {
+  group: GroupKey | null;
+  onBack: () => void;
+  onGroupChange: (next: GroupKey | null) => void;
+}) {
+  const options = [
+    { key: null, label: "None" },
+    ...GROUP_FIELDS.map(({ key, label }) => ({ key, label })),
+  ];
+  return (
+    <>
+      <MenuPageHeader onBack={onBack} title="Group" />
+      <Command className={FLUSH_COMMAND} loop>
+        <CommandList label="Group">
+          <CommandGroup>
+            {options.map((option) => (
+              <CommandItem
+                data-checked={option.key === group}
+                key={option.label}
+                onSelect={() => onGroupChange(option.key)}
+                value={option.label}
+              >
+                {option.label}
+              </CommandItem>
+            ))}
           </CommandGroup>
         </CommandList>
       </Command>

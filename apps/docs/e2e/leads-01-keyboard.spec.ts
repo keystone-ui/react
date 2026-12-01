@@ -69,10 +69,11 @@ test.describe("leads-01 menus by keyboard", () => {
       page.getByRole("listbox", { name: "View settings" })
     ).toBeFocused();
 
-    // Filter, Sort, Columns, Row height.
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
+    // Filter, Sort, Columns, Group, Row height.
+    for (let step = 0; step < 4; step += 1) {
+      // biome-ignore lint/performance/noAwaitInLoops: key presses are sequential
+      await page.keyboard.press("ArrowDown");
+    }
     await page.keyboard.press("Enter");
     await expect(
       page.getByRole("listbox", { name: "Row height" })

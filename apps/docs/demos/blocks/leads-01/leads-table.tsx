@@ -19,6 +19,7 @@ import {
   Building2 as BuildingIcon,
   CalendarDays as CalendarIcon,
   ChevronDown as ChevronDownIcon,
+  ChevronRight as ChevronRightIcon,
   Clock as ClockIcon,
   User as ContactIcon,
   CircleDollarSign as DollarIcon,
@@ -30,9 +31,18 @@ import {
   CircleDot as StageIcon,
   Footprints as StepIcon,
 } from "lucide-react";
-import { type CSSProperties, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  type RefObject,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { GradientAvatar } from "./lead-avatar";
 import { money, STAGE } from "./lead-format";
+import { GROUP_FIELDS, type GroupKey } from "./lead-views";
 import type { Lead } from "./mock-leads";
 
 export type RowSize = "sm" | "default" | "lg";
@@ -263,6 +273,14 @@ export const TOGGLEABLE_COLUMNS = COLUMNS.map(({ icon, id, label }) => ({
 const NO_HIDDEN: ReadonlySet<string> = new Set();
 
 interface LeadsTableProps {
+  /**
+   * Changes when the rows change by choice (a filter, the sort, the view,
+   * the grouping), so they glide to their new places. A search typed letter
+   * by letter leaves it alone, and the rows swap at once.
+   */
+  glideKey?: string;
+  /** What the rows are grouped by; `rows` come in section order. */
+  group?: GroupKey | null;
   /** Column ids to leave out, from the View menu. */
   hiddenColumns?: ReadonlySet<string>;
   /** Opens a lead's record page; rows aren't clickable without it. */
@@ -283,6 +301,8 @@ function nextDirection(current: "asc" | "desc" | null) {
 }
 
 export function LeadsTable({
+  glideKey = "",
+  group = null,
   hiddenColumns = NO_HIDDEN,
   onOpenLead,
   onSelectedChange,
@@ -293,8 +313,10 @@ export function LeadsTable({
   sort,
 }: LeadsTableProps) {
   const [calcs, setCalcs] = useState<ReadonlySet<string>>(new Set());
+  // Widths survive a reload; double-click a column's edge to reset it.
   const { reset, setWidth, widths } = useTableColumnWidths(DEFAULT_WIDTHS, {
     minWidth: MIN_COLUMN_WIDTH,
+    storageKey: "leads-01:column-widths",
   });
 
   const resizer = (id: string, label: string) => (
@@ -378,17 +400,66 @@ export function LeadsTable({
   // The rows don't read the column widths (the <col>s and the CSS variables
   // carry them), so dragging a resizer re-renders the header alone, not
   // every row on every pointer move.
+  const groupField = GROUP_FIELDS.find((field) => field.key === group);
+  // Folded sections, by value. A new grouping starts with every one open.
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const [collapsedFor, setCollapsedFor] = useState(group);
+  if (collapsedFor !== group) {
+    setCollapsedFor(group);
+    setCollapsed(new Set());
+  }
+  // How many leads each section holds, for its header.
+  const counts = useMemo(() => {
+    const byValue = new Map<string, number>();
+    if (groupField) {
+      for (const lead of rows) {
+        const value = groupField.of(lead);
+        byValue.set(value, (byValue.get(value) ?? 0) + 1);
+      }
+    }
+    return byValue;
+  }, [rows, groupField]);
+  const toggleSection = useCallback(
+    (value: string) =>
+      setCollapsed((current) => {
+        const next = new Set(current);
+        if (next.has(value)) {
+          next.delete(value);
+        } else {
+          next.add(value);
+        }
+        return next;
+      }),
+    []
+  );
+
   const body = useMemo(
     () => (
       <>
         {/* The last row keeps its divider: the totals sit in their own table,
       docked to the bottom, so nothing else closes the rows off. */}
         <TableBody className="[&>tr:last-child>*]:border-b">
-          {rows.map((lead, index) => {
+          {rows.flatMap((lead, index) => {
+            // Grouped, a section header comes before the first lead of each
+            // value; the rows arrive already in section order.
+            const header = sectionHeader({
+              collapsed,
+              counts,
+              field: groupField,
+              index,
+              onToggle: toggleSection,
+              rows,
+              span: columns.length + 3,
+            });
+            // A folded section shows its header and none of its rows.
+            if (groupField && collapsed.has(groupField.of(lead))) {
+              return [header];
+            }
             const isSelected = selected.has(lead.id);
-            return (
+            const row = (
               <TableRow
                 className={cn("group/row", onOpenLead && "cursor-pointer")}
+                data-glide-id={lead.id}
                 data-selected={isSelected || undefined}
                 key={lead.id}
                 // A convenience for the pointer; the company name is the
@@ -476,11 +547,30 @@ export function LeadsTable({
                 ))}
               </TableRow>
             );
+            return [header, row];
           })}
         </TableBody>
       </>
     ),
-    [rows, columns, selected, onOpenLead, onSelectedChange]
+    [
+      rows,
+      columns,
+      selected,
+      onOpenLead,
+      onSelectedChange,
+      groupField,
+      counts,
+      collapsed,
+      toggleSection,
+    ]
+  );
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useRowGlide(
+    scrollRef,
+    // The rows, their folds and their height: anything that moves them.
+    `${rows.map((lead) => lead.id).join()}|${[...collapsed].join()}|${size}`,
+    `${glideKey}|${[...collapsed].join()}`
   );
 
   const tableStyle = { minWidth: "100%" };
@@ -501,6 +591,7 @@ export function LeadsTable({
     // pinned columns and the docked footer all pin to this element.
     <div
       className="min-h-0 flex-1 overflow-auto"
+      ref={scrollRef}
       style={
         {
           "--company-w": `${widths.company}px`,
@@ -648,4 +739,181 @@ function CalculateButton({
       </span>
     </button>
   );
+}
+
+/**
+ * The section header before a row, if the row starts a section: grouped
+ * rows arrive in section order, so a section starts where the value changes.
+ */
+function sectionHeader({
+  collapsed,
+  counts,
+  field,
+  index,
+  onToggle,
+  rows,
+  span,
+}: {
+  collapsed: ReadonlySet<string>;
+  counts: ReadonlyMap<string, number>;
+  field: (typeof GROUP_FIELDS)[number] | undefined;
+  index: number;
+  onToggle: (value: string) => void;
+  rows: Lead[];
+  span: number;
+}) {
+  if (!field) {
+    return null;
+  }
+  const value = field.of(rows[index]);
+  if (index > 0 && field.of(rows[index - 1]) === value) {
+    return null;
+  }
+  return (
+    <GroupRow
+      collapsed={collapsed.has(value)}
+      field={field.key}
+      key={`group:${value}`}
+      onToggle={() => onToggle(value)}
+      span={span}
+      total={counts.get(value) ?? 0}
+      value={value}
+    />
+  );
+}
+
+/**
+ * A section header in a grouped table: a fold button with the value and its
+ * count, across every column. The button sticks to the inline start, so it
+ * stays in view while the table scrolls sideways. It has no fill and no
+ * hover of its own, so it reads as a heading, not as one more row.
+ */
+function GroupRow({
+  collapsed,
+  field,
+  onToggle,
+  span,
+  total,
+  value,
+}: {
+  collapsed: boolean;
+  field: GroupKey;
+  onToggle: () => void;
+  span: number;
+  total: number;
+  value: string;
+}) {
+  const stage = field === "stage" ? STAGE[value as Lead["stage"]] : undefined;
+  return (
+    <tr data-glide-id={`group:${value}`} data-slot="leads-group-row">
+      <td className="h-10 border-b p-0" colSpan={span}>
+        <button
+          aria-expanded={!collapsed}
+          className="sticky start-0 flex h-full cursor-pointer items-center gap-2 px-3 font-medium text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset print:static"
+          onClick={onToggle}
+          type="button"
+        >
+          <ChevronRightIcon
+            aria-hidden
+            className={cn(
+              "size-4 shrink-0 text-muted-foreground transition-[rotate] duration-(--duration-fast) ease-(--ease-ks-out) rtl:-scale-x-100",
+              !collapsed && "rotate-90"
+            )}
+          />
+          {stage ? (
+            <Badge variant={stage.variant}>
+              <BadgeDot />
+              {stage.label}
+            </Badge>
+          ) : (
+            value
+          )}
+          <span className="text-muted-foreground tabular-nums">{total}</span>
+        </button>
+      </td>
+    </tr>
+  );
+}
+
+/** Past this many rows, measuring every one on each change costs more than
+ * the glide is worth, and the rows swap at once. */
+const GLIDE_LIMIT = 150;
+
+/** Where each row sits in the scroll area, by its `data-glide-id`. */
+function measureRows(container: HTMLElement) {
+  const top = container.getBoundingClientRect().top - container.scrollTop;
+  const rows = new Map<string, number>();
+  for (const row of container.querySelectorAll<HTMLElement>(
+    "[data-glide-id]"
+  )) {
+    rows.set(row.dataset.glideId ?? "", row.getBoundingClientRect().top - top);
+  }
+  return rows;
+}
+
+/**
+ * Rows glide to their new places when a filter, the sort, the view or a
+ * folded section changes them, instead of swapping in one frame: a row that
+ * moved slides from where it was (FLIP), and a row that arrived fades up
+ * 4px. Rows that left just go. `layoutKey` changes whenever the rows do;
+ * the glide plays only when `glideKey` changed too, so a search typed
+ * letter by letter re-renders at once. The motion tokens drive it, so
+ * reduced motion stops it.
+ */
+function useRowGlide(
+  ref: RefObject<HTMLElement | null>,
+  layoutKey: string,
+  glideKey: string
+) {
+  const before = useRef<Map<string, number> | null>(null);
+  const lastGlide = useRef(glideKey);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the rows change
+  useLayoutEffect(() => {
+    const container = ref.current;
+    if (!container) {
+      return;
+    }
+    const after = measureRows(container);
+    const previous = before.current;
+    before.current = after;
+    const glide = lastGlide.current !== glideKey;
+    lastGlide.current = glideKey;
+    if (!(previous && glide) || after.size > GLIDE_LIMIT) {
+      return;
+    }
+    const tokens = getComputedStyle(container);
+    const easing =
+      tokens.getPropertyValue("--ease-ks-out").trim() ||
+      "cubic-bezier(0.23, 1, 0.32, 1)";
+    const duration = toMs(tokens.getPropertyValue("--duration-base"), 200);
+    for (const row of container.querySelectorAll<HTMLElement>(
+      "[data-glide-id]"
+    )) {
+      const from = previous.get(row.dataset.glideId ?? "");
+      const to = after.get(row.dataset.glideId ?? "") ?? 0;
+      if (from === undefined) {
+        row.animate(
+          [
+            { opacity: 0, translate: "0 4px" },
+            { opacity: 1, translate: "0 0" },
+          ],
+          { duration, easing }
+        );
+      } else if (Math.abs(from - to) >= 1) {
+        row.animate([{ translate: `0 ${from - to}px` }, { translate: "0 0" }], {
+          duration,
+          easing,
+        });
+      }
+    }
+  }, [layoutKey]);
+}
+
+/** A CSS time token in ms. Browsers report "200ms" as ".2s". */
+function toMs(value: string, fallback: number) {
+  const number = Number.parseFloat(value);
+  if (Number.isNaN(number)) {
+    return fallback;
+  }
+  return value.trim().endsWith("ms") ? number : number * 1000;
 }

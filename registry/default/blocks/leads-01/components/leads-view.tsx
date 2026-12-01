@@ -15,6 +15,7 @@ import {
   changesOf,
   countOf,
   DEFAULT_VIEWS,
+  GROUP_FIELDS,
   type SavedView,
   VIEWS,
   type ViewKey,
@@ -162,7 +163,7 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
   );
 
   const settings = drafts[view] ?? saved[view];
-  const { filters, hidden, size, sort } = settings;
+  const { filters, group, hidden, size, sort } = settings;
   const changes = changesOf(settings, saved[view]);
   const editView = (patch: Partial<ViewSettings>) =>
     setDrafts((views) => ({
@@ -172,6 +173,7 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
   const setFilters = (next: AppliedFilter[]) => editView({ filters: next });
   const setHidden = (next: ReadonlySet<string>) => editView({ hidden: next });
   const setSize = (next: RowSize) => editView({ size: next });
+  const setGroup = (next: ViewSettings["group"]) => editView({ group: next });
   const setSort = (next: Sort | null) => editView({ sort: next });
   const dropDraft = () =>
     setDrafts((views) => {
@@ -234,8 +236,15 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
           lead.company.toLowerCase().includes(needle) ||
           lead.contact.name.toLowerCase().includes(needle))
     );
-    return sortRows(found, sort);
-  }, [viewRows, filters, query, sort]);
+    const sorted = sortRows(found, sort);
+    // Grouped, the sections come in their own order and each keeps the sort
+    // inside it. The list is ordered here, not in the table, so J / K on a
+    // record step through the rows in the order they are shown.
+    const field = GROUP_FIELDS.find((entry) => entry.key === group);
+    return field
+      ? [...sorted].sort((a, b) => field.compare(field.of(a), field.of(b)))
+      : sorted;
+  }, [viewRows, filters, query, sort, group]);
 
   const narrowed = query.trim() !== "" || appliedFilters.length > 0;
 
@@ -425,7 +434,9 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
           <ViewMenu
             changes={changes}
             filters={filters}
+            group={group}
             hidden={hidden}
+            onGroupChange={setGroup}
             onDeleteView={deleteView}
             onSaveAsNew={saveAsNewView}
             onViewChange={updateView}
@@ -529,6 +540,9 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
           </Empty>
         ) : (
           <LeadsTable
+            // A chosen change glides the rows; typing a search does not.
+            glideKey={`${view}|${JSON.stringify(appliedFilters)}|${JSON.stringify(sort)}|${group}`}
+            group={group}
             hiddenColumns={hidden}
             onOpenLead={(id) =>
               setOpen({ enter: "open", id, list: rows.map((lead) => lead.id) })
