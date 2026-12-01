@@ -1,7 +1,7 @@
 ---
 date: "2026-12-01"
 description: "What's coming in the next release"
-excerpt: "24 changes queued for the next release."
+excerpt: "25 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -185,6 +185,12 @@ The list checked for a search box only when it mounted, so an input rendered lat
 ### `SelectionBarLink` no longer underlines on hover
 
 The link already fills its background on hover, so the underline doubled it and broke into pieces under a count such as "Select all 20". Hover shows the fill alone.
+
+---
+
+### Softer control edges in dark mode
+
+Dark `--input` drops from 15% to 10% white and `--input-bg` from 5% to 3%, the "input at 30%" the fill was always meant to be. Inputs, select triggers, outline buttons, toggles and filter chips lose about a third of their edge contrast against a card, and their hover fill (`bg-input/50`) still reads above the resting one. Light mode is unchanged. An app that preferred the stronger edge can set `--input: oklch(1 0 0 / 15%)` and `--input-bg: oklch(1 0 0 / 5%)` in its `.dark` block.
 
 ---
 
