@@ -733,6 +733,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("collapsible-settings", m.default),
     }))
   ),
+  "collapsible-with-switch": dynamic(() =>
+    import("./collapsible/with-switch").then((m) => ({
+      default: hydrated("collapsible-with-switch", m.default),
+    }))
+  ),
   "color-picker-custom-palette": dynamic(() =>
     import("./color-picker/custom-palette").then((m) => ({
       default: hydrated("color-picker-custom-palette", m.default),
@@ -1948,6 +1953,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("select-form-example", m.default),
     }))
   ),
+  "select-ghost": dynamic(() =>
+    import("./select/ghost").then((m) => ({
+      default: hydrated("select-ghost", m.default),
+    }))
+  ),
   "select-groups": dynamic(() =>
     import("./select/groups").then((m) => ({
       default: hydrated("select-groups", m.default),
@@ -2541,6 +2551,11 @@ const loaders: Record<string, ComponentType> = {
   "toggle-group-vertical": dynamic(() =>
     import("./toggle-group/vertical").then((m) => ({
       default: hydrated("toggle-group-vertical", m.default),
+    }))
+  ),
+  "toggle-group-with-indicator": dynamic(() =>
+    import("./toggle-group/with-indicator").then((m) => ({
+      default: hydrated("toggle-group-with-indicator", m.default),
     }))
   ),
   "toggle-outline": dynamic(() =>

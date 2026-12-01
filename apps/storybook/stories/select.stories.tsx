@@ -29,6 +29,7 @@ import { useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import SelectGhost from "../../docs/demos/select/ghost";
 import SelectMultipleSelectAll from "../../docs/demos/select/multiple-select-all";
 import SelectResponsive from "../../docs/demos/select/responsive";
 
@@ -1744,4 +1745,49 @@ export const ResponsiveLabelClickDesktop: Story = {
   tags: TEST_ONLY,
   render: () => <SelectResponsive />,
   play: ({ canvasElement }) => clickTimezoneLabel(canvasElement, DESKTOP),
+};
+
+// A constant, so the stories/demos lint does not read it as a story name.
+const GRACE_ROLE = "Role for Grace Hopper";
+const ROLE_HEADER = "Role";
+const NO_FILL = "rgba(0, 0, 0, 0)";
+const INVISIBLE_SHADOW = "rgba(0, 0, 0, 0) 0px 0px 0px 0px";
+const EMPTY_LIST = /[,\s]/g;
+const NO_SHADOW = /^(none)?$/;
+
+/**
+ * `variant="ghost"` in a table row: no edge and no fill at rest, an edge on
+ * focus. Its chevron is softer at rest than on hover, like every trigger.
+ */
+export const Ghost: Story = {
+  render: () => <SelectGhost />,
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole("combobox", {
+      name: GRACE_ROLE,
+    });
+    const style = () => getComputedStyle(trigger);
+    // Its text lines up with the column header's text.
+    const header = within(canvasElement).getByRole("columnheader", {
+      name: ROLE_HEADER,
+    });
+    const headerText =
+      header.getBoundingClientRect().left +
+      Number.parseFloat(getComputedStyle(header).paddingLeft);
+    const value = trigger.querySelector(
+      '[data-slot="select-value"]'
+    ) as HTMLElement;
+    await expect(value.getBoundingClientRect().left).toBeCloseTo(headerText, 0);
+    await expect(style().borderTopColor).toBe(NO_FILL);
+    await expect(style().backgroundColor).toBe(NO_FILL);
+    // Tailwind v4's shadow-none computes as transparent zero-size layers.
+    await expect(
+      style().boxShadow.replaceAll(INVISIBLE_SHADOW, "").replace(EMPTY_LIST, "")
+    ).toMatch(NO_SHADOW);
+    trigger.focus();
+    await waitFor(() => expect(style().borderTopColor).not.toBe(NO_FILL));
+    const chevron = trigger.querySelector("svg") as SVGElement;
+    const rest = getComputedStyle(chevron).color;
+    await userEvent.hover(trigger);
+    await waitFor(() => expect(getComputedStyle(chevron).color).not.toBe(rest));
+  },
 };

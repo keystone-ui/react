@@ -13,7 +13,7 @@ import {
 import { Label } from "@keystoneui/react/label";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 const meta = {
   title: "Components/Checkbox",
@@ -432,5 +432,39 @@ export const PillCheckboxGroup: Story = {
           "Pill-style checkboxes with animated check indicator. The checkbox slides in from the left using CSS transitions on `margin-left` and `translate-x` when checked.",
       },
     },
+  },
+};
+
+// A constant, so the stories/demos lint does not read it as a story name.
+const DRAWN_LABEL = "Email me";
+
+/**
+ * The check is drawn as a stroke: its dash offset runs from 1 (hidden) to 0
+ * (drawn) when the box is checked, and back when it is unchecked.
+ */
+export const DrawnCheck: Story = {
+  render: () => (
+    <label className="flex items-center gap-2 text-sm">
+      <Checkbox aria-label={DRAWN_LABEL} />
+      {DRAWN_LABEL}
+    </label>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole("checkbox", {
+      name: DRAWN_LABEL,
+    });
+    const path = () =>
+      canvasElement.querySelector(
+        '[data-slot="checkbox-indicator"] path'
+      ) as SVGPathElement;
+    await expect(getComputedStyle(path()).strokeDashoffset).toBe("1px");
+    await userEvent.click(box);
+    await waitFor(() =>
+      expect(getComputedStyle(path()).strokeDashoffset).toBe("0px")
+    );
+    await userEvent.click(box);
+    await waitFor(() =>
+      expect(getComputedStyle(path()).strokeDashoffset).toBe("1px")
+    );
   },
 };

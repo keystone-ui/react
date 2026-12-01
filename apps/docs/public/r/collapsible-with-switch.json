@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "collapsible-with-switch",
+  "title": "Collapsible With Switch",
+  "description": "Collapsible example: With Switch.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/collapsible.json",
+    "https://keystoneui.io/r/switch.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/collapsible/with-switch.tsx",
+      "content": "\"use client\";\n\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@keystoneui/react/collapsible\";\nimport { Switch } from \"@keystoneui/react/switch\";\nimport {\n  ChevronDown as ChevronDownIcon,\n  Sparkles as SparklesIcon,\n} from \"lucide-react\";\nimport { useState } from \"react\";\n\nconst SETTINGS = [\n  [\"Model\", \"Balanced\"],\n  [\"Tone\", \"Friendly\"],\n  [\"Can read\", \"Records, Notes, Email\"],\n];\n\nexport default function CollapsibleWithSwitch() {\n  const [enabled, setEnabled] = useState(true);\n  return (\n    <Collapsible className=\"w-full max-w-md rounded-xl border border-border-muted bg-card\">\n      <div className=\"flex items-center gap-3 p-2 ps-3\">\n        {/* The trigger and the switch are siblings: a control inside the\n            trigger button would be a button inside a button. */}\n        <CollapsibleTrigger className=\"group/card flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg p-1 text-start outline-hidden focus-visible:outline-2 focus-visible:outline-ring/50\">\n          <span className=\"flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted\">\n            <SparklesIcon aria-hidden=\"true\" className=\"size-4\" />\n          </span>\n          <span className=\"flex min-w-0 flex-col\">\n            <span className=\"font-medium text-sm\">Assistant</span>\n            <span className=\"text-muted-foreground text-sm\">\n              {enabled ? \"Balanced · 3 data sources\" : \"Off\"}\n            </span>\n          </span>\n          <ChevronDownIcon\n            aria-hidden=\"true\"\n            className=\"ms-auto size-4 shrink-0 text-muted-foreground transition-[rotate] duration-(--duration-base) ease-(--ease-ks-out) group-data-panel-open/card:rotate-180\"\n          />\n        </CollapsibleTrigger>\n        <Switch\n          aria-label=\"Assistant on\"\n          checked={enabled}\n          onCheckedChange={setEnabled}\n        />\n      </div>\n      <CollapsibleContent>\n        <dl className=\"flex flex-col gap-2 border-border-muted border-t p-4 text-sm\">\n          {SETTINGS.map(([term, value]) => (\n            <div className=\"flex justify-between gap-4\" key={term}>\n              <dt>{term}</dt>\n              <dd className=\"text-muted-foreground\">{value}</dd>\n            </div>\n          ))}\n        </dl>\n      </CollapsibleContent>\n    </Collapsible>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

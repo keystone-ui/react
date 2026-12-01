@@ -145,6 +145,12 @@ A Select from 768px up and a Drawer with a list of options on phones, sharing on
 
 <ComponentPreview name="select-disabled" />
 
+### In a table
+
+`variant="ghost"` drops the trigger's edge and fill until you hover, focus or open it, for a value inside a table row, where a boxed control in every row reads as a form.
+
+<ComponentPreview name="select-ghost" />
+
 ### Sizes
 
 `size` on `SelectTrigger` sets the height from the shared control ladder, described in [Control sizing](/docs/concepts/control-sizing):
@@ -197,6 +203,7 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `size` | `"default" \| "sm"` | `"default"` | Size variant |
+| `variant` | `"default" \| "ghost"` | `"default"` | `"ghost"` shows no edge or fill until hover, focus or open, for a select inside a table row |
 | `className` | `string` | - | Additional CSS classes |
 
 ### SelectItem

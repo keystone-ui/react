@@ -253,6 +253,7 @@ export function PeoplePage({
                           aria-label={`Role for ${member.name}`}
                           className="w-full"
                           size="sm"
+                          variant="ghost"
                         >
                           <SelectValue />
                         </SelectTrigger>

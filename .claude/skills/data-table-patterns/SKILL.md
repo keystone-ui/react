@@ -50,3 +50,7 @@ under `hasTouch`, since the sheet swipes to dismiss.
 **Dismiss popups explicitly.** A bare `Escape` pressed while a popup is still
 animating open is swallowed, and the next assertion waits out its whole timeout
 against a menu that never closed. Assert visible, press Escape, assert gone.
+
+## A select inside a row
+
+A value people change in place, such as a member's role, is a `Select` with `SelectTrigger variant="ghost"`: no edge or fill until hover, focus or open, so the table reads as data and not as a form. Keep the default boxed trigger in toolbars, filters and the pagination footer.

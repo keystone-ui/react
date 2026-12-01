@@ -1,7 +1,17 @@
 ---
 date: "2026-12-01"
 description: "What's coming in the next release"
-excerpt: "No changes since the last release."
+excerpt: "3 changes queued for the next release."
 ---
 
-No changes merged since v1.0.0-beta.19.
+## Minor changes
+
+### SelectTrigger takes `variant="ghost"`: no edge or fill until hover, focus or open, for a select inside a table row. Every trigger's chevron is softer at rest (muted at 70%) and returns to the muted color on hover, focus and while open.
+
+---
+
+### ToggleGroup takes `indicator` (`"check"` or `"checkbox"`), set once on the group, so every pressed item shows a drawn check before its label, for a `multiple` group whose items each turn something on. `ToggleGroupItem` takes `indicator` too, to override the group. `ToggleIndicator` is exported from `@keystoneui/react/toggle`.
+
+## Patch changes
+
+### Checkbox draws its check as a stroke when checked, and runs it back when unchecked, like Toggle's indicator, instead of fading it in. It uses the duration tokens, so reduced motion stops it. The indicator no longer imports `lucide-react`.
