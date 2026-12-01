@@ -338,7 +338,7 @@ function AppCard({
                   render={
                     <Button
                       aria-label={`Manage ${app.name}`}
-                      size="icon-sm"
+                      size="icon-xs"
                       variant="ghost"
                     />
                   }
