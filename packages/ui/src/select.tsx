@@ -22,7 +22,7 @@ export interface SelectGroupProps extends SelectPrimitive.Group.Props {}
 function SelectGroup({ className, ...props }: SelectGroupProps) {
   return (
     <SelectPrimitive.Group
-      className={mergeClassName("scroll-my-1 px-1", className)}
+      className={mergeClassName("scroll-my-1", className)}
       data-slot="select-group"
       {...props}
     />
@@ -177,7 +177,7 @@ function SelectLabel({ className, ...props }: SelectLabelProps) {
   return (
     <SelectPrimitive.GroupLabel
       className={mergeClassName(
-        "px-1.5 py-1 text-muted-foreground text-xs",
+        "px-2 py-1 text-muted-foreground text-xs",
         className
       )}
       data-slot="select-label"

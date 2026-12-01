@@ -298,6 +298,30 @@ export const Groups: Story = {
       },
     },
   },
+  play: async ({ canvasElement }) => {
+    // Grouped options sit as far from the popup's sides as from its top,
+    // and a group label lines up with its options' text.
+    await userEvent.click(
+      within(canvasElement).getAllByRole("combobox")[0] as HTMLElement
+    );
+    // The visible listbox: an earlier story can leave a hidden one mounted.
+    const list = await within(document.body).findByRole("listbox");
+    const option = list.querySelector('[role="option"]') as HTMLElement;
+    const label = list.querySelector(
+      '[data-slot="select-label"]'
+    ) as HTMLElement;
+    const box = list.getBoundingClientRect();
+    const first = option.getBoundingClientRect();
+    const optionText =
+      first.left + Number.parseFloat(getComputedStyle(option).paddingLeft);
+    const labelText =
+      label.getBoundingClientRect().left +
+      Number.parseFloat(getComputedStyle(label).paddingLeft);
+    await expect(first.left - box.left).toBeCloseTo(4, 0);
+    await expect(box.right - first.right).toBeCloseTo(4, 0);
+    await expect(labelText).toBeCloseTo(optionText, 0);
+    await userEvent.keyboard("{Escape}");
+  },
 };
 
 // Scrollable list

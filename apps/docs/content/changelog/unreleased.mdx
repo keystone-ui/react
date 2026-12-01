@@ -1,7 +1,7 @@
 ---
 date: "2026-12-01"
 description: "What's coming in the next release"
-excerpt: "31 changes queued for the next release."
+excerpt: "32 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -197,6 +197,10 @@ The list checked for a search box only when it mounted, so an input rendered lat
 ### Registry items list every package they import
 
 `npx shadcn add` installs a component's listed packages and nothing else. Timeline left out `@base-ui/react`; Checkbox, Radio Group, Input OTP, Copy Button and Date Input left out `lucide-react`; Field and Input Group left out `class-variance-authority`. Each now lists them, so adding one of these to an app without those packages no longer leaves an unresolved import.
+
+---
+
+### Select: options inside a `SelectGroup` sit 4px from the popup's sides, the same as ungrouped options and as their top inset; the group no longer adds 4px of its own. A `SelectLabel` lines up with its options' text.
 
 ---
 

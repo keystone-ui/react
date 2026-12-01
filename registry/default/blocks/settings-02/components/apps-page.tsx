@@ -165,7 +165,7 @@ export function AppsPage({
 
       <section
         aria-label="App library"
-        className="flex scroll-mt-6 flex-col gap-4 rounded-sm outline-2 outline-transparent outline-offset-4 transition-[outline-color] duration-(--duration-slow) ease-(--ease-ks-out) data-highlighted:outline-ring/60"
+        className="flex scroll-mt-6 flex-col gap-6 rounded-sm outline-2 outline-transparent outline-offset-4 transition-[outline-color] duration-(--duration-slow) ease-(--ease-ks-out) data-highlighted:outline-ring/60"
         id={settingsRowId("apps-library")}
       >
         <Reel>
