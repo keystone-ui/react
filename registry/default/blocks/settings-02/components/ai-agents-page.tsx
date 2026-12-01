@@ -77,11 +77,12 @@ import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<AgentIcon, LucideIcon> = {
-  assistant: SparklesIcon,
-  custom: BotIcon,
-  research: SearchIcon,
-  writer: PenLineIcon,
+/** Each kind of agent gets its own hue: the icon in it, on a wash of it. */
+const ICONS: Record<AgentIcon, { color: string; icon: LucideIcon }> = {
+  assistant: { color: "#8b5cf6", icon: SparklesIcon },
+  custom: { color: "#10b981", icon: BotIcon },
+  research: { color: "#0ea5e9", icon: SearchIcon },
+  writer: { color: "#f59e0b", icon: PenLineIcon },
 };
 
 const MODEL_ITEMS = AGENT_MODELS.map((m) => ({ label: m.label, value: m.id }));
@@ -288,7 +289,7 @@ function AgentCard({
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }) {
-  const Icon = ICONS[agent.icon];
+  const { color, icon: Icon } = ICONS[agent.icon];
   const rowId = (part: string) => `ai-agent-${agent.id}-${part}`;
   const switchId = `${rowId("enabled")}-input`;
 
@@ -307,9 +308,11 @@ function AgentCard({
         >
           <span
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted",
-              !agent.enabled && "text-muted-foreground"
+              "flex size-9 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_oklab,var(--agent)_16%,transparent)] text-(--agent)",
+              // An agent that is off loses its color.
+              !agent.enabled && "bg-muted text-muted-foreground"
             )}
+            style={{ "--agent": color } as React.CSSProperties}
           >
             <Icon aria-hidden="true" className="size-4" />
           </span>

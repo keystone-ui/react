@@ -207,9 +207,14 @@ export function SettingsShell({
           tabIndex={-1}
         >
           {/* The gutter sits outside the cap, so the content itself is
-              max-w-3xl (768px) wide. */}
+              max-w-3xl (768px) wide, or max-w-5xl for a grid page. */}
           <div className="px-4 pt-6 pb-10 md:px-8 md:pt-10">
-            <div className="mx-auto w-full max-w-3xl">
+            <div
+              className={cn(
+                "mx-auto w-full",
+                page.wide ? "max-w-5xl" : "max-w-3xl"
+              )}
+            >
               <SettingsPageView
                 description={page.description}
                 id={location.page}

@@ -67,7 +67,7 @@ const write = (what: string): AppPermission => ({
   label: `Create ${what}`,
 });
 
-/** Initials on a colored tile stand in for each app's logo. */
+/** Each app's tile color is its brand color; see `app-logos.ts` for marks. */
 export const APPS: App[] = [
   {
     blurb: "Post updates to channels and reply in threads.",
@@ -79,11 +79,11 @@ export const APPS: App[] = [
     recommended: true,
   },
   {
-    blurb: "Send updates to a team channel.",
+    blurb: "Post updates to a server channel for your community.",
     category: "communication",
-    color: "#4b53bc",
-    id: "teams",
-    name: "Microsoft Teams",
+    color: "#5865f2",
+    id: "discord",
+    name: "Discord",
     permissions: [read("channels"), write("messages")],
   },
   {
@@ -97,7 +97,7 @@ export const APPS: App[] = [
   {
     blurb: "See availability and book meetings from a record.",
     category: "productivity",
-    color: "#1a73e8",
+    color: "#4285f4",
     id: "google-calendar",
     name: "Google Calendar",
     permissions: [read("events"), write("events")],
@@ -106,7 +106,7 @@ export const APPS: App[] = [
   {
     blurb: "Link pages to records and search them from here.",
     category: "productivity",
-    color: "#191919",
+    color: "#000000",
     id: "notion",
     name: "Notion",
     permissions: [read("pages"), write("pages")],
@@ -123,7 +123,7 @@ export const APPS: App[] = [
   {
     blurb: "Link commits and pull requests to the work they ship.",
     category: "development",
-    color: "#24292f",
+    color: "#181717",
     id: "github",
     name: "GitHub",
     permissions: [read("repositories"), write("issues")],
@@ -131,7 +131,7 @@ export const APPS: App[] = [
   {
     blurb: "Follow issues and sprints next to the record.",
     category: "development",
-    color: "#0c66e4",
+    color: "#0052cc",
     id: "jira",
     name: "Jira",
     permissions: [read("issues"), write("issues")],
@@ -157,7 +157,7 @@ export const APPS: App[] = [
   {
     blurb: "Attach files from Drive to any record.",
     category: "storage",
-    color: "#188038",
+    color: "#4285f4",
     id: "google-drive",
     name: "Google Drive",
     permissions: [read("files"), write("files")],
@@ -166,7 +166,7 @@ export const APPS: App[] = [
     badge: "New",
     blurb: "Attach files from Dropbox to any record.",
     category: "storage",
-    color: "#0061fe",
+    color: "#0061ff",
     id: "dropbox",
     name: "Dropbox",
     permissions: [read("files"), write("files")],

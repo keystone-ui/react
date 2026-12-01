@@ -2976,6 +2976,10 @@
         {
           "path": "registry/default/blocks/settings-02/components/mock-integrations.ts",
           "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/app-logos.ts",
+          "type": "registry:component"
         }
       ],
       "categories": [

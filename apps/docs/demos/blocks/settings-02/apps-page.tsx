@@ -55,11 +55,11 @@ import { Switch } from "@keystoneui/react/switch";
 import { Tabs, TabsList, TabsTrigger } from "@keystoneui/react/tabs";
 import {
   Check as CheckIcon,
-  ChevronDown as ChevronDownIcon,
+  Ellipsis as EllipsisIcon,
   Search as SearchIcon,
 } from "lucide-react";
 import { useState } from "react";
-
+import { APP_LOGOS } from "./app-logos";
 import {
   type Agent,
   APP_CATEGORIES,
@@ -119,7 +119,7 @@ export function AppsPage({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="@container/apps flex flex-col gap-6">
       <SettingsPageHeader description={description} title="Apps" />
 
       <section
@@ -139,7 +139,8 @@ export function AppsPage({
               </TabsTrigger>
             </TabsList>
           </Tabs>
-          <InputGroup className="w-full sm:w-64" size="sm">
+          {/* Default height: the tabs list beside it is 40px. */}
+          <InputGroup className="w-full sm:w-64">
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>
@@ -200,7 +201,7 @@ export function AppsPage({
               >
                 {section.label}
               </h2>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid @4xl/apps:grid-cols-3 @xl/apps:grid-cols-2 gap-3">
                 {section.apps.map((app) => (
                   <li key={app.id}>
                     <AppCard
@@ -277,15 +278,27 @@ export function AppsPage({
   );
 }
 
-/** The app's initial on its color, standing in for a logo you supply. */
+/** The app's mark in white on its brand color, or its initial without one. */
 function AppTile({ app }: { app: App }) {
+  const logo = APP_LOGOS[app.id];
   return (
     <span
       aria-hidden="true"
       className="flex size-9 shrink-0 items-center justify-center rounded-lg font-semibold text-sm text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]"
       style={{ backgroundColor: app.color }}
     >
-      {app.name.charAt(0)}
+      {logo ? (
+        <svg
+          aria-hidden="true"
+          className="size-[18px]"
+          fill="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path d={logo} />
+        </svg>
+      ) : (
+        app.name.charAt(0)
+      )}
     </span>
   );
 }
@@ -314,37 +327,49 @@ function AppCard({
         </h3>
         <div className="ms-auto shrink-0">
           {connection ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    aria-label={`${app.name} is connected. Manage`}
-                    size="sm"
-                    variant="outline"
-                  />
-                }
-              >
-                <CheckIcon className="text-(--success-text,var(--success))" />
+            // Connected reads as a status, not a button; its actions sit
+            // behind the ellipsis beside it.
+            <div className="flex items-center gap-1">
+              <span className="flex items-center gap-1.5 text-muted-foreground text-sm">
+                <CheckIcon
+                  aria-hidden="true"
+                  className="size-4 text-(--success-text,var(--success))"
+                />
                 Connected
-                <ChevronDownIcon className="text-muted-foreground" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={onConnect}>
-                  Manage access
-                </DropdownMenuItem>
-                {app.id === "slack" ? (
-                  <DropdownMenuItem
-                    render={<a href={settingsHref("notifications-slack")} />}
-                  >
-                    Notification settings
+              </span>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      aria-label={`Manage ${app.name}`}
+                      size="icon-sm"
+                      variant="ghost"
+                    />
+                  }
+                >
+                  <EllipsisIcon />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={onConnect}>
+                    Manage access
                   </DropdownMenuItem>
-                ) : null}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={onDisconnect} variant="destructive">
-                  Disconnect
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  {app.id === "slack" ? (
+                    <DropdownMenuItem
+                      render={<a href={settingsHref("notifications-slack")} />}
+                    >
+                      Notification settings
+                    </DropdownMenuItem>
+                  ) : null}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={onDisconnect}
+                    variant="destructive"
+                  >
+                    Disconnect
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           ) : (
             <Button
               aria-label={`Connect ${app.name}`}

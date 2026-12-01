@@ -49,6 +49,8 @@ export interface SettingsPageInfo {
   icon: LucideIcon;
   id: SettingsPageId;
   title: string;
+  /** A grid page (the app library) takes 1024px instead of 768px. */
+  wide?: boolean;
 }
 
 export interface SettingEntry {
@@ -147,6 +149,7 @@ export const SETTINGS_PAGES: readonly SettingsPageInfo[] = [
     icon: BlocksIcon,
     id: "apps",
     title: "Apps",
+    wide: true,
   },
   {
     description: "Keys for the API, and the addresses we send events to.",

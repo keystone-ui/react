@@ -431,9 +431,7 @@ test.describe("settings-02", () => {
 
     await page.getByRole("tab", { name: "Connected" }).click();
     await expect(page.getByRole("article")).toHaveCount(3);
-    await page
-      .getByRole("button", { name: "Linear is connected. Manage" })
-      .click();
+    await page.getByRole("button", { name: "Manage Linear" }).click();
     await page.getByRole("menuitem", { name: "Disconnect" }).click();
     await page
       .getByRole("alertdialog")
