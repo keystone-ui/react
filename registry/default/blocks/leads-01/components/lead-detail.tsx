@@ -732,20 +732,10 @@ export function LeadDetail({
             <span className="me-1 text-muted-foreground text-xs tabular-nums max-sm:hidden">
               {position}
             </span>
-            <BarButton
-              label="Previous lead"
-              onClick={onPrevious}
-              shortcut="K"
-              variant="outline"
-            >
+            <BarButton label="Previous lead" onClick={onPrevious} shortcut="K">
               <ChevronUpIcon />
             </BarButton>
-            <BarButton
-              label="Next lead"
-              onClick={onNext}
-              shortcut="J"
-              variant="outline"
-            >
+            <BarButton label="Next lead" onClick={onNext} shortcut="J">
               <ChevronDownIcon />
             </BarButton>
             <BarButton label="Close" onClick={onClose} shortcut="Esc">
@@ -885,13 +875,11 @@ function BarButton({
   label,
   onClick,
   shortcut,
-  variant = "ghost",
 }: {
   children: ReactNode;
   label: string;
   onClick?: () => void;
   shortcut: string;
-  variant?: "ghost" | "outline";
 }) {
   return (
     <Tooltip>
@@ -903,7 +891,7 @@ function BarButton({
             disabled={!onClick}
             onClick={onClick}
             size="icon-sm"
-            variant={variant}
+            variant="ghost"
           />
         }
       >
