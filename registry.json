@@ -6950,6 +6950,21 @@
       ]
     },
     {
+      "name": "filter-chips-appearance",
+      "type": "registry:example",
+      "title": "Filter Chips Appearance",
+      "description": "Filter Chips example: Appearance.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/filter-chips.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/filter-chips/appearance.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "filter-chips-controlled",
       "type": "registry:example",
       "title": "Filter Chips Controlled",
