@@ -4,11 +4,18 @@ import { useState } from "react";
 
 import type { AccountProfile, Preferences } from "./account-model";
 import {
+  API_KEYS,
+  type ApiKey,
+  AUDIT_EVENTS,
+  type BillingSettings,
   CURRENT_MEMBER_ID,
   INVITES,
+  INVOICES,
   type Invite,
+  type Invoice,
   MEMBERS,
   type NotificationSettings,
+  SAVED_BILLING,
   SAVED_NOTIFICATIONS,
   SAVED_PREFERENCES,
   SAVED_PROFILE,
@@ -17,6 +24,8 @@ import {
   SAVED_WORKSPACE_ICON,
   SESSIONS,
   type SecuritySettings,
+  WEBHOOKS,
+  type Webhook,
 } from "./mock-settings";
 import type { Member, Session, WorkspaceDetails } from "./workspace-model";
 
@@ -40,6 +49,10 @@ export function useSettingsState() {
   const [invites, setInvites] = useState<Invite[]>(INVITES);
   const [security, setSecurity] = useState<SecuritySettings>(SAVED_SECURITY);
   const [sessions, setSessions] = useState<Session[]>(SESSIONS);
+  const [billing, setBilling] = useState<BillingSettings>(SAVED_BILLING);
+  const [invoices, setInvoices] = useState<Invoice[]>(INVOICES);
+  const [apiKeys, setApiKeys] = useState<ApiKey[]>(API_KEYS);
+  const [webhooks, setWebhooks] = useState<Webhook[]>(WEBHOOKS);
 
   /** The owner becomes an admin; the chosen member becomes the owner. */
   const transferOwnership = (memberId: string) =>
@@ -53,7 +66,16 @@ export function useSettingsState() {
     );
 
   return {
+    apiKeys,
+    auditEvents: AUDIT_EVENTS,
+    billing,
     currentMemberId: CURRENT_MEMBER_ID,
+    invoices,
+    setApiKeys,
+    setBilling,
+    setInvoices,
+    setWebhooks,
+    webhooks,
     invites,
     members,
     notifications,

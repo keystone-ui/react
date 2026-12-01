@@ -1,4 +1,5 @@
 import type { AccountProfile, Preferences } from "./account-model";
+import type { AuditEvent, BillingCycle, PlanId } from "./billing-model";
 import type {
   Channel,
   Member,
@@ -284,3 +285,216 @@ export const SAVED_NOTIFICATIONS: NotificationSettings = {
   summary: true,
   summaryAt: 480,
 };
+
+// ---------------------------------------------------------------------------
+// Billing
+// ---------------------------------------------------------------------------
+
+export interface BillingSettings {
+  billingEmail: string;
+  cycle: BillingCycle;
+  plan: PlanId;
+}
+
+export const SAVED_BILLING: BillingSettings = {
+  billingEmail: "accounts@keystoneui.io",
+  cycle: "monthly",
+  plan: "team",
+};
+
+/** The current billing period: 1 to 30 November in the demo. */
+export const BILLING_PERIOD = {
+  end: Date.UTC(2026, 11, 1),
+  start: Date.UTC(2026, 10, 1),
+};
+
+export const USAGE = {
+  apiCalls: { limit: 100_000, used: 94_800 },
+  storageGb: { limit: 50, used: 21.6 },
+};
+
+export const PAYMENT_CARD = {
+  brand: "Visa",
+  expires: "08/2028",
+  last4: "4242",
+};
+
+export type InvoiceStatus = "paid" | "due" | "failed";
+
+export interface Invoice {
+  amount: number;
+  /** Epoch milliseconds. */
+  issuedAt: number;
+  number: string;
+  status: InvoiceStatus;
+}
+
+export const INVOICES: Invoice[] = [
+  {
+    amount: 6000,
+    issuedAt: Date.UTC(2026, 10, 1),
+    number: "KS-0042",
+    status: "due",
+  },
+  {
+    amount: 6000,
+    issuedAt: Date.UTC(2026, 9, 1),
+    number: "KS-0041",
+    status: "paid",
+  },
+  {
+    amount: 5000,
+    issuedAt: Date.UTC(2026, 8, 1),
+    number: "KS-0040",
+    status: "failed",
+  },
+  {
+    amount: 5000,
+    issuedAt: Date.UTC(2026, 7, 1),
+    number: "KS-0039",
+    status: "paid",
+  },
+];
+
+// ---------------------------------------------------------------------------
+// API keys and webhooks
+// ---------------------------------------------------------------------------
+
+export type ApiScope = "read" | "write";
+
+export interface ApiKey {
+  createdAt: number;
+  id: string;
+  /** Last request made with the key, or null if never used. */
+  lastUsedAt: number | null;
+  name: string;
+  scope: ApiScope;
+  /** The key itself. In an app the server keeps only a hash of it. */
+  secret: string;
+}
+
+export const API_KEYS: ApiKey[] = [
+  {
+    createdAt: NOW - 120 * DAY,
+    id: "k1",
+    lastUsedAt: NOW - 4 * 60 * 1000,
+    name: "Production sync",
+    scope: "write",
+    secret: "ks_live_Q7rTz2mWb9XcK4pLs8VnYd3HfJ6aGe1u",
+  },
+  {
+    createdAt: NOW - 14 * DAY,
+    id: "k2",
+    lastUsedAt: null,
+    name: "Reporting dashboard",
+    scope: "read",
+    secret: "ks_live_m3NcB8vQx1ZsR5tYk7WpL2hDg9Ja4FeU",
+  },
+];
+
+export const WEBHOOK_EVENTS: Record<string, string> = {
+  "invoice.paid": "Invoice paid",
+  "member.joined": "Member joined",
+  "member.removed": "Member removed",
+  "record.created": "Record created",
+  "record.updated": "Record updated",
+};
+
+export interface Webhook {
+  events: string[];
+  id: string;
+  /** Signs each delivery so the receiver can check it came from us. */
+  signingSecret: string;
+  url: string;
+}
+
+export const WEBHOOKS: Webhook[] = [
+  {
+    events: ["record.created", "record.updated"],
+    id: "w1",
+    signingSecret: "whsec_9fK2mQ7xR4tB8nV1cZ5wL3",
+    url: "https://hooks.analytical-engines.com/keystone",
+  },
+];
+
+// ---------------------------------------------------------------------------
+// Audit log
+// ---------------------------------------------------------------------------
+
+export const AUDIT_EVENTS: AuditEvent[] = [
+  {
+    action: "changed the role of",
+    actor: "Grace Hopper",
+    at: NOW - 25 * 60 * 1000,
+    changes: [{ after: "Admin", before: "Member", field: "Role" }],
+    id: "e1",
+    ip: "81.2.69.160",
+    kind: "member",
+    target: "Alan Turing",
+  },
+  {
+    action: "turned on",
+    actor: "Ada Lovelace",
+    at: NOW - 3 * HOUR,
+    changes: [{ after: "On", before: "Off", field: "Require two-factor" }],
+    id: "e2",
+    ip: "81.2.69.142",
+    kind: "security",
+    target: "Require two-factor authentication",
+  },
+  {
+    action: "created the API key",
+    actor: "Ada Lovelace",
+    at: NOW - 14 * DAY,
+    id: "e3",
+    ip: "81.2.69.142",
+    kind: "api",
+    target: "Reporting dashboard",
+  },
+  {
+    action: "invited",
+    actor: "Grace Hopper",
+    at: NOW - 2 * DAY,
+    id: "e4",
+    ip: "81.2.69.160",
+    kind: "member",
+    target: "barbara@keystoneui.io",
+  },
+  {
+    action: "changed the plan to",
+    actor: "Ada Lovelace",
+    at: NOW - 61 * DAY,
+    changes: [
+      { after: "Team", before: "Free", field: "Plan" },
+      { after: "Monthly", before: "None", field: "Billing cycle" },
+    ],
+    id: "e5",
+    ip: "81.2.69.142",
+    kind: "billing",
+    target: "Team",
+  },
+  {
+    action: "renamed the workspace to",
+    actor: "Ada Lovelace",
+    at: NOW - 90 * DAY,
+    changes: [
+      {
+        after: "Analytical Engines",
+        before: "Difference Engine",
+        field: "Name",
+      },
+    ],
+    id: "e6",
+    ip: "81.2.69.142",
+    kind: "settings",
+    target: "Analytical Engines",
+  },
+  {
+    action: "signed out every session of",
+    actor: "System",
+    at: NOW - 5 * DAY,
+    id: "e7",
+    kind: "security",
+    target: "Margaret Hamilton",
+  },
+];

@@ -9,6 +9,9 @@
 
 import {
   Bell as BellIcon,
+  Braces as BracesIcon,
+  CreditCard as CreditCardIcon,
+  History as HistoryIcon,
   type LucideIcon,
   Settings as SettingsIcon,
   ShieldCheck as ShieldCheckIcon,
@@ -23,9 +26,12 @@ export type SettingsPageId =
   | "notifications"
   | "general"
   | "people"
-  | "security";
+  | "security"
+  | "billing"
+  | "audit-log"
+  | "api-keys";
 
-export type SettingsGroup = "My settings" | "Workspace";
+export type SettingsGroup = "My settings" | "Workspace" | "Integrations";
 
 export interface SettingsPageInfo {
   description: string;
@@ -47,6 +53,7 @@ export interface SettingEntry {
 export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
   "My settings",
   "Workspace",
+  "Integrations",
 ];
 
 export const SETTINGS_PAGES: readonly SettingsPageInfo[] = [
@@ -91,6 +98,27 @@ export const SETTINGS_PAGES: readonly SettingsPageInfo[] = [
     icon: ShieldCheckIcon,
     id: "security",
     title: "Security",
+  },
+  {
+    description: "Your plan, what you have used, and what you have paid.",
+    group: "Workspace",
+    icon: CreditCardIcon,
+    id: "billing",
+    title: "Billing",
+  },
+  {
+    description: "Who changed what in the workspace, and when.",
+    group: "Workspace",
+    icon: HistoryIcon,
+    id: "audit-log",
+    title: "Audit log",
+  },
+  {
+    description: "Keys for the API, and the addresses we send events to.",
+    group: "Integrations",
+    icon: BracesIcon,
+    id: "api-keys",
+    title: "API keys",
   },
 ];
 
@@ -273,6 +301,54 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     keywords: ["devices", "signed in", "log out"],
     label: "Your sessions",
     page: "security",
+  },
+  {
+    id: "billing-plan",
+    keywords: ["upgrade", "downgrade", "pricing", "subscription", "yearly"],
+    label: "Plan",
+    page: "billing",
+  },
+  {
+    id: "billing-usage",
+    keywords: ["limits", "storage", "seats", "quota", "api calls"],
+    label: "Usage",
+    page: "billing",
+  },
+  {
+    id: "billing-payment",
+    keywords: ["card", "credit card", "payment method"],
+    label: "Payment method",
+    page: "billing",
+  },
+  {
+    id: "billing-email",
+    keywords: ["receipts", "invoice email", "accounts"],
+    label: "Billing email",
+    page: "billing",
+  },
+  {
+    id: "billing-invoices",
+    keywords: ["receipts", "history", "payments"],
+    label: "Invoices",
+    page: "billing",
+  },
+  {
+    id: "audit-log-events",
+    keywords: ["history", "activity", "changes", "who changed"],
+    label: "Events",
+    page: "audit-log",
+  },
+  {
+    id: "api-keys-list",
+    keywords: ["token", "developer", "integration", "revoke"],
+    label: "Keys",
+    page: "api-keys",
+  },
+  {
+    id: "api-keys-webhooks",
+    keywords: ["webhook", "endpoint", "events", "callback", "signing secret"],
+    label: "Webhooks",
+    page: "api-keys",
   },
 ];
 

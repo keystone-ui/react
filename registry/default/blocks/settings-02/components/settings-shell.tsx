@@ -8,6 +8,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { ApiKeysPage } from "@/components/api-keys-page";
+import { AuditLogPage } from "@/components/audit-log-page";
+import { BillingPage } from "@/components/billing-page";
 import { GeneralPage } from "@/components/general-page";
 import { NotificationsPage } from "@/components/notifications-page";
 import { PeoplePage } from "@/components/people-page";
@@ -305,6 +308,32 @@ function SettingsPageView({
           onSessionsChange={state.setSessions}
           sessions={state.sessions}
           settings={state.security}
+        />
+      );
+    case "billing":
+      return (
+        <BillingPage
+          currency={state.workspace.currency}
+          description={description}
+          invoices={state.invoices}
+          onChange={state.setBilling}
+          onInvoicesChange={state.setInvoices}
+          seats={state.members.length}
+          settings={state.billing}
+        />
+      );
+    case "audit-log":
+      return (
+        <AuditLogPage description={description} events={state.auditEvents} />
+      );
+    case "api-keys":
+      return (
+        <ApiKeysPage
+          description={description}
+          keys={state.apiKeys}
+          onKeysChange={state.setApiKeys}
+          onWebhooksChange={state.setWebhooks}
+          webhooks={state.webhooks}
         />
       );
     default:

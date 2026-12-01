@@ -1,6 +1,6 @@
 ---
 title: Settings 02
-description: A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, a drawer nav on phones, and pages for your profile, preferences and notifications and for the workspace's details, people and security.
+description: A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log and API keys.
 contentType: Reference
 ---
 
@@ -20,9 +20,14 @@ npx shadcn@latest add https://keystoneui.io/r/settings-02.json
 - **General**: the workspace URL checks reserved and taken addresses on save, and tidies a pasted name into an address when you leave the field. Transfer ownership and delete workspace are for the owner only, and deleting asks for the workspace name typed back.
 - **People**: search members, change roles, remove people, and invite a pasted list of addresses. The invite dialog says which addresses it skips and why: not an address, already in the workspace, or outside the allowed domains. The owner's role moves only by a transfer.
 - **Security**: require two-factor authentication, with a count of who has not set it up yet, a session timeout, allowed email domains that tidy what you paste, single sign-on shown as a plan upgrade, and your own signed-in sessions.
+- **Billing**: plans as radio cards with a Monthly / Yearly switch. Picking another plan shows the new bill and waits for you to confirm, and a plan that holds fewer people than the workspace has is refused with the number to remove. Usage meters turn amber from 80% and red at the limit, and API requests forecast the day the current pace reaches it. Invoices show their status, and you can retry a failed payment.
+- **API keys**: a new key is shown once, in full, with Copy, and masked everywhere after, such as `ks_live_…4FeU`. Revoking asks first. Webhooks accept only public `https://` endpoints, need at least one event, and show their signing secret masked with Reveal and Copy.
+- **Audit log**: search and filter events by who and by kind, then open one to see each field's value before and after.
 - **Dense-screen sizing**: every control uses the `sm` tier.
 
-The routing and the search ranking live in `settings-index.ts`. The rules for each page live in `account-model.ts` and `workspace-model.ts`, separate from the UI. Saved values live in `useSettingsState`, above the pages, so they survive switching pages; each page keeps only its own unsaved draft. Replace the mock values there with what your API returns.
+The routing and the search ranking live in `settings-index.ts`. The rules for each page live in `account-model.ts`, `workspace-model.ts` and `billing-model.ts`, separate from the UI. Saved values live in `useSettingsState`, above the pages, so they survive switching pages; each page keeps only its own unsaved draft. Replace the mock values there with what your API returns. API keys and webhook secrets are made in the browser only for the demo; in an app, the server creates them and keeps a hash.
+
+`UsageMeter` and `SecretField` ship with the block, in `usage-meter.tsx` and `secret-field.tsx`.
 
 To add a page, add it to `SETTINGS_PAGES`, list its rows in `SETTINGS_INDEX`, and render it in `SettingsPageView`. Give each `SettingsRow` the `id` of its index entry so search can land on it.
 
@@ -38,6 +43,8 @@ The shell fills its parent's height and scrolls its own content pane. Give the p
 - [Card](/docs/components/card)
 - [Checkbox](/docs/components/checkbox)
 - [Command](/docs/components/command)
+- [Copy Button](/docs/components/copy-button)
+- [Description List](/docs/components/description-list)
 - [Drawer](/docs/components/drawer)
 - [Dropdown Menu](/docs/components/dropdown-menu)
 - [Field](/docs/components/field)
@@ -47,6 +54,7 @@ The shell fills its parent's height and scrolls its own content pane. Give the p
 - [Kbd](/docs/components/kbd)
 - [Modal](/docs/components/modal)
 - [Popover](/docs/components/popover)
+- [Progress](/docs/components/progress)
 - [Radio Group](/docs/components/radio-group)
 - [Relative Time](/docs/components/relative-time)
 - [Select](/docs/components/select)

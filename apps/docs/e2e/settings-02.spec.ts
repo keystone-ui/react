@@ -7,6 +7,11 @@ const AT_THEME = /#preferences-theme$/;
 const SYSTEM = /System/;
 const DARK = /Dark/;
 const GRACE = /Grace Hopper/;
+const FREE = /^Free/;
+const BUSINESS = /^Business/;
+const FULL_KEY = /^ks_live_[A-Za-z0-9]{32}$/;
+const NIGHTLY = /Nightly export/;
+const CHANGED_PLAN = /changed the plan to/;
 
 test.describe("settings-02", () => {
   test("the nav switches pages through the URL hash", async ({ page }) => {
@@ -262,6 +267,83 @@ test.describe("settings-02", () => {
     await expect(
       page.getByRole("checkbox", { name: "Push: Comments" })
     ).toBeChecked();
+  });
+
+  test("Billing refuses a plan that would lock people out", async ({
+    page,
+  }) => {
+    await gotoPreview(page, "block-settings-02", "#billing");
+    await page.getByRole("radio", { name: FREE }).click();
+    await expect(
+      page.getByText("Free holds 3 people and you have 6.", { exact: false })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Downgrade to Free" })
+    ).toBeDisabled();
+
+    await page.getByRole("radio", { name: BUSINESS }).click();
+    await expect(page.getByText("New bill:")).toContainText("£120");
+    await page.getByRole("button", { name: "Upgrade to Business" }).click();
+    const dialog = page.getByRole("alertdialog");
+    await dialog.getByRole("button", { name: "Upgrade to Business" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(
+      page.getByText("You're on Business, billed monthly, for 6 seats.")
+    ).toBeVisible();
+  });
+
+  test("a new API key shows once, then only masked", async ({ page }) => {
+    await gotoPreview(page, "block-settings-02", "#api-keys");
+    await page.getByRole("button", { name: "Create key" }).click();
+    const dialog = page.getByRole("dialog", { name: "Create an API key" });
+    await dialog.getByRole("button", { name: "Create key" }).click();
+    await expect(
+      dialog.getByText("Name the key after what uses it.")
+    ).toBeVisible();
+    await dialog.getByLabel("Name").fill("Nightly export");
+    await dialog.getByRole("button", { name: "Create key" }).click();
+
+    const shown = page.getByRole("dialog", { name: "Copy your new key" });
+    const key = await shown.getByLabel("API key", { exact: true }).inputValue();
+    expect(key).toMatch(FULL_KEY);
+    await shown.getByRole("button", { name: "I've saved it" }).click();
+
+    const row = page.getByRole("row", { name: NIGHTLY });
+    await expect(row).toContainText(`ks_live_…${key.slice(-4)}`);
+    await expect(row).toContainText("Never");
+  });
+
+  test("webhooks accept only public https endpoints", async ({ page }) => {
+    await gotoPreview(page, "block-settings-02", "#api-keys");
+    await page.getByRole("button", { name: "Add endpoint" }).click();
+    const dialog = page.getByRole("dialog", { name: "Add an endpoint" });
+    await dialog.getByLabel("Endpoint URL").fill("http://localhost:3000/hook");
+    await dialog.getByRole("button", { name: "Add endpoint" }).click();
+    await expect(
+      dialog.getByText("Use an https:// address, so events travel encrypted.")
+    ).toBeVisible();
+    await expect(dialog.getByText("Pick at least one event.")).toBeVisible();
+    await dialog
+      .getByLabel("Endpoint URL")
+      .fill("https://example.com/keystone");
+    await dialog.getByRole("checkbox", { name: "Invoice paid" }).click();
+    await dialog.getByRole("button", { name: "Add endpoint" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("https://example.com/keystone")).toBeVisible();
+  });
+
+  test("the audit log filters, and opens an event's changes", async ({
+    page,
+  }) => {
+    await gotoPreview(page, "block-settings-02", "#audit-log");
+    await page.getByRole("combobox", { name: "Kind of event" }).click();
+    await page.getByRole("option", { name: "Billing" }).click();
+    const rows = page.getByRole("row");
+    await expect(rows).toHaveCount(2);
+    await page.getByRole("button", { name: CHANGED_PLAN }).click();
+    const drawer = page.getByRole("dialog");
+    await expect(drawer.getByText("Billing cycle")).toBeVisible();
+    await expect(drawer.getByText("Free", { exact: true })).toBeVisible();
   });
 
   test.describe("on a phone", () => {
