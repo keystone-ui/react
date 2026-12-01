@@ -64,6 +64,7 @@ export interface ToggleProps
    *   neighbours slide over rather than jump.
    * - `"checkbox"` keeps a box before the label that fills and draws a
    *   check while pressed. Nothing moves, so it suits long or wrapping rows.
+   *   The box is square like Checkbox: a round one reads as a radio.
    */
   indicator?: "check" | "checkbox";
   /**
@@ -95,7 +96,7 @@ function DrawnCheck({ className }: { className?: string }) {
     >
       <path
         className={cn(
-          "transition-[stroke-dashoffset] delay-[calc(var(--duration-fast,125ms)*0.6)] duration-(--duration-base,180ms) [stroke-dasharray:1] [stroke-dashoffset:1] group-aria-pressed/toggle:[stroke-dashoffset:0]",
+          "transition-[stroke-dashoffset] delay-[calc(var(--duration-fast,125ms)*0.6)] duration-(--duration-slow,250ms) [stroke-dasharray:1] [stroke-dashoffset:1] group-aria-pressed/toggle:[stroke-dashoffset:0]",
           EASE
         )}
         d="M3.5 8.5l3 3 6-6.5"
@@ -112,14 +113,15 @@ function DrawnCheck({ className }: { className?: string }) {
 /**
  * The check's column animates from 0 to its width, and a negative margin the
  * size of the toggle's gap cancels that gap at rest, so an unpressed toggle
- * measures exactly what it would without the indicator.
+ * measures exactly what it would without the indicator. Pressed, the margin
+ * eases to -2px, leaving 6px between the 14px check and the label.
  */
 function ToggleCheck() {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "-me-2 grid grid-cols-[0fr] transition-[grid-template-columns,margin] duration-(--duration-base,180ms) group-aria-pressed/toggle:me-0 group-aria-pressed/toggle:grid-cols-[1fr]",
+        "-me-2 grid grid-cols-[0fr] opacity-0 transition-[grid-template-columns,margin,opacity] duration-(--duration-slow,250ms) group-aria-pressed/toggle:-me-0.5 group-aria-pressed/toggle:grid-cols-[1fr] group-aria-pressed/toggle:opacity-100",
         EASE
       )}
       data-indicator="check"
@@ -128,7 +130,7 @@ function ToggleCheck() {
       <span className="min-w-0 overflow-hidden">
         <DrawnCheck
           className={cn(
-            "size-4 -translate-x-1 transition-[translate] duration-(--duration-base,180ms) group-aria-pressed/toggle:translate-x-0",
+            "size-3.5 -translate-x-2 transition-[translate] duration-(--duration-slow,250ms) group-aria-pressed/toggle:translate-x-0",
             EASE
           )}
         />

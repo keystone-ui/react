@@ -271,12 +271,12 @@ export const WithCheck: Story = {
     );
     await userEvent.click(check);
     await expect(check).toHaveAttribute("aria-pressed", "true");
-    // Pressed: 16px of check plus the 8px gap, once the column has opened.
+    // Pressed: 14px of check plus a 6px gap, once the column has opened.
     await waitFor(() =>
       expect(
         check.getBoundingClientRect().width -
           plain.getBoundingClientRect().width
-      ).toBeCloseTo(24, 0)
+      ).toBeCloseTo(20, 0)
     );
     // The check draws itself in: its dash offset runs from 1 to 0.
     const path = check.querySelector(
