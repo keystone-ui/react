@@ -1773,12 +1773,10 @@
       "name": "color-picker",
       "type": "registry:ui",
       "title": "Color Picker",
-      "description": "A row of color swatches chosen like radio buttons, with an optional custom swatch that takes a hex color.",
+      "description": "A row of color swatches chosen like radio buttons, with an optional custom color that opens a saturation, hue and hex picker in place.",
       "dependencies": [
-        "@base-ui/react"
-      ],
-      "registryDependencies": [
-        "https://keystoneui.io/r/input-group.json"
+        "@base-ui/react",
+        "lucide-react"
       ],
       "files": [
         {

@@ -1,6 +1,6 @@
 ---
 title: ColorPicker
-description: A row of color swatches chosen like radio buttons, with an optional custom swatch that takes a hex color.
+description: A row of color swatches chosen like radio buttons, with an optional custom color that opens a saturation, hue and hex picker in place.
 contentType: Reference
 ---
 
@@ -63,7 +63,9 @@ Pass `colors` for a brand palette, and `allowCustom={false}` to keep people to i
 ## Behavior
 
 - **Keyboard**: the swatches are a radio group. <kbd>Tab</kbd> reaches the chosen swatch, the arrow keys move and choose, and each swatch is named by its label.
-- **Custom color**: the rainbow swatch opens a hex field. It takes 3 or 6 digits, with or without `#`, and reports `#rrggbb` in lowercase once the text is a valid color, so a half-typed value is never committed. A `value` outside the palette selects the custom swatch and fills the field.
+- **Custom color**: the rainbow swatch opens a picker in place. The swatches fade out and the picker grows below them, so a popover holding it grows too instead of opening a second popup. Drag the saturation and brightness area or the hue slider, or type 3 or 6 hex digits, with or without `#`. Every change reports `#rrggbb` in lowercase as it happens, and a half-typed hex is never reported. The dot at the start of the header shows the current color; press it to go back to the swatches.
+- **Sliders**: the area and the hue strip are sliders. The arrow keys move them by 1%, or by one degree of hue, and <kbd>Shift</kbd> moves them 10 times as far.
+- **Outside the palette**: a `value` that matches no swatch puts the rainbow swatch in its chosen state. The picker always opens on the current color, swatch or not.
 - **Matching**: a value matches a swatch ignoring case.
 - **Colors are data**: the default palette is a set of hex values, not theme tokens, so a label keeps its color when the theme changes.
 
@@ -85,8 +87,8 @@ Pass `colors` for a brand palette, and `allowCustom={false}` to keep people to i
 | `defaultValue` | `string \| null` | `null` | The initial color, uncontrolled. |
 | `onValueChange` | `(value: string) => void` | - | Called with a swatch's value, or a custom `#rrggbb`. |
 | `colors` | `readonly { label: string; value: string }[]` | `COLOR_PICKER_COLORS` | The swatches, in order. |
-| `allowCustom` | `boolean` | `true` | Show the custom swatch and its hex field. |
-| `disabled` | `boolean` | `false` | Disables every swatch and the hex field. |
+| `allowCustom` | `boolean` | `true` | Show the custom swatch and its picker. |
+| `disabled` | `boolean` | `false` | Disables every swatch and the custom swatch. |
 | `aria-label` | `string` | - | Names the group. Use it, or `aria-labelledby`. |
 
 ### Exports
@@ -95,9 +97,13 @@ Pass `colors` for a brand palette, and `allowCustom={false}` to keep people to i
 | --- | --- |
 | `COLOR_PICKER_COLORS` | The default palette: Gray, Slate, Indigo, Sky, Green, Yellow, Orange, Pink and Red. |
 | `normalizeHexColor(input)` | Returns `#rrggbb` in lowercase for a 3 or 6 digit hex, with or without `#`, or `null`. |
+| `hexToHsv(hex)` | Returns `{ h, s, v }` (hue 0 to 359, saturation and value 0 to 1) for a hex color, or `null`. |
+| `hsvToHex(hsv)` | Returns `#rrggbb` in lowercase for an `{ h, s, v }` color. |
 
 ### Styling hooks
 
 - the root: `data-slot="color-picker"`
 - a swatch: `data-slot="color-picker-swatch"`, with Base UI's `data-checked` when chosen
-- the hex field: `data-slot="color-picker-custom"`
+- the custom swatch: `data-slot="color-picker-custom-swatch"`
+- the open picker: `data-slot="color-picker-panel"`, and its color dot `data-slot="color-picker-done"`, the area `data-slot="color-picker-field"` and the hue strip `data-slot="color-picker-hue"`
+- the root carries `data-open` while the picker is open

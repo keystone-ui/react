@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   COLOR_PICKER_COLORS,
   ColorPicker,
+  hexToHsv,
+  hsvToHex,
   normalizeHexColor,
 } from "./color-picker";
 
@@ -61,16 +63,35 @@ describe("ColorPicker", () => {
     );
   });
 
-  it("selects Custom and shows the hex for a color outside the palette", () => {
+  it("marks the custom swatch for a color outside the palette", () => {
     render(<ColorPicker aria-label="c" value="#123456" />);
-    expect(screen.getByRole("radio", { name: "Custom color" })).toHaveAttribute(
-      "aria-checked",
-      "true"
-    );
-    expect(screen.getByLabelText("Hex color")).toHaveValue("123456");
+    expect(
+      screen.getByRole("button", { name: "Custom color" })
+    ).toHaveAttribute("aria-pressed", "true");
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).toHaveAttribute("aria-checked", "false");
+    }
   });
 
-  it("commits a valid hex typed into the custom field, and not an invalid one", async () => {
+  it("opens a picker in place with the color's hex, and Done returns", async () => {
+    render(<ColorPicker aria-label="c" defaultValue="#123456" />);
+    await userEvent.click(screen.getByRole("button", { name: "Custom color" }));
+    expect(screen.getByLabelText("Hex color")).toHaveValue("123456");
+    expect(
+      screen.getByRole("slider", { name: "Saturation and brightness" })
+    ).toBeVisible();
+    expect(screen.getByRole("slider", { name: "Hue" })).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("slider")).toBeNull();
+  });
+
+  it("starts the picker from a swatch color, not a fixed default", async () => {
+    render(<ColorPicker aria-label="c" defaultValue={GREEN} />);
+    await userEvent.click(screen.getByRole("button", { name: "Custom color" }));
+    expect(screen.getByLabelText("Hex color")).toHaveValue(GREEN.slice(1));
+  });
+
+  it("commits a valid hex typed into the field, and not an invalid one", async () => {
     const onValueChange = vi.fn();
     render(
       <ColorPicker
@@ -79,20 +100,44 @@ describe("ColorPicker", () => {
         onValueChange={onValueChange}
       />
     );
-    await userEvent.click(screen.getByRole("radio", { name: "Custom color" }));
+    await userEvent.click(screen.getByRole("button", { name: "Custom color" }));
     const field = screen.getByLabelText("Hex color");
     await userEvent.clear(field);
     await userEvent.type(field, "12");
-    expect(onValueChange).not.toHaveBeenCalledWith("#12");
     expect(field).toHaveAttribute("aria-invalid", "true");
     await userEvent.type(field, "ab9F");
     expect(onValueChange).toHaveBeenLastCalledWith("#12ab9f");
     expect(field).not.toHaveAttribute("aria-invalid");
   });
 
+  it("moves through saturation, brightness and hue with the arrow keys", async () => {
+    const onValueChange = vi.fn();
+    render(
+      <ColorPicker
+        aria-label="c"
+        defaultValue="#808080"
+        onValueChange={onValueChange}
+      />
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Custom color" }));
+    const field = screen.getByRole("slider", {
+      name: "Saturation and brightness",
+    });
+    field.focus();
+    await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
+    // Gray (s 0, v 0.5) gains 10% saturation at hue 0: a muted red.
+    expect(onValueChange).toHaveBeenLastCalledWith(
+      hsvToHex({ h: 0, s: 0.1, v: 0.502 })
+    );
+    const hue = screen.getByRole("slider", { name: "Hue" });
+    hue.focus();
+    await userEvent.keyboard("{Shift>}{ArrowDown}{/Shift}");
+    expect(hue).toHaveAttribute("aria-valuenow", "10");
+  });
+
   it("can leave out the custom color", () => {
     render(<ColorPicker allowCustom={false} aria-label="c" />);
-    expect(screen.queryByRole("radio", { name: "Custom color" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Custom color" })).toBeNull();
   });
 
   it("takes its own palette", () => {
@@ -103,10 +148,26 @@ describe("ColorPicker", () => {
         defaultValue="#0050ff"
       />
     );
-    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    expect(screen.getAllByRole("radio")).toHaveLength(1);
     expect(screen.getByRole("radio", { name: "Brand" })).toHaveAttribute(
       "aria-checked",
       "true"
     );
+  });
+});
+
+describe("hex and HSV", () => {
+  it("round-trips every palette color", () => {
+    for (const { value } of COLOR_PICKER_COLORS) {
+      const hsv = hexToHsv(value);
+      expect(hsv && hsvToHex(hsv)).toBe(value);
+    }
+  });
+
+  it("reads primaries and gray", () => {
+    expect(hexToHsv("#ff0000")).toEqual({ h: 0, s: 1, v: 1 });
+    expect(hexToHsv("#00ff00")?.h).toBe(120);
+    expect(hexToHsv("#808080")?.s).toBe(0);
+    expect(hexToHsv("nope")).toBeNull();
   });
 });

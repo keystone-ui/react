@@ -10,7 +10,7 @@ import {
 } from "@keystoneui/react/popover";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 const meta: Meta<typeof ColorPicker> = {
   title: "Components/ColorPicker",
@@ -21,8 +21,9 @@ export default meta;
 type Story = StoryObj<typeof ColorPicker>;
 
 const RED = COLOR_PICKER_COLORS.find((c) => c.label === "Red")?.value ?? "";
-const RING = "0px 0px 0px 2px";
+const NO_FILL = "rgba(0, 0, 0, 0)";
 const SWATCH = {
+  field: "Saturation and brightness",
   custom: "Custom color",
   green: "Green",
   red: "Red",
@@ -35,9 +36,10 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     const red = canvas.getByRole("radio", { name: SWATCH.red });
     const green = canvas.getByRole("radio", { name: SWATCH.green });
-    // The chosen swatch draws a ring; the others draw none.
-    await expect(getComputedStyle(red).boxShadow).toContain(RING);
-    await expect(getComputedStyle(green).boxShadow).not.toContain(RING);
+    // The chosen swatch sits on a soft fill and draws no ring; the others have neither.
+    await expect(getComputedStyle(red).backgroundColor).not.toBe(NO_FILL);
+    await expect(getComputedStyle(red).boxShadow).toBe("none");
+    await expect(getComputedStyle(green).backgroundColor).toBe(NO_FILL);
     await userEvent.click(green);
     await expect(green).toHaveAttribute("aria-checked", "true");
     // Arrow keys move between swatches, as in any radio group.
@@ -52,11 +54,29 @@ export const Custom: Story = {
   render: () => <ColorPicker aria-label="Label color" defaultValue={RED} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("radio", { name: SWATCH.custom }));
+    await userEvent.click(canvas.getByRole("button", { name: SWATCH.custom }));
     const field = canvas.getByLabelText("Hex color");
+    await userEvent.clear(field);
     await userEvent.type(field, "12ab9f");
     await expect(field).toHaveValue("12ab9f");
     await expect(field).not.toHaveAttribute("aria-invalid");
+    // The panel grows open: the field ends up with real height.
+    const area = canvas.getByRole("slider", { name: SWATCH.field });
+    await waitFor(() =>
+      expect(area.getBoundingClientRect().height).toBeGreaterThan(100)
+    );
+    // Dragging across the field changes the color.
+    const box = area.getBoundingClientRect();
+    await userEvent.pointer([
+      {
+        keys: "[MouseLeft>]",
+        target: area,
+        coords: { x: box.left + 4, y: box.top + 4 },
+      },
+      { coords: { x: box.right - 4, y: box.top + 4 } },
+      { keys: "[/MouseLeft]" },
+    ]);
+    await expect(field).not.toHaveValue("12ab9f");
   },
 };
 
