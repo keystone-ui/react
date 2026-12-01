@@ -1197,6 +1197,26 @@ describe("Combobox accessible names", () => {
       expect(refsOf(first)[0]).not.toBe(refsOf(second)[0]);
     });
 
+    test("removeClassName lands on the remove button, over its own classes", () => {
+      render(
+        <Chips
+          chip={(value) => (
+            <ComboboxChip
+              key={value}
+              removeClassName="bg-foreground/10 custom-remove"
+            >
+              {value}
+            </ComboboxChip>
+          )}
+          values={["Alba"]}
+        />
+      );
+      const remove = screen.getByRole("button", { name: "Remove Alba" });
+      expect(remove).toHaveClass("custom-remove", "bg-foreground/10");
+      expect(remove).toHaveClass("rounded-full", "size-4");
+      expect(chipOf(remove)).not.toHaveClass("custom-remove");
+    });
+
     test("rich chips are named from their rendered text", () => {
       render(
         <Chips

@@ -11,7 +11,8 @@ export interface Session {
   current: boolean;
   device: string;
   id: string;
-  lastActive: string;
+  /** When the session was last used, in epoch milliseconds. */
+  lastActiveAt: number;
   location: string;
 }
 

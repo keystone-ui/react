@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "timeline-with-icons",
+  "title": "Timeline With Icons",
+  "description": "Timeline example: With Icons.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/timeline.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/timeline/with-icons.tsx",
+      "content": "\"use client\";\n\nimport {\n  Timeline,\n  TimelineAction,\n  TimelineContent,\n  TimelineItem,\n  TimelineMarker,\n  TimelineTime,\n} from \"@keystoneui/react/timeline\";\nimport {\n  Plus as CreatedIcon,\n  CircleDot as StageIcon,\n  CircleCheck as WonIcon,\n} from \"lucide-react\";\n\nconst history = [\n  {\n    action: \"moved it to\",\n    at: \"2026-11-28\",\n    icon: WonIcon,\n    stage: \"Won\",\n    when: \"Nov 28\",\n    who: \"Dana Fischer\",\n  },\n  {\n    action: \"moved it to\",\n    at: \"2026-11-11\",\n    icon: StageIcon,\n    stage: \"Negotiation\",\n    when: \"Nov 11\",\n    who: \"Dana Fischer\",\n  },\n  {\n    action: \"created the lead in\",\n    at: \"2026-10-24\",\n    icon: CreatedIcon,\n    stage: \"New\",\n    when: \"Oct 24\",\n    who: \"Chen Wei\",\n  },\n];\n\nexport default function TimelineWithIcons() {\n  return (\n    <Timeline aria-label=\"Stage history\" className=\"w-full max-w-xl\">\n      {history.map((event) => (\n        <TimelineItem key={event.at}>\n          <TimelineMarker>\n            <event.icon />\n          </TimelineMarker>\n          <TimelineContent>\n            {event.who} <TimelineAction>{event.action}</TimelineAction>{\" \"}\n            {event.stage}\n          </TimelineContent>\n          <TimelineTime dateTime={event.at}>{event.when}</TimelineTime>\n        </TimelineItem>\n      ))}\n    </Timeline>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -45,7 +45,7 @@ export default function CardTableFlush() {
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.squad}>
-                  <TableCell className="font-medium">{row.squad}</TableCell>
+                  <TableCell>{row.squad}</TableCell>
                   <TableCell numeric>{row.deploys}</TableCell>
                   <TableCell numeric>{row.p50}</TableCell>
                 </TableRow>
@@ -70,7 +70,7 @@ export default function CardTableFlush() {
           <TableBody>
             {rows.map((row) => (
               <TableRow key={row.squad}>
-                <TableCell className="font-medium">{row.squad}</TableCell>
+                <TableCell>{row.squad}</TableCell>
                 <TableCell numeric>{row.deploys}</TableCell>
                 <TableCell numeric>{row.p50}</TableCell>
               </TableRow>

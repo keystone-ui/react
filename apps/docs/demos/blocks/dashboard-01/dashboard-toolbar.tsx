@@ -60,11 +60,12 @@ export function DashboardToolbar({
   range,
 }: DashboardToolbarProps) {
   return (
-    // min-w-0 flex-1 on the text column so a long title truncates instead of
-    // pushing the actions off-screen; shrink-0 flex-wrap so the actions never
-    // squash; items-end so they align to the bottom of the description.
+    // The text column keeps at least 15rem, so on a phone the actions wrap
+    // under it instead of squeezing the description into a narrow column;
+    // shrink-0 flex-wrap so the actions never squash; items-end so they align
+    // to the bottom of the description.
     <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[min(15rem,100%)] flex-1">
         <h1 className="font-semibold text-2xl tracking-tight">Analytics</h1>
         <p className="mt-1 inline-flex items-center gap-1.5 text-muted-foreground text-sm">
           Weekly performance across acquisition channels

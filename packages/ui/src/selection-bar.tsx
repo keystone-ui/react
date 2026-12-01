@@ -193,7 +193,7 @@ function SelectionBarBullet({
 }
 
 const linkClass =
-  "h-7 rounded-md px-2 text-xs font-medium text-inherit underline-offset-4 hover:bg-white/10 hover:text-inherit hover:underline dark:hover:bg-black/8 dark:hover:text-inherit";
+  "h-7 rounded-md px-2 text-xs font-medium text-inherit hover:bg-white/10 hover:text-inherit dark:hover:bg-black/8 dark:hover:text-inherit";
 
 function SelectionBarLink({ className, ...props }: ButtonProps) {
   return (

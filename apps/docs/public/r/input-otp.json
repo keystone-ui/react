@@ -4,7 +4,8 @@
   "title": "Input OTP",
   "description": "A one-time password input with one slot per character, for verification and recovery codes.",
   "dependencies": [
-    "@base-ui/react"
+    "@base-ui/react",
+    "lucide-react"
   ],
   "files": [
     {

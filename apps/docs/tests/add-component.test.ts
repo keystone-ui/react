@@ -48,6 +48,24 @@ import { afterEach, describe, expect, it } from "vitest";
 
 const REPO_ROOT = join(import.meta.dirname, "../../..");
 
+/**
+ * The last path in the real tsup.config.ts `entry` list, quoted as it
+ * appears there. The close-moves fixtures edit the text around it, and it
+ * changes every time a component is added, so it is read, not hard-coded.
+ */
+const LAST_TSUP_ENTRY = (() => {
+  const source = readFileSync(
+    join(REPO_ROOT, "packages/ui/tsup.config.ts"),
+    "utf8"
+  );
+  const paths = source.match(/"src\/[a-z0-9-]+\.tsx?"/g);
+  const last = paths?.at(-1);
+  if (!last) {
+    throw new Error("no entry paths found in packages/ui/tsup.config.ts");
+  }
+  return last;
+})();
+
 /** Files the scaffold needs, copied verbatim. */
 const COPIED = [
   "scripts/add-component.mjs",
@@ -2378,7 +2396,7 @@ describe("TypeScript registries: comments are not entries (row 5)", () => {
 });
 
 describe("TypeScript registries: the close may move (row 6)", () => {
-  const STRINGS = `"src/strings.tsx"`;
+  const STRINGS = LAST_TSUP_ENTRY;
   it.each([
     [
       "ui `  ];` after a trailing comma",
@@ -2476,14 +2494,14 @@ describe("TypeScript registries: a save just before the edit open (row 8)", () =
       TSUP,
       rewriteAction(
         TSUP,
-        `(text) => text.replace('"src/strings.tsx",\\n  ],', '"src/strings.tsx" /*saved*/],')`
+        `(text) => text.replace('${LAST_TSUP_ENTRY},\\n  ],', '${LAST_TSUP_ENTRY} /*saved*/],')`
       )
     );
 
     expectComplete(repo, result, {
       tsup: read(repo, "saved.txt").replace(
-        `"src/strings.tsx" /*saved*/],`,
-        `"src/strings.tsx", /*saved*/\n${TSUP_ENTRY}\n  ],`
+        `${LAST_TSUP_ENTRY} /*saved*/],`,
+        `${LAST_TSUP_ENTRY}, /*saved*/\n${TSUP_ENTRY}\n  ],`
       ),
       ui: withUiEntry(ui),
     });

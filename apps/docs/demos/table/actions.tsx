@@ -30,7 +30,7 @@ export default function TableActions() {
       <TableBody>
         {products.map((product) => (
           <TableRow key={product.name}>
-            <TableCell className="font-medium">{product.name}</TableCell>
+            <TableCell>{product.name}</TableCell>
             <TableCell>{product.price}</TableCell>
             <TableCell className="text-right">
               <Button size="icon-sm" variant="ghost">

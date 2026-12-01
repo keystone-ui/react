@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "relative-time-activity-feed",
+  "title": "Relative Time Activity Feed",
+  "description": "Relative Time example: Activity Feed.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/avatar.json",
+    "https://keystoneui.io/r/relative-time.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/relative-time/activity-feed.tsx",
+      "content": "\"use client\";\n\nimport { Avatar, AvatarFallback } from \"@keystoneui/react/avatar\";\nimport { RelativeTime } from \"@keystoneui/react/relative-time\";\nimport { useEffect, useState } from \"react\";\n\nconst MINUTE = 60 * 1000;\nconst HOUR = 60 * MINUTE;\n\nconst EVENTS = [\n  {\n    id: 1,\n    initials: \"AM\",\n    who: \"Ana Moreno\",\n    what: \"approved the payout\",\n    ago: 20 * 1000,\n  },\n  {\n    id: 2,\n    initials: \"JK\",\n    who: \"Jonas Klein\",\n    what: \"commented on the ticket\",\n    ago: 12 * MINUTE,\n  },\n  {\n    id: 3,\n    initials: \"PS\",\n    who: \"Priya Shah\",\n    what: \"changed the limit\",\n    ago: 5 * HOUR,\n  },\n  {\n    id: 4,\n    initials: \"LT\",\n    who: \"Leo Tan\",\n    what: \"opened the ticket\",\n    ago: 30 * HOUR,\n  },\n];\n\nexport default function RelativeTimeActivityFeed() {\n  const [now, setNow] = useState<number | null>(null);\n  useEffect(() => {\n    setNow(Date.now());\n  }, []);\n  return (\n    <ul className=\"flex w-full max-w-sm flex-col gap-4\">\n      {EVENTS.map((event) => (\n        <li className=\"flex items-start gap-3\" key={event.id}>\n          <Avatar size=\"sm\">\n            <AvatarFallback>{event.initials}</AvatarFallback>\n          </Avatar>\n          <p className=\"text-sm\">\n            <span className=\"font-medium\">{event.who}</span> {event.what}\n            <br />\n            <RelativeTime\n              className=\"text-muted-foreground text-xs\"\n              date={now === null ? null : now - event.ago}\n              numeric=\"auto\"\n            />\n          </p>\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -23,13 +23,28 @@ import { UsersView } from "@/demos/blocks/admin-01/users-view";
 const SELECT_PREFIX = /^Select /;
 const ROLE_ADMIN = /^Role:\s*Admin$/;
 
+/** jsdom has no ResizeObserver; the filter row's Reel observes its size. */
+class NoResize {
+  disconnect() {
+    // nothing observed
+  }
+  observe() {
+    // jsdom lays nothing out, so there is no size to report
+  }
+  unobserve() {
+    // nothing observed
+  }
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
+  vi.stubGlobal("ResizeObserver", NoResize);
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   window.history.replaceState(null, "", "/");
 });
 

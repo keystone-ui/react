@@ -4,7 +4,8 @@
   "title": "Radio Group",
   "description": "A set of mutually exclusive options, of which exactly one is selected.",
   "dependencies": [
-    "@base-ui/react"
+    "@base-ui/react",
+    "lucide-react"
   ],
   "files": [
     {

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "relative-time-future",
+  "title": "Relative Time Future",
+  "description": "Relative Time example: Future.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/relative-time.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/relative-time/future.tsx",
+      "content": "\"use client\";\n\nimport { RelativeTime } from \"@keystoneui/react/relative-time\";\nimport { useEffect, useState } from \"react\";\n\nconst DAY = 24 * 60 * 60 * 1000;\n\nexport default function RelativeTimeFuture() {\n  const [renewsAt, setRenewsAt] = useState<number | null>(null);\n  useEffect(() => {\n    setRenewsAt(Date.now() + 3 * DAY + 60 * 60 * 1000);\n  }, []);\n  return (\n    <p className=\"text-sm\">\n      Your plan renews <RelativeTime date={renewsAt} />.\n    </p>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

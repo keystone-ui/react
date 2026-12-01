@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar, AvatarFallback } from "@keystoneui/react/avatar";
 import { Badge } from "@keystoneui/react/badge";
 import { ArrowUpRight as ArrowUpRightIcon } from "lucide-react";
 
@@ -34,6 +35,12 @@ export default function BadgeAsLink() {
       >
         Outline Link
         <ArrowUpRightIcon data-icon="inline-end" />
+      </Badge>
+      <Badge render={<a href="#lead" />} variant="outline">
+        <Avatar className="size-3">
+          <AvatarFallback className="bg-primary" />
+        </Avatar>
+        Northwind Freight
       </Badge>
     </div>
   );

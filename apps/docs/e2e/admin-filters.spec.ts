@@ -411,7 +411,7 @@ test.describe("users view controls", () => {
     expect(await pills(page)).toContain("Role: Admin");
   });
 
-  test("skeleton rows keep the two-line rows' height", async ({ page }) => {
+  test("skeleton rows keep the real rows' height", async ({ page }) => {
     await openUsers(page);
     const real = await page
       .locator('[data-slot="table-body"] tr')

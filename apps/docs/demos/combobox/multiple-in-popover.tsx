@@ -81,7 +81,7 @@ export default function ComboboxMultipleInPopover() {
           <ComboboxEmpty className="px-2 py-1.5 text-muted-foreground text-sm">
             No match
           </ComboboxEmpty>
-          <ComboboxList className="max-h-none p-0" data-size="compact">
+          <ComboboxList className="max-h-none p-0">
             {(item: Label) => (
               <ComboboxItem key={item} value={item}>
                 {item}

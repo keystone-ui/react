@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "badge-dot",
+  "title": "Badge Dot",
+  "description": "Badge example: Dot.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/badge.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/badge/dot.tsx",
+      "content": "\"use client\";\n\nimport { Badge, BadgeDot } from \"@keystoneui/react/badge\";\n\nexport default function BadgeDotDemo() {\n  return (\n    <div className=\"flex flex-wrap items-center gap-2\">\n      <Badge variant=\"secondary\">\n        <BadgeDot />\n        Draft\n      </Badge>\n      <Badge variant=\"info\">\n        <BadgeDot />\n        Awaiting signature\n      </Badge>\n      <Badge variant=\"success\">\n        <BadgeDot />\n        Active\n      </Badge>\n      <Badge variant=\"warning\">\n        <BadgeDot />\n        Expiring\n      </Badge>\n      <Badge variant=\"error\">\n        <BadgeDot />\n        Overdue\n      </Badge>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

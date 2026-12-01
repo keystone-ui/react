@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-media-query",
+  "title": "useMediaQuery",
+  "description": "Subscribes to a CSS media query. Correct from the first client render; false on the server.",
+  "files": [
+    {
+      "path": "packages/ui/src/hooks/use-media-query.ts",
+      "content": "import { useMemo, useSyncExternalStore } from \"react\";\n\n/** There is no viewport to measure while rendering on the server. */\nconst getServerSnapshot = () => false;\n\n/** Used when `matchMedia` is unavailable, so the hook degrades instead of throwing. */\nconst subscribeToNothing = () => () => {\n  // no store to observe\n};\n\n/**\n * Subscribes to a CSS media query.\n *\n * Backed by `useSyncExternalStore`, so the value is already correct on the\n * first client render. The previous `useState(false)` + `useEffect`\n * implementation rendered `false` and corrected itself in an effect *after\n * paint*, which visibly flashed the wrong branch for `min-width` queries —\n * a desktop viewport would paint the mobile layout for a frame.\n *\n * Server renders still report `false`, because the true value cannot be known\n * without a viewport. React reads `getServerSnapshot` during hydration and\n * reconciles afterwards, so this does not warn about a hydration mismatch. If\n * a layout has to be right in the first server-rendered paint, express it in\n * CSS rather than here.\n */\nexport function useMediaQuery(query: string): boolean {\n  const [subscribe, getSnapshot] = useMemo(() => {\n    if (\n      typeof window === \"undefined\" ||\n      typeof window.matchMedia !== \"function\"\n    ) {\n      return [subscribeToNothing, getServerSnapshot] as const;\n    }\n\n    const mediaQueryList = window.matchMedia(query);\n\n    return [\n      (onStoreChange: () => void) => {\n        mediaQueryList.addEventListener(\"change\", onStoreChange);\n        return () =>\n          mediaQueryList.removeEventListener(\"change\", onStoreChange);\n      },\n      () => mediaQueryList.matches,\n    ] as const;\n  }, [query]);\n\n  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);\n}\n",
+      "type": "registry:hook"
+    }
+  ],
+  "type": "registry:hook"
+}

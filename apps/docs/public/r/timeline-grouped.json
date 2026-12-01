@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "timeline-grouped",
+  "title": "Timeline Grouped",
+  "description": "Timeline example: Grouped.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/timeline.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/timeline/grouped.tsx",
+      "content": "\"use client\";\n\nimport {\n  Timeline,\n  TimelineAction,\n  TimelineContent,\n  TimelineGroup,\n  TimelineItem,\n  TimelineMarker,\n  TimelineTime,\n} from \"@keystoneui/react/timeline\";\n\nconst groups = [\n  {\n    events: [\n      {\n        action: \"replied to\",\n        at: \"2026-11-14\",\n        object: \"Quarterly check-in\",\n        when: \"2 weeks ago\",\n        who: \"Priya Silva\",\n      },\n      {\n        action: \"messaged Priya about\",\n        at: \"2026-11-13\",\n        object: \"Quarterly check-in\",\n        when: \"2 weeks ago\",\n        who: \"Jane Moore\",\n      },\n    ],\n    label: \"Earlier this month\",\n  },\n  {\n    events: [\n      {\n        action: \"paid $15,120 for\",\n        at: \"2026-09-30\",\n        object: \"INV-00013\",\n        when: \"2 months ago\",\n        who: \"Northwind Freight\",\n      },\n      {\n        action: \"started contract\",\n        at: \"2026-09-12\",\n        object: \"CT-1007\",\n        when: \"2 months ago\",\n        who: \"Jane Moore\",\n      },\n    ],\n    label: \"September\",\n  },\n];\n\nexport default function TimelineGrouped() {\n  return (\n    <Timeline aria-label=\"Activity\" className=\"w-full max-w-xl\">\n      {groups.map((group) => (\n        <TimelineGroup key={group.label} label={group.label}>\n          {group.events.map((event) => (\n            <TimelineItem key={`${event.at}-${event.who}`}>\n              <TimelineMarker />\n              <TimelineContent>\n                {event.who} <TimelineAction>{event.action}</TimelineAction>{\" \"}\n                <a href=\"#activity\">{event.object}</a>\n              </TimelineContent>\n              <TimelineTime dateTime={event.at}>{event.when}</TimelineTime>\n            </TimelineItem>\n          ))}\n        </TimelineGroup>\n      ))}\n    </Timeline>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

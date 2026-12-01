@@ -16,11 +16,14 @@ import { TableCell, TableRow } from "@/components/ui/table";
  * Grey bars announced cell by cell would be noise.
  */
 export function SkeletonRows({
+  cellClassName,
   checkbox = false,
   columns,
   count,
   twoLine,
 }: {
+  /** A data column's classes, so a column hidden on a phone hides here too. */
+  cellClassName?: (column: number) => string | undefined;
   checkbox?: boolean;
   /** Data columns between the checkbox and the actions. */
   columns: number;
@@ -39,7 +42,7 @@ export function SkeletonRows({
       ) : null}
       {Array.from({ length: columns }, (_column, column) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: placeholders, keyed by slot
-        <TableCell key={column}>
+        <TableCell className={cellClassName?.(column)} key={column}>
           {column === twoLine ? (
             <div className="flex flex-col">
               <div className="flex h-5 items-center">

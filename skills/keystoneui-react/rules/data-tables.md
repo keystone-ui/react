@@ -22,6 +22,7 @@ https://keystoneui.io/r/admin-01.json`.
 - A sort menu is two choices, not one
 - Row actions go in a trailing menu, not on hover
 - The pagination footer reports the visible range
+- Pinned columns use `pinned`
 - The mobile fold
 
 ---
@@ -148,9 +149,11 @@ two by hand.
 ## View controls sit apart from the filters
 
 `Columns`, `Export` and `Sort` change how the rows are shown, not which rows, so
-put them at the far end of the toolbar, each naming itself. Give search a
-minimum width so a full row wraps this group onto a second line instead of
-crushing the field.
+put them at the far end of the toolbar, each naming itself, and turn them into
+icon buttons (names kept for screen readers) when the toolbar is narrow. Lay a
+pill toolbar out as two rows that never wrap: search and the view controls on
+the first, the pills, `+ Add filter` and `Clear all` on the second inside a
+`Reel`, so more filters than fit scroll sideways instead of stacking.
 
 - **Columns** lists only what can go: the id or name, the selection checkbox and
   the row actions identify and act on a row, so they stay. Checkbox items with
@@ -168,8 +171,9 @@ crushing the field.
 ## Loading keeps the table's shape
 
 While a request is in flight, set `aria-busy` on the table and render skeleton
-rows at the real rows' height — including the 32px row-actions box and any
-two-line cell — in the count the previous page had. Keep the footer describing
+rows in the count the previous page had. Rows sit on the table's size rung, so
+a skeleton row matches a real one as long as its content is no taller than the
+real row's: keep the 32px row-actions box and two bars for a two-line cell. Keep the footer describing
 the last answer rather than collapsing it to zero. Rows that change height or
 number when the data lands make the page jump under the pointer.
 
@@ -240,25 +244,43 @@ meant to change was identical to an unset control's.
 
 ## Table type scale and the control ladder
 
-- **Table body text is 14px.** 12px is what `size="sm"` switches the whole table
-  to — body, footer and caption together. Individual cells do not opt in. Two
+- **Table body text is 14px at every size.** Density comes from the row height,
+  not from shrinking the type. Individual cells do not opt into 12px. Two
   exceptions carry it legitimately: a `font-mono text-muted-foreground text-xs`
   id cell, and `Badge`, which ships `text-xs` itself.
 - **One visual row, one height tier.** A data-table toolbar uses `size="sm"`
   (32px) on every control, search field included, matching the 32px
   `TablePagination` in the same card. Mixing `sm` with `default` in one row is
   the most common visual defect in a toolbar. See [styling.md](./styling.md).
-- **The header is on the ladder; body rows are not.** `TableHead` is a fixed
-  40px (32px at `size="sm"`). A body row is its cell padding plus its tallest
-  content plus a 1px divider: 37px for text, 49px with the `icon-sm` row-actions
-  trigger, more for a two-line cell. A 40px header over 49px rows is the
-  intended shape — `table-actions` in the docs and shadcn's own data table are
-  the same — so do not force the rows to the header's height.
-- **Size in-row controls to the table.** At `size="sm"` the padding is 6px, so a
-  32px control makes a 45px row: taller than a default table's text rows, with
-  the text shrunk to 12px for nothing. A compact table that needs controls uses
-  `icon-xs` / `xs` (37px rows); a table whose rows need `icon-sm` stays at the
-  default size.
+- **Header and body rows share one rung.** `size` sets both: `sm` 32px,
+  `default` 40px, `lg` 48px. The rung is a minimum, so a cell that wraps still
+  grows, but text, a badge or the tier's row-actions trigger never makes a row
+  taller than its header. Never set a row or cell height by hand (`h-12`,
+  `py-3`); pick the size instead.
+- **A row-height setting changes the rows, not the frame.** When people pick
+  Compact, Default or Comfortable, put the choice on `Table size` and
+  `size="default"` on `TableHeader` and `TableFooter`. The header and the
+  totals stay at 40px while the rows change density; columns keep the table's
+  inline padding, so labels stay over their cells.
+
+  ```tsx
+  <Table size={rowHeight}>
+    <TableHeader size="default">…</TableHeader>
+    <TableBody>…</TableBody>
+    <TableFooter size="default">…</TableFooter>
+  </Table>
+  ```
+- **Pick the size from the tallest thing a row holds.** Text and badges fit
+  every size. An `icon-xs` / `xs` control fits `sm`. An `icon-sm` trigger, a
+  32px avatar fits `default`. `lg` is the comfortable size: the same content
+  with more air.
+- **Keep cells to one line.** Put secondary text after the primary value,
+  muted and separated by a dot (`Ada Okonkwo · ada@northwind.io`), and let it
+  ellipsize. A name stacked over an email makes the row taller than its size,
+  so the table loses its even rhythm. When a value genuinely needs more than
+  one line (a note, an address), mark its cell `wrap`: it wraps with padding
+  that keeps the lines clear of the dividers, and a `wrap` cell that fits one
+  line still sits on the rung.
 
 ## The column headers sort; a Sort menu may join them
 
@@ -358,9 +380,19 @@ parts:
 
 Render nothing at zero results — the empty row already says nothing matched.
 
+## Pinned columns use `pinned`
+
+A wide table that keeps its identifying column in view (a name, a record number, the selection checkbox) marks that column's head and cells `pinned`. Never hand-build it with `sticky`, `start-*` and a background: a sticky cell must paint its row's hover and selected fills itself, and `pinned` does that through the row's `--ks-row-bg`. Each pinned column after the first starts at `--ks-pin-offset`, the combined width of the pinned columns before it. Pin only what identifies the row. Three pinned columns can fill a 375px screen, but a phone row that scrolls away from its name can't be read either, so below `md` keep the name pinned and narrow: hide extra pinned columns such as a row number (`max-md:hidden` on its `col`, head and cells), move the name's offset up, and cap its width at `40vw`. Unpin a column with `max-md:static` only when it doesn't name the row.
+
+```tsx
+<TableHead className="w-11" pinned><Checkbox aria-label="Select all" /></TableHead>
+<TableHead className="w-40 max-md:w-[min(10rem,40vw)] [--ks-pin-offset:2.75rem]" pinned>Company</TableHead>
+```
+
 ## The mobile fold
 
-Below `sm`, collapse the toolbar to search plus a `Filters` button opening a
+Below `md` (phones and portrait tablets, where a row of pills does not fit),
+collapse the toolbar to search plus a `Filters` button opening a
 **bottom-sheet `Drawer` whose body is a `Stepper`**: a menu drilling into one
 screen per filter, with a back arrow and an Apply footer. Filters apply live;
 Apply only dismisses. No `Clear all` in the sheet: each applied row's ✕

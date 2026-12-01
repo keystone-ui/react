@@ -608,7 +608,7 @@ export const CompactItems: Story = {
   render: () => (
     <div className="flex items-start gap-8">
       <div className="flex flex-col items-center gap-2">
-        <span className="text-muted-foreground text-xs">Default (36px)</span>
+        <span className="text-muted-foreground text-xs">Default (32px)</span>
         <Select
           defaultValue="apple"
           items={{
@@ -634,7 +634,7 @@ export const CompactItems: Story = {
         </Select>
       </div>
       <div className="flex flex-col items-center gap-2">
-        <span className="text-muted-foreground text-xs">Compact (32px)</span>
+        <span className="text-muted-foreground text-xs">Compact (28px)</span>
         <Select
           defaultValue="apple"
           items={{
@@ -665,7 +665,7 @@ export const CompactItems: Story = {
     docs: {
       description: {
         story:
-          'Use `size="compact"` on `SelectContent` to reduce item height from 36px to 32px.',
+          'Use `size="compact"` on `SelectContent` to reduce item height from 32px to 28px.',
       },
     },
   },

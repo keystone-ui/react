@@ -814,7 +814,8 @@
       "title": "Checkbox",
       "description": "A box that is checked or unchecked for a yes-or-no choice, with an indeterminate state for partial selections.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "lucide-react"
       ],
       "files": [
         {
@@ -887,6 +888,9 @@
       "type": "registry:ui",
       "title": "Date Input",
       "description": "A native date input, typed with the keyboard, with a button that opens the browser's date picker.",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/input-group.json"
       ],
@@ -968,6 +972,9 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "Wraps a form control with its label, description and error message, and groups fields into fieldsets.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/label.json",
         "https://keystoneui.io/r/separator.json"
@@ -1031,6 +1038,9 @@
       "type": "registry:ui",
       "title": "Input Group",
       "description": "Joins an input or textarea with buttons, icons or text add-ons inside one bordered frame.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/button.json",
         "https://keystoneui.io/r/input.json",
@@ -1050,7 +1060,8 @@
       "title": "Input OTP",
       "description": "A one-time password input with one slot per character, for verification and recovery codes.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "lucide-react"
       ],
       "files": [
         {
@@ -1186,7 +1197,8 @@
       "title": "Radio Group",
       "description": "A set of mutually exclusive options, of which exactly one is selected.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "lucide-react"
       ],
       "files": [
         {
@@ -1559,6 +1571,9 @@
       "type": "registry:ui",
       "title": "Copy Button",
       "description": "An icon button that copies a value to the clipboard and confirms it.",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/button.json"
       ],
@@ -1676,6 +1691,80 @@
         {
           "path": "packages/ui/src/countdown.tsx",
           "target": "@ui/countdown.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "An ordered list of events, such as an activity feed, a record's history or an audit log, with a line joining each event to the next.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/timeline.tsx",
+          "target": "@ui/timeline.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "relative-time",
+      "type": "registry:ui",
+      "title": "Relative Time",
+      "description": "Shows how long ago something happened, such as \"2 weeks ago\", in a time element that updates as time passes.",
+      "files": [
+        {
+          "path": "packages/ui/src/relative-time.tsx",
+          "target": "@ui/relative-time.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "Emoji Picker",
+      "description": "Searchable grid of emoji with categories and keyboard navigation, built on frimousse.",
+      "dependencies": [
+        "frimousse",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/emoji-picker.tsx",
+          "target": "@ui/emoji-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "icon-picker",
+      "type": "registry:ui",
+      "title": "Icon Picker",
+      "description": "Picks an emoji or a colored line icon for a page, a project or a saved view, as Notion and Linear do.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/emoji-picker.json",
+        "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/popover.json",
+        "https://keystoneui.io/r/tabs.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/icon-picker.tsx",
+          "target": "@ui/icon-picker.tsx",
           "type": "registry:ui"
         }
       ]
@@ -2036,19 +2125,20 @@
         "https://keystoneui.io/r/drawer.json",
         "https://keystoneui.io/r/dropdown-menu.json",
         "https://keystoneui.io/r/empty.json",
-        "https://keystoneui.io/r/input.json",
         "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/input.json",
         "https://keystoneui.io/r/label.json",
         "https://keystoneui.io/r/native-select.json",
         "https://keystoneui.io/r/popover.json",
         "https://keystoneui.io/r/radio-group.json",
+        "https://keystoneui.io/r/reel.json",
         "https://keystoneui.io/r/selection-bar.json",
         "https://keystoneui.io/r/separator.json",
         "https://keystoneui.io/r/skeleton.json",
         "https://keystoneui.io/r/stat.json",
         "https://keystoneui.io/r/stepper.json",
-        "https://keystoneui.io/r/table.json",
         "https://keystoneui.io/r/table-pagination.json",
+        "https://keystoneui.io/r/table.json",
         "https://keystoneui.io/r/toggle.json",
         "https://keystoneui.io/r/tooltip.json"
       ],
@@ -2268,17 +2358,18 @@
         "https://keystoneui.io/r/drawer.json",
         "https://keystoneui.io/r/dropdown-menu.json",
         "https://keystoneui.io/r/empty.json",
-        "https://keystoneui.io/r/input.json",
         "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/input.json",
         "https://keystoneui.io/r/label.json",
         "https://keystoneui.io/r/native-select.json",
         "https://keystoneui.io/r/popover.json",
         "https://keystoneui.io/r/radio-group.json",
+        "https://keystoneui.io/r/reel.json",
         "https://keystoneui.io/r/selection-bar.json",
         "https://keystoneui.io/r/skeleton.json",
         "https://keystoneui.io/r/stepper.json",
-        "https://keystoneui.io/r/table.json",
         "https://keystoneui.io/r/table-pagination.json",
+        "https://keystoneui.io/r/table.json",
         "https://keystoneui.io/r/toggle.json"
       ],
       "files": [
@@ -2410,10 +2501,134 @@
       ]
     },
     {
+      "name": "leads-01",
+      "type": "registry:block",
+      "title": "Leads 01",
+      "description": "A CRM leads list: saved views with counts, a pipeline summary, and a sortable, selectable leads table with pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json",
+        "https://keystoneui.io/r/breadcrumb.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/calendar.json",
+        "https://keystoneui.io/r/card.json",
+        "https://keystoneui.io/r/checkbox.json",
+        "https://keystoneui.io/r/combobox.json",
+        "https://keystoneui.io/r/command.json",
+        "https://keystoneui.io/r/drawer.json",
+        "https://keystoneui.io/r/dropdown-menu.json",
+        "https://keystoneui.io/r/empty.json",
+        "https://keystoneui.io/r/icon-picker.json",
+        "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/kbd.json",
+        "https://keystoneui.io/r/label.json",
+        "https://keystoneui.io/r/modal.json",
+        "https://keystoneui.io/r/popover.json",
+        "https://keystoneui.io/r/reel.json",
+        "https://keystoneui.io/r/relative-time.json",
+        "https://keystoneui.io/r/resizable.json",
+        "https://keystoneui.io/r/spinner.json",
+        "https://keystoneui.io/r/stat.json",
+        "https://keystoneui.io/r/table.json",
+        "https://keystoneui.io/r/tabs.json",
+        "https://keystoneui.io/r/textarea.json",
+        "https://keystoneui.io/r/timeline.json",
+        "https://keystoneui.io/r/toggle.json",
+        "https://keystoneui.io/r/tooltip.json",
+        "https://keystoneui.io/r/use-media-query.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/leads-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/leads/page.tsx"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/leads-view.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/leads-table.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/mock-leads.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-detail.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-fact.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-sections.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-art.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-format.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-activity.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-activity-feed.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-email.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-filters.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-filter-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-menu-pages.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-view-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/date-filter.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-views.ts",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "data",
+        "dashboard"
+      ]
+    },
+    {
       "name": "npm/users-01",
       "type": "registry:block",
       "title": "Users 01 (package)",
-      "description": "The users-01 block, for apps that use the `@keystoneui/react` package instead of vendored components: the same files as users-01, importing `@keystoneui/react/*` rather than `@/components/ui/*`. Needs `@keystoneui/react` 1.0.0-beta.11 or later.",
+      "description": "The users-01 block, for apps that use the `@keystoneui/react` package instead of vendored components: the same files as users-01, importing `@keystoneui/react/*` rather than `@/components/ui/*`. Needs `@keystoneui/react` 1.0.0-beta.19 or later.",
       "dependencies": [
         "lucide-react"
       ],
@@ -2547,7 +2762,7 @@
       "meta": {
         "keystoneui": {
           "flavourOf": "users-01",
-          "minPackageVersion": "1.0.0-beta.11",
+          "minPackageVersion": "1.0.0-beta.19",
           "docs": "/docs/blocks/users-01#apps-that-use-the-npm-package"
         }
       }
@@ -2565,6 +2780,7 @@
         "https://keystoneui.io/r/card.json",
         "https://keystoneui.io/r/field.json",
         "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/relative-time.json",
         "https://keystoneui.io/r/switch.json",
         "https://keystoneui.io/r/table.json"
       ],
@@ -3053,6 +3269,33 @@
       ]
     },
     {
+      "name": "use-media-query",
+      "type": "registry:hook",
+      "title": "useMediaQuery",
+      "description": "Subscribes to a CSS media query. Correct from the first client render; false on the server.",
+      "files": [
+        {
+          "path": "packages/ui/src/hooks/use-media-query.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-reduced-motion",
+      "type": "registry:hook",
+      "title": "useReducedMotion",
+      "description": "Whether the viewer has asked for reduced motion, for JavaScript-driven animation that CSS cannot reach.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/use-media-query.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/hooks/use-reduced-motion.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
       "name": "accordion-custom-chevron",
       "type": "registry:example",
       "title": "Accordion Custom Chevron",
@@ -3454,6 +3697,7 @@
       "title": "Badge As Link",
       "description": "Badge example: As Link.",
       "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
         "https://keystoneui.io/r/badge.json"
       ],
       "files": [
@@ -3504,6 +3748,21 @@
       "files": [
         {
           "path": "apps/docs/demos/badge/destructive.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "badge-dot",
+      "type": "registry:example",
+      "title": "Badge Dot",
+      "description": "Badge example: Dot.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/badge/dot.tsx",
           "type": "registry:example"
         }
       ]
@@ -4883,7 +5142,8 @@
       "title": "Combobox Countries",
       "description": "Combobox example: Countries.",
       "registryDependencies": [
-        "https://keystoneui.io/r/combobox.json"
+        "https://keystoneui.io/r/combobox.json",
+        "https://keystoneui.io/r/input-group.json"
       ],
       "files": [
         {
@@ -5154,6 +5414,21 @@
       "files": [
         {
           "path": "apps/docs/demos/command/with-shortcuts.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "command-without-input",
+      "type": "registry:example",
+      "title": "Command Without Input",
+      "description": "Command example: Without Input.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/command.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/command/without-input.tsx",
           "type": "registry:example"
         }
       ]
@@ -5988,6 +6263,38 @@
       ]
     },
     {
+      "name": "emoji-picker-default",
+      "type": "registry:example",
+      "title": "Emoji Picker Default",
+      "description": "Emoji Picker example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/emoji-picker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/emoji-picker/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker-in-popover",
+      "type": "registry:example",
+      "title": "Emoji Picker In Popover",
+      "description": "Emoji Picker example: In Popover.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/emoji-picker.json",
+        "https://keystoneui.io/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/emoji-picker/in-popover.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "empty-background",
       "type": "registry:example",
       "title": "Empty Background",
@@ -6611,6 +6918,38 @@
       "files": [
         {
           "path": "apps/docs/demos/form/with-validation.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "icon-picker-default",
+      "type": "registry:example",
+      "title": "Icon Picker Default",
+      "description": "Icon Picker example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/icon-picker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/icon-picker/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "icon-picker-in-popover",
+      "type": "registry:example",
+      "title": "Icon Picker In Popover",
+      "description": "Icon Picker example: In Popover.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/icon-picker.json",
+        "https://keystoneui.io/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/icon-picker/in-popover.tsx",
           "type": "registry:example"
         }
       ]
@@ -8291,6 +8630,83 @@
       ]
     },
     {
+      "name": "relative-time-activity-feed",
+      "type": "registry:example",
+      "title": "Relative Time Activity Feed",
+      "description": "Relative Time example: Activity Feed.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/activity-feed.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "relative-time-default",
+      "type": "registry:example",
+      "title": "Relative Time Default",
+      "description": "Relative Time example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "relative-time-future",
+      "type": "registry:example",
+      "title": "Relative Time Future",
+      "description": "Relative Time example: Future.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/future.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "relative-time-hook",
+      "type": "registry:example",
+      "title": "Relative Time Hook",
+      "description": "Relative Time example: Hook.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json",
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/hook.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "relative-time-numeric",
+      "type": "registry:example",
+      "title": "Relative Time Numeric",
+      "description": "Relative Time example: Numeric.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/numeric.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "resizable-collapsible",
       "type": "registry:example",
       "title": "Resizable Collapsible",
@@ -9269,6 +9685,21 @@
       ]
     },
     {
+      "name": "table-grid",
+      "type": "registry:example",
+      "title": "Table Grid",
+      "description": "Table example: Grid.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/grid.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "table-hoverable",
       "type": "registry:example",
       "title": "Table Hoverable",
@@ -9279,6 +9710,52 @@
       "files": [
         {
           "path": "apps/docs/demos/table/hoverable.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "table-pinned-columns",
+      "type": "registry:example",
+      "title": "Table Pinned Columns",
+      "description": "Table example: Pinned Columns.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/pinned-columns.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "table-resizable",
+      "type": "registry:example",
+      "title": "Table Resizable",
+      "description": "Table example: Resizable.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/resizable.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "table-section-sizes",
+      "type": "registry:example",
+      "title": "Table Section Sizes",
+      "description": "Table example: Section Sizes.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json",
+        "https://keystoneui.io/r/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/section-sizes.tsx",
           "type": "registry:example"
         }
       ]
@@ -9346,6 +9823,21 @@
       ]
     },
     {
+      "name": "table-truncate",
+      "type": "registry:example",
+      "title": "Table Truncate",
+      "description": "Table example: Truncate.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/truncate.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "table-with-badges",
       "type": "registry:example",
       "title": "Table With Badges",
@@ -9374,6 +9866,21 @@
       "files": [
         {
           "path": "apps/docs/demos/table/with-pagination.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "table-wrap",
+      "type": "registry:example",
+      "title": "Table Wrap",
+      "description": "Table example: Wrap.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/wrap.tsx",
           "type": "registry:example"
         }
       ]
@@ -9830,6 +10337,67 @@
       "files": [
         {
           "path": "apps/docs/demos/textarea/with-field.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "timeline-compact",
+      "type": "registry:example",
+      "title": "Timeline Compact",
+      "description": "Timeline example: Compact.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/timeline/compact.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "timeline-default",
+      "type": "registry:example",
+      "title": "Timeline Default",
+      "description": "Timeline example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/timeline/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "timeline-grouped",
+      "type": "registry:example",
+      "title": "Timeline Grouped",
+      "description": "Timeline example: Grouped.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/timeline/grouped.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "timeline-with-icons",
+      "type": "registry:example",
+      "title": "Timeline With Icons",
+      "description": "Timeline example: With Icons.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/timeline/with-icons.tsx",
           "type": "registry:example"
         }
       ]

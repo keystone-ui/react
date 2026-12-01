@@ -99,7 +99,7 @@ type UserOperatorKey = "created" | "status";
  * The phone half of the users toolbar — the same bottom sheet and `Stepper`
  * drilldown as the payments one, because the two tables are one design.
  *
- * Desktop has the pills; below `sm` they would wrap into a column that buries
+ * Desktop has the pills; below `md` they would wrap into a column that buries
  * the table, so the whole filter set folds in here: a menu of "label + current
  * value" rows that each open one screen. The rows come from `FILTERS`, the same
  * descriptors the pills read, so a row and its pill cannot disagree.

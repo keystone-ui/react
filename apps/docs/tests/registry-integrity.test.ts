@@ -33,6 +33,9 @@ const TS_EXT = /\.tsx?$/;
 const COMPONENTS_ALIAS_IMPORT = /["']@\/components\/(?!ui\/)([a-z0-9-]+)["']/g;
 const UI_ALIAS_IMPORT = /["']@\/components\/ui\/([a-z0-9-]+)["']/g;
 const KEYSTONE_ADDRESS = /^https:\/\/keystoneui\.io\/r\/([a-z0-9-]+)\.json$/;
+const HOOK_ALIAS_IMPORT = /["']@\/hooks\/([a-z0-9-]+)["']/g;
+const PACKAGE_HOOKS_IMPORT =
+  /["'](?:@keystoneui\/react\/hooks|@\/components\/ui\/hooks)["']/;
 /** ui files a block ships itself rather than pulling from the registry. */
 const BLOCK_LOCAL_UI = new Set<string>();
 /**
@@ -286,6 +289,75 @@ describe("what a consumer installs", () => {
         .map((gap) => `${gap} but does not declare it`),
       ...unused,
     ]).toEqual([]);
+  });
+
+  it("declares exactly the hooks each block and kit imports", () => {
+    // Blocks import `@keystoneui/react/hooks`; the copy step rewrites each
+    // hook to `@/hooks/<name>`, which only resolves if the item pulls that
+    // hook's registry item. Before the hooks had items, five blocks each
+    // carried their own media-query hook instead.
+    const hookItems = new Set(
+      registry.items
+        .filter((item) => item.type === "registry:hook")
+        .map((item) => item.name)
+    );
+    const gaps: string[] = [];
+    for (const item of registry.items) {
+      if (
+        item.type !== "registry:block" &&
+        item.type !== "registry:component"
+      ) {
+        continue;
+      }
+      const used = new Set<string>();
+      for (const file of item.files ?? []) {
+        const source = readFileSync(join(REPO_ROOT, file.path), "utf-8");
+        for (const match of source.matchAll(HOOK_ALIAS_IMPORT)) {
+          used.add(match[1]);
+        }
+      }
+      const declared = new Set(
+        (item.registryDependencies ?? [])
+          .map((dep) => KEYSTONE_ADDRESS.exec(dep)?.[1])
+          .filter((name): name is string => name !== undefined)
+          .filter((name) => hookItems.has(name))
+      );
+      for (const name of used) {
+        if (!hookItems.has(name)) {
+          gaps.push(`${item.name} imports @/hooks/${name}, which has no item`);
+        } else if (!declared.has(name)) {
+          gaps.push(`${item.name} imports ${name} but does not declare it`);
+        }
+      }
+      for (const name of declared) {
+        if (!used.has(name)) {
+          gaps.push(`${item.name} declares ${name} but never imports it`);
+        }
+      }
+    }
+    expect(gaps).toEqual([]);
+  });
+
+  it("ships no copy that imports the hooks the way the package does", () => {
+    // `@keystoneui/react/hooks` exists only in the npm package, and the
+    // component rewrite would turn it into `@/components/ui/hooks`, which
+    // exists nowhere. Package flavours (npm/*) keep the package import.
+    const broken: string[] = [];
+    for (const item of registry.items) {
+      if (item.name.startsWith("npm/")) {
+        continue;
+      }
+      for (const file of item.files ?? []) {
+        if (!file.path.startsWith("registry/")) {
+          continue;
+        }
+        const source = readFileSync(join(REPO_ROOT, file.path), "utf-8");
+        if (PACKAGE_HOOKS_IMPORT.test(source)) {
+          broken.push(`${item.name}: ${file.path}`);
+        }
+      }
+    }
+    expect(broken).toEqual([]);
   });
 
   it("keeps no known gap that is no longer a gap", () => {

@@ -52,7 +52,7 @@ export default function TableCard() {
         {leaderboard.map((entry) => (
           <TableRow key={entry.rank}>
             <TableCell>{entry.rank}</TableCell>
-            <TableCell className="font-medium">{entry.name}</TableCell>
+            <TableCell>{entry.name}</TableCell>
             <TableCell>{entry.role}</TableCell>
             <TableCell className="text-right">{entry.company}</TableCell>
           </TableRow>

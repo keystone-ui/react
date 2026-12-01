@@ -1,0 +1,137 @@
+---
+title: Icon Picker
+description: Picks an emoji or a colored line icon for a page, a project or a saved view, as Notion and Linear do.
+contentType: Reference
+---
+
+<ComponentPreview name="icon-picker-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/icon-picker.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react@beta @base-ui/react frimousse
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="icon-picker-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import { IconPicker, IconPickerValue } from "@keystoneui/react/icon-picker";
+```
+
+The value is one string, so it stores like any other field:
+
+| Value | Means |
+| --- | --- |
+| `"🚀"` | An emoji |
+| `"rocket blue"` | The `rocket` icon in blue |
+| `null` | No icon |
+
+Draw a stored value with `IconPickerValue`, which renders the emoji or the icon in its color. Read one in code with `parseIconPickerValue`.
+
+## Composition
+
+```text
+IconPicker
+IconPickerValue
+```
+
+`IconPicker` is the whole picker: an Emoji tab (the EmojiPicker) and an Icons tab. `IconPickerValue` draws its value wherever the icon shows, such as a tab or a page title.
+
+## Examples
+
+### In a popover
+
+Open the picker from a tile that shows the current icon. Close the Popover in `onValueChange` when an icon or emoji is picked, and keep it open when the reason is `"color"` or `"shuffle"`: those change the current icon while you look.
+
+<ComponentPreview name="icon-picker-in-popover" />
+
+### Colors
+
+The six colors are theme tokens, so an icon follows the theme: Default (`foreground`), Gray (`muted-foreground`), Blue (`--info`), Green (`--success-text`), Amber (`--warning-text`) and Red (`--destructive`). Green and amber use the `-text` steps, which hold their contrast as text on a surface.
+
+### Your own icons
+
+Pass `icons`, a map of names to `lucide-react` icons, to offer a different set. Pass the same map to `IconPickerValue` and `parseIconPickerValue`.
+
+```tsx
+import { Handshake, Rocket } from "lucide-react";
+
+const ICONS = { handshake: Handshake, rocket: Rocket };
+
+<IconPicker icons={ICONS} onValueChange={setValue} value={value} />;
+<IconPickerValue icons={ICONS} value={value} />;
+```
+
+### Emoji data
+
+The Emoji tab is the [Emoji Picker](/docs/components/emoji-picker), which downloads its emoji data from jsDelivr the first time it renders. Pass `emojiPickerProps={{ emojibaseUrl: "/emojibase" }}` to serve it from your own origin.
+
+## Keyboard
+
+In the Icons tab the grid is one tab stop: the arrow keys move between icons, and up and down cross between Recent and the full grid. Enter or Space picks. In the Emoji tab the arrow keys move from the search field and Enter picks.
+
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Leads 01](/docs/blocks/leads-01): A CRM leads list with saved views, a pipeline summary and a dense leads table that has pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.
+
+{/* backlinks:end */}
+
+## API reference
+
+### IconPicker
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string \| null` | - | The current icon |
+| `onValueChange` | `(value: string \| null, reason: IconPickerChangeReason) => void` | - | Called with the new icon, or `null` from Remove, and what changed it: `"icon"`, `"emoji"`, `"color"`, `"shuffle"` or `"remove"` |
+| `icons` | `Record<string, LucideIcon>` | `ICON_PICKER_ICONS` | The icons the Icons tab offers |
+| `recentKey` | `string \| null` | `"keystone:recent-icons"` | Where recently picked icons are kept in `localStorage`. With `null` nothing is stored, and the Recent row lists only the icons picked while the picker is open |
+| `emojiPickerProps` | `EmojiPickerProps` | - | Passed to the Emoji tab's EmojiPicker, such as `emojibaseUrl` or `locale` |
+| `className` | `string` | - | Additional CSS classes. The picker is `w-80` wide |
+
+### IconPickerValue
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string \| null` | - | A stored icon |
+| `fallback` | `ReactNode` | `null` | Shown when there is no icon |
+| `icons` | `Record<string, LucideIcon>` | `ICON_PICKER_ICONS` | The icon set the value names |
+| `className` | `string` | - | Size it here; `size-4` by default |
+
+### Helpers
+
+| Export | Type | Description |
+| --- | --- | --- |
+| `parseIconPickerValue` | `(value: string \| null \| undefined, icons?: Record<string, LucideIcon>) => IconPickerParsed \| null` | Reads a stored value: `{ type: "icon", name, color }`, `{ type: "emoji", emoji }`, or `null` for no icon. A name missing from `icons` reads as an emoji |
+| `IconPickerParsed` | type | What `parseIconPickerValue` returns |
+| `ICON_PICKER_ICONS` | `Record<string, LucideIcon>` | The default icon set. Spread it to add your own: `{ ...ICON_PICKER_ICONS, ...mine }` |
+| `ICON_PICKER_COLORS` | `readonly ["default", "gray", "blue", "green", "amber", "red"]` | The colors an icon can take, each a theme token |
+| `IconPickerColor` | type | One of `ICON_PICKER_COLORS` |
+| `IconPickerChangeReason` | type | `"icon" \| "emoji" \| "color" \| "shuffle" \| "remove"`, the second argument of `onValueChange` |

@@ -8,6 +8,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@keystoneui/react/combobox";
+import { InputGroupAddon } from "@keystoneui/react/input-group";
 import { useState } from "react";
 
 const countries = [
@@ -27,21 +28,37 @@ export default function ComboboxCountries() {
   const [selected, setSelected] = useState<(typeof countries)[number] | null>(
     null
   );
+  const [query, setQuery] = useState("");
+  // The flag belongs to the chosen country, so it hides while the field
+  // holds a search for something else.
+  const showFlag = selected !== null && query === selected.label;
 
   return (
     <Combobox
       items={countries}
       itemToStringValue={(country: (typeof countries)[number]) => country.label}
+      onInputValueChange={setQuery}
       onValueChange={setSelected}
       value={selected}
     >
-      <ComboboxInput className="w-64" placeholder="Search countries..." />
+      <ComboboxInput className="w-64" placeholder="Search countries...">
+        {/* The chosen country keeps its flag, as it shows in the list. */}
+        {showFlag ? (
+          <InputGroupAddon align="inline-start">
+            <span aria-hidden="true" className="text-base">
+              {selected.flag}
+            </span>
+          </InputGroupAddon>
+        ) : null}
+      </ComboboxInput>
       <ComboboxContent>
         <ComboboxEmpty>No countries found.</ComboboxEmpty>
         <ComboboxList>
           {(country) => (
             <ComboboxItem key={country.code} value={country}>
-              <span className="text-base">{country.flag}</span>
+              <span aria-hidden="true" className="text-base">
+                {country.flag}
+              </span>
               <span>{country.label}</span>
             </ComboboxItem>
           )}

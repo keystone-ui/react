@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "relative-time-numeric",
+  "title": "Relative Time Numeric",
+  "description": "Relative Time example: Numeric.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/relative-time.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/relative-time/numeric.tsx",
+      "content": "\"use client\";\n\nimport { RelativeTime } from \"@keystoneui/react/relative-time\";\nimport { useEffect, useState } from \"react\";\n\nconst HOUR = 60 * 60 * 1000;\nconst DAY = 24 * HOUR;\nconst AGO = [3 * HOUR, DAY, 7 * DAY, 40 * DAY, 400 * DAY];\n\nexport default function RelativeTimeNumeric() {\n  const [now, setNow] = useState<number | null>(null);\n  useEffect(() => {\n    setNow(Date.now());\n  }, []);\n  return (\n    <div className=\"grid grid-cols-2 gap-x-8 gap-y-1 text-sm\">\n      <span className=\"font-medium\">numeric=\"always\"</span>\n      <span className=\"font-medium\">numeric=\"auto\"</span>\n      {AGO.map((ms) => {\n        const date = now === null ? null : now - ms;\n        return [\n          <RelativeTime date={date} key={`always-${ms}`} />,\n          <RelativeTime date={date} key={`auto-${ms}`} numeric=\"auto\" />,\n        ];\n      })}\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

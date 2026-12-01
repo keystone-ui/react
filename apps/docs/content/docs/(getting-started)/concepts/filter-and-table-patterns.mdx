@@ -89,7 +89,7 @@ The filter menus are [`DropdownMenuRadioGroup`](/docs/components/dropdown-menu#r
 
 Sorting has two handles on one state: the column headers, and a `Sort` menu pushed to the far end of the row. The menu sits apart from the pills and is labeled as a sort, so it doesn't read as one more filter.
 
-The menu is column first, then direction, and the direction is named for the column: `Newest first` for dates, `Largest first` for amounts, `A–Z` for names. The column's natural direction is listed first and picked by default, and a header's first click uses that same default. Below `sm` the menu becomes the drawer's last step.
+The menu is column first, then direction, and the direction is named for the column: `Newest first` for dates, `Largest first` for amounts, `A–Z` for names. The column's natural direction is listed first and picked by default, and a header's first click uses that same default. Below `md` the menu becomes the drawer's last step.
 
 Both controls write the same `sort` value, so picking "Name Z–A" moves the header arrow, and clicking a header updates the menu's label, with no syncing code. That only holds because the menu splits the choice into column and direction, so every pair the headers can reach is nameable by construction. A state the headers could produce but the menu couldn't name would leave the radio group with nothing selected.
 
@@ -106,11 +106,11 @@ The Status column passes **no** `sortDirection`, where the sortable columns pass
 
 ## Filters on a phone
 
-Below `sm` the pills fold away, and a drawer carries the whole filter set. It's the same bottom sheet and `Stepper` drilldown in both tables: a menu of "label + current value" rows that each open one screen per filter. A row of pills becomes a column of pills on a phone, burying the table it filters, and a scrolling column of selects is a desktop panel moved sideways. Each row's value comes from the same descriptor the pills read, so a row and its pill can't disagree about what is applied.
+From `md` up the toolbar is two rows that never wrap: search and the view controls, then the pills in a row that scrolls sideways. Below `md` the pills fold away, and a drawer carries the whole filter set. It's the same bottom sheet and `Stepper` drilldown in both tables: a menu of "label + current value" rows that each open one screen per filter. A row of pills becomes a column of pills on a phone, burying the table it filters, and a scrolling column of selects is a desktop panel moved sideways. Each row's value comes from the same descriptor the pills read, so a row and its pill can't disagree about what is applied.
 
 ### The toolbar forks in CSS
 
-The toolbar forks at `sm:`, following [`tickets-01`](/docs/blocks/tickets-01). Search is shared and always visible; the pills and the view controls are `hidden sm:flex`, and below that a single Filters button opens a bottom-sheet drawer. The fork is CSS-only: both trees are always mounted, so there is no `useMediaQuery` to get wrong on the server, and no flash of the wrong layout during hydration.
+The toolbar forks at `md:`, where a row of pills stops fitting. Search is shared and always visible; the pills and the view controls are `hidden md:flex`, and below that a single Filters button opens a bottom-sheet drawer. The fork is CSS-only: both trees are always mounted, so there is no `useMediaQuery` to get wrong on the server, and no flash of the wrong layout during hydration.
 
 The drawer's body is a [`Stepper`](/docs/components/stepper): a menu of "label + current value" rows that drill into one `RadioGroup` screen per filter, with a back arrow and an Apply footer. Filters apply **live**. `Apply` only dismisses, so there is no draft state to reconcile.
 
@@ -132,7 +132,7 @@ A rail was the other candidate, and the payments table can't afford one. The pay
 
 ## View controls sit apart from the filters
 
-`Columns`, `Export` and `Sort` change how the rows are shown, not which rows, so they live at the far end of the row and each names itself: `Sort:` reads as a sort, not one more filter. When the row is full, search keeps a minimum width and this group wraps to a second line rather than crushing the field.
+`Columns`, `Export` and `Sort` change how the rows are shown, not which rows, so they live at the far end of the row and each names itself: `Sort:` reads as a sort, not one more filter. They share the first row with search and never wrap: when the toolbar is narrow they turn into icon buttons, and the pills have the second row to themselves.
 
 `Columns` lists only what can go. The id or name, the selection checkbox and the row actions identify and act on a row, so they always stay. Column visibility is a view preference, not part of the query, so it isn't in the URL: a link should show someone the same rows, not your layout.
 
@@ -190,7 +190,7 @@ Select-all is binary rather than tri-state. Keystone UI's [`Checkbox`](/docs/com
 
 ## Loading is a stand-in request
 
-The fixtures are local, so without a stand-in request the loading state would never be seen. `useDataTable` answers each query after 300 ms. While it waits, the table carries `aria-busy`, and the body shows skeleton rows built to the real rows' height (49px, or 53px where a name sits over an email) in the count the previous page had, so nothing jumps when the data lands.
+The fixtures are local, so without a stand-in request the loading state would never be seen. `useDataTable` answers each query after 300 ms. While it waits, the table carries `aria-busy`, and the body shows skeleton rows on the same row height as the real ones, with a 32px box for the row actions, in the count the previous page had, so nothing jumps when the data lands.
 
 Each change restarts the wait, which makes search settle once rather than per keystroke. The pagination and summary keep describing the last answer meanwhile. Swap `useSimulatedFetch` for your data layer and keep the rest: [Filter and page the users table on the server](/docs/guides/page-the-users-table-on-the-server) shows how.
 

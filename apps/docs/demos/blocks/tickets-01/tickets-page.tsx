@@ -383,32 +383,42 @@ export function TicketsPage() {
                 props-driven content is a selection count, and the
                 `SelectionBar` already says how many tickets are selected. The
                 footer is better spent on the number nothing else states. */}
-            <TablePagination pageCount={pageCount} pageIndex={pageIndex}>
-              <TablePaginationInfo>
-                <ResultSummary
-                  pageIndex={pageIndex}
-                  pageSize={pageSize}
-                  rowCount={paginatedTickets.length}
-                  totalCount={visibleTickets.length}
-                />
-              </TablePaginationInfo>
-              <TablePaginationControls>
-                <TablePaginationPageSize
-                  onValueChange={handlePageSizeChange}
-                  options={[5, 10, 20, 50]}
-                  value={pageSize}
-                />
-                <TablePaginationStatus
-                  pageCount={pageCount}
-                  pageIndex={pageIndex}
-                />
-                <TablePaginationButtons
-                  onPageIndexChange={setPageIndex}
-                  pageCount={pageCount}
-                  pageIndex={pageIndex}
-                />
-              </TablePaginationControls>
-            </TablePagination>
+            {/* The footer measures its own width, not the window's: one line
+                once it is 36rem wide, rows per page from 48rem. */}
+            <div className="@container/table-footer">
+              <TablePagination
+                className="@xl/table-footer:flex-nowrap"
+                pageCount={pageCount}
+                pageIndex={pageIndex}
+              >
+                <TablePaginationInfo className="@xl/table-footer:w-auto @xl/table-footer:flex-1">
+                  <ResultSummary
+                    pageIndex={pageIndex}
+                    pageSize={pageSize}
+                    rowCount={paginatedTickets.length}
+                    totalCount={visibleTickets.length}
+                  />
+                </TablePaginationInfo>
+                <TablePaginationControls className="@xl/table-footer:w-fit">
+                  <TablePaginationPageSize
+                    className="@max-3xl/table-footer:hidden"
+                    onValueChange={handlePageSizeChange}
+                    options={[5, 10, 20, 50]}
+                    value={pageSize}
+                  />
+                  <TablePaginationStatus
+                    pageCount={pageCount}
+                    pageIndex={pageIndex}
+                  />
+                  <TablePaginationButtons
+                    className="@xl/table-footer:ml-0"
+                    onPageIndexChange={setPageIndex}
+                    pageCount={pageCount}
+                    pageIndex={pageIndex}
+                  />
+                </TablePaginationControls>
+              </TablePagination>
+            </div>
           </>
         ) : (
           <div className="flex h-[420px] items-center justify-center rounded-xl border border-border border-dashed bg-muted/20 text-muted-foreground text-sm">

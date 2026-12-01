@@ -112,11 +112,7 @@ export function DatePill({
                 >
                   <EllipsisIcon />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="min-w-44"
-                  size="compact"
-                >
+                <DropdownMenuContent align="end" className="min-w-44">
                   <DropdownMenuItem onClick={remove} variant="destructive">
                     <TrashIcon />
                     Delete filter

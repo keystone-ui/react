@@ -42,7 +42,7 @@ export default function TableFooterDemo() {
       <TableBody>
         {invoices.map((invoice) => (
           <TableRow key={invoice.invoice}>
-            <TableCell className="font-medium">{invoice.invoice}</TableCell>
+            <TableCell>{invoice.invoice}</TableCell>
             <TableCell>{invoice.status}</TableCell>
             <TableCell>{invoice.method}</TableCell>
             <TableCell className="text-right">{invoice.amount}</TableCell>

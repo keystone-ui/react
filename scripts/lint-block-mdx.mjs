@@ -100,7 +100,9 @@ function lintFile(filePath) {
 
 function main() {
   const files = readdirSync(BLOCKS_DIR)
-    .filter((f) => f.endsWith(".mdx") && !f.startsWith("_"))
+    .filter(
+      (f) => f.endsWith(".mdx") && !f.startsWith("_") && f !== "index.mdx"
+    )
     .sort();
 
   let totalErrors = 0;

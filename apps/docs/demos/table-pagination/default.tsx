@@ -41,7 +41,7 @@ export default function TablePaginationDefault() {
         <TableBody>
           {page.map((row) => (
             <TableRow key={row.id}>
-              <TableCell className="font-medium">{row.invoice}</TableCell>
+              <TableCell>{row.invoice}</TableCell>
               <TableCell className="text-muted-foreground">
                 {row.status}
               </TableCell>

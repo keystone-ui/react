@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "command-without-input",
+  "title": "Command Without Input",
+  "description": "Command example: Without Input.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/command.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/command/without-input.tsx",
+      "content": "\"use client\";\n\nimport {\n  Command,\n  CommandGroup,\n  CommandItem,\n  CommandList,\n} from \"@keystoneui/react/command\";\nimport { useState } from \"react\";\n\nconst HEIGHTS = [\"Compact\", \"Default\", \"Comfortable\"];\n\nexport default function CommandWithoutInput() {\n  const [height, setHeight] = useState(\"Default\");\n\n  return (\n    <Command className=\"w-56 rounded-lg border\" loop>\n      <CommandList label=\"Row height\">\n        <CommandGroup heading=\"Row height\">\n          {HEIGHTS.map((option) => (\n            <CommandItem\n              data-checked={option === height}\n              key={option}\n              onSelect={() => setHeight(option)}\n              value={option}\n            >\n              {option}\n            </CommandItem>\n          ))}\n        </CommandGroup>\n      </CommandList>\n    </Command>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

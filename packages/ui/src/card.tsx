@@ -35,7 +35,10 @@ const cardVariants = cva(
         xs: "[--card-spacing:--spacing(3)]",
       },
       variant: {
-        filled: "bg-card ring-1 ring-border-muted",
+        // --ks-table-surface: a sticky table header inside this card paints
+        // the card's fill, not the page's.
+        filled:
+          "bg-card ring-1 ring-border-muted [--ks-table-surface:var(--card)]",
         outline: "ring-1 ring-border",
       },
     },

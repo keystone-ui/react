@@ -101,7 +101,9 @@ function escapeRegex(str) {
 
 function buildComponentToBlocksIndex() {
   const blockFiles = readdirSync(BLOCKS_DIR)
-    .filter((f) => f.endsWith(".mdx") && !f.startsWith("_"))
+    .filter(
+      (f) => f.endsWith(".mdx") && !f.startsWith("_") && f !== "index.mdx"
+    )
     .sort();
 
   const index = new Map();
@@ -142,7 +144,9 @@ function main() {
   const componentToBlocks = buildComponentToBlocksIndex();
 
   const componentFiles = readdirSync(COMPONENTS_DIR)
-    .filter((f) => f.endsWith(".mdx") && !f.startsWith("_"))
+    .filter(
+      (f) => f.endsWith(".mdx") && !f.startsWith("_") && f !== "index.mdx"
+    )
     .sort();
 
   let changed = 0;

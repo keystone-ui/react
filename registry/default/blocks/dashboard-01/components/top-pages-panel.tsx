@@ -62,10 +62,14 @@ export function TopPagesPanel({
         <Table hoverable>
           <TableHeader>
             <TableRow>
-              {columns.map((column) => (
+              {columns.map((column, index) => (
                 <TableHead
+                  // On a phone the page path stays in view while the numbers
+                  // scroll under it; wider screens show every column.
+                  className={index === 0 ? "md:static" : undefined}
                   key={column.key}
                   numeric={column.numeric}
+                  pinned={index === 0}
                   // `null`, not omitted: every column here sorts, so each one
                   // reports aria-sort="none" until it becomes the active column.
                   sortDirection={
@@ -92,7 +96,9 @@ export function TopPagesPanel({
             ) : (
               rows.map((row) => (
                 <TableRow key={row.path}>
-                  <TableCell className="font-medium">{row.path}</TableCell>
+                  <TableCell className="md:static" pinned>
+                    {row.path}
+                  </TableCell>
                   <TableCell numeric>
                     {formatValue(row.views, "number")}
                   </TableCell>

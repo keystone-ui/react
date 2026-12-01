@@ -1,0 +1,75 @@
+---
+title: Leads 01
+description: A CRM leads list with saved views, a pipeline summary and a dense leads table that has pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/leads-01.json
+```
+
+<BlockPreview name="block-leads-01" />
+
+## Features
+
+- **Saved views** as small buttons with a count on each: `Open`, `My leads`, `Won`, `Lost` and `All`. The active view is a secondary button and the rest are ghost buttons, on the same 32px rung as the actions beside them. They scroll in a [`Reel`](/docs/components/reel) on a phone, where Search, Filter, View and New lead turn to icons on the same row and Filter and View open as bottom sheets.
+- **Filter menu**: one `Filter` button in a [`Popover`](/docs/components/popover) with a [`Command`](/docs/components/command) search. Applied filters sit at the top of the menu as sentences (`Owner is not Ada Okonkwo`), and the button turns to the active style with a count, so a filter is never applied out of sight. Each filter opens its own page with an operator and its values, and a `⋯` menu with `Delete filter`: owner, stage and source as checkbox lists; company, contact and next step as text that `contains`, `does not contain` or `is`; value as `between`, `equal to`, `greater than` or `less than`; created and expected close with nine date operators, a [`Calendar`](/docs/components/calendar) and presets, shared with admin-01; upsell and has website as a [`Checkbox`](/docs/components/checkbox).
+- **View menu**: filters, sort, visible columns and row height behind one `View` button, each a row showing its current value that opens its own page, then export. However many settings there are, the toolbar stays at search, Filter, View and New lead.
+- **Each view keeps its own settings**, as Notion's views do: filters, sort, columns and row height belong to the view. `My leads` hides the Owner column and sorts by quiet time; `Won` and `Lost` hide Probability and Next step. A change makes a draft of that view, which survives switching tabs, and a dot on the `Filter` or `View` button shows it is not saved. `Save for everyone` and `Reset filters` sit in the filter menu, `Save for everyone` and `Reset view` in the View menu, and each changed row there carries the same dot.
+- **Save as new view**: from the View menu, a draft becomes a view of its own with a name and an icon from the [`IconPicker`](/docs/components/icon-picker), an emoji or a colored line icon, and the view it came from goes back to how it was saved. Saved views sit after a vertical [`Separator`](/docs/components/separator) in the tab row, with counts that include their filters. Every view's menu starts with its icon and name, which edit in place, and offers `Duplicate view`; the views people saved also end in `Delete view`. Views live in the page's state, so a reload starts over.
+- **Search** by company or contact, and an [`Empty`](/docs/components/empty) state with `Clear filters` when nothing matches.
+- **Pipeline summary**: open pipeline, weighted value, win rate and days to close, each a [`StatValue`](/docs/components/stat).
+- **Row height for the rows, a steady frame.** Every data row sits on the table's `size` rung, whatever it holds: a stage badge, a probability bar, an avatar. The View menu switches between `Compact` (32px), `Default` (40px) and `Comfortable` (48px). The header and the totals stay at 40px at every size, so only the rows between them change density.
+- **Group by**: the View menu's Group page splits the rows into a section per stage, owner or source. Stages follow the pipeline, and each section keeps the view's sort. A section header folds its rows away and stays in view while the table scrolls sideways.
+- **Rows that glide**: when a filter, the sort, the view or the grouping changes the rows, they slide to their new places and new ones fade in, instead of swapping in one frame. Typing a search swaps them at once.
+- **Saved column widths**: drag a column's edge to resize it; widths survive a reload (`useTableColumnWidths` with a `storageKey`), and a double-click resets one.
+- **Pinned columns**: the checkbox, row number and company stay put while the rest scrolls sideways, and the company column draws an edge once something has scrolled under it. On a phone the row number goes and the company stays pinned at up to 40% of the screen.
+- **Docked header and footer**: `stickyHeader` pins the column headers to the top of the scroll area, and the footer row docks to its bottom.
+- **Footer calculations**: each column's `Calculate` shows a count, a sum, an average or a unique count for the rows in view.
+- **Long text** in the contact and next-step columns cuts off with an ellipsis (`layout="fixed"` with `truncate` cells) instead of widening the table.
+- **Resizable columns**: drag a header's end edge, use the arrow keys on its handle, or double-click to reset. Built on [`TableColumnResizer`](/docs/components/table#resizable-columns) and `useTableColumnWidths`.
+- **Lead record page**: a company name (or anywhere on its row) opens the lead. The left column holds the company's details and contacts. The right column shows the pipeline stages (click one to move the lead, or Mark won and Mark lost), value and weighted value, days open, the next step and the stage history, with tabs for activities, emails, tasks, meetings and notes. Previous and next step through the list it was opened from.
+- **Sorting** from the column headers with [`TableSortButton`](/docs/components/table#sortable), and row selection with a select-all checkbox.
+
+`LeadsView` fills its parent's height, so render it in a fixed-height frame. The installed page wraps it in `h-svh`. The sidebar in the preview is admin-01's [sidebar kit](/docs/reference/shadcn-sidebar), not part of this block.
+
+## Components used
+
+- [Avatar](/docs/components/avatar)
+- [Badge](/docs/components/badge)
+- [Breadcrumb](/docs/components/breadcrumb)
+- [Button](/docs/components/button)
+- [Calendar](/docs/components/calendar)
+- [Card](/docs/components/card)
+- [Checkbox](/docs/components/checkbox)
+- [Command](/docs/components/command)
+- [Dropdown Menu](/docs/components/dropdown-menu)
+- [Icon Picker](/docs/components/icon-picker)
+- [Empty](/docs/components/empty)
+- [Input Group](/docs/components/input-group)
+- [Popover](/docs/components/popover)
+- [Reel](/docs/components/reel)
+- [Separator](/docs/components/separator)
+- [Stat](/docs/components/stat)
+- [Table](/docs/components/table)
+- [Tabs](/docs/components/tabs)
+- [Toggle](/docs/components/toggle)
+
+## Composition
+
+```text
+LeadsView
+├── Toolbar
+│   ├── Saved views (secondary / ghost buttons)
+│   └── Search · Filter (Popover › Command, a page per filter) · View (Popover, a page per setting) · New lead
+├── Pipeline summary (4 × StatValue)
+└── LeadsTable
+    ├── TableHeader (sticky)
+    ├── TableBody (pinned checkbox, number and company columns)
+    └── TableFooter (docked, Calculate per column)
+
+LeadDetail (replaces the list while a lead is open)
+├── Record bar (back, previous, next, breadcrumb)
+├── Details column (identity, actions, Details · Contacts tabs)
+└── Activity column (Overview · Activities · Emails · Tasks · Meetings · Notes)
+```

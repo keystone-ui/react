@@ -123,11 +123,7 @@ export function SetPill<T extends string>({
                 >
                   <EllipsisIcon />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="min-w-44"
-                  size="compact"
-                >
+                <DropdownMenuContent align="end" className="min-w-44">
                   <DropdownMenuItem onClick={remove} variant="destructive">
                     <TrashIcon />
                     Delete filter
@@ -179,7 +175,7 @@ export function OperatorMenu({
         {label}
         <ChevronDownIcon className="size-3.5 text-muted-foreground" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="min-w-36" size="compact">
+      <DropdownMenuContent align="start" className="min-w-36">
         <DropdownMenuRadioGroup
           onValueChange={(next) => onValueChange(next as string)}
           value={value}
@@ -242,7 +238,7 @@ export function SetOptions<T extends string>({
     >
       <div className="px-1 pb-2">
         {/* 32px: the toolbar's tier. `ComboboxChips` defaults to the 40px
-            form-field height, which towers over the compact rows below. */}
+            form-field height, which towers over the 32px rows below. */}
         <ComboboxChips className="min-h-8 py-0.5 pe-1">
           <ComboboxValue>
             {(values: T[]) => (
@@ -274,7 +270,7 @@ export function SetOptions<T extends string>({
       <ComboboxEmpty className="px-2 py-1.5 text-muted-foreground text-sm">
         No match
       </ComboboxEmpty>
-      <ComboboxList className="max-h-none p-0" data-size="compact">
+      <ComboboxList className="max-h-none p-0">
         {(item: T) => (
           <ComboboxItem key={item} value={item}>
             {label(item)}

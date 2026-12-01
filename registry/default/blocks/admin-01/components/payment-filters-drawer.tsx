@@ -1,6 +1,6 @@
 "use client";
 
-import { FilterIcon } from "lucide-react";
+import { Funnel as FilterIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import {

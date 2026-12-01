@@ -3,6 +3,9 @@
   "name": "input-group",
   "title": "Input Group",
   "description": "Joins an input or textarea with buttons, icons or text add-ons inside one bordered frame.",
+  "dependencies": [
+    "class-variance-authority"
+  ],
   "registryDependencies": [
     "https://keystoneui.io/r/button.json",
     "https://keystoneui.io/r/input.json",

@@ -7,9 +7,10 @@
  * for 2.5 months at 36/32/40 -- shadcn's ladder, inherited when the component
  * was reworked and never revisited -- which is what this file exists to catch.
  *
- * Popup items are deliberately NOT on the ladder: a menu row is not a control,
- * and it has its own density switch (`size="compact"`). Pinned below so nobody
- * "fixes" it into alignment.
+ * Popup items are 32px, the `sm` rung, and 28px under their own density
+ * switch (`size="compact"`). Nothing in the library declares 36px any more:
+ * that was the old popup tier, and a control drifting onto it is the bug this
+ * file exists to catch. Pinned below.
  *
  * Filter chips sit one rung below by design: their `sm` / `default` / `lg` read
  * the `xs` / `sm` / `default` rungs (24 / 32 / 40). A chip row is a secondary
@@ -45,7 +46,15 @@ import { Input } from "./input";
 import { InputGroup } from "./input-group";
 import { NativeSelect } from "./native-select";
 import { Select, SelectTrigger, SelectValue } from "./select";
-import { Table, TableHead, TableHeader, TableRow } from "./table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./table";
 import { Textarea } from "./textarea";
 import { toggleVariants } from "./toggle";
 import { cn, POPUP_ITEM_HEIGHT } from "./utils";
@@ -86,7 +95,7 @@ const ALL_RADII = [R_XS, R_CONTROL, "rounded-lg", "rounded-xl"];
 const SOURCE_FILE = /\.tsx?$/;
 const WHITESPACE = /\s+/;
 
-/** The popup tier. Sanctioned only in `POPUP_ITEM_HEIGHT`. */
+/** The old 36px popup tier. Nothing in the library declares it. */
 const BARE_H9 = /(?:^|[\s"'`])h-9(?:$|[\s"'`])/;
 
 /** Every `h-*` token in a class string, so we can assert what is NOT there. */
@@ -313,7 +322,39 @@ describe("ladder: attribute-variant families", () => {
     expect(select).toHaveClass(`data-[size=sm]:${SM}`);
   });
 
-  it("TableHead declares the ladder", () => {
+  // The table rungs are inherited custom properties: the Table (and a
+  // TableHeader or TableFooter with its own size) declares the row height for
+  // each size, and every cell reads it. So the ladder is asserted where it is
+  // declared, each rung scoped to its size, plus the one rule cells read it
+  // by. The rendered pixels are measured in the Table stories (Row Heights,
+  // Section Sizes) in Chromium.
+  const TABLE_RUNGS = [
+    "data-[size=sm]:[--ks-table-row-height:var(--ks-control-sm,2rem)]",
+    "data-[size=default]:[--ks-table-row-height:var(--ks-control-md,2.5rem)]",
+    "data-[size=lg]:[--ks-table-row-height:var(--ks-control-lg,3rem)]",
+  ];
+  const READS_RUNG = "h-(--ks-table-row-height,var(--ks-control-md,2.5rem))";
+
+  it("Table declares the ladder for every size", () => {
+    render(
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell>Ada</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    expect(screen.getByRole("table")).toHaveClass(...TABLE_RUNGS);
+    // The rungs are the ladder's own steps, not table-only values.
+    expect(TABLE_RUNGS.join(" ")).toContain(SM.slice(3, -1));
+    expect(TABLE_RUNGS.join(" ")).toContain(MD.slice(3, -1));
+    expect(TABLE_RUNGS.join(" ")).toContain(LG.slice(3, -1));
+  });
+
+  it("TableHead and TableCell read the same rung", () => {
+    // Body rows used to size to their content (37px for text, 49px with an
+    // icon-sm trigger) under a 40px header. They share the header's rung now.
     render(
       <Table>
         <TableHeader>
@@ -321,28 +362,61 @@ describe("ladder: attribute-variant families", () => {
             <TableHead>Name</TableHead>
           </TableRow>
         </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>Ada</TableCell>
+          </TableRow>
+        </TableBody>
       </Table>
     );
-    const head = screen.getByRole("columnheader");
+    expect(screen.getByRole("columnheader")).toHaveClass(READS_RUNG);
+    expect(screen.getByRole("cell")).toHaveClass(READS_RUNG);
+  });
 
-    expect(head).toHaveClass(MD);
-    expect(head).toHaveClass(`group-data-[size=sm]/table:${SM}`);
+  it("TableHeader and TableFooter can take their own rung", () => {
+    render(
+      <Table size="sm">
+        <TableHeader size="default">
+          <TableRow>
+            <TableHead>Name</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>Ada</TableCell>
+          </TableRow>
+        </TableBody>
+        <TableFooter size="default">
+          <TableRow>
+            <TableCell>Total</TableCell>
+          </TableRow>
+        </TableFooter>
+      </Table>
+    );
+    const header = screen.getAllByRole("rowgroup")[0];
+    const footer = screen.getAllByRole("rowgroup")[2];
+    for (const section of [header, footer]) {
+      expect(section).toHaveAttribute("data-size", "default");
+      expect(section).toHaveClass(...TABLE_RUNGS);
+    }
+    // Without a size of its own, a section leaves the rung to the Table.
+    expect(screen.getAllByRole("rowgroup")[1]).not.toHaveAttribute("data-size");
   });
 });
 
 // =============================================================================
-// The popup tier is deliberately off the ladder
+// The popup item height
 // =============================================================================
 describe("popup item height", () => {
-  it("is 36px, and 32px when compact", () => {
-    // Not a control tier. A menu row is not something you put beside a button,
-    // and popups have their own density switch. If you are here because you
-    // want this to be h-10, read the comment at the top of this file.
-    expect(POPUP_ITEM_HEIGHT).toBe("h-9 [[data-size=compact]_&]:h-8");
+  it("is 32px, and 28px when compact", () => {
+    // 32px is the `sm` rung, so a menu opened from a `size="sm"` toolbar has
+    // rows the height of the buttons beside it. Compact is for a long list in
+    // a dense popup.
+    expect(POPUP_ITEM_HEIGHT).toBe("h-8 [[data-size=compact]_&]:h-7");
   });
 
-  it("sits off the control ladder", () => {
-    expect(ALL_TIERS).not.toContain("h-9");
+  it("keeps compact off the control ladder", () => {
+    expect(ALL_TIERS).not.toContain("h-7");
   });
 
   /**
@@ -350,12 +424,11 @@ describe("popup item height", () => {
    *
    * Enumerating components by hand only guards the ones someone remembered to
    * list. This instead asserts that *nothing* in the library declares a bare
-   * 36px height, so a component cannot quietly drift onto the popup tier the
-   * way Toggle did. `POPUP_ITEM_HEIGHT` is the single sanctioned exception;
-   * `BreadcrumbEllipsis` uses `size-9`, which is an icon box, not a control
-   * tier.
+   * 36px height, so a component cannot quietly drift onto the old popup tier
+   * the way Toggle did. `BreadcrumbEllipsis` uses `size-9`, which is an icon
+   * box, not a control tier.
    */
-  it("is the only thing in the library declaring a 36px height", () => {
+  it("has nothing in the library declaring a 36px height", () => {
     const srcDir = join(import.meta.dirname, ".");
     const offenders: string[] = [];
 
@@ -365,7 +438,7 @@ describe("popup item height", () => {
       }
       const source = readFileSync(join(srcDir, file), "utf-8");
       for (const line of source.split("\n")) {
-        if (BARE_H9.test(line) && !line.includes("POPUP_ITEM_HEIGHT")) {
+        if (BARE_H9.test(line)) {
           offenders.push(`${file}: ${line.trim().slice(0, 70)}`);
         }
       }

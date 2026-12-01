@@ -1480,10 +1480,16 @@ test.describe("payments view controls", () => {
     const height = await skeleton
       .first()
       .evaluate((row) => row.getBoundingClientRect().height);
-    expect(Math.round(height)).toBe(49);
+    // The table's default rung, the same as a real row and the header.
+    expect(height).toBe(40);
 
     await settled(page);
     await expect(skeleton).toHaveCount(0);
+    const real = await page
+      .locator('[data-slot="table-body"] tr')
+      .first()
+      .evaluate((row) => row.getBoundingClientRect().height);
+    expect(real).toBe(height);
   });
 
   test("the URL carries the view, and a reload lands on it", async ({

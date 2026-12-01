@@ -48,8 +48,8 @@ describe("otherSessions", () => {
   it("keeps the current session out of 'sign out others'", () => {
     expect(
       otherSessions([
-        { current: true, device: "a", id: "1", lastActive: "", location: "" },
-        { current: false, device: "b", id: "2", lastActive: "", location: "" },
+        { current: true, device: "a", id: "1", lastActiveAt: 0, location: "" },
+        { current: false, device: "b", id: "2", lastActiveAt: 0, location: "" },
       ]).map((s) => s.id)
     ).toEqual(["2"]);
   });

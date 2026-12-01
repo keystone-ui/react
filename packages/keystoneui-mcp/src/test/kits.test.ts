@@ -169,8 +169,8 @@ function entries(out: string): string[] {
 }
 
 describe("type filter", () => {
-  it("accepts kit, style, theme and item, and still rejects widget", () => {
-    for (const type of ["kit", "style", "theme", "item"]) {
+  it("accepts kit, hook, style, theme and item, and still rejects widget", () => {
+    for (const type of ["kit", "hook", "style", "theme", "item"]) {
       expect(listComponentsSchema.safeParse({ type }).success, type).toBe(true);
       expect(
         searchComponentsSchema.safeParse({ query: "x", type }).success,
@@ -186,8 +186,15 @@ describe("type filter", () => {
   });
 
   it("selects each registry type", async () => {
-    serveIndex();
-    const names = async (type: "kit" | "style" | "theme" | "item") =>
+    serveIndex([
+      ...ITEMS,
+      {
+        name: "use-media-query",
+        type: "registry:hook",
+        title: "useMediaQuery",
+      },
+    ]);
+    const names = async (type: "kit" | "hook" | "style" | "theme" | "item") =>
       [
         ...(
           await listComponentsTool(CONFIG, { limit: 100, offset: 0, type })
@@ -199,6 +206,7 @@ describe("type filter", () => {
       "npm/filter-pills",
       "loose",
     ]);
+    expect(await names("hook")).toEqual(["use-media-query"]);
     expect(await names("style")).toEqual(["default"]);
     expect(await names("theme")).toEqual(["themes/zinc"]);
     expect(await names("item")).toEqual(["density/compact"]);

@@ -70,9 +70,10 @@ export interface DrawerContentProps extends DrawerPrimitive.Popup.Props {
    *
    * Hiding the backdrop is visual only. By default, the page behind is inert
    * and scroll-locked. On the root, `modal={false}` turns off the focus trap
-   * and document scroll lock. `modal="trap-focus"` releases the scroll lock
-   * and keeps keyboard focus inside. The full-screen Drawer viewport can
-   * still intercept outside clicks.
+   * and document scroll lock and lets the page beside the drawer take clicks;
+   * add `disablePointerDismissal` to keep the drawer open while it does.
+   * `modal="trap-focus"` releases the scroll lock and keeps keyboard focus
+   * inside.
    */
   overlayClassName?: string;
   /**
@@ -102,14 +103,18 @@ function DrawerContent({
   return (
     <DrawerPortal>
       <DrawerOverlay className={overlayClassName} />
+      {/* The viewport spans the screen to position the drawer, so it lets
+          presses through and the popup takes them back: a modal drawer still
+          blocks the page with Base UI's own backdrop, and a non-modal one
+          (`modal={false}`) leaves the page beside it usable. */}
       <DrawerPrimitive.Viewport
-        className="fixed inset-0 z-(--z-drawer,40)"
+        className="pointer-events-none fixed inset-0 z-(--z-drawer,40)"
         data-slot="drawer-viewport"
       >
         <DrawerPrimitive.Popup
           className={mergeClassName(
             cn(
-              "group/drawer-content fixed z-(--z-drawer,40) flex flex-col bg-popover text-popover-foreground text-sm outline-none",
+              "group/drawer-content pointer-events-auto fixed z-(--z-drawer,40) flex flex-col bg-popover text-popover-foreground text-sm outline-none [--ks-table-surface:var(--popover)]",
               // Bottom (swipeDirection="down", default) — pad for home indicator
               "data-[swipe-direction=down]:inset-x-0 data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:mt-24 data-[swipe-direction=down]:max-h-[80dvh] data-[swipe-direction=down]:rounded-t-xl data-[swipe-direction=down]:border-t data-[swipe-direction=down]:pb-[env(safe-area-inset-bottom)]",
               // Top (swipeDirection="up") — pad for notch

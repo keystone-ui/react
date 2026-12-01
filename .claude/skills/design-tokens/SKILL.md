@@ -194,6 +194,17 @@ silently lost at `sm` and `xs`. If you add a variable-driven spacing scale to
 another component, emit exactly **one unmodified** declaration per render, and
 test the override at every size — a default-size-only test passes on the bug.
 
+### `--ks-table-surface`
+
+A sticky table header (`<Table stickyHeader>`) has to be opaque, so it paints
+`bg-(--ks-table-surface,var(--background))`. A filled `Card` sets
+`--ks-table-surface: var(--card)`, so a table inside one picks up the card's
+fill; in dark mode `--card` and `--background` differ, and the page colour
+showed as a band. `Modal`, `Drawer`, `AlertDialog` and `Popover` set it to
+`var(--popover)`, their own fill. On any other painted surface, set the
+variable on that surface. `pinned` table cells paint the same variable (through
+the row's `--ks-row-bg`), for the same reason.
+
 ## Disabled States
 
 - `disabled:` — native HTML disabled (Input, Textarea, Button, Checkbox, Radio, Select, NativeSelect, Tabs)
@@ -224,25 +235,25 @@ Import from `packages/ui/src/utils.ts`:
 All popup item components (DropdownMenuItem, SelectItem, ComboboxItem, and their variants) use the `POPUP_ITEM_HEIGHT` constant to ensure consistent sizing:
 
 ```
-h-9 [[data-size=compact]_&]:h-8
+h-8 [[data-size=compact]_&]:h-7
 ```
 
 | Size | Height | Pixels | When to use |
 |---|---|---|---|
-| `default` | `h-9` | 36px | Standard menus and dropdowns — comfortable touch targets |
-| `compact` | `h-8` | 32px | Dense lists with many items — set `size="compact"` on the Content component |
+| `default` | `h-8` | 32px | Every menu, select, combobox and command list: the `sm` rung, so it matches a dense toolbar |
+| `compact` | `h-7` | 28px | A long list inside a dense popup (a filter's values) — set `size="compact"` on the Content component |
 
 The `size` prop is available on `DropdownMenuContent`, `SelectContent`, and `ComboboxContent`:
 
 ```tsx
-// Default (36px items)
+// Default (32px items)
 <DropdownMenuContent>...</DropdownMenuContent>
 
-// Compact (32px items)
+// Compact (28px items)
 <DropdownMenuContent size="compact">...</DropdownMenuContent>
 ```
 
-The compact size activates via `data-size="compact"` on the content container, which the `POPUP_ITEM_HEIGHT` class detects using Tailwind's `[[data-size=compact]_&]:` descendant selector. Always use the shared constant — never hardcode `h-9` or `h-8` on popup items directly.
+The compact size activates via `data-size="compact"` on the content container, which the `POPUP_ITEM_HEIGHT` class detects using Tailwind's `[[data-size=compact]_&]:` descendant selector. Always use the shared constant — never hardcode `h-8` or `h-7` on popup items directly.
 
 ## Popup Patterns
 
@@ -311,9 +322,14 @@ visual bug in this library's history; it has shipped five times.
 | tier | px | class | radius | families |
 | --- | --- | --- | --- | --- |
 | `xs` | 24 | `h-6` | `rounded-sm` | Button, InputGroupButton |
-| `sm` | 32 | `h-8` | `rounded-md` | Button, Input, InputGroup, SelectTrigger, NativeSelect, Toggle/ToggleGroup, TableHead, TabsTrigger (all sizes), Pagination, TablePagination |
-| `default` | 40 | `h-10` | `rounded-md` | Button, Input, InputGroup, SelectTrigger, NativeSelect, Toggle/ToggleGroup, TableHead, InputOTPSlot, CommandInput, ComboboxChips (`min-h-10`) |
+| `sm` | 32 | `h-8` | `rounded-md` | Button, Input, InputGroup, SelectTrigger, NativeSelect, Toggle/ToggleGroup, Table rows, TabsTrigger (all sizes), Pagination, TablePagination, CommandInput (`size="sm"`), EmojiPicker and IconPicker search |
+| `default` | 40 | `h-10` | `rounded-md` | Button, Input, InputGroup, SelectTrigger, NativeSelect, Toggle/ToggleGroup, Table rows, InputOTPSlot, CommandInput, ComboboxChips (`min-h-10`) |
 | `lg` | 48 | `h-12` | `rounded-md` | Button, Toggle/ToggleGroup |
+
+"Table rows" means every `TableHead` and `TableCell` row: `Table size` sets the
+rung for all of them, and `TableHeader` / `TableFooter` take their own `size`
+so a row-height setting leaves the header and totals at 40px. A table's `lg`
+rows are 48px too, but hold text, not controls.
 
 The radius column is flat on purpose — see "Rounded Corners" above for why, and
 for the two container rules that are **not** on this ladder.
@@ -332,12 +348,11 @@ Use `size-*` (not `h-*`) for square controls: Checkbox (`size-4`), Radio
 (`size-4`), Button icon-xs (`size-6`), icon-sm (`size-8`), icon (`size-10`),
 icon-lg (`size-12`).
 
-### The popup tier is separate
+### Popup rows sit on the `sm` rung
 
-`h-9` (36px) is the popup item height, shared via `POPUP_ITEM_HEIGHT` and
-dropping to `h-8` under `data-size="compact"`. It is **not** a control tier —
-a menu row is not something you place beside a button, and popups carry their
-own density switch. Nothing else in the library may declare a bare `h-9`;
+`h-8` (32px) is the popup item height, shared via `POPUP_ITEM_HEIGHT` and
+dropping to `h-7` (28px, off the ladder) under `data-size="compact"`. It used
+to be `h-9` (36px); nothing in the library may declare a bare `h-9` now, and
 `packages/ui/src/control-ladder.test.tsx` fails if anything does.
 
 ### Why 40px
