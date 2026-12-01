@@ -129,6 +129,9 @@ For full conventions, see `.cursor/rules/design-tokens.mdc`.
 - A number that changes while the user watches (a balance, a live KPI) is a `RollingNumber`, inside `StatValue` in a stat tile; never animate digits by hand.
 - The time left until a deadline (an offer, a session expiry) is a `Countdown`, or `useCountdown` for a custom layout; never tick a timer by hand.
 - A time in the past shown relative to now (last active, an activity feed) is a `RelativeTime`; never format "ago" strings by hand.
+- A list people reorder (pipeline stages, sidebar pages) is a `SortableList` with a `SortableHandle` on each `SortableItem`; never hand-roll drag or arrow-key moves. Pass `getItemLabel` so moves are announced by name.
+- The color of a label, tag or status is a `ColorPicker`, usually in a `Popover` opened from the color dot it changes; never a native `<input type="color">`.
+- A row of toggles that each turn something on (sources an agent can read, channels to notify) is `Toggle` with `indicator="check"`, or `indicator="checkbox"` for a long or wrapping row.
 
 ## Icon Library
 

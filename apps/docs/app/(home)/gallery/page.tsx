@@ -46,7 +46,7 @@ const categories = [
       {
         name: "Color Picker",
         slug: "color-picker",
-        description: "Swatches and a custom hex for a label's color",
+        description: "Swatches and a custom color picker for a label",
       },
       {
         name: "Sortable List",
