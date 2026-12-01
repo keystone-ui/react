@@ -114,7 +114,9 @@ export function SettingsRow({
     <div
       className={cn(
         "scroll-mt-6 py-4 first:pt-0 last:pb-0",
-        "rounded-sm outline-2 outline-transparent outline-offset-4",
+        // Rounded only while highlighted: a radius at rest bends the divider
+        // under the row at both ends.
+        "outline-2 outline-transparent outline-offset-4 data-highlighted:rounded-sm",
         "transition-[outline-color] duration-(--duration-slow) ease-(--ease-ks-out)",
         "data-highlighted:outline-ring/60"
       )}
