@@ -1993,9 +1993,19 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("select-with-icons", m.default),
     }))
   ),
+  "selection-bar-confirm-and-feedback": dynamic(() =>
+    import("./selection-bar/confirm-and-feedback").then((m) => ({
+      default: hydrated("selection-bar-confirm-and-feedback", m.default),
+    }))
+  ),
   "selection-bar-default": dynamic(() =>
     import("./selection-bar/default").then((m) => ({
       default: hydrated("selection-bar-default", m.default),
+    }))
+  ),
+  "selection-bar-keyboard-shortcuts": dynamic(() =>
+    import("./selection-bar/keyboard-shortcuts").then((m) => ({
+      default: hydrated("selection-bar-keyboard-shortcuts", m.default),
     }))
   ),
   "selection-bar-tones": dynamic(() =>

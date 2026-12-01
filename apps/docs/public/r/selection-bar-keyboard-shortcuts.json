@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "selection-bar-keyboard-shortcuts",
+  "title": "Selection Bar Keyboard Shortcuts",
+  "description": "Selection Bar example: Keyboard Shortcuts.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/dropdown-menu.json",
+    "https://keystoneui.io/r/selection-bar.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/selection-bar/keyboard-shortcuts.tsx",
+      "content": "\"use client\";\n\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuGroup,\n  DropdownMenuItem,\n  DropdownMenuTrigger,\n} from \"@keystoneui/react/dropdown-menu\";\nimport {\n  SelectionBar,\n  SelectionBarButton,\n  SelectionBarClose,\n  SelectionBarGroup,\n  SelectionBarLabel,\n} from \"@keystoneui/react/selection-bar\";\nimport { useEffect, useState } from \"react\";\n\nconst LABELS = [\"Billing\", \"Bug\", \"Feature request\", \"Follow up\"];\n\nexport default function SelectionBarKeyboardShortcuts() {\n  const [count, setCount] = useState(3);\n  const [labelsOpen, setLabelsOpen] = useState(false);\n  const open = count > 0;\n  const clear = () => setCount(0);\n\n  // The bar shows the hints; the page binds the keys. Skip typing targets\n  // and modified keys so the shortcuts never fight a text field.\n  useEffect(() => {\n    if (!open) {\n      return;\n    }\n    const onKeyDown = (event: KeyboardEvent) => {\n      const target = event.target as HTMLElement | null;\n      if (\n        event.defaultPrevented ||\n        event.metaKey ||\n        event.ctrlKey ||\n        event.altKey ||\n        target?.closest(\"input, textarea, select, [contenteditable=true]\")\n      ) {\n        return;\n      }\n      const key = event.key.toLowerCase();\n      if (key === \"e\" || key === \"u\") {\n        event.preventDefault();\n        setCount(0);\n      } else if (key === \"l\") {\n        event.preventDefault();\n        setLabelsOpen(true);\n      }\n    };\n    window.addEventListener(\"keydown\", onKeyDown);\n    return () => window.removeEventListener(\"keydown\", onKeyDown);\n  }, [open]);\n\n  return (\n    <div className=\"flex min-h-[220px] flex-col items-center justify-end gap-4 pb-4\">\n      {open ? null : (\n        <button\n          className=\"cursor-pointer rounded-md border border-border bg-background px-2 py-1 text-xs hover:bg-accent\"\n          onClick={() => setCount(3)}\n          type=\"button\"\n        >\n          Select 3 messages\n        </button>\n      )}\n      <SelectionBar onClear={clear} open={open} position=\"inline\">\n        <SelectionBarGroup>\n          <SelectionBarLabel>{count} selected</SelectionBarLabel>\n        </SelectionBarGroup>\n        <SelectionBarButton onClick={clear} shortcut=\"E\">\n          Archive\n        </SelectionBarButton>\n        <SelectionBarButton onClick={clear} shortcut=\"U\">\n          Mark read\n        </SelectionBarButton>\n        <DropdownMenu onOpenChange={setLabelsOpen} open={labelsOpen}>\n          <DropdownMenuTrigger render={<SelectionBarButton shortcut=\"L\" />}>\n            Label…\n          </DropdownMenuTrigger>\n          <DropdownMenuContent align=\"start\" side=\"top\">\n            <DropdownMenuGroup>\n              {LABELS.map((label) => (\n                <DropdownMenuItem key={label} onClick={clear}>\n                  {label}\n                </DropdownMenuItem>\n              ))}\n            </DropdownMenuGroup>\n          </DropdownMenuContent>\n        </DropdownMenu>\n        <SelectionBarClose />\n      </SelectionBar>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -18,10 +18,12 @@ import {
 } from "@keystoneui/react/selection-bar";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
+  Copy as CopyIcon,
   FileSpreadsheet as FileSpreadsheetIcon,
   Trash as TrashIcon,
 } from "lucide-react";
 import { useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
 
 const meta = {
   title: "Components/SelectionBar",
@@ -68,9 +70,9 @@ import {
     },
     position: {
       control: "select",
-      options: ["fixed", "inline"],
+      options: ["fixed", "sticky", "inline"],
       description:
-        "`fixed` (default) anchors to the viewport bottom; `inline` renders in flow.",
+        "`fixed` (default) anchors to the viewport bottom; `sticky` sticks to the bottom of its column; `inline` renders in flow.",
     },
   },
 } satisfies Meta<typeof SelectionBar>;
@@ -192,4 +194,111 @@ export const Tones: Story = {
       </SelectionBar>
     </div>
   ),
+};
+
+function ShortcutsDemo() {
+  const [count, setCount] = useState(3);
+  const clear = () => setCount(0);
+  return (
+    <div className="flex min-h-[220px] flex-col items-center justify-end gap-4 pb-4">
+      <input aria-label="Search" className="rounded border px-2" type="text" />
+      <SelectionBar onClear={clear} open={count > 0} position="inline">
+        <SelectionBarGroup>
+          <SelectionBarLabel>{count} selected</SelectionBarLabel>
+        </SelectionBarGroup>
+        <SelectionBarButton onClick={clear} shortcut="E">
+          Archive
+        </SelectionBarButton>
+        <SelectionBarButton onClick={clear} shortcut="U">
+          Mark read
+        </SelectionBarButton>
+        <SelectionBarClose />
+      </SelectionBar>
+    </div>
+  );
+}
+
+/** Kbd hints, arrow-key movement, and Escape to clear. */
+export const KeyboardShortcuts: Story = {
+  args: { open: true, position: "inline" },
+  render: () => <ShortcutsDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toolbar = canvas.getByRole("toolbar", { name: /^3 selected$/ });
+    const archive = within(toolbar).getByRole("button", { name: /^Archive$/ });
+    await expect(archive).toHaveAttribute("aria-keyshortcuts", "E");
+    archive.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(
+      within(toolbar).getByRole("button", { name: /^Mark read$/ })
+    ).toHaveFocus();
+    // Escape in a text field belongs to the field.
+    await userEvent.click(canvas.getByRole("textbox", { name: /^Search$/ }));
+    await userEvent.keyboard("{Escape}");
+    await expect(toolbar).toBeInTheDocument();
+    await expect(
+      canvasElement.querySelector('[data-slot="selection-bar"]')
+    ).toHaveAttribute("data-state", "open");
+  },
+};
+
+function ConfirmDemo() {
+  const [count, setCount] = useState(2);
+  const clear = () => setCount(0);
+  return (
+    <div className="flex min-h-[220px] items-end justify-center pb-4">
+      <SelectionBar onClear={clear} open={count > 0} position="inline">
+        <SelectionBarGroup>
+          <SelectionBarLabel>{count} selected</SelectionBarLabel>
+        </SelectionBarGroup>
+        <SelectionBarButton
+          disabled={count !== 1}
+          disabledReason="Select one customer"
+        >
+          New contract
+        </SelectionBarButton>
+        <SelectionBarButton doneLabel="Copied">
+          <CopyIcon />
+          Copy
+        </SelectionBarButton>
+        <SelectionBarSeparator />
+        <SelectionBarButton
+          aria-label="Delete"
+          confirmLabel={`Delete ${count}?`}
+          onClick={clear}
+          shape="icon"
+          tone="destructive"
+        >
+          <TrashIcon />
+        </SelectionBarButton>
+      </SelectionBar>
+    </div>
+  );
+}
+
+/** A confirm step, a done label, and a disabled action that says why. */
+export const ConfirmAndFeedback: Story = {
+  args: { open: true, position: "inline" },
+  render: () => <ConfirmDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /^Copy$/ }));
+    await expect(
+      canvas.getByRole("button", { name: /^Copied$/ })
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("button", { name: /^New contract$/ })
+    ).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(canvas.getByRole("button", { name: /^Delete$/ }));
+    const confirm = canvas.getByRole("button", { name: /^Delete 2\?$/ });
+    await expect(confirm).toHaveAttribute("data-confirming");
+    await userEvent.click(confirm);
+    await expect(
+      canvasElement.querySelector('[data-slot="selection-bar"]')
+    ).toHaveAttribute("data-state", "closed");
+    // The label holds its last count while the bar slides out.
+    await expect(
+      canvasElement.querySelector('[data-slot="selection-bar"]')
+    ).toHaveTextContent("2 selected");
+  },
 };

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "selection-bar-confirm-and-feedback",
+  "title": "Selection Bar Confirm And Feedback",
+  "description": "Selection Bar example: Confirm And Feedback.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/selection-bar.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/selection-bar/confirm-and-feedback.tsx",
+      "content": "\"use client\";\n\nimport {\n  SelectionBar,\n  SelectionBarButton,\n  SelectionBarClose,\n  SelectionBarGroup,\n  SelectionBarLabel,\n  SelectionBarSeparator,\n} from \"@keystoneui/react/selection-bar\";\nimport {\n  Copy as CopyIcon,\n  FilePlus as FilePlusIcon,\n  Trash as TrashIcon,\n} from \"lucide-react\";\nimport { useState } from \"react\";\n\nexport default function SelectionBarConfirmAndFeedback() {\n  const [count, setCount] = useState(2);\n  const open = count > 0;\n  const clear = () => setCount(0);\n  const noun = count === 1 ? \"customer\" : \"customers\";\n\n  return (\n    <div className=\"flex min-h-[220px] flex-col items-center justify-end gap-4 pb-4\">\n      <div className=\"flex flex-wrap items-center justify-center gap-2 text-sm\">\n        <button\n          className=\"cursor-pointer rounded-md border border-border bg-background px-2 py-1 text-xs hover:bg-accent\"\n          onClick={() => setCount(1)}\n          type=\"button\"\n        >\n          Select 1\n        </button>\n        <button\n          className=\"cursor-pointer rounded-md border border-border bg-background px-2 py-1 text-xs hover:bg-accent\"\n          onClick={() => setCount(2)}\n          type=\"button\"\n        >\n          Select 2\n        </button>\n      </div>\n      <SelectionBar onClear={clear} open={open} position=\"inline\">\n        <SelectionBarClose />\n        <SelectionBarGroup>\n          <SelectionBarLabel>\n            {count} {noun} selected\n          </SelectionBarLabel>\n        </SelectionBarGroup>\n        <SelectionBarButton\n          disabled={count !== 1}\n          disabledReason=\"Select one customer to draft a contract\"\n        >\n          <FilePlusIcon />\n          New contract\n        </SelectionBarButton>\n        <SelectionBarButton doneLabel=\"Copied\">\n          <CopyIcon />\n          Copy\n        </SelectionBarButton>\n        <SelectionBarSeparator />\n        <SelectionBarButton\n          aria-label=\"Delete\"\n          confirmLabel={`Delete ${count}?`}\n          onClick={clear}\n          shape=\"icon\"\n          tone=\"destructive\"\n        >\n          <TrashIcon />\n        </SelectionBarButton>\n      </SelectionBar>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

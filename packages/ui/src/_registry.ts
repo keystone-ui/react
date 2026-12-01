@@ -357,8 +357,12 @@ export const ui: RegistryItem[] = [
   {
     name: "selection-bar",
     type: "registry:ui",
-    dependencies: ["class-variance-authority", "lucide-react"],
-    registryDependencies: ["button"],
+    dependencies: [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react",
+    ],
+    registryDependencies: ["button", "kbd", "tooltip"],
     files: [{ path: "ui/selection-bar.tsx", type: "registry:ui" }],
   },
   {

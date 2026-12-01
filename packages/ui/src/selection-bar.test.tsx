@@ -1,0 +1,427 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
+import {
+  SelectionBar,
+  SelectionBarButton,
+  SelectionBarClose,
+  SelectionBarGroup,
+  SelectionBarLabel,
+  SelectionBarSeparator,
+} from "./selection-bar";
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+/** A list with row checkboxes and a bar, the way a table page wires one. */
+function Harness({
+  onArchive,
+  initial = ["a", "b"],
+}: {
+  onArchive?: () => void;
+  initial?: string[];
+}) {
+  const [selected, setSelected] = useState<string[]>(initial);
+  const clear = () => setSelected([]);
+  return (
+    <>
+      <input aria-label="Search" type="text" />
+      {["a", "b", "c"].map((id) => (
+        <input
+          aria-label={`Row ${id}`}
+          checked={selected.includes(id)}
+          key={id}
+          onChange={(e) =>
+            setSelected((s) =>
+              e.target.checked ? [...s, id] : s.filter((x) => x !== id)
+            )
+          }
+          type="checkbox"
+        />
+      ))}
+      <SelectionBar onClear={clear} open={selected.length > 0}>
+        <SelectionBarGroup>
+          <SelectionBarLabel>{selected.length} selected</SelectionBarLabel>
+        </SelectionBarGroup>
+        <SelectionBarButton
+          onClick={() => {
+            onArchive?.();
+            clear();
+          }}
+          shortcut="E"
+        >
+          Archive
+        </SelectionBarButton>
+        <SelectionBarButton doneLabel="Copied">Copy</SelectionBarButton>
+        <SelectionBarSeparator />
+        <SelectionBarButton confirmLabel="Delete 2?" onClick={clear}>
+          Delete
+        </SelectionBarButton>
+        <SelectionBarClose />
+      </SelectionBar>
+    </>
+  );
+}
+
+describe("SelectionBar", () => {
+  it("is a toolbar named by its label", () => {
+    render(<Harness />);
+    expect(screen.getByRole("toolbar", { name: "2 selected" })).toBeTruthy();
+  });
+
+  it("falls back to a generic name without a label", () => {
+    render(
+      <SelectionBar open>
+        <SelectionBarButton>Go</SelectionBarButton>
+      </SelectionBar>
+    );
+    expect(screen.getByRole("toolbar", { name: "Bulk actions" })).toBeTruthy();
+  });
+
+  it("moves between actions with the arrow keys, one tab stop", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const archive = screen.getByRole("button", { name: "Archive" });
+    const copy = screen.getByRole("button", { name: "Copy" });
+    expect(archive.tabIndex).toBe(0);
+    expect(copy.tabIndex).toBe(-1);
+    act(() => archive.focus());
+    await user.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(copy);
+  });
+
+  it("keeps the last label while it slides out, not 0", () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+    const bar = document.querySelector('[data-slot="selection-bar"]');
+    expect(bar?.getAttribute("data-state")).toBe("closed");
+    expect(bar?.textContent).toContain("2 selected");
+    expect(bar?.textContent).not.toContain("0 selected");
+  });
+
+  it("is inert while it slides out", () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+    const bar = document.querySelector('[data-slot="selection-bar"]');
+    expect(bar?.hasAttribute("inert")).toBe(true);
+  });
+
+  it("unmounts after the exit and keeps the live region", () => {
+    vi.useFakeTimers();
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(document.querySelector('[data-slot="selection-bar"]')).toBeNull();
+    expect(screen.getByRole("status")).toBeTruthy();
+  });
+
+  it("announces the count through a live region that outlives the bar", () => {
+    const { rerender } = render(
+      <SelectionBar open={false}>
+        <SelectionBarLabel>0 selected</SelectionBarLabel>
+      </SelectionBar>
+    );
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe("");
+    rerender(
+      <SelectionBar open>
+        <SelectionBarLabel>3 selected</SelectionBarLabel>
+      </SelectionBar>
+    );
+    expect(screen.getByRole("status")).toBe(status);
+    expect(status.textContent).toBe("3 selected");
+  });
+
+  it("clears on Escape", () => {
+    render(<Harness />);
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(
+      document
+        .querySelector('[data-slot="selection-bar"]')
+        ?.getAttribute("data-state")
+    ).toBe("closed");
+  });
+
+  it("leaves Escape to a text field", () => {
+    render(<Harness />);
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Search" }), {
+      key: "Escape",
+    });
+    expect(
+      document
+        .querySelector('[data-slot="selection-bar"]')
+        ?.getAttribute("data-state")
+    ).toBe("open");
+  });
+
+  it("clears on Escape from a row checkbox", () => {
+    render(<Harness />);
+    fireEvent.keyDown(screen.getByRole("checkbox", { name: "Row a" }), {
+      key: "Escape",
+    });
+    expect(
+      document
+        .querySelector('[data-slot="selection-bar"]')
+        ?.getAttribute("data-state")
+    ).toBe("closed");
+  });
+
+  it("does not listen for Escape without onClear", () => {
+    const onKey = vi.fn();
+    render(
+      <SelectionBar open>
+        <SelectionBarClose onClick={onKey} />
+      </SelectionBar>
+    );
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(onKey).not.toHaveBeenCalled();
+  });
+
+  it("SelectionBarClose calls onClear and advertises Escape", () => {
+    render(<Harness />);
+    const close = screen.getByRole("button", { name: "Clear selection" });
+    expect(close.getAttribute("aria-keyshortcuts")).toBe("Escape");
+    expect(close.getAttribute("data-slot")).toBe("selection-bar-close");
+    fireEvent.click(close);
+    expect(
+      document
+        .querySelector('[data-slot="selection-bar"]')
+        ?.getAttribute("data-state")
+    ).toBe("closed");
+  });
+
+  it("returns focus to where it came from when an action closes the bar", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const row = screen.getByRole("checkbox", { name: "Row c" });
+    act(() => row.focus());
+    await user.tab();
+    expect(document.activeElement?.textContent).toContain("Archive");
+    await user.keyboard("{Enter}");
+    expect(document.activeElement).toBe(row);
+  });
+
+  it("returns focus when a menu item from the bar closes it", async () => {
+    const user = userEvent.setup();
+    function MenuHarness() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <input aria-label="Row" type="checkbox" />
+          <SelectionBar open={open}>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<SelectionBarButton />}>
+                Status
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top">
+                <DropdownMenuItem onClick={() => setOpen(false)}>
+                  Done
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SelectionBar>
+        </>
+      );
+    }
+    render(<MenuHarness />);
+    const row = screen.getByRole("checkbox", { name: "Row" });
+    act(() => row.focus());
+    await user.tab();
+    await user.keyboard("{Enter}");
+    const item = await screen.findByRole("menuitem", { name: "Done" });
+    await user.click(item);
+    expect(document.activeElement).toBe(row);
+  });
+});
+
+describe("SelectionBarButton", () => {
+  it("shows a shortcut and sets aria-keyshortcuts", () => {
+    render(<Harness />);
+    const archive = screen.getByRole("button", { name: "Archive" });
+    expect(archive.getAttribute("aria-keyshortcuts")).toBe("E");
+    expect(archive.querySelector('[data-slot="kbd"]')?.textContent).toBe("E");
+  });
+
+  it("asks for a second click when confirmLabel is set", () => {
+    const onClick = vi.fn();
+    render(
+      <SelectionBar open>
+        <SelectionBarButton confirmLabel="Delete 3?" onClick={onClick}>
+          Delete
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(onClick).not.toHaveBeenCalled();
+    const confirm = screen.getByRole("button", { name: "Delete 3?" });
+    expect(confirm.hasAttribute("data-confirming")).toBe(true);
+    expect(screen.getByRole("status").textContent).toBe("Delete 3?");
+    fireEvent.click(confirm);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("names an icon-only confirm by its prompt", () => {
+    render(
+      <SelectionBar open>
+        <SelectionBarButton
+          aria-label="Delete"
+          confirmLabel="Delete 3?"
+          shape="icon"
+        >
+          <span aria-hidden="true">x</span>
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(screen.getByRole("button", { name: "Delete 3?" })).toBeTruthy();
+  });
+
+  it("cancels the confirm step on Escape without clearing the selection", () => {
+    const onClear = vi.fn();
+    render(
+      <SelectionBar onClear={onClear} open>
+        <SelectionBarButton confirmLabel="Delete 3?">Delete</SelectionBarButton>
+      </SelectionBar>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.keyDown(screen.getByRole("button", { name: "Delete 3?" }), {
+      key: "Escape",
+    });
+    expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
+    expect(onClear).not.toHaveBeenCalled();
+  });
+
+  it("cancels the confirm step after a timeout", () => {
+    vi.useFakeTimers();
+    render(
+      <SelectionBar open>
+        <SelectionBarButton confirmLabel="Delete 3?">Delete</SelectionBarButton>
+      </SelectionBar>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
+  });
+
+  it("shows and announces doneLabel, then reverts", () => {
+    vi.useFakeTimers();
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("Copied");
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
+  });
+
+  it("skips doneLabel when the handler prevents default", () => {
+    render(
+      <SelectionBar open>
+        <SelectionBarButton
+          doneLabel="Copied"
+          onClick={(e) => e.preventDefault()}
+        >
+          Copy
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
+  });
+
+  it("keeps a disabled button focusable and describes why", () => {
+    const onClick = vi.fn();
+    render(
+      <SelectionBar open>
+        <SelectionBarButton
+          disabled
+          disabledReason="Select one customer"
+          onClick={onClick}
+        >
+          New contract
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+    const button = screen.getByRole("button", { name: "New contract" });
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.hasAttribute("data-disabled")).toBe(true);
+    const describedBy = button.getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(describedBy)?.textContent).toBe(
+      "Select one customer"
+    );
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("wraps the text beside an icon so a narrow bar can hide it", () => {
+    render(
+      <SelectionBar open>
+        <SelectionBarButton>
+          <svg aria-hidden="true" />
+          Export
+        </SelectionBarButton>
+        <SelectionBarButton>Assign</SelectionBarButton>
+        <SelectionBarButton collapseLabel={false}>
+          <svg aria-hidden="true" />
+          Delete
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+    const exportButton = screen.getByRole("button", { name: "Export" });
+    const label = exportButton.querySelector(
+      '[data-slot="selection-bar-button-label"]'
+    );
+    expect(label?.textContent).toBe("Export");
+    expect(label?.className).toContain("@max-2xl/selection-bar:sr-only");
+    // Text alone has nothing to fall back to; opting out keeps the text.
+    for (const name of ["Assign", "Delete"]) {
+      expect(
+        screen
+          .getByRole("button", { name })
+          .querySelector('[data-slot="selection-bar-button-label"]')
+      ).toBeNull();
+    }
+    expect(
+      document
+        .querySelector('[data-slot="selection-bar"]')
+        ?.className.includes("@container/selection-bar")
+    ).toBe(true);
+  });
+
+  it("works as a DropdownMenu trigger", async () => {
+    const user = userEvent.setup();
+    render(
+      <SelectionBar open>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<SelectionBarButton />}>
+            Status
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>Open</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SelectionBar>
+    );
+    const trigger = screen.getByRole("button", { name: "Status" });
+    // The trigger keeps its own slot, as before; it is still a toolbar item.
+    expect(trigger.getAttribute("data-slot")).toBe("dropdown-menu-trigger");
+    expect(trigger.tabIndex).toBe(0);
+    await user.click(trigger);
+    expect(await screen.findByRole("menuitem", { name: "Open" })).toBeTruthy();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  });
+});

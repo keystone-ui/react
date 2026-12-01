@@ -1511,11 +1511,14 @@
       "title": "Selection Bar",
       "description": "A floating bar of bulk actions that shows while items in a list or table are selected.",
       "dependencies": [
+        "@base-ui/react",
         "class-variance-authority",
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://keystoneui.io/r/button.json"
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/kbd.json",
+        "https://keystoneui.io/r/tooltip.json"
       ],
       "files": [
         {
@@ -9304,6 +9307,21 @@
       ]
     },
     {
+      "name": "selection-bar-confirm-and-feedback",
+      "type": "registry:example",
+      "title": "Selection Bar Confirm And Feedback",
+      "description": "Selection Bar example: Confirm And Feedback.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/selection-bar.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/selection-bar/confirm-and-feedback.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "selection-bar-default",
       "type": "registry:example",
       "title": "Selection Bar Default",
@@ -9315,6 +9333,22 @@
       "files": [
         {
           "path": "apps/docs/demos/selection-bar/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "selection-bar-keyboard-shortcuts",
+      "type": "registry:example",
+      "title": "Selection Bar Keyboard Shortcuts",
+      "description": "Selection Bar example: Keyboard Shortcuts.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/dropdown-menu.json",
+        "https://keystoneui.io/r/selection-bar.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/selection-bar/keyboard-shortcuts.tsx",
           "type": "registry:example"
         }
       ]
