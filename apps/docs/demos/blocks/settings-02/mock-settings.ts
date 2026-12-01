@@ -309,7 +309,7 @@ export const BILLING_PERIOD = {
 };
 
 export const USAGE = {
-  apiCalls: { limit: 100_000, used: 94_800 },
+  apiCalls: { limit: 100_000, used: 96_500 },
   storageGb: { limit: 50, used: 21.6 },
 };
 

@@ -112,7 +112,7 @@ export function ApiKeysPage({
             No keys yet. Create one to start using the API.
           </p>
         ) : (
-          <Table size="sm">
+          <Table size="lg">
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>

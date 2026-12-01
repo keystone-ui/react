@@ -192,7 +192,7 @@ export function BillingPage({
         settingId="billing-invoices"
         title="Invoices"
       >
-        <Table size="sm">
+        <Table size="lg">
           <TableHeader>
             <TableRow>
               <TableHead>Date</TableHead>

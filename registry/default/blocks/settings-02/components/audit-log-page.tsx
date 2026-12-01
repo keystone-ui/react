@@ -1,17 +1,19 @@
 "use client";
 
 import { ArrowRightIcon, SearchIcon } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import { nameInitials } from "@/components/account-model";
 import {
   AUDIT_KIND_LABELS,
   type AuditEvent,
   type AuditKind,
+  countAuditKinds,
   filterAuditEvents,
+  groupAuditByDay,
 } from "@/components/billing-model";
 import { DEMO_NOW_MS } from "@/components/mock-settings";
 import { SettingsPageHeader, settingsRowId } from "@/components/settings-parts";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DescriptionList,
   DescriptionListDetails,
@@ -26,29 +28,32 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { FilterChip, FilterChips } from "@/components/ui/filter-chips";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { RelativeTime } from "@/components/ui/relative-time";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemSeparator,
+  ItemTitle,
+} from "@/components/ui/item";
+import { Reel } from "@/components/ui/reel";
 
 const ALL = "all";
+
+const clockTime = (ms: number) =>
+  new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(ms);
 
 const exactTime = (ms: number) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -65,24 +70,21 @@ export function AuditLogPage({
   events: readonly AuditEvent[];
 }) {
   const [query, setQuery] = useState("");
-  const [actor, setActor] = useState<string>(ALL);
   const [kind, setKind] = useState<string>(ALL);
   const [selected, setSelected] = useState<AuditEvent | null>(null);
 
-  const actors: Record<string, string> = { [ALL]: "Everyone" };
-  for (const name of [...new Set(events.map((e) => e.actor))].sort()) {
-    actors[name] = name;
-  }
-  const kinds: Record<string, string> = {
-    [ALL]: "All events",
-    ...AUDIT_KIND_LABELS,
-  };
-  const shown = filterAuditEvents(events, {
-    actor: actor === ALL ? null : actor,
-    kind: kind === ALL ? null : (kind as AuditKind),
+  const searched = filterAuditEvents(events, {
+    actor: null,
+    kind: null,
     query,
   });
-  const filtered = actor !== ALL || kind !== ALL || query.trim() !== "";
+  const counts = countAuditKinds(searched);
+  const shown = filterAuditEvents(searched, {
+    actor: null,
+    kind: kind === ALL ? null : (kind as AuditKind),
+    query: "",
+  });
+  const days = groupAuditByDay(shown, DEMO_NOW_MS);
 
   return (
     <div className="flex flex-col gap-6">
@@ -90,11 +92,27 @@ export function AuditLogPage({
 
       <section
         aria-label="Events"
-        className="flex scroll-mt-6 flex-col gap-3 rounded-sm outline-2 outline-transparent outline-offset-4 transition-[outline-color] duration-(--duration-slow) ease-(--ease-ks-out) data-highlighted:outline-ring/60"
+        className="flex scroll-mt-6 flex-col gap-4 rounded-sm outline-2 outline-transparent outline-offset-4 transition-[outline-color] duration-(--duration-slow) ease-(--ease-ks-out) data-highlighted:outline-ring/60"
         id={settingsRowId("audit-log-events")}
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <InputGroup className="w-full sm:w-56" size="sm">
+        <div className="flex flex-col gap-3">
+          <Reel>
+            <FilterChips
+              aria-label="Kind of event"
+              onValueChange={(value) => setKind(value ?? ALL)}
+              value={kind}
+            >
+              <FilterChip count={searched.length} value={ALL}>
+                All
+              </FilterChip>
+              {(Object.keys(AUDIT_KIND_LABELS) as AuditKind[]).map((k) => (
+                <FilterChip count={counts[k]} key={k} value={k}>
+                  {AUDIT_KIND_LABELS[k]}
+                </FilterChip>
+              ))}
+            </FilterChips>
+          </Reel>
+          <InputGroup className="w-full sm:w-64" size="sm">
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>
@@ -106,111 +124,58 @@ export function AuditLogPage({
               value={query}
             />
           </InputGroup>
-          <Select
-            items={actors}
-            onValueChange={(value) => setActor(String(value))}
-            value={actor}
-          >
-            <SelectTrigger aria-label="Who" className="w-40" size="sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(actors).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            items={kinds}
-            onValueChange={(value) => setKind(String(value))}
-            value={kind}
-          >
-            <SelectTrigger
-              aria-label="Kind of event"
-              className="w-36"
-              size="sm"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(kinds).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {filtered ? (
-            <Button
-              onClick={() => {
-                setQuery("");
-                setActor(ALL);
-                setKind(ALL);
-              }}
-              size="sm"
-              variant="ghost"
-            >
-              Clear
-            </Button>
-          ) : null}
         </div>
 
-        <div className="overflow-hidden rounded-xl border">
-          <Table size="sm">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Event</TableHead>
-                <TableHead className="hidden w-28 sm:table-cell">
-                  Kind
-                </TableHead>
-                <TableHead className="w-32 text-end">When</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shown.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    className="py-6 text-center text-muted-foreground"
-                    colSpan={3}
+        {days.length === 0 ? (
+          <p className="rounded-xl border border-dashed px-4 py-8 text-center text-muted-foreground text-sm">
+            No events match.
+          </p>
+        ) : null}
+
+        {days.map((day) => (
+          <div className="flex flex-col gap-2" key={day.label}>
+            <h3 className="flex items-center justify-between px-1 text-muted-foreground text-xs">
+              <span>{day.label}</span>
+              <span className="tabular-nums">{day.events.length}</span>
+            </h3>
+            <ItemGroup className="bg-card">
+              {day.events.map((event, index) => (
+                <Fragment key={event.id}>
+                  {index > 0 ? <ItemSeparator /> : null}
+                  <Item
+                    className="cursor-pointer rounded-none text-start first:rounded-t-lg last:rounded-b-lg hover:bg-muted/50"
+                    onClick={() => setSelected(event)}
+                    render={<button type="button" />}
                   >
-                    No events match these filters.
-                  </TableCell>
-                </TableRow>
-              ) : null}
-              {shown.map((event) => (
-                <TableRow key={event.id}>
-                  <TableCell className="max-w-0">
-                    <button
-                      className="w-full cursor-pointer truncate rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
-                      onClick={() => setSelected(event)}
-                      type="button"
-                    >
-                      <span className="font-medium">{event.actor}</span>{" "}
-                      <span className="text-muted-foreground">
-                        {event.action}
-                      </span>{" "}
-                      <span className="font-medium">{event.target}</span>
-                    </button>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    <Badge variant="secondary">
-                      {AUDIT_KIND_LABELS[event.kind]}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-end text-muted-foreground">
-                    <RelativeTime
-                      date={event.at}
-                      live={false}
-                      now={DEMO_NOW_MS}
-                    />
-                  </TableCell>
-                </TableRow>
+                    <ItemMedia>
+                      <Avatar className="size-8">
+                        <AvatarFallback className="text-xs">
+                          {nameInitials(event.actor)}
+                        </AvatarFallback>
+                      </Avatar>
+                    </ItemMedia>
+                    <ItemContent>
+                      <ItemTitle className="block font-normal">
+                        <span className="font-medium">{event.actor}</span>{" "}
+                        {event.action}{" "}
+                        <span className="text-muted-foreground">
+                          {event.target}
+                        </span>
+                      </ItemTitle>
+                      <ItemDescription>
+                        {AUDIT_KIND_LABELS[event.kind]}
+                        {event.ip ? ` · IP ${event.ip}` : null}
+                      </ItemDescription>
+                    </ItemContent>
+                    <ItemActions className="text-muted-foreground text-xs tabular-nums">
+                      {clockTime(event.at)}
+                    </ItemActions>
+                  </Item>
+                </Fragment>
               ))}
-            </TableBody>
-          </Table>
-        </div>
+            </ItemGroup>
+          </div>
+        ))}
       </section>
 
       <Drawer

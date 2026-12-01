@@ -12,6 +12,8 @@ const BUSINESS = /^Business/;
 const FULL_KEY = /^ks_live_[A-Za-z0-9]{32}$/;
 const NIGHTLY = /Nightly export/;
 const CHANGED_PLAN = /changed the plan to/;
+const BILLING_CHIP = /^Billing/;
+const AUDIT_ROW = /Billing · IP/;
 
 test.describe("settings-02", () => {
   test("the nav switches pages through the URL hash", async ({ page }) => {
@@ -163,7 +165,7 @@ test.describe("settings-02", () => {
     await dialog.getByRole("button", { name: "Send invitation" }).click();
     await expect(dialog).toBeHidden();
     await expect(
-      page.getByRole("cell", { exact: true, name: "ana@keystoneui.io" })
+      page.getByText("ana@keystoneui.io", { exact: true })
     ).toBeVisible();
   });
 
@@ -336,10 +338,11 @@ test.describe("settings-02", () => {
     page,
   }) => {
     await gotoPreview(page, "block-settings-02", "#audit-log");
-    await page.getByRole("combobox", { name: "Kind of event" }).click();
-    await page.getByRole("option", { name: "Billing" }).click();
-    const rows = page.getByRole("row");
-    await expect(rows).toHaveCount(2);
+    await page
+      .getByRole("radiogroup", { name: "Kind of event" })
+      .getByRole("radio", { name: BILLING_CHIP })
+      .click();
+    await expect(page.getByRole("button", { name: AUDIT_ROW })).toHaveCount(1);
     await page.getByRole("button", { name: CHANGED_PLAN }).click();
     const drawer = page.getByRole("dialog");
     await expect(drawer.getByText("Billing cycle")).toBeVisible();

@@ -156,7 +156,7 @@ export function SecurityPage({
         settingId="security-sessions"
         title="Your sessions"
       >
-        <Table size="sm">
+        <Table size="lg">
           <TableHeader>
             <TableRow>
               <TableHead>Device</TableHead>

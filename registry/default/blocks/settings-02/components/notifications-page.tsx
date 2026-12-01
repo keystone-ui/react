@@ -117,7 +117,7 @@ export function NotificationsPage({
         settingId="notifications-channels"
         title="Where notifications go"
       >
-        <Table>
+        <Table size="lg">
           <TableHeader>
             <TableRow>
               <TableHead>Notify me about</TableHead>

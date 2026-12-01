@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   type AuditEvent,
   apiKeyFromBytes,
+  countAuditKinds,
   filterAuditEvents,
   forecastLimitAt,
   formatMoney,
+  groupAuditByDay,
   maskSecret,
   perSeatPerMonth,
   planById,
@@ -146,5 +148,44 @@ describe("filterAuditEvents", () => {
         query: "TARGET A",
       }).map((e) => e.id)
     ).toEqual(["a"]);
+  });
+});
+
+describe("groupAuditByDay", () => {
+  const at = (iso: string): AuditEvent => ({
+    action: "did",
+    actor: "Ada",
+    at: Date.parse(iso),
+    id: iso,
+    kind: "settings",
+    target: "x",
+  });
+  const now = Date.parse("2026-11-29T12:00:00Z");
+
+  it("labels today and yesterday, then dates, by UTC day", () => {
+    const days = groupAuditByDay(
+      [
+        at("2026-11-29T09:00:00Z"),
+        at("2026-11-29T00:10:00Z"),
+        at("2026-11-28T23:59:00Z"),
+        at("2026-10-25T08:00:00Z"),
+      ],
+      now
+    );
+    expect(days.map((d) => [d.label, d.events.length])).toEqual([
+      ["Today", 2],
+      ["Yesterday", 1],
+      ["Sunday 25 October", 1],
+    ]);
+  });
+
+  it("counts events of each kind", () => {
+    expect(countAuditKinds([at("2026-11-29T09:00:00Z")])).toEqual({
+      api: 0,
+      billing: 0,
+      member: 0,
+      security: 0,
+      settings: 1,
+    });
   });
 });

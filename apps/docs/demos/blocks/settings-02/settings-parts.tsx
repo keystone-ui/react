@@ -67,7 +67,17 @@ export function SettingsSection({
         </CardContent>
       ) : null}
       {footer ? (
-        <CardFooter className="justify-end gap-2 border-t">{footer}</CardFooter>
+        <CardFooter
+          className={cn(
+            "justify-end gap-2 border-t",
+            // A danger zone reads as one: the footer that holds the
+            // destructive action takes the card's red edge and a red wash.
+            tone === "destructive" &&
+              "border-destructive/30 bg-destructive/5 dark:bg-destructive/10"
+          )}
+        >
+          {footer}
+        </CardFooter>
       ) : null}
     </Card>
   );

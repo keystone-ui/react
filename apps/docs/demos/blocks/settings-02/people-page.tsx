@@ -27,6 +27,16 @@ import {
   InputGroupInput,
 } from "@keystoneui/react/input-group";
 import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemSeparator,
+  ItemTitle,
+} from "@keystoneui/react/item";
+import {
   Modal,
   ModalClose,
   ModalContent,
@@ -54,10 +64,11 @@ import {
 import { Textarea } from "@keystoneui/react/textarea";
 import {
   Ellipsis as EllipsisIcon,
+  Mail as MailIcon,
   Search as SearchIcon,
   UserPlus as UserPlusIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { nameInitials } from "./account-model";
 import { DEMO_NOW_MS, type Invite } from "./mock-settings";
@@ -348,71 +359,59 @@ function InvitesSection({
           No invitations waiting. People you invite show here until they join.
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl border">
-          <Table size="sm">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Email</TableHead>
-                <TableHead className="w-24">Role</TableHead>
-                <TableHead className="hidden w-32 sm:table-cell">
-                  Sent
-                </TableHead>
-                <TableHead className="w-0">
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {invites.map((invite) => (
-                <TableRow key={invite.id}>
-                  <TableCell className="max-w-0 truncate">
+        // A list of records, not a grid of values: an Item per invitation,
+        // the address over its role and age, actions at the end.
+        <ItemGroup className="bg-card">
+          {invites.map((invite, index) => (
+            <Fragment key={invite.id}>
+              {index > 0 ? <ItemSeparator /> : null}
+              <Item role="listitem">
+                <ItemMedia variant="icon">
+                  <MailIcon />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle className="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
                     {invite.email}
-                  </TableCell>
-                  <TableCell>{ROLE_LABELS[invite.role]}</TableCell>
-                  <TableCell className="hidden text-muted-foreground sm:table-cell">
+                  </ItemTitle>
+                  <ItemDescription>
+                    {ROLE_LABELS[invite.role]} · sent{" "}
                     <RelativeTime
                       date={invite.sentAt}
                       live={false}
                       now={DEMO_NOW_MS}
                     />
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end gap-1">
-                      <Button
-                        aria-label={`Resend invitation to ${invite.email}`}
-                        onClick={() =>
-                          onInvitesChange(
-                            invites.map((i) =>
-                              i.id === invite.id
-                                ? { ...i, sentAt: DEMO_NOW_MS }
-                                : i
-                            )
-                          )
-                        }
-                        size="sm"
-                        variant="ghost"
-                      >
-                        Resend
-                      </Button>
-                      <Button
-                        aria-label={`Revoke invitation to ${invite.email}`}
-                        onClick={() =>
-                          onInvitesChange(
-                            invites.filter((i) => i.id !== invite.id)
-                          )
-                        }
-                        size="sm"
-                        variant="ghost"
-                      >
-                        Revoke
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                  </ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <Button
+                    aria-label={`Resend invitation to ${invite.email}`}
+                    onClick={() =>
+                      onInvitesChange(
+                        invites.map((i) =>
+                          i.id === invite.id ? { ...i, sentAt: DEMO_NOW_MS } : i
+                        )
+                      )
+                    }
+                    size="sm"
+                    variant="outline"
+                  >
+                    Resend
+                  </Button>
+                  <Button
+                    aria-label={`Revoke invitation to ${invite.email}`}
+                    onClick={() =>
+                      onInvitesChange(invites.filter((i) => i.id !== invite.id))
+                    }
+                    size="sm"
+                    variant="ghost"
+                  >
+                    Revoke
+                  </Button>
+                </ItemActions>
+              </Item>
+            </Fragment>
+          ))}
+        </ItemGroup>
       )}
     </section>
   );

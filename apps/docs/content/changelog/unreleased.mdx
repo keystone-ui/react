@@ -1,7 +1,7 @@
 ---
 date: "2026-12-01"
 description: "What's coming in the next release"
-excerpt: "22 changes queued for the next release."
+excerpt: "24 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -164,9 +164,21 @@ The list checked for a search box only when it mounted, so an input rendered lat
 
 ---
 
+### Pickers keep a popover's rounded corners
+
+`IconPicker` and `EmojiPicker` take their container's corner radius. Inside a `Popover`, their square background used to paint over the popover's rounded corners and its ring. To round a picker on its own, pass a radius in `className` (for example `rounded-lg`).
+
+---
+
 ### Registry items list every package they import
 
 `npx shadcn add` installs a component's listed packages and nothing else. Timeline left out `@base-ui/react`; Checkbox, Radio Group, Input OTP, Copy Button and Date Input left out `lucide-react`; Field and Input Group left out `class-variance-authority`. Each now lists them, so adding one of these to an app without those packages no longer leaves an unresolved import.
+
+---
+
+### Select options sit inside the popup
+
+`SelectContent` now pads its list on every side (`p-1`), as `DropdownMenuContent` and `ComboboxList` already did. A highlighted option no longer runs edge to edge in the popup, and an option's text now sits 12px in, lined up with the trigger's text.
 
 ---
 

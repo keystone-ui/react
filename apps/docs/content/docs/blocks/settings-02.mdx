@@ -22,8 +22,8 @@ npx shadcn@latest add https://keystoneui.io/r/settings-02.json
 - **Security**: require two-factor authentication, with a count of who has not set it up yet, a session timeout, allowed email domains that tidy what you paste, single sign-on shown as a plan upgrade, and your own signed-in sessions.
 - **Billing**: plans as radio cards with a Monthly / Yearly switch. Picking another plan shows the new bill and waits for you to confirm, and a plan that holds fewer people than the workspace has is refused with the number to remove. Usage meters turn amber from 80% and red at the limit, and API requests forecast the day the current pace reaches it. Invoices show their status, and you can retry a failed payment.
 - **API keys**: a new key is shown once, in full, with Copy, and masked everywhere after, such as `ks_live_…4FeU`. Revoking asks first. Webhooks accept only public `https://` endpoints, need at least one event, and show their signing secret masked with Reveal and Copy.
-- **Audit log**: search and filter events by who and by kind, then open one to see each field's value before and after.
-- **Dense-screen sizing**: every control uses the `sm` tier.
+- **Audit log**: events grouped by day, as a list with who did what and from which IP. Filter chips by kind carry their counts, and a search narrows them. Open an event to see each field's value before and after.
+- **Sizing**: every control uses the `sm` tier. Tables of values (members, invoices, keys, sessions, the notification matrix) use the `lg` row so a page never mixes row heights, and lists of records (invitations, the audit log) are `Item` rows rather than tables.
 
 The routing and the search ranking live in `settings-index.ts`. The rules for each page live in `account-model.ts`, `workspace-model.ts` and `billing-model.ts`, separate from the UI. Saved values live in `useSettingsState`, above the pages, so they survive switching pages; each page keeps only its own unsaved draft. Replace the mock values there with what your API returns. API keys and webhook secrets are made in the browser only for the demo; in an app, the server creates them and keeps a hash.
 
@@ -48,14 +48,17 @@ The shell fills its parent's height and scrolls its own content pane. Give the p
 - [Drawer](/docs/components/drawer)
 - [Dropdown Menu](/docs/components/dropdown-menu)
 - [Field](/docs/components/field)
+- [Filter Chips](/docs/components/filter-chips)
 - [Icon Picker](/docs/components/icon-picker)
 - [Input](/docs/components/input)
 - [Input Group](/docs/components/input-group)
+- [Item](/docs/components/item)
 - [Kbd](/docs/components/kbd)
 - [Modal](/docs/components/modal)
 - [Popover](/docs/components/popover)
 - [Progress](/docs/components/progress)
 - [Radio Group](/docs/components/radio-group)
+- [Reel](/docs/components/reel)
 - [Relative Time](/docs/components/relative-time)
 - [Select](/docs/components/select)
 - [Switch](/docs/components/switch)

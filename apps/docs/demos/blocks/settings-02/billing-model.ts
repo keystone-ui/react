@@ -254,3 +254,63 @@ export function filterAuditEvents(
     )
     .sort((a, b) => b.at - a.at);
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const utcDay = (ms: number) => Math.floor(ms / DAY_MS);
+
+export interface AuditDay {
+  events: AuditEvent[];
+  /** "Today", "Yesterday", or a date such as "Sunday, 25 October". */
+  label: string;
+}
+
+/**
+ * Events grouped by the UTC day they happened on, newest day first. Pass
+ * events already sorted newest first (as `filterAuditEvents` returns them).
+ */
+export function groupAuditByDay(
+  events: readonly AuditEvent[],
+  now: number
+): AuditDay[] {
+  const today = utcDay(now);
+  const format = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+    weekday: "long",
+  });
+  const days: AuditDay[] = [];
+  let current: number | null = null;
+  for (const event of events) {
+    const day = utcDay(event.at);
+    if (day !== current) {
+      current = day;
+      let label = format.format(event.at);
+      if (day === today) {
+        label = "Today";
+      } else if (day === today - 1) {
+        label = "Yesterday";
+      }
+      days.push({ events: [], label });
+    }
+    days.at(-1)?.events.push(event);
+  }
+  return days;
+}
+
+/** How many events of each kind, for the counts on the filter chips. */
+export function countAuditKinds(
+  events: readonly AuditEvent[]
+): Record<AuditKind, number> {
+  const counts: Record<AuditKind, number> = {
+    api: 0,
+    billing: 0,
+    member: 0,
+    security: 0,
+    settings: 0,
+  };
+  for (const event of events) {
+    counts[event.kind] += 1;
+  }
+  return counts;
+}
