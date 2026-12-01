@@ -12,9 +12,11 @@ import {
   Blocks as BlocksIcon,
   Bot as BotIcon,
   Braces as BracesIcon,
+  CircleDot as CircleDotIcon,
   CreditCard as CreditCardIcon,
   History as HistoryIcon,
   type LucideIcon,
+  PanelLeft as PanelLeftIcon,
   Settings as SettingsIcon,
   ShieldCheck as ShieldCheckIcon,
   SlidersHorizontal as SlidersHorizontalIcon,
@@ -35,6 +37,8 @@ export type SettingsPageId =
   | "api-keys"
   | "ai-agents"
   | "apps"
+  | "statuses"
+  | "sidebar"
   | "tags";
 
 export type SettingsGroup =
@@ -135,6 +139,22 @@ export const SETTINGS_PAGES: readonly SettingsPageInfo[] = [
     icon: TagIcon,
     id: "tags",
     title: "Tags",
+  },
+  {
+    description:
+      "The stages a record moves through, in order, and why a record is lost.",
+    group: "Features",
+    icon: CircleDotIcon,
+    id: "statuses",
+    title: "Statuses",
+  },
+  {
+    description:
+      "Which pages the app's sidebar shows, and in what order. Home is always shown.",
+    group: "Features",
+    icon: PanelLeftIcon,
+    id: "sidebar",
+    title: "Sidebar",
   },
   {
     description:
@@ -402,6 +422,32 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     keywords: ["labels", "categories", "colour", "color", "hide"],
     label: "Tags",
     page: "tags",
+  },
+  {
+    id: "statuses-stages",
+    keywords: [
+      "pipeline",
+      "stage",
+      "status",
+      "workflow",
+      "won",
+      "lost",
+      "order",
+    ],
+    label: "Stages",
+    page: "statuses",
+  },
+  {
+    id: "statuses-lost-reasons",
+    keywords: ["lost", "reason", "churn", "why"],
+    label: "Lost reasons",
+    page: "statuses",
+  },
+  {
+    id: "sidebar-pages",
+    keywords: ["navigation", "nav", "menu", "hide", "order", "reorder"],
+    label: "Sidebar pages",
+    page: "sidebar",
   },
   {
     id: "ai-agents-list",

@@ -331,7 +331,7 @@ function TagForm({
  * The tag's color as a soft tile; it opens the picker, and a change applies
  * at once, as a label editor's color dot does.
  */
-function TagColorButton({
+export function TagColorButton({
   color,
   dimmed,
   name,

@@ -2,6 +2,7 @@
 
 import {
   type Announcements,
+  closestCenter,
   DndContext,
   type DragEndEvent,
   KeyboardSensor,
@@ -158,6 +159,10 @@ function SortableList({
             "To pick up an item, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, or Escape to cancel.",
         },
       }}
+      // The item whose centre is nearest wins. The default (largest overlap)
+      // can match two neighbours at once with rows that touch, so one arrow
+      // key press skipped a place.
+      collisionDetection={closestCenter}
       id={id}
       modifiers={[restrictToVerticalAxis, restrictToParentElement]}
       onDragEnd={handleDragEnd}

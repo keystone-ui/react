@@ -16,7 +16,37 @@ const JUST_MINE = /^Just mine/;
 const BILLING_CHIP = /^Billing/;
 const CONNECTED_CHIP = /^Connected/;
 const AVAILABLE_HEADING = /^Available/;
+const STAGE_ROWS = '[data-slot="sortable-item"]';
 const AUDIT_ROW = /Billing · IP/;
+
+/**
+ * Keyboard reorder on a SortableList handle, waiting for each state a person
+ * would see: the arrival outline gone, the item lifted, the move announced
+ * at the position it should reach, then the drop.
+ */
+async function keyboardMove(
+  page: import("@playwright/test").Page,
+  handle: string,
+  key: "ArrowDown" | "ArrowUp",
+  to: number
+) {
+  await expect(page.locator("[data-highlighted]")).toHaveCount(0);
+  await page.getByRole("button", { name: handle }).focus();
+  await page.keyboard.press("Space");
+  await expect(page.locator("[data-dragging]")).toHaveCount(1);
+  // dnd-kit adds its arrow-key listener in a zero-delay timer after the
+  // pick-up. Timers run in the order they were queued, so once ours has run,
+  // so has that one, and the arrow below is heard.
+  await page.evaluate(
+    () => new Promise((resolve) => window.setTimeout(resolve, 0))
+  );
+  await page.keyboard.press(key);
+  await expect(
+    page.getByText(new RegExp(` moved to position ${to} of `))
+  ).toBeAttached();
+  await page.keyboard.press("Space");
+  await expect(page.locator("[data-dragging]")).toHaveCount(0);
+}
 
 test.describe("settings-02", () => {
   test("the nav switches pages through the URL hash", async ({ page }) => {
@@ -440,6 +470,61 @@ test.describe("settings-02", () => {
       .getByRole("button", { name: "Disconnect" })
       .click();
     await expect(page.getByRole("article")).toHaveCount(2);
+  });
+
+  test("Statuses reorder, guard the last of a type, and move records on delete", async ({
+    page,
+  }) => {
+    await gotoPreview(page, "block-settings-02", "#statuses");
+    const rows = page.locator(STAGE_ROWS);
+    await expect(rows.first()).toContainText("Lead");
+
+    // Keyboard reorder: Space, ArrowDown, Space on Lead's handle.
+    await keyboardMove(page, "Reorder Lead", "ArrowDown", 2);
+    await expect(rows.first()).toContainText("Qualified");
+    await expect(rows.nth(1)).toContainText("Lead");
+
+    // The only won stage cannot be deleted; the dialog says why.
+    await page.getByRole("button", { name: "More actions for Won" }).click();
+    await page.getByRole("menuitem", { name: "Delete stage" }).click();
+    const blocked = page.getByRole("alertdialog");
+    await expect(blocked).toContainText("the only won stage");
+    await blocked.getByRole("button", { name: "Close" }).click();
+
+    // Deleting Lead moves its 12 records to the stage chosen (Qualified).
+    await page.getByRole("button", { name: "More actions for Lead" }).click();
+    await page.getByRole("menuitem", { name: "Delete stage" }).click();
+    const confirm = page.getByRole("alertdialog");
+    await expect(confirm).toContainText("12 records move");
+    await confirm.getByRole("button", { name: "Delete stage" }).click();
+    await expect(rows).toHaveCount(5);
+    await expect(rows.first()).toContainText("20 records");
+
+    // A duplicate lost reason is refused.
+    const reason = page.getByRole("textbox", { name: "Add a reason" });
+    await reason.fill("price");
+    await reason.press("Enter");
+    await expect(
+      page.getByText("“Price” is already on the list.")
+    ).toBeVisible();
+  });
+
+  test("Sidebar hides pages, keeps Home, and resets", async ({ page }) => {
+    await gotoPreview(page, "block-settings-02", "#sidebar");
+    const reset = page.getByRole("button", { name: "Reset to default" });
+    await expect(reset).toBeDisabled();
+    await expect(page.getByRole("switch", { name: "Home" })).toBeDisabled();
+
+    await page.getByRole("switch", { name: "Tasks" }).click();
+    await expect(page.getByText("5 of 7 shown")).toBeVisible();
+    await expect(reset).toBeEnabled();
+
+    await keyboardMove(page, "Reorder Reports", "ArrowUp", 5);
+    await expect(page.locator(STAGE_ROWS).nth(4)).toContainText("Reports");
+
+    await reset.click();
+    await expect(page.getByText("6 of 7 shown")).toBeVisible();
+    await expect(page.locator(STAGE_ROWS).nth(5)).toContainText("Reports");
   });
 
   test("Slack presets and the custom list agree", async ({ page }) => {

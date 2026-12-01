@@ -32,6 +32,8 @@ import {
   WEBHOOKS,
   type Webhook,
 } from "./mock-settings";
+import { DEFAULT_SIDEBAR, LOST_REASONS, STAGES } from "./mock-workflow";
+import type { SidebarSettings, Stage } from "./workflow-model";
 import type { Member, Session, Tag, WorkspaceDetails } from "./workspace-model";
 
 /**
@@ -64,6 +66,9 @@ export function useSettingsState() {
   const [agentMemory, setAgentMemory] = useState<AgentMemory>(AGENT_MEMORY);
   const [appConnections, setAppConnections] =
     useState<AppConnection[]>(APP_CONNECTIONS);
+  const [stages, setStages] = useState<Stage[]>(STAGES);
+  const [lostReasons, setLostReasons] = useState<string[]>(LOST_REASONS);
+  const [sidebar, setSidebar] = useState<SidebarSettings>(DEFAULT_SIDEBAR);
 
   /** The owner becomes an admin; the chosen member becomes the owner. */
   const transferOwnership = (memberId: string) =>
@@ -77,6 +82,12 @@ export function useSettingsState() {
     );
 
   return {
+    lostReasons,
+    setLostReasons,
+    setSidebar,
+    setStages,
+    sidebar,
+    stages,
     agentMemory,
     agents,
     apiKeys,

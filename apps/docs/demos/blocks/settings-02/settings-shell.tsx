@@ -30,6 +30,7 @@ import { AuditLogPage } from "./audit-log-page";
 import { BillingPage } from "./billing-page";
 import { GeneralPage } from "./general-page";
 import { APPS } from "./mock-integrations";
+import { DEFAULT_SIDEBAR, SIDEBAR_ITEMS } from "./mock-workflow";
 import { NotificationsPage } from "./notifications-page";
 import { PeoplePage } from "./people-page";
 import { PreferencesPage } from "./preferences-page";
@@ -47,6 +48,8 @@ import {
 import { settingsRowId } from "./settings-parts";
 import { SettingsSearch } from "./settings-search";
 import { type SettingsState, useSettingsState } from "./settings-state";
+import { SidebarPage } from "./sidebar-page";
+import { StatusesPage } from "./statuses-page";
 import { TagsPage } from "./tags-page";
 
 /** How long a row stays outlined after a search result or link lands on it. */
@@ -349,6 +352,26 @@ function SettingsPageView({
           description={description}
           onChange={state.setTags}
           tags={state.tags}
+        />
+      );
+    case "statuses":
+      return (
+        <StatusesPage
+          description={description}
+          lostReasons={state.lostReasons}
+          onLostReasonsChange={state.setLostReasons}
+          onStagesChange={state.setStages}
+          stages={state.stages}
+        />
+      );
+    case "sidebar":
+      return (
+        <SidebarPage
+          defaults={DEFAULT_SIDEBAR}
+          description={description}
+          items={SIDEBAR_ITEMS}
+          onChange={state.setSidebar}
+          settings={state.sidebar}
         />
       );
     case "ai-agents":

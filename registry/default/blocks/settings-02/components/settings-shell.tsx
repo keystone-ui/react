@@ -15,6 +15,7 @@ import { AuditLogPage } from "@/components/audit-log-page";
 import { BillingPage } from "@/components/billing-page";
 import { GeneralPage } from "@/components/general-page";
 import { APPS } from "@/components/mock-integrations";
+import { DEFAULT_SIDEBAR, SIDEBAR_ITEMS } from "@/components/mock-workflow";
 import { NotificationsPage } from "@/components/notifications-page";
 import { PeoplePage } from "@/components/people-page";
 import { PreferencesPage } from "@/components/preferences-page";
@@ -35,6 +36,8 @@ import {
   type SettingsState,
   useSettingsState,
 } from "@/components/settings-state";
+import { SidebarPage } from "@/components/sidebar-page";
+import { StatusesPage } from "@/components/statuses-page";
 import { TagsPage } from "@/components/tags-page";
 import { Button } from "@/components/ui/button";
 import {
@@ -347,6 +350,26 @@ function SettingsPageView({
           description={description}
           onChange={state.setTags}
           tags={state.tags}
+        />
+      );
+    case "statuses":
+      return (
+        <StatusesPage
+          description={description}
+          lostReasons={state.lostReasons}
+          onLostReasonsChange={state.setLostReasons}
+          onStagesChange={state.setStages}
+          stages={state.stages}
+        />
+      );
+    case "sidebar":
+      return (
+        <SidebarPage
+          defaults={DEFAULT_SIDEBAR}
+          description={description}
+          items={SIDEBAR_ITEMS}
+          onChange={state.setSidebar}
+          settings={state.sidebar}
         />
       );
     case "ai-agents":
