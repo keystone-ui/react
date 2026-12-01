@@ -2668,7 +2668,7 @@
       "name": "npm/users-01",
       "type": "registry:block",
       "title": "Users 01 (package)",
-      "description": "The users-01 block, for apps that use the `@keystoneui/react` package instead of vendored components: the same files as users-01, importing `@keystoneui/react/*` rather than `@/components/ui/*`. Needs `@keystoneui/react` 1.0.0-beta.19 or later.",
+      "description": "The users-01 block, for apps that use the `@keystoneui/react` package instead of vendored components: the same files as users-01, importing `@keystoneui/react/*` rather than `@/components/ui/*`. Needs `@keystoneui/react` 1.0.0-beta.20 or later.",
       "dependencies": [
         "lucide-react"
       ],
@@ -2802,7 +2802,7 @@
       "meta": {
         "keystoneui": {
           "flavourOf": "users-01",
-          "minPackageVersion": "1.0.0-beta.19",
+          "minPackageVersion": "1.0.0-beta.20",
           "docs": "/docs/blocks/users-01#apps-that-use-the-npm-package"
         }
       }

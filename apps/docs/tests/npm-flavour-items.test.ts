@@ -32,14 +32,15 @@ import {
 const PACKAGE_ITEMS = ["npm/filter-pills", "npm/sidebar", "npm/users-01"];
 const PACKAGE_PREFIX = "npm/";
 /**
- * What each item says about the package version. users-01 needs beta.19
- * (Table's `pinned`, for the User column on a phone); filter-pills and
+ * What each item says about the package version. users-01 needs beta.20
+ * (SelectionBar's `onClear` and `position="sticky"`; beta.19 added Table's
+ * `pinned`, for the User column on a phone); filter-pills and
  * sidebar were only tested with beta.11.
  */
 const VERSION_STATEMENT: Record<string, string> = {
   "npm/filter-pills": "Tested with `@keystoneui/react` 1.0.0-beta.11.",
   "npm/sidebar": "Tested with `@keystoneui/react` 1.0.0-beta.11.",
-  "npm/users-01": "Needs `@keystoneui/react` 1.0.0-beta.19 or later.",
+  "npm/users-01": "Needs `@keystoneui/react` 1.0.0-beta.20 or later.",
 };
 
 const DEMO_DIR = "apps/docs/demos/blocks/admin-01/";

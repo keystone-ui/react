@@ -36,7 +36,7 @@ The command at the top copies the components the block uses into `components/ui/
 npx shadcn@latest add https://keystoneui.io/r/npm/users-01.json
 ```
 
-- **It needs `@keystoneui/react` 1.0.0-beta.19 or later** (`pnpm add @keystoneui/react@beta`). It does not install or upgrade the package. Its only dependency is `lucide-react`, and shadcn leaves a version you already have alone.
+- **It needs `@keystoneui/react` 1.0.0-beta.20 or later** (`pnpm add @keystoneui/react@beta`). It does not install or upgrade the package. Its only dependency is `lucide-react`, and shadcn leaves a version you already have alone.
 - **`components.json`.** shadcn needs one to install anything. If your app already has a valid one, keep it. Without one, `shadcn add` offers to run `shadcn init`, which writes shadcn's own theme into your CSS and adds its own dependencies. A package app needs only this, written by hand. It is the Next App Router form: `"rsc": true` keeps the `"use client"` boundaries. In a Vite app, set `tailwind.css` to `src/index.css` and leave out `rsc`. Adding this item leaves the file and your CSS unchanged:
 
   ```json title="components.json"
