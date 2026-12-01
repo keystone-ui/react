@@ -44,6 +44,7 @@ import {
 import { settingsRowId } from "./settings-parts";
 import { SettingsSearch } from "./settings-search";
 import { type SettingsState, useSettingsState } from "./settings-state";
+import { TagsPage } from "./tags-page";
 
 /** How long a row stays outlined after a search result or link lands on it. */
 const HIGHLIGHT_MS = 1600;
@@ -319,7 +320,9 @@ function SettingsPageView({
     case "billing":
       return (
         <BillingPage
+          cards={state.cards}
           currency={state.workspace.currency}
+          onCardsChange={state.setCards}
           description={description}
           invoices={state.invoices}
           onChange={state.setBilling}
@@ -331,6 +334,14 @@ function SettingsPageView({
     case "audit-log":
       return (
         <AuditLogPage description={description} events={state.auditEvents} />
+      );
+    case "tags":
+      return (
+        <TagsPage
+          description={description}
+          onChange={state.setTags}
+          tags={state.tags}
+        />
       );
     case "api-keys":
       return (

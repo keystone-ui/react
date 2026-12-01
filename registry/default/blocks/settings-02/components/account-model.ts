@@ -71,6 +71,7 @@ export function nameInitials(name: string): string {
 
 export type ThemePreference = "light" | "dark" | "system";
 export type DensityPreference = "comfortable" | "compact";
+export type LayoutPreference = "modern" | "classic";
 export type DateFormatPreference = "dmy" | "mdy" | "ymd";
 export type WeekStartPreference = "monday" | "sunday" | "saturday";
 
@@ -78,6 +79,7 @@ export interface Preferences {
   dateFormat: DateFormatPreference;
   density: DensityPreference;
   language: string;
+  layout: LayoutPreference;
   reduceMotion: boolean;
   shortcutHints: boolean;
   theme: ThemePreference;

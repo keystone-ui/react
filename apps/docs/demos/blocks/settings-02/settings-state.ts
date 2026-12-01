@@ -15,6 +15,8 @@ import {
   type Invoice,
   MEMBERS,
   type NotificationSettings,
+  PAYMENT_CARDS,
+  type PaymentCard,
   SAVED_BILLING,
   SAVED_NOTIFICATIONS,
   SAVED_PREFERENCES,
@@ -24,10 +26,11 @@ import {
   SAVED_WORKSPACE_ICON,
   SESSIONS,
   type SecuritySettings,
+  TAGS,
   WEBHOOKS,
   type Webhook,
 } from "./mock-settings";
-import type { Member, Session, WorkspaceDetails } from "./workspace-model";
+import type { Member, Session, Tag, WorkspaceDetails } from "./workspace-model";
 
 /**
  * Everything the settings pages have saved, held above the pages so it
@@ -51,6 +54,8 @@ export function useSettingsState() {
   const [sessions, setSessions] = useState<Session[]>(SESSIONS);
   const [billing, setBilling] = useState<BillingSettings>(SAVED_BILLING);
   const [invoices, setInvoices] = useState<Invoice[]>(INVOICES);
+  const [cards, setCards] = useState<PaymentCard[]>(PAYMENT_CARDS);
+  const [tags, setTags] = useState<Tag[]>(TAGS);
   const [apiKeys, setApiKeys] = useState<ApiKey[]>(API_KEYS);
   const [webhooks, setWebhooks] = useState<Webhook[]>(WEBHOOKS);
 
@@ -69,10 +74,12 @@ export function useSettingsState() {
     apiKeys,
     auditEvents: AUDIT_EVENTS,
     billing,
+    cards,
     currentMemberId: CURRENT_MEMBER_ID,
     invoices,
     setApiKeys,
     setBilling,
+    setCards,
     setInvoices,
     setWebhooks,
     webhooks,
@@ -83,6 +90,7 @@ export function useSettingsState() {
     profile,
     security,
     sessions,
+    tags,
     setInvites,
     setMembers,
     setNotifications,
@@ -90,6 +98,7 @@ export function useSettingsState() {
     setProfile,
     setSecurity,
     setSessions,
+    setTags,
     setWorkspace,
     setWorkspaceIcon,
     transferOwnership,

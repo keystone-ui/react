@@ -1,5 +1,7 @@
 "use client";
 
+import { BellOffIcon, HashIcon, SlidersHorizontalIcon } from "lucide-react";
+import { useState } from "react";
 import {
   NOTIFICATION_EVENTS,
   type NotificationEvent,
@@ -10,12 +12,21 @@ import {
   SettingsRow,
   SettingsSection,
   settingsLabelId,
+  settingsRowId,
 } from "@/components/settings-parts";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -34,6 +45,9 @@ import {
   type Channel,
   formatMinutes,
   type QuietHours,
+  SLACK_PRESETS,
+  SLACK_UPDATES,
+  slackPresetFor,
   type Weekday,
 } from "@/components/workspace-model";
 
@@ -161,6 +175,11 @@ export function NotificationsPage({
           </TableBody>
         </Table>
       </SettingsSection>
+
+      <SlackCard
+        onChange={(slack) => onChange({ ...settings, slack })}
+        slack={settings.slack}
+      />
 
       <SettingsSection
         description="One email with what you missed, instead of one per event."
@@ -295,6 +314,150 @@ function TimeSelect({
           ))}
         </SelectContent>
       </Select>
+    </div>
+  );
+}
+
+/**
+ * One channel, its own card: what it is and what it sends on the left, a
+ * preset and the exact list on the right. Editing the list by hand turns the
+ * preset to Custom; picking a preset rewrites the list.
+ */
+function SlackCard({
+  onChange,
+  slack,
+}: {
+  onChange: (slack: NotificationSettings["slack"]) => void;
+  slack: NotificationSettings["slack"];
+}) {
+  const [tested, setTested] = useState(false);
+  const preset = slack.enabled ? slackPresetFor(slack.updates) : "off";
+  const presetItems: Record<string, string> = {
+    ...Object.fromEntries(
+      Object.entries(SLACK_PRESETS).map(([id, p]) => [id, p.label])
+    ),
+    custom: "Custom",
+    off: "Off",
+  };
+  let status = "Off. Nothing is posted to Slack.";
+  if (tested) {
+    status = `Test sent to ${slack.channel}.`;
+  } else if (slack.enabled) {
+    status = `${presetItems[preset]} · ${slack.updates.length} of ${SLACK_UPDATES.length} update types to ${slack.channel}`;
+  }
+
+  return (
+    <div
+      className="flex scroll-mt-6 flex-col gap-3 rounded-xl bg-card p-(--card-spacing,1.5rem) outline-2 outline-transparent outline-offset-4 ring-1 ring-border-muted transition-[outline-color] duration-(--duration-slow) ease-(--ease-ks-out) data-highlighted:outline-ring/60 sm:flex-row sm:items-center"
+      id={settingsRowId("notifications-slack")}
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-background">
+          <HashIcon className="size-5 text-muted-foreground" />
+        </div>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-medium text-sm">Slack</p>
+            <Button
+              disabled={!slack.enabled}
+              onClick={() => setTested(true)}
+              size="xs"
+              variant="outline"
+            >
+              Send test notification
+            </Button>
+          </div>
+          <p aria-live="polite" className="text-muted-foreground text-sm">
+            {status}
+          </p>
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        <Popover>
+          <PopoverTrigger
+            disabled={!slack.enabled}
+            render={
+              <Button
+                aria-label="Choose Slack updates"
+                size="icon-sm"
+                variant="outline"
+              />
+            }
+          >
+            <SlidersHorizontalIcon />
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-64">
+            <fieldset className="flex flex-col gap-2.5">
+              <legend className="mb-2 font-medium text-sm">
+                Post to {slack.channel}
+              </legend>
+              {SLACK_UPDATES.map((u) => (
+                <Field key={u.id} orientation="horizontal">
+                  <Checkbox
+                    checked={slack.updates.includes(u.id)}
+                    id={`slack-update-${u.id}`}
+                    onCheckedChange={(checked) =>
+                      onChange({
+                        ...slack,
+                        updates: SLACK_UPDATES.map((x) => x.id).filter((id) =>
+                          id === u.id ? checked : slack.updates.includes(id)
+                        ),
+                      })
+                    }
+                  />
+                  <FieldLabel htmlFor={`slack-update-${u.id}`}>
+                    {u.label}
+                  </FieldLabel>
+                </Field>
+              ))}
+            </fieldset>
+          </PopoverContent>
+        </Popover>
+        <Select
+          items={presetItems}
+          onValueChange={(value) => {
+            setTested(false);
+            if (value === "off") {
+              onChange({ ...slack, enabled: false });
+            } else if (value === "custom") {
+              onChange({ ...slack, enabled: true });
+            } else {
+              const p = SLACK_PRESETS[value as keyof typeof SLACK_PRESETS];
+              onChange({ ...slack, enabled: true, updates: [...p.updates] });
+            }
+          }}
+          value={preset}
+        >
+          <SelectTrigger aria-label="Slack preset" className="w-40" size="sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="end" className="w-64">
+            {Object.entries(SLACK_PRESETS).map(([id, p]) => (
+              <SelectItem className="h-auto py-1.5" key={id} value={id}>
+                <span className="flex flex-col">
+                  <span>{p.label}</span>
+                  <span className="text-muted-foreground text-xs">
+                    {p.description}
+                  </span>
+                </span>
+              </SelectItem>
+            ))}
+            <SelectItem className="h-auto py-1.5" value="custom">
+              <span className="flex flex-col">
+                <span>Custom</span>
+                <span className="text-muted-foreground text-xs">
+                  Pick the updates yourself
+                </span>
+              </span>
+            </SelectItem>
+            <SelectSeparator />
+            <SelectItem value="off">
+              <BellOffIcon />
+              Turn off Slack
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
     </div>
   );
 }

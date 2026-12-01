@@ -16,6 +16,7 @@ import {
   SettingsIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
+  TagIcon,
   UserIcon,
   UsersIcon,
 } from "lucide-react";
@@ -29,9 +30,14 @@ export type SettingsPageId =
   | "security"
   | "billing"
   | "audit-log"
-  | "api-keys";
+  | "api-keys"
+  | "tags";
 
-export type SettingsGroup = "My settings" | "Workspace" | "Integrations";
+export type SettingsGroup =
+  | "My settings"
+  | "Workspace"
+  | "Features"
+  | "Integrations";
 
 export interface SettingsPageInfo {
   description: string;
@@ -53,6 +59,7 @@ export interface SettingEntry {
 export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
   "My settings",
   "Workspace",
+  "Features",
   "Integrations",
 ];
 
@@ -114,6 +121,14 @@ export const SETTINGS_PAGES: readonly SettingsPageInfo[] = [
     title: "Audit log",
   },
   {
+    description:
+      "The labels records carry in tables, lists and filters. Hidden tags stay on records but are not shown.",
+    group: "Features",
+    icon: TagIcon,
+    id: "tags",
+    title: "Tags",
+  },
+  {
     description: "Keys for the API, and the addresses we send events to.",
     group: "Integrations",
     icon: BracesIcon,
@@ -165,6 +180,12 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     page: "preferences",
   },
   {
+    id: "preferences-layout",
+    keywords: ["sidebar", "panel", "classic", "modern", "appearance"],
+    label: "Layout style",
+    page: "preferences",
+  },
+  {
     id: "preferences-language",
     keywords: ["locale", "translation"],
     label: "Language",
@@ -204,6 +225,12 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     id: "notifications-channels",
     keywords: ["email", "push", "mentions", "alerts"],
     label: "Where notifications go",
+    page: "notifications",
+  },
+  {
+    id: "notifications-slack",
+    keywords: ["slack", "channel", "chat", "integration"],
+    label: "Slack",
     page: "notifications",
   },
   {
@@ -305,7 +332,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   {
     id: "billing-plan",
     keywords: ["upgrade", "downgrade", "pricing", "subscription", "yearly"],
-    label: "Plan",
+    label: "Current subscription",
     page: "billing",
   },
   {
@@ -315,9 +342,15 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     page: "billing",
   },
   {
+    id: "billing-upcoming",
+    keywords: ["next invoice", "next bill", "renewal", "charge"],
+    label: "Upcoming bill",
+    page: "billing",
+  },
+  {
     id: "billing-payment",
-    keywords: ["card", "credit card", "payment method"],
-    label: "Payment method",
+    keywords: ["card", "credit card", "visa", "add card"],
+    label: "Payment methods",
     page: "billing",
   },
   {
@@ -337,6 +370,12 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     keywords: ["history", "activity", "changes", "who changed"],
     label: "Events",
     page: "audit-log",
+  },
+  {
+    id: "tags-list",
+    keywords: ["labels", "categories", "colour", "color", "hide"],
+    label: "Tags",
+    page: "tags",
   },
   {
     id: "api-keys-list",

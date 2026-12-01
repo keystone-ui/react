@@ -138,7 +138,7 @@ export function AuditLogPage({
               <span>{day.label}</span>
               <span className="tabular-nums">{day.events.length}</span>
             </h3>
-            <ItemGroup className="rounded-xl bg-card">
+            <ItemGroup className="rounded-xl border-border-muted bg-card">
               {day.events.map((event, index) => (
                 <Fragment key={event.id}>
                   {index > 0 ? <ItemSeparator /> : null}

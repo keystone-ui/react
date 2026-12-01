@@ -23,6 +23,7 @@ import {
   type DateFormatPreference,
   type DensityPreference,
   formatDateExample,
+  type LayoutPreference,
   type Preferences,
   type ThemePreference,
   timeZoneOffsetLabel,
@@ -61,6 +62,23 @@ const DENSITIES: {
     description: "Fits more rows on screen.",
     label: "Compact",
     value: "compact",
+  },
+];
+
+const LAYOUTS: {
+  description: string;
+  label: string;
+  value: LayoutPreference;
+}[] = [
+  {
+    description: "The page floats on a rounded panel beside the sidebar.",
+    label: "Modern",
+    value: "modern",
+  },
+  {
+    description: "The page runs edge to edge. Phones always use this.",
+    label: "Classic",
+    value: "classic",
   },
 ];
 
@@ -143,6 +161,27 @@ export function PreferencesPage({
                 label={density.label}
                 preview={<DensityThumbnail density={density.value} />}
                 value={density.value}
+              />
+            ))}
+          </RadioGroup>
+        </SettingsRow>
+        <SettingsRow id="preferences-layout" label="Layout style" stacked>
+          <RadioGroup
+            aria-labelledby={settingsLabelId("preferences-layout")}
+            className="grid-cols-2"
+            onValueChange={(value) =>
+              update("layout", value as LayoutPreference)
+            }
+            value={prefs.layout}
+          >
+            {LAYOUTS.map((layout) => (
+              <ChoiceCard
+                description={layout.description}
+                id={`preferences-layout-${layout.value}`}
+                key={layout.value}
+                label={layout.label}
+                preview={<LayoutThumbnail layout={layout.value} />}
+                value={layout.value}
               />
             ))}
           </RadioGroup>
@@ -382,6 +421,39 @@ function MiniWindow({
             dark ? "bg-zinc-200" : "bg-zinc-800"
           )}
         />
+      </div>
+    </div>
+  );
+}
+
+/** A sidebar and a page: inset on a rounded panel, or flush to the edges. */
+function LayoutThumbnail({ layout }: { layout: LayoutPreference }) {
+  const modern = layout === "modern";
+  return (
+    <div className="flex h-16 gap-1.5 overflow-hidden rounded-md border bg-muted/60 p-1">
+      <div className="flex w-1/5 flex-col gap-1 ps-0.5 pt-1">
+        {[60, 90, 75, 85].map((w) => (
+          <div
+            className="h-1 rounded-full bg-muted-foreground/30"
+            key={w}
+            style={{ width: `${w}%` }}
+          />
+        ))}
+      </div>
+      <div
+        className={cn(
+          "flex flex-1 flex-col gap-1 bg-background p-1.5",
+          modern ? "rounded-sm border" : "-my-1 -me-1 border-s"
+        )}
+      >
+        <div className="h-1.5 w-1/3 rounded-full bg-muted-foreground/40" />
+        {[90, 80, 85].map((w) => (
+          <div
+            className="h-1 rounded-full bg-muted-foreground/20"
+            key={w}
+            style={{ width: `${w}%` }}
+          />
+        ))}
       </div>
     </div>
   );

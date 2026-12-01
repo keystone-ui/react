@@ -36,6 +36,8 @@ import { type ChangeEvent, useState } from "react";
 
 import { CURRENCIES, MONTHS, TAKEN_SLUGS } from "./mock-settings";
 import {
+  DangerRow,
+  DangerZone,
   SettingsPageHeader,
   SettingsRow,
   SettingsSection,
@@ -230,13 +232,15 @@ export function GeneralPage({
         </SettingsSection>
       </form>
 
-      <TransferOwnershipSection
-        canTransfer={isOwner}
-        currentMemberId={currentMemberId}
-        members={members}
-        onTransfer={onTransfer}
-      />
-      <DeleteWorkspaceSection canDelete={isOwner} name={saved.name} />
+      <DangerZone>
+        <TransferOwnershipRow
+          canTransfer={isOwner}
+          currentMemberId={currentMemberId}
+          members={members}
+          onTransfer={onTransfer}
+        />
+        <DeleteWorkspaceRow canDelete={isOwner} name={saved.name} />
+      </DangerZone>
 
       <p aria-live="polite" className="sr-only" role="status">
         {announcement}
@@ -294,7 +298,7 @@ function WorkspaceIconPicker({
   );
 }
 
-function TransferOwnershipSection({
+function TransferOwnershipRow({
   canTransfer,
   currentMemberId,
   members,
@@ -315,83 +319,72 @@ function TransferOwnershipSection({
   const chosen = candidates.find((m) => m.id === target);
 
   return (
-    <SettingsSection
+    <DangerRow
       description={
         canTransfer
-          ? "Make someone else the owner. You stay in the workspace as an admin."
+          ? `${owner?.name} is the owner. The new owner can manage billing and delete the workspace; you stay on as an admin.`
           : `${owner?.name ?? "Someone else"} owns this workspace. Only the owner can transfer it.`
       }
-      footer={
-        <AlertDialog onOpenChange={setOpen} open={open}>
-          <AlertDialogTrigger
-            disabled={!(canTransfer && chosen)}
-            render={<Button size="sm" variant="outline" />}
-          >
-            Transfer ownership
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                Make {chosen?.name} the owner?
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                They can delete the workspace and change everyone's role,
-                including yours. You become an admin.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={() => {
-                  if (chosen) {
-                    onTransfer(chosen.id);
-                    setTarget(null);
-                  }
-                  setOpen(false);
-                }}
-              >
-                Transfer ownership
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      }
-      settingId="general-transfer"
+      id="general-transfer"
       title="Transfer ownership"
     >
-      {canTransfer ? (
-        <SettingsRow
-          htmlFor="general-transfer-input"
-          id="general-transfer-to"
-          label="New owner"
+      <Select
+        disabled={!canTransfer}
+        items={items}
+        onValueChange={(value) => setTarget(value ? String(value) : null)}
+        value={target}
+      >
+        <SelectTrigger
+          aria-label="New owner"
+          className="w-full sm:w-44"
+          size="sm"
         >
-          <Select
-            items={items}
-            onValueChange={(value) => setTarget(value ? String(value) : null)}
-            value={target}
-          >
-            <SelectTrigger
-              className="w-full"
-              id="general-transfer-input"
-              size="sm"
+          <SelectValue placeholder="Choose a member" />
+        </SelectTrigger>
+        <SelectContent>
+          {candidates.map((m) => (
+            <SelectItem key={m.id} value={m.id}>
+              {m.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <AlertDialog onOpenChange={setOpen} open={open}>
+        <AlertDialogTrigger
+          disabled={!(canTransfer && chosen)}
+          render={<Button size="sm" variant="outline" />}
+        >
+          Transfer
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Make {chosen?.name} the owner?</AlertDialogTitle>
+            <AlertDialogDescription>
+              They can delete the workspace and change everyone's role,
+              including yours. You become an admin.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (chosen) {
+                  onTransfer(chosen.id);
+                  setTarget(null);
+                }
+                setOpen(false);
+              }}
             >
-              <SelectValue placeholder="Choose a member" />
-            </SelectTrigger>
-            <SelectContent>
-              {candidates.map((m) => (
-                <SelectItem key={m.id} value={m.id}>
-                  {m.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </SettingsRow>
-      ) : null}
-    </SettingsSection>
+              Transfer ownership
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </DangerRow>
   );
 }
 
-function DeleteWorkspaceSection({
+function DeleteWorkspaceRow({
   canDelete,
   name,
 }: {
@@ -403,7 +396,7 @@ function DeleteWorkspaceSection({
   const [open, setOpen] = useState(false);
 
   let summary =
-    "Permanently delete the workspace, its records and its files for everyone.";
+    "Permanently deletes every record, file and message for everyone. This can't be undone.";
   if (deleted) {
     summary =
       "Workspace scheduled for deletion. Everyone loses access in 14 days.";
@@ -412,57 +405,62 @@ function DeleteWorkspaceSection({
   }
 
   return (
-    <SettingsSection
+    <DangerRow
       description={summary}
-      footer={
-        <AlertDialog
-          onOpenChange={(next) => {
-            setOpen(next);
-            if (!next) {
-              setTyped("");
-            }
-          }}
-          open={open}
-        >
-          <AlertDialogTrigger
-            disabled={deleted || !canDelete}
-            render={<Button size="sm" variant="destructive" />}
-          >
-            Delete workspace
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Everyone loses access in 14 days, and then the data is gone.
-                Type <strong>{name}</strong> to confirm.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <Input
-              aria-label="Type the workspace name to confirm"
-              autoComplete="off"
-              onChange={(event) => setTyped(event.target.value)}
-              value={typed}
-            />
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                disabled={!confirmationMatches(name, typed)}
-                onClick={() => {
-                  setDeleted(true);
-                  setOpen(false);
-                }}
-                variant="destructive"
-              >
-                Delete workspace
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      }
-      settingId="general-delete"
+      id="general-delete"
       title="Delete workspace"
-      tone="destructive"
-    />
+      wash
+    >
+      <AlertDialog
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) {
+            setTyped("");
+          }
+        }}
+        open={open}
+      >
+        <AlertDialogTrigger
+          disabled={deleted || !canDelete}
+          render={
+            <Button
+              className="text-destructive hover:text-destructive"
+              size="sm"
+              variant="outline"
+            />
+          }
+        >
+          Delete workspace
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Everyone loses access in 14 days, and then the data is gone. Type{" "}
+              <strong>{name}</strong> to confirm.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <Input
+            aria-label="Type the workspace name to confirm"
+            autoComplete="off"
+            onChange={(event) => setTyped(event.target.value)}
+            value={typed}
+          />
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={!confirmationMatches(name, typed)}
+              onClick={() => {
+                setDeleted(true);
+                setOpen(false);
+              }}
+              variant="destructive"
+            >
+              Delete workspace
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </DangerRow>
   );
 }

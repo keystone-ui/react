@@ -24,6 +24,8 @@ import {
   profileErrors,
 } from "./account-model";
 import {
+  DangerRow,
+  DangerZone,
   SettingsPageHeader,
   SettingsRow,
   SettingsSection,
@@ -181,13 +183,17 @@ function DeleteAccountSection({ email }: { email: string }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <SettingsSection
-      description={
-        deleted
-          ? "Account scheduled for deletion. You have 30 days to change your mind."
-          : "Permanently remove your account, your sessions and your personal data."
-      }
-      footer={
+    <DangerZone>
+      <DangerRow
+        description={
+          deleted
+            ? "Account scheduled for deletion. You have 30 days to change your mind."
+            : "Permanently remove your account, your sessions and your personal data."
+        }
+        id="profile-delete"
+        title="Delete account"
+        wash
+      >
         <AlertDialog
           onOpenChange={(next) => {
             setOpen(next);
@@ -199,7 +205,13 @@ function DeleteAccountSection({ email }: { email: string }) {
         >
           <AlertDialogTrigger
             disabled={deleted}
-            render={<Button size="sm" variant="destructive" />}
+            render={
+              <Button
+                className="text-destructive hover:text-destructive"
+                size="sm"
+                variant="outline"
+              />
+            }
           >
             Delete account
           </AlertDialogTrigger>
@@ -232,10 +244,7 @@ function DeleteAccountSection({ email }: { email: string }) {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-      }
-      settingId="profile-delete"
-      title="Delete account"
-      tone="destructive"
-    />
+      </DangerRow>
+    </DangerZone>
   );
 }

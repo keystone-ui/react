@@ -2812,7 +2812,7 @@
       "name": "settings-02",
       "type": "registry:block",
       "title": "Settings 02",
-      "description": "A multi-page settings area: grouped page nav, a search across every setting that deep-links to the row, a drawer nav on phones, and pages for profile, preferences, notifications, workspace details, people, security, billing, the audit log and API keys.",
+      "description": "A multi-page settings area: grouped page nav, a search across every setting that deep-links to the row, a drawer nav on phones, and pages for profile, preferences, notifications, workspace details, people, security, billing, the audit log, tags and API keys.",
       "dependencies": [
         "lucide-react"
       ],
@@ -2876,35 +2876,7 @@
           "type": "registry:component"
         },
         {
-          "path": "registry/default/blocks/settings-02/components/profile-page.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "registry/default/blocks/settings-02/components/preferences-page.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "registry/default/blocks/settings-02/components/notifications-page.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "registry/default/blocks/settings-02/components/general-page.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "registry/default/blocks/settings-02/components/people-page.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "registry/default/blocks/settings-02/components/security-page.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "registry/default/blocks/settings-02/components/billing-page.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "registry/default/blocks/settings-02/components/audit-log-page.tsx",
+          "path": "registry/default/blocks/settings-02/components/account-model.ts",
           "type": "registry:component"
         },
         {
@@ -2912,19 +2884,7 @@
           "type": "registry:component"
         },
         {
-          "path": "registry/default/blocks/settings-02/components/usage-meter.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "registry/default/blocks/settings-02/components/secret-field.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "registry/default/blocks/settings-02/components/account-model.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "registry/default/blocks/settings-02/components/workspace-model.ts",
+          "path": "registry/default/blocks/settings-02/components/audit-log-page.tsx",
           "type": "registry:component"
         },
         {
@@ -2932,7 +2892,51 @@
           "type": "registry:component"
         },
         {
+          "path": "registry/default/blocks/settings-02/components/billing-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/general-page.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "registry/default/blocks/settings-02/components/mock-settings.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/notifications-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/people-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/preferences-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/profile-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/secret-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/security-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/tags-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/usage-meter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/workspace-model.ts",
           "type": "registry:component"
         }
       ],

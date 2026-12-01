@@ -32,6 +32,7 @@ import {
   type SettingsState,
   useSettingsState,
 } from "@/components/settings-state";
+import { TagsPage } from "@/components/tags-page";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -317,7 +318,9 @@ function SettingsPageView({
     case "billing":
       return (
         <BillingPage
+          cards={state.cards}
           currency={state.workspace.currency}
+          onCardsChange={state.setCards}
           description={description}
           invoices={state.invoices}
           onChange={state.setBilling}
@@ -329,6 +332,14 @@ function SettingsPageView({
     case "audit-log":
       return (
         <AuditLogPage description={description} events={state.auditEvents} />
+      );
+    case "tags":
+      return (
+        <TagsPage
+          description={description}
+          onChange={state.setTags}
+          tags={state.tags}
+        />
       );
     case "api-keys":
       return (

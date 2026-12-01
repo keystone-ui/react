@@ -6,6 +6,8 @@ import type {
   QuietHours,
   Role,
   Session,
+  SlackUpdate,
+  Tag,
   WorkspaceDetails,
 } from "./workspace-model";
 
@@ -27,6 +29,7 @@ export const SAVED_PREFERENCES: Preferences = {
   dateFormat: "dmy",
   density: "comfortable",
   language: "en-GB",
+  layout: "modern",
   reduceMotion: false,
   shortcutHints: true,
   theme: "system",
@@ -268,6 +271,7 @@ export const NOTIFICATION_EVENTS: {
 export interface NotificationSettings {
   channels: Record<NotificationEvent, Channel[]>;
   quietHours: QuietHours;
+  slack: { channel: string; enabled: boolean; updates: SlackUpdate[] };
   summary: boolean;
   /** Minutes after midnight. */
   summaryAt: number;
@@ -282,6 +286,11 @@ export const SAVED_NOTIFICATIONS: NotificationSettings = {
     status: ["inApp"],
   },
   quietHours: { days: [1, 2, 3, 4, 5], enabled: true, from: 1320, until: 420 },
+  slack: {
+    channel: "#renewals",
+    enabled: true,
+    updates: ["mentions", "replies"],
+  },
   summary: true,
   summaryAt: 480,
 };
@@ -313,11 +322,28 @@ export const USAGE = {
   storageGb: { limit: 50, used: 21.6 },
 };
 
-export const PAYMENT_CARD = {
-  brand: "Visa",
-  expires: "08/2028",
-  last4: "4242",
-};
+export type CardBrand = "visa" | "mastercard" | "amex";
+
+export interface PaymentCard {
+  brand: CardBrand;
+  default: boolean;
+  /** MM/YY */
+  expires: string;
+  id: string;
+  last4: string;
+}
+
+export const PAYMENT_CARDS: PaymentCard[] = [
+  { brand: "visa", default: true, expires: "01/31", id: "c1", last4: "0323" },
+  {
+    brand: "mastercard",
+    default: false,
+    expires: "09/30",
+    id: "c2",
+    last4: "9686",
+  },
+  { brand: "amex", default: false, expires: "08/30", id: "c3", last4: "1008" },
+];
 
 export type InvoiceStatus = "paid" | "due" | "failed";
 
@@ -497,4 +523,18 @@ export const AUDIT_EVENTS: AuditEvent[] = [
     kind: "security",
     target: "Margaret Hamilton",
   },
+];
+
+// ---------------------------------------------------------------------------
+// Tags
+// ---------------------------------------------------------------------------
+
+export const TAGS: Tag[] = [
+  { color: "green", count: 25, hidden: false, id: "t1", name: "B2B" },
+  { color: "blue", count: 25, hidden: false, id: "t2", name: "B2C" },
+  { color: "red", count: 50, hidden: false, id: "t3", name: "Education" },
+  { color: "yellow", count: 25, hidden: false, id: "t4", name: "Enterprise" },
+  { color: "pink", count: 13, hidden: false, id: "t5", name: "Pre-seed" },
+  { color: "pink", count: 12, hidden: true, id: "t6", name: "Seed" },
+  { color: "gray", count: 0, hidden: false, id: "t7", name: "Partner" },
 ];

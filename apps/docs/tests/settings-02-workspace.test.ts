@@ -11,8 +11,10 @@ import {
   type QuietHours,
   removalError,
   roleChangeError,
+  slackPresetFor,
   slugError,
   slugify,
+  tagNameError,
 } from "@/demos/blocks/settings-02/workspace-model";
 
 const member = (id: string, role: Member["role"], name = id): Member => ({
@@ -165,5 +167,46 @@ describe("isQuietAt", () => {
     expect(isQuietAt({ ...weeknights, until: 22 * 60 }, 5, 23 * 60)).toBe(
       false
     );
+  });
+});
+
+describe("slackPresetFor", () => {
+  it("names the preset a set matches, whatever the order", () => {
+    expect(slackPresetFor(["assigned", "mentions"])).toBe("mine");
+    expect(slackPresetFor(["replies"])).toBe("customers");
+    expect(slackPresetFor(["deals", "replies", "assigned", "mentions"])).toBe(
+      "recommended"
+    );
+  });
+
+  it("calls anything else custom, including nothing", () => {
+    expect(slackPresetFor(["mentions"])).toBe("custom");
+    expect(slackPresetFor([])).toBe("custom");
+    expect(slackPresetFor(["mentions", "assigned", "digest"])).toBe("custom");
+  });
+});
+
+describe("tagNameError", () => {
+  const tags = [
+    { color: "green" as const, count: 3, hidden: false, id: "t1", name: "B2B" },
+    { color: "blue" as const, count: 1, hidden: false, id: "t2", name: "Seed" },
+  ];
+
+  it("asks for a name, and a short one", () => {
+    expect(tagNameError("  ", tags)).toBe("Name the tag.");
+    expect(tagNameError("x".repeat(25), tags)).toBe(
+      "Keep it to 24 characters."
+    );
+  });
+
+  it("refuses a name another tag has, ignoring case and spaces", () => {
+    expect(tagNameError(" b2b ", tags)).toBe(
+      "There is already a tag called “B2B”."
+    );
+  });
+
+  it("lets a tag keep its own name while it is edited", () => {
+    expect(tagNameError("B2B", tags, "t1")).toBeNull();
+    expect(tagNameError("Enterprise", tags)).toBeNull();
   });
 });

@@ -12,6 +12,7 @@ const BUSINESS = /^Business/;
 const FULL_KEY = /^ks_live_[A-Za-z0-9]{32}$/;
 const NIGHTLY = /Nightly export/;
 const CHANGED_PLAN = /changed the plan to/;
+const JUST_MINE = /^Just mine/;
 const BILLING_CHIP = /^Billing/;
 const AUDIT_ROW = /Billing · IP/;
 
@@ -174,7 +175,7 @@ test.describe("settings-02", () => {
     // Hand ownership to Grace, so you are the only other admin.
     await page.getByLabel("New owner").click();
     await page.getByRole("option", { name: "Grace Hopper" }).click();
-    await page.getByRole("button", { name: "Transfer ownership" }).click();
+    await page.getByRole("button", { name: "Transfer", exact: true }).click();
     await page
       .getByRole("alertdialog")
       .getByRole("button", { name: "Transfer ownership" })
@@ -275,23 +276,78 @@ test.describe("settings-02", () => {
     page,
   }) => {
     await gotoPreview(page, "block-settings-02", "#billing");
-    await page.getByRole("radio", { name: FREE }).click();
+    await page.getByRole("button", { name: "Change plan" }).click();
+    const dialog = page.getByRole("dialog", { name: "Change plan" });
+    await dialog.getByRole("radio", { name: FREE }).click();
     await expect(
-      page.getByText("Free holds 3 people and you have 6.", { exact: false })
+      dialog.getByText("Free holds 3 people and you have 6.", { exact: false })
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Downgrade to Free" })
+      dialog.getByRole("button", { name: "Downgrade to Free" })
     ).toBeDisabled();
 
-    await page.getByRole("radio", { name: BUSINESS }).click();
-    await expect(page.getByText("New bill:")).toContainText("£120");
-    await page.getByRole("button", { name: "Upgrade to Business" }).click();
-    const dialog = page.getByRole("alertdialog");
+    await dialog.getByRole("radio", { name: BUSINESS }).click();
+    await expect(dialog.getByText("New bill:")).toContainText("£120");
     await dialog.getByRole("button", { name: "Upgrade to Business" }).click();
     await expect(dialog).toBeHidden();
+    const subscription = page.getByRole("region", {
+      name: "Current subscription",
+    });
+    await expect(subscription).toContainText("Business");
+    await expect(subscription).toContainText("£120 / mo");
+  });
+
+  test("the default card cannot be removed", async ({ page }) => {
+    await gotoPreview(page, "block-settings-02", "#billing");
+    await page
+      .getByRole("button", { name: "More actions for Visa ending 0323" })
+      .click();
     await expect(
-      page.getByText("You're on Business, billed monthly, for 6 seats.")
+      page.getByRole("menuitem", { name: "Remove card" })
+    ).toHaveAttribute("aria-disabled", "true");
+    await page.keyboard.press("Escape");
+    await page
+      .getByRole("button", { name: "More actions for Mastercard ending 9686" })
+      .click();
+    await page.getByRole("menuitem", { name: "Make default" }).click();
+    await expect(
+      page.getByRole("listitem").filter({ hasText: "Mastercard" })
+    ).toContainText("Default");
+  });
+
+  test("Tags rename, hide and refuse a duplicate name", async ({ page }) => {
+    await gotoPreview(page, "block-settings-02", "#tags");
+    await page.getByRole("button", { name: "New tag" }).click();
+    const dialog = page.getByRole("dialog", { name: "New tag" });
+    await dialog.getByLabel("Name").fill(" b2b ");
+    await dialog.getByRole("button", { name: "Create tag" }).click();
+    await expect(
+      dialog.getByText("There is already a tag called “B2B”.")
     ).toBeVisible();
+    await dialog.getByLabel("Name").fill("Fintech");
+    await dialog.getByRole("button", { name: "Green" }).click();
+    await dialog.getByRole("button", { name: "Create tag" }).click();
+    await expect(dialog).toBeHidden();
+    const fintech = page.getByRole("listitem").filter({ hasText: "Fintech" });
+    await expect(fintech).toContainText("0 records");
+
+    await page.getByRole("button", { name: "Hide B2C" }).click();
+    await expect(
+      page.getByRole("listitem").filter({ hasText: "B2C" })
+    ).toContainText("Hidden");
+  });
+
+  test("Slack presets and the custom list agree", async ({ page }) => {
+    await gotoPreview(page, "block-settings-02", "#notifications");
+    const card = page.locator("#setting-notifications-slack");
+    await expect(card).toContainText("Custom · 2 of 6");
+    await page.getByRole("combobox", { name: "Slack preset" }).click();
+    await page.getByRole("option", { name: JUST_MINE }).click();
+    await expect(card).toContainText("Just mine · 2 of 6");
+    await page.getByRole("button", { name: "Choose Slack updates" }).click();
+    await page.getByRole("checkbox", { name: "Daily digest" }).click();
+    await page.keyboard.press("Escape");
+    await expect(card).toContainText("Custom · 3 of 6");
   });
 
   test("a new API key shows once, then only masked", async ({ page }) => {

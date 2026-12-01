@@ -324,3 +324,116 @@ export function formatMinutes(minutes: number): string {
   const m = minutes % 60;
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
+
+// ---------------------------------------------------------------------------
+// Slack
+// ---------------------------------------------------------------------------
+
+/** What a channel can be told about, in the order the picker lists them. */
+export const SLACK_UPDATES = [
+  { id: "mentions", label: "Mentions" },
+  { id: "assigned", label: "Assigned to you" },
+  { id: "replies", label: "Replies from customers" },
+  { id: "deals", label: "Deals won or lost" },
+  { id: "renewals", label: "Renewals coming up" },
+  { id: "digest", label: "Daily digest" },
+] as const;
+
+export type SlackUpdate = (typeof SLACK_UPDATES)[number]["id"];
+
+export type SlackPreset = "recommended" | "mine" | "customers" | "custom";
+
+/** Named sets of updates. "custom" is whatever set matches none of them. */
+export const SLACK_PRESETS: Record<
+  Exclude<SlackPreset, "custom">,
+  { description: string; label: string; updates: readonly SlackUpdate[] }
+> = {
+  customers: {
+    description: "Only what customers send you",
+    label: "Customer replies",
+    updates: ["replies"],
+  },
+  mine: {
+    description: "Things that need you, nothing else",
+    label: "Just mine",
+    updates: ["mentions", "assigned"],
+  },
+  recommended: {
+    description: "What most teams start with",
+    label: "Recommended",
+    updates: ["mentions", "assigned", "replies", "deals"],
+  },
+};
+
+/** The preset a set of updates matches, ignoring order; else "custom". */
+export function slackPresetFor(updates: readonly SlackUpdate[]): SlackPreset {
+  const chosen = new Set(updates);
+  for (const [id, preset] of Object.entries(SLACK_PRESETS)) {
+    if (
+      preset.updates.length === chosen.size &&
+      preset.updates.every((u) => chosen.has(u))
+    ) {
+      return id as SlackPreset;
+    }
+  }
+  return "custom";
+}
+
+// ---------------------------------------------------------------------------
+// Tags
+// ---------------------------------------------------------------------------
+
+/**
+ * Tag colours are the chart slots, so a tag reads the same in a chart as in
+ * a list, and the palette keeps its tested separation under colour-vision
+ * deficiency. Names follow the default theme's hues.
+ */
+export const TAG_COLORS = {
+  blue: { dot: "bg-(--chart-1)", fill: "fill-(--chart-1)", label: "Blue" },
+  gray: {
+    dot: "bg-muted-foreground",
+    fill: "fill-muted-foreground",
+    label: "Gray",
+  },
+  green: { dot: "bg-(--chart-2)", fill: "fill-(--chart-2)", label: "Green" },
+  pink: { dot: "bg-(--chart-4)", fill: "fill-(--chart-4)", label: "Pink" },
+  red: { dot: "bg-(--chart-3)", fill: "fill-(--chart-3)", label: "Red" },
+  yellow: { dot: "bg-(--chart-5)", fill: "fill-(--chart-5)", label: "Yellow" },
+} as const;
+
+export type TagColor = keyof typeof TAG_COLORS;
+
+export interface Tag {
+  color: TagColor;
+  /** Records carrying the tag. */
+  count: number;
+  /** Hidden tags stay on records but are not shown in lists or filters. */
+  hidden: boolean;
+  id: string;
+  name: string;
+}
+
+const MAX_TAG_NAME = 24;
+
+/**
+ * Why a tag name cannot be used, or null when it can. Names are unique
+ * ignoring case and outer spaces; `editingId` lets a tag keep its own name.
+ */
+export function tagNameError(
+  name: string,
+  tags: readonly Tag[],
+  editingId: string | null = null
+): string | null {
+  const value = name.trim();
+  if (!value) {
+    return "Name the tag.";
+  }
+  if (value.length > MAX_TAG_NAME) {
+    return `Keep it to ${MAX_TAG_NAME} characters.`;
+  }
+  const clash = tags.find(
+    (t) =>
+      t.id !== editingId && t.name.trim().toLowerCase() === value.toLowerCase()
+  );
+  return clash ? `There is already a tag called “${clash.name}”.` : null;
+}

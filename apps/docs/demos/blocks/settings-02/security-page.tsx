@@ -3,6 +3,15 @@
 import { Badge } from "@keystoneui/react/badge";
 import { Button } from "@keystoneui/react/button";
 import { Input } from "@keystoneui/react/input";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemSeparator,
+  ItemTitle,
+} from "@keystoneui/react/item";
 import { RelativeTime } from "@keystoneui/react/relative-time";
 import {
   Select,
@@ -21,7 +30,8 @@ import {
   TableRow,
 } from "@keystoneui/react/table";
 import { TagGroup, TagGroupItem } from "@keystoneui/react/tag-group";
-import { useState } from "react";
+import { Lock as LockIcon } from "lucide-react";
+import { Fragment, useState } from "react";
 
 import {
   DEMO_NOW_MS,
@@ -33,6 +43,7 @@ import {
   SettingsRow,
   SettingsSection,
   settingsLabelId,
+  settingsRowId,
 } from "./settings-parts";
 import { type Member, normalizeDomain, type Session } from "./workspace-model";
 
@@ -67,7 +78,7 @@ export function SecurityPage({
 
       <SettingsSection
         description="These apply to everyone in the workspace."
-        title="Sign-in"
+        title="Authentication"
       >
         <SettingsRow
           description={twoFactorNote}
@@ -85,10 +96,10 @@ export function SecurityPage({
           />
         </SettingsRow>
         <SettingsRow
-          description="Signs people out after this long without using the app."
+          description="Of inactivity, on every device."
           htmlFor="security-timeout-input"
           id="security-timeout"
-          label="Session timeout"
+          label="Sign people out after"
         >
           <Select
             items={SESSION_TIMEOUTS}
@@ -113,25 +124,9 @@ export function SecurityPage({
             </SelectContent>
           </Select>
         </SettingsRow>
-        <SettingsRow
-          description="Sign in through Okta, Microsoft Entra or Google Workspace, and add or remove people from there. Available on the Enterprise plan."
-          htmlFor="security-sso-input"
-          id="security-sso"
-          label={
-            <>
-              Single sign-on
-              <Badge variant="secondary">Enterprise</Badge>
-            </>
-          }
-        >
-          <Switch
-            checked={false}
-            className="@md/field-group:self-end"
-            disabled
-            id="security-sso-input"
-          />
-        </SettingsRow>
       </SettingsSection>
+
+      <SingleSignOnSection available={false} />
 
       <AllowedDomainsSection
         domains={settings.allowedDomains}
@@ -139,7 +134,7 @@ export function SecurityPage({
       />
 
       <SettingsSection
-        description="Devices signed in to your account. Sign out any you don't recognise."
+        description="Devices signed in to your account. Sign out any you don't recognize."
         footer={
           <Button
             disabled={others.length === 0}
@@ -286,5 +281,78 @@ function AllowedDomainsSection({
         )}
       </SettingsRow>
     </SettingsSection>
+  );
+}
+
+/**
+ * A feature the plan does not include: the section stays, so people can see
+ * what they would get, with its rows dimmed, its controls disabled and the
+ * way to get it named at the top.
+ */
+function SingleSignOnSection({ available }: { available: boolean }) {
+  const rows = [
+    {
+      description: "Sign in with Okta, Google Workspace or Microsoft Entra ID.",
+      id: "saml",
+      title: "SAML single sign-on",
+    },
+    {
+      description:
+        "Add and remove people automatically from your identity provider.",
+      id: "scim",
+      title: "SCIM provisioning",
+    },
+  ];
+  return (
+    <section
+      aria-labelledby="security-sso-title"
+      className="flex scroll-mt-6 flex-col gap-3 rounded-sm outline-2 outline-transparent outline-offset-4 transition-[outline-color] duration-(--duration-slow) ease-(--ease-ks-out) data-highlighted:outline-ring/60"
+      id={settingsRowId("security-sso")}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <h2 className="font-medium" id="security-sso-title">
+            Single sign-on
+          </h2>
+          {available ? null : (
+            <Badge variant="info">
+              <LockIcon data-icon="inline-start" />
+              Enterprise
+            </Badge>
+          )}
+        </div>
+        {available ? null : (
+          <Button
+            nativeButton={false}
+            render={<a href="#billing-plan">See plans</a>}
+            size="sm"
+            variant="outline"
+          />
+        )}
+      </div>
+      <ItemGroup className="rounded-xl border-border-muted bg-card">
+        {rows.map((row, index) => (
+          <Fragment key={row.id}>
+            {index > 0 ? <ItemSeparator /> : null}
+            <Item aria-disabled={available ? undefined : true} role="listitem">
+              <ItemContent className={available ? undefined : "opacity-60"}>
+                <ItemTitle>{row.title}</ItemTitle>
+                <ItemDescription>{row.description}</ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Button disabled={!available} size="sm" variant="outline">
+                  Configure
+                </Button>
+              </ItemActions>
+            </Item>
+          </Fragment>
+        ))}
+      </ItemGroup>
+      {available ? null : (
+        <p className="text-muted-foreground text-xs">
+          Available on the Enterprise plan.
+        </p>
+      )}
+    </section>
   );
 }

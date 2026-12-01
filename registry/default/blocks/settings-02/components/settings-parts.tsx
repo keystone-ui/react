@@ -168,6 +168,10 @@ export function settingsLabelId(settingId: string): string {
 /**
  * The bar that appears while a form has changes nobody saved. It sticks to
  * the bottom of the scrolling pane; on paper it sits where the form ends.
+ * Quiet by design: the page's own surface, a soft edge and a muted line, so
+ * the primary Save is the one thing in it that asks for attention. It rises
+ * into place as it mounts (`starting:`), on the duration tokens, so reduced
+ * motion stops the movement with everything else.
  */
 export function UnsavedChangesBar({
   form,
@@ -182,10 +186,23 @@ export function UnsavedChangesBar({
       className="sticky bottom-0 z-(--z-sticky) pb-4 print:static"
       data-slot="unsaved-changes-bar"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-popover px-4 py-3 text-popover-foreground shadow-lg">
-        <p className="text-sm">You have unsaved changes.</p>
-        <div className="flex gap-2">
-          <Button onClick={onDiscard} size="sm" variant="ghost">
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-background py-2 ps-4 pe-2 shadow-black/5 shadow-lg",
+          "transition-[translate,opacity] duration-(--duration-base) ease-(--ease-ks-out)",
+          "starting:translate-y-2 starting:opacity-0"
+        )}
+      >
+        <p className="text-muted-foreground text-sm">
+          You have unsaved changes
+        </p>
+        <div className="flex gap-1.5">
+          <Button
+            className="text-muted-foreground"
+            onClick={onDiscard}
+            size="sm"
+            variant="ghost"
+          >
             Discard
           </Button>
           <Button form={form} size="sm" type="submit">
@@ -194,6 +211,61 @@ export function UnsavedChangesBar({
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Everything that cannot be undone, in one red-edged card: a row per
+ * action, its consequence on the left and the control on the right. The
+ * last row, the one that deletes, carries a faint red wash.
+ */
+export function DangerZone({
+  children,
+  title = "Danger zone",
+}: {
+  children: React.ReactNode;
+  title?: string;
+}) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-3">
+      <h2 className="font-medium">{title}</h2>
+      <div className="flex flex-col divide-y divide-destructive/20 overflow-hidden rounded-xl bg-card ring-1 ring-destructive/30">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export function DangerRow({
+  children,
+  description,
+  id,
+  title,
+  wash = false,
+}: {
+  children: React.ReactNode;
+  description: React.ReactNode;
+  id: string;
+  title: React.ReactNode;
+  /** A faint red fill, for the row that deletes. */
+  wash?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex scroll-mt-6 flex-col gap-3 p-(--card-spacing,1.5rem) sm:flex-row sm:items-center sm:justify-between",
+        "outline-2 outline-transparent -outline-offset-2 transition-[outline-color] duration-(--duration-slow) ease-(--ease-ks-out) data-highlighted:outline-ring/60",
+        wash && "bg-destructive/5 dark:bg-destructive/10"
+      )}
+      data-slot="danger-row"
+      id={settingsRowId(id)}
+    >
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="font-medium text-sm">{title}</p>
+        <p className="text-muted-foreground text-sm">{description}</p>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">{children}</div>
+    </div>
   );
 }
 
