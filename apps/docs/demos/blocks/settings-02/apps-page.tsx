@@ -59,7 +59,7 @@ import {
   Search as SearchIcon,
 } from "lucide-react";
 import { useState } from "react";
-import { APP_LOGOS } from "./app-logos";
+import { APP_COLOR_LOGOS, APP_LOGOS } from "./app-logos";
 import {
   type Agent,
   APP_CATEGORIES,
@@ -278,9 +278,27 @@ export function AppsPage({
   );
 }
 
-/** The app's mark in white on its brand color, or its initial without one. */
+/**
+ * The app's mark: in full color on a white tile when the brand supplies one,
+ * else in white on its brand color, else its initial.
+ */
 function AppTile({ app }: { app: App }) {
+  const color = APP_COLOR_LOGOS[app.id];
   const logo = APP_LOGOS[app.id];
+  if (color) {
+    return (
+      <span
+        aria-hidden="true"
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]"
+      >
+        <svg aria-hidden="true" className="size-5" viewBox={color.viewBox}>
+          {color.paths.map((p) => (
+            <path d={p.d} fill={p.fill} key={p.d} />
+          ))}
+        </svg>
+      </span>
+    );
+  }
   return (
     <span
       aria-hidden="true"
