@@ -117,6 +117,12 @@ FilterChips
 
 <ComponentPreview name="filter-chips-sizes" />
 
+### Appearance
+
+`soft` is the default. `appearance="solid"` fills the selected chip instead, for a row that has to read from across the page.
+
+<ComponentPreview name="filter-chips-appearance" />
+
 ### Counts
 
 An unselected chip with a count of 0 is disabled, a chip without `count` draws no pill, and `formatCount` prints compact numbers.
@@ -160,10 +166,11 @@ The row. Renders a `<div role="radiogroup">`; the ref (`Ref<HTMLElement>`, since
 | `defaultValue` | `string \| null` | `null` | The initially selected chip's value. Uncontrolled. |
 | `onValueChange` | `(value: string, details: FilterChipsChangeEventDetails) => void` | - | Called when the user picks a chip. `details.cancel()` keeps the current choice. |
 | `disabled` | `boolean` | `false` | Disables every chip; the row leaves the Tab order. |
+| `appearance` | `"soft" \| "solid"` | `"soft"` | How the selected chip stands out: a faint foreground fill, or a solid one. Neither uses the primary color. |
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | The size of every chip: 24, 32 or 40px. |
 | `disableEmpty` | `boolean` | `true` | Disable unselected chips whose count is 0. |
 | `formatCount` | `(count: number) => string` | - | Formats every pill. Must give the same text on server and client. |
-| `className` | `string \| ((state: FilterChipsState) => string \| undefined)` | - | Classes for the row. `state` is `{ disabled, size }`. |
+| `className` | `string \| ((state: FilterChipsState) => string \| undefined)` | - | Classes for the row. `state` is `{ appearance, disabled, size }`. |
 | `render` | `ReactElement \| ((props, state: FilterChipsState) => ReactElement)` | - | A non-interactive element to render instead of the `<div>`. It must forward the props, ref and children. |
 
 The row also passes through `id`, `style` (an object), `aria-label`, `aria-labelledby`, `aria-describedby`, `dir`, `title`, `data-*` and DOM event handlers (merged with the row's own).
@@ -207,9 +214,10 @@ Chips must be ordinary light-DOM descendants of their row. Portaled chips outsid
 ### Looks and motion
 
 - **Label**: medium weight.
-- **Unselected chip**: the outline button's surface, which it keeps when hovered or disabled. That's the input border, the page fill (the input fill in dark mode) and the same hairline shadow.
-- **Selected chip**: no shadow, like the solid button.
-- **Count pill**: a faint tint of the chip's text color laid over the chip's fill, a step darker in light mode and a step lighter in dark mode. It stays visible on an idle, hovered or disabled chip, on any surface. The selected chip's pill follows the same rule with its own text color at a weaker tint, so it doesn't read as a hard gray patch on the solid fill.
+- **Color**: both appearances paint from the foreground, never the primary color. A filter row usually sits under something that already carries the primary color, such as a tab or a primary button, and a second primary pill competes with it.
+- **Soft (default)**: an unselected chip is an edge and muted text on no fill; the selected chip drops the edge for a faint foreground fill with full-strength text.
+- **Solid**: an unselected chip has the outline button's surface, which it keeps when hovered or disabled. The selected chip is filled with the foreground and has no shadow, like the solid button.
+- **Count pill**: a faint tint of the chip's text color laid over the chip's fill, a step darker in light mode and a step lighter in dark mode. It stays visible on an idle, hovered or disabled chip, on any surface.
 - **Press**: changes only color. Chips never scale or move.
 - **Transitions**: background, border, text color and shadow ease together over the base duration with the in-out curve, and the pill recolors in step with its chip. Under reduced motion the change is immediate. See [Motion](/docs/concepts/motion) for the tokens.
 
@@ -217,7 +225,7 @@ Chips must be ordinary light-DOM descendants of their row. Portaled chips outsid
 
 The contract is:
 
-- the row: `data-slot="filter-chips"`, `data-size` and `data-disabled`
+- the row: `data-slot="filter-chips"`, `data-appearance`, `data-size` and `data-disabled`
 - a chip: `data-slot="filter-chip"`, `data-selected`, `data-disabled` and `data-empty`
 - the pill: `data-slot="filter-chip-count"`
 

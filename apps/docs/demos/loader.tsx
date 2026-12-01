@@ -1258,6 +1258,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("file-upload-with-field", m.default),
     }))
   ),
+  "filter-chips-appearance": dynamic(() =>
+    import("./filter-chips/appearance").then((m) => ({
+      default: hydrated("filter-chips-appearance", m.default),
+    }))
+  ),
   "filter-chips-controlled": dynamic(() =>
     import("./filter-chips/controlled").then((m) => ({
       default: hydrated("filter-chips-controlled", m.default),

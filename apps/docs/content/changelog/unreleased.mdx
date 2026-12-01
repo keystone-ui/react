@@ -1,7 +1,7 @@
 ---
 date: "2026-12-01"
 description: "What's coming in the next release"
-excerpt: "25 changes queued for the next release."
+excerpt: "26 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -54,6 +54,12 @@ CommandList: a Command without a CommandInput is now usable from the keyboard. T
 ### New `EmojiPicker` component
 
 EmojiPicker: a new component for picking an emoji, built on frimousse. `EmojiPicker`, `EmojiPickerSearch` (on the 32px rung), `EmojiPickerContent` (28px cells, categories, a spinner while loading, a message when nothing matches) and `EmojiPickerFooter` (a bar of one height that shows "Select an emoji…" and then the highlighted emoji and its name, so the grid never moves; with a skin-tone button at the end, as frimousse has, which `skinToneSelector={false}` removes). Arrow keys from the search move through the grid and Enter picks. The emoji data downloads from jsDelivr by default; set `emojibaseUrl` to serve it from your own origin, or `resolveEmojiData` to supply it.
+
+---
+
+### FilterChips are soft by default, and never primary
+
+The selected chip is now a faint foreground fill with full-strength text, and the other chips are an edge and muted text, so a filter row no longer competes with the primary button or tab above it. `appearance="solid"` fills the selected chip instead, with the foreground rather than `--primary`. Breaking: a row that relied on the solid primary pill now renders soft; add `appearance="solid"` to keep a filled pill. The root's `className` and `render` state gains `appearance`, and the row carries `data-appearance`.
 
 ---
 

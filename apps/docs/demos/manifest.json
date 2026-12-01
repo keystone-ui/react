@@ -244,6 +244,7 @@
   "file-upload-form-submit": "file-upload/form-submit.tsx",
   "file-upload-single": "file-upload/single.tsx",
   "file-upload-with-field": "file-upload/with-field.tsx",
+  "filter-chips-appearance": "filter-chips/appearance.tsx",
   "filter-chips-controlled": "filter-chips/controlled.tsx",
   "filter-chips-counts": "filter-chips/counts.tsx",
   "filter-chips-default": "filter-chips/default.tsx",
