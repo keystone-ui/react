@@ -8,10 +8,12 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { AccountProfile, Preferences } from "@/components/account-model";
-import { SAVED_PREFERENCES, SAVED_PROFILE } from "@/components/mock-settings";
+import { GeneralPage } from "@/components/general-page";
+import { NotificationsPage } from "@/components/notifications-page";
+import { PeoplePage } from "@/components/people-page";
 import { PreferencesPage } from "@/components/preferences-page";
 import { ProfilePage } from "@/components/profile-page";
+import { SecurityPage } from "@/components/security-page";
 import {
   opensSearch,
   pageInfo,
@@ -23,6 +25,10 @@ import {
 } from "@/components/settings-index";
 import { settingsRowId } from "@/components/settings-parts";
 import { SettingsSearch } from "@/components/settings-search";
+import {
+  type SettingsState,
+  useSettingsState,
+} from "@/components/settings-state";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -83,8 +89,7 @@ export function SettingsShell({
   const paneRef = useRef<HTMLElement | null>(null);
   // What each page has saved lives here, above the pages, so it survives
   // switching between them. In an app, load it from and save it to your API.
-  const [profile, setProfile] = useState<AccountProfile>(SAVED_PROFILE);
-  const [prefs, setPrefs] = useState<Preferences>(SAVED_PREFERENCES);
+  const state = useSettingsState();
 
   const navigate = (target: string) => {
     if (window.location.hash === settingsHref(target)) {
@@ -193,19 +198,11 @@ export function SettingsShell({
           tabIndex={-1}
         >
           <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-10 md:px-8 md:pt-10">
-            {location.page === "preferences" ? (
-              <PreferencesPage
-                description={page.description}
-                onChange={setPrefs}
-                prefs={prefs}
-              />
-            ) : (
-              <ProfilePage
-                description={page.description}
-                onSave={setProfile}
-                saved={profile}
-              />
-            )}
+            <SettingsPageView
+              description={page.description}
+              id={location.page}
+              state={state}
+            />
           </div>
         </main>
       </div>
@@ -246,6 +243,79 @@ function focusableIn(row: HTMLElement): HTMLElement | null {
       "[role=radio], [role=switch], [role=combobox], input:not([type=hidden]):not([aria-hidden=true]), textarea, button"
     )
   );
+}
+
+function SettingsPageView({
+  description,
+  id,
+  state,
+}: {
+  description: string;
+  id: SettingsPageId;
+  state: SettingsState;
+}) {
+  switch (id) {
+    case "preferences":
+      return (
+        <PreferencesPage
+          description={description}
+          onChange={state.setPreferences}
+          prefs={state.preferences}
+        />
+      );
+    case "notifications":
+      return (
+        <NotificationsPage
+          description={description}
+          onChange={state.setNotifications}
+          settings={state.notifications}
+        />
+      );
+    case "general":
+      return (
+        <GeneralPage
+          currentMemberId={state.currentMemberId}
+          description={description}
+          icon={state.workspaceIcon}
+          members={state.members}
+          onIconChange={state.setWorkspaceIcon}
+          onSave={state.setWorkspace}
+          onTransfer={state.transferOwnership}
+          saved={state.workspace}
+        />
+      );
+    case "people":
+      return (
+        <PeoplePage
+          allowedDomains={state.security.allowedDomains}
+          currentMemberId={state.currentMemberId}
+          description={description}
+          invites={state.invites}
+          members={state.members}
+          onInvitesChange={state.setInvites}
+          onMembersChange={state.setMembers}
+        />
+      );
+    case "security":
+      return (
+        <SecurityPage
+          description={description}
+          members={state.members}
+          onChange={state.setSecurity}
+          onSessionsChange={state.setSessions}
+          sessions={state.sessions}
+          settings={state.security}
+        />
+      );
+    default:
+      return (
+        <ProfilePage
+          description={description}
+          onSave={state.setProfile}
+          saved={state.profile}
+        />
+      );
+  }
 }
 
 function SettingsNav({

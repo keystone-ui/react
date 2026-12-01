@@ -8,14 +8,24 @@
  */
 
 import {
+  Bell as BellIcon,
   type LucideIcon,
+  Settings as SettingsIcon,
+  ShieldCheck as ShieldCheckIcon,
   SlidersHorizontal as SlidersHorizontalIcon,
   User as UserIcon,
+  Users as UsersIcon,
 } from "lucide-react";
 
-export type SettingsPageId = "profile" | "preferences";
+export type SettingsPageId =
+  | "profile"
+  | "preferences"
+  | "notifications"
+  | "general"
+  | "people"
+  | "security";
 
-export type SettingsGroup = "My settings";
+export type SettingsGroup = "My settings" | "Workspace";
 
 export interface SettingsPageInfo {
   description: string;
@@ -34,7 +44,10 @@ export interface SettingEntry {
   page: SettingsPageId;
 }
 
-export const SETTINGS_GROUPS: readonly SettingsGroup[] = ["My settings"];
+export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
+  "My settings",
+  "Workspace",
+];
 
 export const SETTINGS_PAGES: readonly SettingsPageInfo[] = [
   {
@@ -50,6 +63,34 @@ export const SETTINGS_PAGES: readonly SettingsPageInfo[] = [
     icon: SlidersHorizontalIcon,
     id: "preferences",
     title: "Preferences",
+  },
+  {
+    description: "What reaches you, and where.",
+    group: "My settings",
+    icon: BellIcon,
+    id: "notifications",
+    title: "Notifications",
+  },
+  {
+    description: "The workspace's name, address and defaults.",
+    group: "Workspace",
+    icon: SettingsIcon,
+    id: "general",
+    title: "General",
+  },
+  {
+    description: "Who has access to the workspace, and what they can do.",
+    group: "Workspace",
+    icon: UsersIcon,
+    id: "people",
+    title: "People",
+  },
+  {
+    description: "How everyone signs in, and from where.",
+    group: "Workspace",
+    icon: ShieldCheckIcon,
+    id: "security",
+    title: "Security",
   },
 ];
 
@@ -131,6 +172,108 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     label: "Shortcut hints",
     page: "preferences",
   },
+  {
+    id: "notifications-channels",
+    keywords: ["email", "push", "mentions", "alerts"],
+    label: "Where notifications go",
+    page: "notifications",
+  },
+  {
+    id: "notifications-summary",
+    keywords: ["digest", "daily email", "recap"],
+    label: "Daily summary",
+    page: "notifications",
+  },
+  {
+    id: "notifications-quiet-hours",
+    keywords: ["do not disturb", "dnd", "snooze", "night"],
+    label: "Quiet hours",
+    page: "notifications",
+  },
+  {
+    id: "general-name",
+    keywords: ["company", "organisation", "organization", "rename"],
+    label: "Workspace name",
+    page: "general",
+  },
+  {
+    id: "general-url",
+    keywords: ["address", "slug", "domain", "link"],
+    label: "Workspace URL",
+    page: "general",
+  },
+  {
+    id: "general-icon",
+    keywords: ["logo", "emoji", "avatar"],
+    label: "Workspace icon",
+    page: "general",
+  },
+  {
+    id: "general-currency",
+    keywords: ["money", "usd", "eur", "gbp"],
+    label: "Default currency",
+    page: "general",
+  },
+  {
+    id: "general-fiscal-year",
+    keywords: ["financial year", "accounting", "quarter"],
+    label: "Fiscal year starts in",
+    page: "general",
+  },
+  {
+    id: "general-transfer",
+    keywords: ["owner", "hand over"],
+    label: "Transfer ownership",
+    page: "general",
+  },
+  {
+    id: "general-delete",
+    keywords: ["remove workspace", "close", "danger"],
+    label: "Delete workspace",
+    page: "general",
+  },
+  {
+    id: "people-members",
+    keywords: ["team", "users", "roles", "remove", "admin"],
+    label: "Members",
+    page: "people",
+  },
+  {
+    id: "people-invites",
+    keywords: ["invite", "add people", "pending", "resend"],
+    label: "Invitations",
+    page: "people",
+  },
+  {
+    id: "security-two-factor",
+    keywords: ["2fa", "mfa", "authenticator", "two-factor"],
+    label: "Require two-factor authentication",
+    page: "security",
+  },
+  {
+    id: "security-domains",
+    keywords: ["allowed domains", "email domain", "invite"],
+    label: "Allowed email domains",
+    page: "security",
+  },
+  {
+    id: "security-timeout",
+    keywords: ["sign out", "idle", "session length"],
+    label: "Session timeout",
+    page: "security",
+  },
+  {
+    id: "security-sso",
+    keywords: ["saml", "sso", "okta", "scim", "single sign-on"],
+    label: "Single sign-on",
+    page: "security",
+  },
+  {
+    id: "security-sessions",
+    keywords: ["devices", "signed in", "log out"],
+    label: "Your sessions",
+    page: "security",
+  },
 ];
 
 export function pageInfo(id: SettingsPageId): SettingsPageInfo {
@@ -153,7 +296,13 @@ export interface SettingsLocation {
  * default page rather than an empty screen.
  */
 export function resolveSettingsHash(hash: string): SettingsLocation {
-  const key = decodeURIComponent(hash.replace(LEADING_HASH, "")).trim();
+  let key: string;
+  try {
+    key = decodeURIComponent(hash.replace(LEADING_HASH, "")).trim();
+  } catch {
+    // A malformed escape such as "#%" must not take the page down.
+    return { page: DEFAULT_PAGE, setting: null };
+  }
   const page = SETTINGS_PAGES.find((p) => p.id === key);
   if (page) {
     return { page: page.id, setting: null };

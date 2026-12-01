@@ -6,6 +6,7 @@ const AT_PREFERENCES = /#preferences$/;
 const AT_THEME = /#preferences-theme$/;
 const SYSTEM = /System/;
 const DARK = /Dark/;
+const GRACE = /Grace Hopper/;
 
 test.describe("settings-02", () => {
   test("the nav switches pages through the URL hash", async ({ page }) => {
@@ -132,9 +133,135 @@ test.describe("settings-02", () => {
       .getByLabel("Type your email to confirm")
       .fill("ADA@keystoneui.io");
     await confirm.click();
+    await expect(dialog).toBeHidden();
     await expect(
       page.getByText("Account scheduled for deletion")
     ).toBeVisible();
+  });
+
+  test("People invites only addresses that can join", async ({ page }) => {
+    await gotoPreview(page, "block-settings-02", "#people");
+    await page.getByRole("button", { name: "Invite people" }).click();
+    const dialog = page.getByRole("dialog", { name: "Invite people" });
+    await dialog
+      .getByLabel("Email addresses")
+      .fill("ana@keystoneui.io, grace@keystoneui.io eve@gmail.com nope");
+    await expect(dialog.getByText("Not an email address: nope.")).toBeVisible();
+    await expect(
+      dialog.getByText(
+        "Already in the workspace or invited: grace@keystoneui.io."
+      )
+    ).toBeVisible();
+    await expect(
+      dialog.getByText("Outside your allowed domains", { exact: false })
+    ).toContainText("eve@gmail.com");
+    await dialog.getByRole("button", { name: "Send invitation" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(
+      page.getByRole("cell", { exact: true, name: "ana@keystoneui.io" })
+    ).toBeVisible();
+  });
+
+  test("ownership moves only by transfer", async ({ page }) => {
+    await gotoPreview(page, "block-settings-02", "#general");
+    // Hand ownership to Grace, so you are the only other admin.
+    await page.getByLabel("New owner").click();
+    await page.getByRole("option", { name: "Grace Hopper" }).click();
+    await page.getByRole("button", { name: "Transfer ownership" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Transfer ownership" })
+      .click();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(
+      page.getByText("Grace Hopper owns this workspace.", { exact: false })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Delete workspace" })
+    ).toBeDisabled();
+
+    await page
+      .getByRole("navigation", { name: "Settings" })
+      .getByRole("link", { name: "People" })
+      .click();
+    const grace = page.getByRole("row", { name: GRACE });
+    await expect(grace.getByText("Owner")).toBeVisible();
+    await expect(
+      page.getByRole("combobox", { name: "Role for Ada Lovelace" })
+    ).toContainText("Admin");
+    await page
+      .getByRole("button", { name: "More actions for Grace Hopper" })
+      .click();
+    await page.getByRole("menuitem", { name: "Remove from workspace" }).click();
+    await expect(
+      page.getByText("Transfer ownership before removing the owner.")
+    ).toBeVisible();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  });
+
+  test("General checks the workspace URL on save", async ({ page }) => {
+    await gotoPreview(page, "block-settings-02", "#general");
+    const url = page.getByLabel("Workspace URL");
+    await url.fill("globex");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(
+      page.getByText("Another workspace already uses “globex”.")
+    ).toBeVisible();
+    await url.fill("Babbage Labs");
+    await url.blur();
+    await expect(url).toHaveValue("babbage-labs");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByRole("status")).toHaveText("Workspace saved.");
+  });
+
+  test("Security tidies a pasted domain, and People respects it", async ({
+    page,
+  }) => {
+    await gotoPreview(page, "block-settings-02", "#security");
+    const domain = page.getByLabel("Add a domain");
+    await domain.fill("not a domain");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByText("Enter a domain like acme.com.")).toBeVisible();
+    await domain.fill("https://Analytical.org/team");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(
+      page.getByText("analytical.org", { exact: true })
+    ).toBeVisible();
+
+    await page
+      .getByRole("navigation", { name: "Settings" })
+      .getByRole("link", { name: "People" })
+      .click();
+    await page.getByRole("button", { name: "Invite people" }).click();
+    const dialog = page.getByRole("dialog", { name: "Invite people" });
+    await dialog.getByLabel("Email addresses").fill("babbage@analytical.org");
+    await expect(
+      dialog.getByRole("button", { name: "Send invitation" })
+    ).toBeEnabled();
+  });
+
+  test("Notifications keep a locked channel on", async ({ page }) => {
+    await gotoPreview(page, "block-settings-02", "#notifications");
+    const locked = page.getByRole("checkbox", {
+      name: "Email: Security alerts",
+    });
+    await expect(locked).toBeChecked();
+    await expect(locked).toBeDisabled();
+
+    const push = page.getByRole("checkbox", { name: "Push: Comments" });
+    await push.click();
+    await expect(push).toBeChecked();
+    await page
+      .getByRole("navigation", { name: "Settings" })
+      .getByRole("link", { name: "Profile" })
+      .click();
+    await page
+      .getByRole("navigation", { name: "Settings" })
+      .getByRole("link", { name: "Notifications" })
+      .click();
+    await expect(
+      page.getByRole("checkbox", { name: "Push: Comments" })
+    ).toBeChecked();
   });
 
   test.describe("on a phone", () => {

@@ -2812,23 +2812,36 @@
       "name": "settings-02",
       "type": "registry:block",
       "title": "Settings 02",
-      "description": "A multi-page settings area: grouped page nav, a search across every setting that deep-links to the row, a drawer nav on phones, and Profile and Preferences pages whose forms save only real changes.",
+      "description": "A multi-page settings area: grouped page nav, a search across every setting that deep-links to the row, a drawer nav on phones, and Profile, Preferences, Notifications, General, People and Security pages.",
       "dependencies": [
         "lucide-react"
       ],
       "registryDependencies": [
+        "https://keystoneui.io/r/alert.json",
         "https://keystoneui.io/r/alert-dialog.json",
         "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/badge.json",
         "https://keystoneui.io/r/button.json",
         "https://keystoneui.io/r/card.json",
+        "https://keystoneui.io/r/checkbox.json",
         "https://keystoneui.io/r/command.json",
         "https://keystoneui.io/r/drawer.json",
+        "https://keystoneui.io/r/dropdown-menu.json",
         "https://keystoneui.io/r/field.json",
+        "https://keystoneui.io/r/icon-picker.json",
         "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/input-group.json",
         "https://keystoneui.io/r/kbd.json",
+        "https://keystoneui.io/r/modal.json",
+        "https://keystoneui.io/r/popover.json",
         "https://keystoneui.io/r/radio-group.json",
+        "https://keystoneui.io/r/relative-time.json",
         "https://keystoneui.io/r/select.json",
-        "https://keystoneui.io/r/switch.json"
+        "https://keystoneui.io/r/switch.json",
+        "https://keystoneui.io/r/table.json",
+        "https://keystoneui.io/r/tag-group.json",
+        "https://keystoneui.io/r/textarea.json",
+        "https://keystoneui.io/r/toggle-group.json"
       ],
       "files": [
         {
@@ -2853,6 +2866,10 @@
           "type": "registry:component"
         },
         {
+          "path": "registry/default/blocks/settings-02/components/settings-state.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "registry/default/blocks/settings-02/components/profile-page.tsx",
           "type": "registry:component"
         },
@@ -2861,7 +2878,27 @@
           "type": "registry:component"
         },
         {
+          "path": "registry/default/blocks/settings-02/components/notifications-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/general-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/people-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/security-page.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "registry/default/blocks/settings-02/components/account-model.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/workspace-model.ts",
           "type": "registry:component"
         },
         {

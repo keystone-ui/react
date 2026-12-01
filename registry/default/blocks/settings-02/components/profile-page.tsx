@@ -7,7 +7,6 @@ import {
   nameInitials,
   profileChanges,
   profileErrors,
-  typedEmailMatches,
 } from "@/components/account-model";
 import {
   SettingsPageHeader,
@@ -29,8 +28,9 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { confirmationMatches } from "@/components/workspace-model";
 
-const FORM_ID = "settings-profile-form";
+const PROFILE_FORM_ID = "settings-profile-form";
 
 /**
  * The saved profile comes from the shell, so it survives a trip to another
@@ -68,7 +68,7 @@ export function ProfilePage({
       <SettingsPageHeader description={description} title="Profile" />
 
       <form
-        id={FORM_ID}
+        id={PROFILE_FORM_ID}
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -163,7 +163,7 @@ export function ProfilePage({
 
       {dirty ? (
         <UnsavedChangesBar
-          form={FORM_ID}
+          form={PROFILE_FORM_ID}
           onDiscard={() => {
             setDraft(saved);
             setSubmitted(false);
@@ -177,6 +177,7 @@ export function ProfilePage({
 function DeleteAccountSection({ email }: { email: string }) {
   const [typed, setTyped] = useState("");
   const [deleted, setDeleted] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
     <SettingsSection
@@ -186,7 +187,15 @@ function DeleteAccountSection({ email }: { email: string }) {
           : "Permanently remove your account, your sessions and your personal data."
       }
       footer={
-        <AlertDialog onOpenChange={(open) => (open ? null : setTyped(""))}>
+        <AlertDialog
+          onOpenChange={(next) => {
+            setOpen(next);
+            if (!next) {
+              setTyped("");
+            }
+          }}
+          open={open}
+        >
           <AlertDialogTrigger
             disabled={deleted}
             render={<Button size="sm" variant="destructive" />}
@@ -210,8 +219,11 @@ function DeleteAccountSection({ email }: { email: string }) {
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
-                disabled={!typedEmailMatches(email, typed)}
-                onClick={() => setDeleted(true)}
+                disabled={!confirmationMatches(email, typed)}
+                onClick={() => {
+                  setDeleted(true);
+                  setOpen(false);
+                }}
                 variant="destructive"
               >
                 Delete account

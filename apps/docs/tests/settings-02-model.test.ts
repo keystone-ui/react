@@ -5,7 +5,6 @@ import {
   profileChanges,
   profileErrors,
   timeZoneOffsetLabel,
-  typedEmailMatches,
 } from "@/demos/blocks/settings-02/account-model";
 import {
   opensSearch,
@@ -34,6 +33,17 @@ describe("resolveSettingsHash", () => {
   it("falls back to the default page for an empty or unknown hash", () => {
     expect(resolveSettingsHash("")).toEqual({ page: "profile", setting: null });
     expect(resolveSettingsHash("#nope")).toEqual({
+      page: "profile",
+      setting: null,
+    });
+  });
+
+  it("survives a malformed escape in the hash", () => {
+    expect(resolveSettingsHash("#%")).toEqual({
+      page: "profile",
+      setting: null,
+    });
+    expect(resolveSettingsHash("#%E0%A4%A")).toEqual({
       page: "profile",
       setting: null,
     });
@@ -86,10 +96,10 @@ describe("searchSettings", () => {
   });
 
   it("groups by page in nav order", () => {
-    expect(searchSettings("e").map((g) => g.page.id)).toEqual([
-      "profile",
-      "preferences",
-    ]);
+    const order = SETTINGS_PAGES.map((p) => p.id);
+    const pages = searchSettings("e").map((g) => g.page.id);
+    expect(pages.length).toBeGreaterThan(2);
+    expect(pages).toEqual(order.filter((id) => pages.includes(id)));
   });
 });
 
@@ -156,11 +166,6 @@ describe("profile rules", () => {
     expect(profileChanges(saved, { ...saved, jobTitle: "CTO" })).toEqual([
       "jobTitle",
     ]);
-  });
-
-  it("asks for the email typed back, case-insensitively", () => {
-    expect(typedEmailMatches(saved.email, " ADA@keystoneui.io")).toBe(true);
-    expect(typedEmailMatches(saved.email, "ada@keystoneui")).toBe(false);
   });
 });
 

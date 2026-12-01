@@ -1,0 +1,83 @@
+"use client";
+
+import { useState } from "react";
+
+import type { AccountProfile, Preferences } from "@/components/account-model";
+import {
+  CURRENT_MEMBER_ID,
+  INVITES,
+  type Invite,
+  MEMBERS,
+  type NotificationSettings,
+  SAVED_NOTIFICATIONS,
+  SAVED_PREFERENCES,
+  SAVED_PROFILE,
+  SAVED_SECURITY,
+  SAVED_WORKSPACE,
+  SAVED_WORKSPACE_ICON,
+  SESSIONS,
+  type SecuritySettings,
+} from "@/components/mock-settings";
+import type {
+  Member,
+  Session,
+  WorkspaceDetails,
+} from "@/components/workspace-model";
+
+/**
+ * Everything the settings pages have saved, held above the pages so it
+ * survives switching between them. Each page keeps only its own unsaved
+ * draft. In an app, replace the initial values with what your API returns
+ * and call it from each setter.
+ */
+export function useSettingsState() {
+  const [profile, setProfile] = useState<AccountProfile>(SAVED_PROFILE);
+  const [preferences, setPreferences] =
+    useState<Preferences>(SAVED_PREFERENCES);
+  const [notifications, setNotifications] =
+    useState<NotificationSettings>(SAVED_NOTIFICATIONS);
+  const [workspace, setWorkspace] = useState<WorkspaceDetails>(SAVED_WORKSPACE);
+  const [workspaceIcon, setWorkspaceIcon] = useState<string | null>(
+    SAVED_WORKSPACE_ICON
+  );
+  const [members, setMembers] = useState<Member[]>(MEMBERS);
+  const [invites, setInvites] = useState<Invite[]>(INVITES);
+  const [security, setSecurity] = useState<SecuritySettings>(SAVED_SECURITY);
+  const [sessions, setSessions] = useState<Session[]>(SESSIONS);
+
+  /** The owner becomes an admin; the chosen member becomes the owner. */
+  const transferOwnership = (memberId: string) =>
+    setMembers((prev) =>
+      prev.map((m) => {
+        if (m.id === memberId) {
+          return { ...m, role: "owner" };
+        }
+        return m.role === "owner" ? { ...m, role: "admin" } : m;
+      })
+    );
+
+  return {
+    currentMemberId: CURRENT_MEMBER_ID,
+    invites,
+    members,
+    notifications,
+    preferences,
+    profile,
+    security,
+    sessions,
+    setInvites,
+    setMembers,
+    setNotifications,
+    setPreferences,
+    setProfile,
+    setSecurity,
+    setSessions,
+    setWorkspace,
+    setWorkspaceIcon,
+    transferOwnership,
+    workspace,
+    workspaceIcon,
+  };
+}
+
+export type SettingsState = ReturnType<typeof useSettingsState>;

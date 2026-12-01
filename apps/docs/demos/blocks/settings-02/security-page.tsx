@@ -1,0 +1,290 @@
+"use client";
+
+import { Badge } from "@keystoneui/react/badge";
+import { Button } from "@keystoneui/react/button";
+import { Input } from "@keystoneui/react/input";
+import { RelativeTime } from "@keystoneui/react/relative-time";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@keystoneui/react/select";
+import { Switch } from "@keystoneui/react/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@keystoneui/react/table";
+import { TagGroup, TagGroupItem } from "@keystoneui/react/tag-group";
+import { useState } from "react";
+
+import {
+  DEMO_NOW_MS,
+  SESSION_TIMEOUTS,
+  type SecuritySettings,
+} from "./mock-settings";
+import {
+  SettingsPageHeader,
+  SettingsRow,
+  SettingsSection,
+  settingsLabelId,
+} from "./settings-parts";
+import { type Member, normalizeDomain, type Session } from "./workspace-model";
+
+export function SecurityPage({
+  description,
+  members,
+  onChange,
+  onSessionsChange,
+  sessions,
+  settings,
+}: {
+  description: string;
+  members: readonly Member[];
+  onChange: (settings: SecuritySettings) => void;
+  onSessionsChange: (sessions: Session[]) => void;
+  sessions: readonly Session[];
+  settings: SecuritySettings;
+}) {
+  const withoutTwoFactor = members.filter((m) => !m.twoFactor).length;
+  const others = sessions.filter((s) => !s.current);
+
+  let twoFactorNote = "Everyone has set up two-factor authentication.";
+  if (withoutTwoFactor > 0) {
+    twoFactorNote = settings.requireTwoFactor
+      ? `${withoutTwoFactor} ${withoutTwoFactor === 1 ? "person has" : "people have"} to set it up the next time they sign in.`
+      : `${withoutTwoFactor} ${withoutTwoFactor === 1 ? "person hasn't" : "people haven't"} set it up yet.`;
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <SettingsPageHeader description={description} title="Security" />
+
+      <SettingsSection
+        description="These apply to everyone in the workspace."
+        title="Sign-in"
+      >
+        <SettingsRow
+          description={twoFactorNote}
+          htmlFor="security-two-factor-input"
+          id="security-two-factor"
+          label="Require two-factor authentication"
+        >
+          <Switch
+            checked={settings.requireTwoFactor}
+            className="@md/field-group:self-end"
+            id="security-two-factor-input"
+            onCheckedChange={(requireTwoFactor) =>
+              onChange({ ...settings, requireTwoFactor })
+            }
+          />
+        </SettingsRow>
+        <SettingsRow
+          description="Signs people out after this long without using the app."
+          htmlFor="security-timeout-input"
+          id="security-timeout"
+          label="Session timeout"
+        >
+          <Select
+            items={SESSION_TIMEOUTS}
+            onValueChange={(value) =>
+              onChange({ ...settings, sessionTimeout: Number(value) })
+            }
+            value={String(settings.sessionTimeout)}
+          >
+            <SelectTrigger
+              className="w-full"
+              id="security-timeout-input"
+              size="sm"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(SESSION_TIMEOUTS).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </SettingsRow>
+        <SettingsRow
+          description="Sign in through Okta, Microsoft Entra or Google Workspace, and add or remove people from there. Available on the Enterprise plan."
+          htmlFor="security-sso-input"
+          id="security-sso"
+          label={
+            <>
+              Single sign-on
+              <Badge variant="secondary">Enterprise</Badge>
+            </>
+          }
+        >
+          <Switch
+            checked={false}
+            className="@md/field-group:self-end"
+            disabled
+            id="security-sso-input"
+          />
+        </SettingsRow>
+      </SettingsSection>
+
+      <AllowedDomainsSection
+        domains={settings.allowedDomains}
+        onChange={(allowedDomains) => onChange({ ...settings, allowedDomains })}
+      />
+
+      <SettingsSection
+        description="Devices signed in to your account. Sign out any you don't recognise."
+        footer={
+          <Button
+            disabled={others.length === 0}
+            onClick={() => onSessionsChange(sessions.filter((s) => s.current))}
+            size="sm"
+            variant="outline"
+          >
+            Sign out other sessions
+          </Button>
+        }
+        settingId="security-sessions"
+        title="Your sessions"
+      >
+        <Table size="sm">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Device</TableHead>
+              <TableHead className="hidden sm:table-cell">Location</TableHead>
+              <TableHead>Last active</TableHead>
+              <TableHead className="w-0">
+                <span className="sr-only">Actions</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {sessions.map((s) => (
+              <TableRow key={s.id}>
+                <TableCell className="font-medium">
+                  {s.device}
+                  {s.current ? (
+                    <Badge className="ms-2" variant="secondary">
+                      This device
+                    </Badge>
+                  ) : null}
+                </TableCell>
+                <TableCell className="hidden text-muted-foreground sm:table-cell">
+                  {s.location}
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  <RelativeTime
+                    date={s.lastActiveAt}
+                    live={false}
+                    now={DEMO_NOW_MS}
+                  />
+                </TableCell>
+                <TableCell className="text-end">
+                  {s.current ? null : (
+                    <Button
+                      aria-label={`Sign out ${s.device}`}
+                      onClick={() =>
+                        onSessionsChange(sessions.filter((x) => x.id !== s.id))
+                      }
+                      size="sm"
+                      variant="ghost"
+                    >
+                      Sign out
+                    </Button>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </SettingsSection>
+    </div>
+  );
+}
+
+function AllowedDomainsSection({
+  domains,
+  onChange,
+}: {
+  domains: readonly string[];
+  onChange: (domains: string[]) => void;
+}) {
+  const [text, setText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const add = () => {
+    const domain = normalizeDomain(text);
+    if (!domain) {
+      setError("Enter a domain like acme.com.");
+      return;
+    }
+    if (domains.includes(domain)) {
+      setError(`${domain} is already on the list.`);
+      return;
+    }
+    onChange([...domains, domain]);
+    setText("");
+    setError(null);
+  };
+
+  return (
+    <SettingsSection
+      description="Only addresses on these domains can be invited. Leave the list empty to allow any address."
+      title="Allowed email domains"
+    >
+      <SettingsRow
+        error={error ?? undefined}
+        id="security-domains"
+        label="Domains"
+        stacked
+      >
+        <form
+          className="flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            add();
+          }}
+        >
+          <Input
+            aria-invalid={error ? true : undefined}
+            aria-label="Add a domain"
+            autoCapitalize="off"
+            onChange={(event) => {
+              setText(event.target.value);
+              setError(null);
+            }}
+            placeholder="acme.com"
+            size="sm"
+            spellCheck={false}
+            value={text}
+          />
+          <Button size="sm" type="submit" variant="outline">
+            Add
+          </Button>
+        </form>
+        {domains.length > 0 ? (
+          <TagGroup
+            aria-labelledby={settingsLabelId("security-domains")}
+            onRemove={(value) => onChange(domains.filter((d) => d !== value))}
+          >
+            {domains.map((domain) => (
+              <TagGroupItem key={domain} value={domain}>
+                {domain}
+              </TagGroupItem>
+            ))}
+          </TagGroup>
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            Any email address can be invited.
+          </p>
+        )}
+      </SettingsRow>
+    </SettingsSection>
+  );
+}

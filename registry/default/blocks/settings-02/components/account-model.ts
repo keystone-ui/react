@@ -65,14 +65,6 @@ export function nameInitials(name: string): string {
     .join("");
 }
 
-/**
- * Deleting an account asks for its email typed back, case-insensitively, so
- * the destructive button is a deliberate act rather than a reflex.
- */
-export function typedEmailMatches(email: string, typed: string): boolean {
-  return typed.trim().toLowerCase() === email.trim().toLowerCase();
-}
-
 // ---------------------------------------------------------------------------
 // Preferences
 // ---------------------------------------------------------------------------

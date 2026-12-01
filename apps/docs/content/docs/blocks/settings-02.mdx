@@ -1,6 +1,6 @@
 ---
 title: Settings 02
-description: A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, a drawer nav on phones, and Profile and Preferences pages.
+description: A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, a drawer nav on phones, and pages for your profile, preferences and notifications and for the workspace's details, people and security.
 contentType: Reference
 ---
 
@@ -12,31 +12,49 @@ npx shadcn@latest add https://keystoneui.io/r/settings-02.json
 
 ## Features
 
-- **Search every setting**: press <kbd>/</kbd> or the search field to find a setting by its name or a word people use for it, such as "dark mode" for Theme. Picking a result opens its page, scrolls the row into view, outlines it for a moment and focuses its control.
+- **Search every setting**: press <kbd>/</kbd> or the search field to find a setting by its name or a word people use for it, such as "dark mode" for Theme or "2fa" for two-factor authentication. Picking a result opens its page, scrolls the row into view, outlines it for a moment and focuses its control.
 - **Links to any page or setting**: the URL hash is the only record of where you are. `#preferences` opens a page and `#preferences-time-zone` points at one row, so Back works and every setting has a link you can share.
 - **Phone layout**: below `md` the nav moves into a `Drawer` that closes when you pick a page, and a top bar keeps the page title and search in reach.
-- **Profile only saves real changes**: an unsaved-changes bar appears when a field differs from what is saved, ignoring whitespace nobody can see. Errors appear on submit, on the field they belong to. Deleting the account asks for the email typed back.
-- **Preferences apply right away**: theme and density are radio cards with a picture of each choice. Language, time zone, date format and first day of the week are selects, and each option reads in its real form, such as `London (UTC)` or `31/12/2026`.
+- **Forms save only real changes**: Profile and General show an unsaved-changes bar only when a field differs from what is saved, ignoring whitespace nobody can see. Errors appear on submit, on the field they belong to.
+- **Preferences and Notifications apply right away**: theme and density are radio cards with a picture of each choice. Notifications is a table of checkboxes, one row per kind of event and one column per channel, plus a daily summary and quiet hours that read back as a sentence. A channel that must stay on, such as email for security alerts, is checked and disabled.
+- **General**: the workspace URL checks reserved and taken addresses on save, and tidies a pasted name into an address when you leave the field. Transfer ownership and delete workspace are for the owner only, and deleting asks for the workspace name typed back.
+- **People**: search members, change roles, remove people, and invite a pasted list of addresses. The invite dialog says which addresses it skips and why: not an address, already in the workspace, or outside the allowed domains. The owner's role moves only by a transfer.
+- **Security**: require two-factor authentication, with a count of who has not set it up yet, a session timeout, allowed email domains that tidy what you paste, single sign-on shown as a plan upgrade, and your own signed-in sessions.
 - **Dense-screen sizing**: every control uses the `sm` tier.
 
-The routing, the search ranking and the form rules live in `settings-index.ts` and `account-model.ts`, separate from the UI. To add a page, add it to `SETTINGS_PAGES`, list its rows in `SETTINGS_INDEX`, and render it in `SettingsPageView`. Give each `SettingsRow` the `id` of its index entry so search can land on it.
+The routing and the search ranking live in `settings-index.ts`. The rules for each page live in `account-model.ts` and `workspace-model.ts`, separate from the UI. Saved values live in `useSettingsState`, above the pages, so they survive switching pages; each page keeps only its own unsaved draft. Replace the mock values there with what your API returns.
+
+To add a page, add it to `SETTINGS_PAGES`, list its rows in `SETTINGS_INDEX`, and render it in `SettingsPageView`. Give each `SettingsRow` the `id` of its index entry so search can land on it.
 
 The shell fills its parent's height and scrolls its own content pane. Give the parent a height: `h-svh` for a page of its own, or the space your app shell leaves.
 
 ## Components used
 
+- [Alert](/docs/components/alert)
 - [Alert Dialog](/docs/components/alert-dialog)
 - [Avatar](/docs/components/avatar)
+- [Badge](/docs/components/badge)
 - [Button](/docs/components/button)
 - [Card](/docs/components/card)
+- [Checkbox](/docs/components/checkbox)
 - [Command](/docs/components/command)
 - [Drawer](/docs/components/drawer)
+- [Dropdown Menu](/docs/components/dropdown-menu)
 - [Field](/docs/components/field)
+- [Icon Picker](/docs/components/icon-picker)
 - [Input](/docs/components/input)
+- [Input Group](/docs/components/input-group)
 - [Kbd](/docs/components/kbd)
+- [Modal](/docs/components/modal)
+- [Popover](/docs/components/popover)
 - [Radio Group](/docs/components/radio-group)
+- [Relative Time](/docs/components/relative-time)
 - [Select](/docs/components/select)
 - [Switch](/docs/components/switch)
+- [Table](/docs/components/table)
+- [Tag Group](/docs/components/tag-group)
+- [Textarea](/docs/components/textarea)
+- [Toggle Group](/docs/components/toggle-group)
 
 ## Composition
 
