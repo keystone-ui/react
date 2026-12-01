@@ -98,7 +98,8 @@
     "./timeline": "./src/timeline.tsx",
     "./relative-time": "./src/relative-time.tsx",
     "./emoji-picker": "./src/emoji-picker.tsx",
-    "./icon-picker": "./src/icon-picker.tsx"
+    "./icon-picker": "./src/icon-picker.tsx",
+    "./color-picker": "./src/color-picker.tsx"
   },
   "scripts": {
     "build": "tsup",
@@ -418,6 +419,10 @@
       "./icon-picker": {
         "types": "./dist/icon-picker.d.ts",
         "default": "./dist/icon-picker.js"
+      },
+      "./color-picker": {
+        "types": "./dist/color-picker.d.ts",
+        "default": "./dist/color-picker.js"
       }
     }
   },

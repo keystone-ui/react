@@ -44,6 +44,11 @@ const categories = [
         description: "Searchable emoji grid with categories",
       },
       {
+        name: "Color Picker",
+        slug: "color-picker",
+        description: "Swatches and a custom hex for a label's color",
+      },
+      {
         name: "Icon Picker",
         slug: "icon-picker",
         description: "Emoji or coloured icon for a page or view",

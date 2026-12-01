@@ -1770,6 +1770,25 @@
       ]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A row of color swatches chosen like radio buttons, with an optional custom swatch that takes a hex color.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/input-group.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/color-picker.tsx",
+          "target": "@ui/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "signin-01",
       "type": "registry:block",
       "title": "Sign in 01",
@@ -5238,6 +5257,53 @@
       "files": [
         {
           "path": "apps/docs/demos/collapsible/settings.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "color-picker-custom-palette",
+      "type": "registry:example",
+      "title": "Color Picker Custom Palette",
+      "description": "Color Picker example: Custom Palette.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/color-picker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/color-picker/custom-palette.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "color-picker-default",
+      "type": "registry:example",
+      "title": "Color Picker Default",
+      "description": "Color Picker example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/color-picker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/color-picker/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "color-picker-in-popover",
+      "type": "registry:example",
+      "title": "Color Picker In Popover",
+      "description": "Color Picker example: In Popover.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/color-picker.json",
+        "https://keystoneui.io/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/color-picker/in-popover.tsx",
           "type": "registry:example"
         }
       ]

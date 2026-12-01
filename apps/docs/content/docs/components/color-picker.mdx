@@ -1,0 +1,95 @@
+---
+title: ColorPicker
+description: A row of color swatches chosen like radio buttons, with an optional custom swatch that takes a hex color.
+contentType: Reference
+---
+
+<ComponentPreview name="color-picker-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/color-picker.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react@beta @base-ui/react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="color-picker-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import { ColorPicker } from "@keystoneui/react/color-picker";
+```
+
+```tsx
+<ColorPicker aria-label="Label color" defaultValue="#6366f1" />
+```
+
+## Examples
+
+### In a popover
+
+Open the picker from the color dot it changes, as label and tag editors do. The dot updates as you pick.
+
+<ComponentPreview name="color-picker-in-popover" />
+
+### Your own palette
+
+Pass `colors` for a brand palette, and `allowCustom={false}` to keep people to it.
+
+<ComponentPreview name="color-picker-custom-palette" />
+
+## Behavior
+
+- **Keyboard**: the swatches are a radio group. <kbd>Tab</kbd> reaches the chosen swatch, the arrow keys move and choose, and each swatch is named by its label.
+- **Custom color**: the rainbow swatch opens a hex field. It takes 3 or 6 digits, with or without `#`, and reports `#rrggbb` in lowercase once the text is a valid color, so a half-typed value is never committed. A `value` outside the palette selects the custom swatch and fills the field.
+- **Matching**: a value matches a swatch ignoring case.
+- **Colors are data**: the default palette is a set of hex values, not theme tokens, so a label keeps its color when the theme changes.
+
+## API reference
+
+### ColorPicker
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string \| null` | - | The chosen color, controlled. `null` chooses none. |
+| `defaultValue` | `string \| null` | `null` | The initial color, uncontrolled. |
+| `onValueChange` | `(value: string) => void` | - | Called with a swatch's value, or a custom `#rrggbb`. |
+| `colors` | `readonly { label: string; value: string }[]` | `COLOR_PICKER_COLORS` | The swatches, in order. |
+| `allowCustom` | `boolean` | `true` | Show the custom swatch and its hex field. |
+| `disabled` | `boolean` | `false` | Disables every swatch and the hex field. |
+| `aria-label` | `string` | - | Names the group. Use it, or `aria-labelledby`. |
+
+### Exports
+
+| Name | Description |
+| --- | --- |
+| `COLOR_PICKER_COLORS` | The default palette: Gray, Slate, Indigo, Sky, Green, Yellow, Orange, Pink and Red. |
+| `normalizeHexColor(input)` | Returns `#rrggbb` in lowercase for a 3 or 6 digit hex, with or without `#`, or `null`. |
+
+### Styling hooks
+
+- the root: `data-slot="color-picker"`
+- a swatch: `data-slot="color-picker-swatch"`, with Base UI's `data-checked` when chosen
+- the hex field: `data-slot="color-picker-custom"`

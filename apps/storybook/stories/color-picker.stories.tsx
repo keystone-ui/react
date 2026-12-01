@@ -1,0 +1,117 @@
+import { Button } from "@keystoneui/react/button";
+import {
+  COLOR_PICKER_COLORS,
+  ColorPicker,
+} from "@keystoneui/react/color-picker";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@keystoneui/react/popover";
+import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
+
+const meta: Meta<typeof ColorPicker> = {
+  title: "Components/ColorPicker",
+  component: ColorPicker,
+};
+
+export default meta;
+type Story = StoryObj<typeof ColorPicker>;
+
+const RED = COLOR_PICKER_COLORS.find((c) => c.label === "Red")?.value ?? "";
+const RING = "0px 0px 0px 2px";
+const SWATCH = {
+  custom: "Custom color",
+  green: "Green",
+  red: "Red",
+  yellow: "Yellow",
+};
+
+export const Default: Story = {
+  render: () => <ColorPicker aria-label="Label color" defaultValue={RED} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const red = canvas.getByRole("radio", { name: SWATCH.red });
+    const green = canvas.getByRole("radio", { name: SWATCH.green });
+    // The chosen swatch draws a ring; the others draw none.
+    await expect(getComputedStyle(red).boxShadow).toContain(RING);
+    await expect(getComputedStyle(green).boxShadow).not.toContain(RING);
+    await userEvent.click(green);
+    await expect(green).toHaveAttribute("aria-checked", "true");
+    // Arrow keys move between swatches, as in any radio group.
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(
+      canvas.getByRole("radio", { name: SWATCH.yellow })
+    ).toHaveAttribute("aria-checked", "true");
+  },
+};
+
+export const Custom: Story = {
+  render: () => <ColorPicker aria-label="Label color" defaultValue={RED} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("radio", { name: SWATCH.custom }));
+    const field = canvas.getByLabelText("Hex color");
+    await userEvent.type(field, "12ab9f");
+    await expect(field).toHaveValue("12ab9f");
+    await expect(field).not.toHaveAttribute("aria-invalid");
+  },
+};
+
+export const InPopover: Story = {
+  render() {
+    const [color, setColor] = useState("#f87171");
+    return (
+      <div className="flex items-center gap-2">
+        <Popover>
+          <PopoverTrigger
+            render={
+              <Button
+                aria-label="Change color"
+                size="icon-sm"
+                variant="ghost"
+              />
+            }
+          >
+            <span
+              className="size-3 rounded-full"
+              style={{ backgroundColor: color }}
+            />
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-fit p-2">
+            <ColorPicker
+              aria-label="Label color"
+              onValueChange={setColor}
+              value={color}
+            />
+          </PopoverContent>
+        </Popover>
+        <span className="font-medium text-sm">Bug</span>
+      </div>
+    );
+  },
+};
+
+export const CustomPalette: Story = {
+  render: () => (
+    <ColorPicker
+      allowCustom={false}
+      aria-label="Brand color"
+      colors={[
+        { label: "Ink", value: "#18181b" },
+        { label: "Ocean", value: "#0050ff" },
+        { label: "Moss", value: "#4d7c0f" },
+        { label: "Clay", value: "#c2410c" },
+      ]}
+      defaultValue="#0050ff"
+    />
+  ),
+};
+
+export const Disabled: Story = {
+  render: () => (
+    <ColorPicker aria-label="Label color" defaultValue={RED} disabled />
+  ),
+};

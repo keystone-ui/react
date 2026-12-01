@@ -80,6 +80,7 @@
     "strings",
     "timeline",
     "emoji-picker",
-    "icon-picker"
+    "icon-picker",
+    "color-picker"
   ]
 }

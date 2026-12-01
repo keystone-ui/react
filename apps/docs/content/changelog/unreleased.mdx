@@ -1,7 +1,7 @@
 ---
 date: "2026-12-01"
 description: "What's coming in the next release"
-excerpt: "27 changes queued for the next release."
+excerpt: "28 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -24,6 +24,12 @@ Behavior change for consumers: a status Badge (`success`, `warning`, `info`, `er
 - **Hover only where it can be clicked.** Every variant's hover style, including `link`'s underline, now applies only when the Badge renders as a link or a button, which also get `cursor-pointer`. A static label no longer reacts to the pointer. `outline` and `ghost` hover with the same tint as `secondary`, which stays visible on a selected row.
 
 To restore the old look on one Badge: `secondary` takes `className="bg-secondary text-secondary-foreground font-medium"`; `outline` and `ghost` take `className="text-foreground font-medium"`; a soft tone's old border is `className="border-current/30"`.
+
+---
+
+### New ColorPicker
+
+A row of color swatches chosen like radio buttons, with an optional custom swatch that opens a hex field. It takes a controlled or uncontrolled `value` as a CSS color, reports `#rrggbb` for a custom color only once it is valid, and accepts your own palette through `colors`. `COLOR_PICKER_COLORS` and `normalizeHexColor` are exported. Put it in a `Popover` opened from the color dot it changes, as label editors do.
 
 ---
 

@@ -738,6 +738,21 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("collapsible-settings", m.default),
     }))
   ),
+  "color-picker-custom-palette": dynamic(() =>
+    import("./color-picker/custom-palette").then((m) => ({
+      default: hydrated("color-picker-custom-palette", m.default),
+    }))
+  ),
+  "color-picker-default": dynamic(() =>
+    import("./color-picker/default").then((m) => ({
+      default: hydrated("color-picker-default", m.default),
+    }))
+  ),
+  "color-picker-in-popover": dynamic(() =>
+    import("./color-picker/in-popover").then((m) => ({
+      default: hydrated("color-picker-in-popover", m.default),
+    }))
+  ),
   "combobox-compact-items": dynamic(() =>
     import("./combobox/compact-items").then((m) => ({
       default: hydrated("combobox-compact-items", m.default),

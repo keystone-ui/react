@@ -457,4 +457,11 @@ export const ui: RegistryItem[] = [
     ],
     files: [{ path: "ui/icon-picker.tsx", type: "registry:ui" }],
   },
+  {
+    name: "color-picker",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react"],
+    registryDependencies: ["input-group"],
+    files: [{ path: "ui/color-picker.tsx", type: "registry:ui" }],
+  },
 ];
