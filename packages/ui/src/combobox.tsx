@@ -434,6 +434,11 @@ ComboboxChips.displayName = "ComboboxChips";
 // =============================================================================
 export interface ComboboxChipProps extends ComboboxPrimitive.Chip.Props {
   /**
+   * Classes for the remove button, merged over its own, such as a fill that
+   * shows before hover.
+   */
+  removeClassName?: string;
+  /**
    * The remove button's accessible name, as a plain `aria-label`. A blank
    * value keeps the default.
    * @default "Remove" followed by the chip's accessible text, or "Remove"
@@ -450,6 +455,7 @@ export interface ComboboxChipProps extends ComboboxPrimitive.Chip.Props {
 function ComboboxChip({
   className,
   children,
+  removeClassName,
   removeLabel,
   showRemove = true,
   ...props
@@ -485,10 +491,13 @@ function ComboboxChip({
   return (
     <ComboboxPrimitive.Chip
       className={mergeClassName(
+        // Tag's shape: a pill on the xs rung (24px by default), text 10px in,
+        // a round 16px remove button 4px from the end and an avatar 4px from
+        // the start. Logical padding, so RTL mirrors it.
         cn(
-          "flex h-5.5 w-fit min-w-0 max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-sm bg-muted px-1.5 font-medium text-foreground text-xs",
+          "flex h-(--ks-control-xs,1.5rem) w-fit min-w-0 max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-full bg-muted px-2.5 font-medium text-foreground text-xs",
           "has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50",
-          "has-data-[slot=combobox-chip-remove]:pr-0"
+          "has-[[data-slot=avatar]]:ps-1 has-data-[slot=combobox-chip-remove]:pe-1"
         ),
         className
       )}
@@ -506,7 +515,13 @@ function ComboboxChip({
           aria-labelledby={
             label ? undefined : `${wordId} ${chipLabelledBy?.trim() || chipId}`
           }
-          className="-ml-1 size-5 shrink-0 opacity-50 hover:opacity-100"
+          // Round, and filled only on hover, like TagRemove's quiet X. The
+          // pseudo-element widens the hit area to 24px, so the button stops
+          // clipping its overflow.
+          className={cn(
+            "size-4 shrink-0 overflow-visible rounded-full p-0 text-current/60 before:absolute before:-inset-1 before:content-[''] hover:bg-foreground/10 hover:text-current dark:hover:bg-foreground/10",
+            removeClassName
+          )}
           data-slot="combobox-chip-remove"
           render={<Button size="icon" variant="ghost" />}
         >
@@ -515,7 +530,7 @@ function ComboboxChip({
           {label ? null : (
             <span aria-label="Remove" hidden id={wordId} role="img" />
           )}
-          <XIcon className="pointer-events-none size-3" />
+          <XIcon className="pointer-events-none size-2.5" />
         </ComboboxPrimitive.ChipRemove>
       )}
     </ComboboxPrimitive.Chip>

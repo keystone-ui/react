@@ -3,6 +3,9 @@
   "name": "date-input",
   "title": "Date Input",
   "description": "A native date input, typed with the keyboard, with a button that opens the browser's date picker.",
+  "dependencies": [
+    "lucide-react"
+  ],
   "registryDependencies": [
     "https://keystoneui.io/r/input-group.json"
   ],

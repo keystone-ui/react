@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "table-wrap",
+  "title": "Table Wrap",
+  "description": "Table example: Wrap.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/table.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/table/wrap.tsx",
+      "content": "\"use client\";\n\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@keystoneui/react/table\";\n\nconst notes = [\n  {\n    date: \"Nov 28\",\n    id: \"n1\",\n    note: \"Renewal call booked for next week.\",\n    owner: \"Ada Okonkwo\",\n  },\n  {\n    date: \"Nov 26\",\n    id: \"n2\",\n    note: \"Asked for a revised quote with annual billing and a separate seat count for the contractors who join in the spring.\",\n    owner: \"Chen Wei\",\n  },\n  {\n    date: \"Nov 21\",\n    id: \"n3\",\n    note: \"Security review passed. Legal is checking the data processing terms before signature.\",\n    owner: \"Dana Fischer\",\n  },\n];\n\nexport default function TableWrap() {\n  return (\n    <Table className=\"max-w-xl\">\n      <TableHeader>\n        <TableRow>\n          <TableHead className=\"w-24\">Date</TableHead>\n          <TableHead className=\"w-36\">Owner</TableHead>\n          <TableHead>Note</TableHead>\n        </TableRow>\n      </TableHeader>\n      <TableBody>\n        {notes.map((row) => (\n          <TableRow key={row.id}>\n            <TableCell>{row.date}</TableCell>\n            <TableCell>{row.owner}</TableCell>\n            <TableCell wrap>{row.note}</TableCell>\n          </TableRow>\n        ))}\n      </TableBody>\n    </Table>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

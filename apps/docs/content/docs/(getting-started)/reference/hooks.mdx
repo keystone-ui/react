@@ -1,0 +1,60 @@
+---
+title: Hooks
+description: The React hooks Keystone UI exports, useMediaQuery and useReducedMotion, and how to install them from the package or the registry.
+contentType: Reference
+---
+
+Keystone UI exports two hooks from `@keystoneui/react/hooks`. Both read the browser, so both return `false` on the server and the real value from the first client render.
+
+## Installation
+
+With the package installed, import them from the `hooks` subpath:
+
+```tsx
+import { useMediaQuery, useReducedMotion } from "@keystoneui/react/hooks";
+```
+
+If you install components from the registry, add each hook as its own item. The CLI writes it to your hooks directory:
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/use-media-query.json
+npx shadcn@latest add https://keystoneui.io/r/use-reduced-motion.json
+```
+
+`use-reduced-motion` depends on `use-media-query`, so adding it installs both.
+
+## useMediaQuery
+
+`useMediaQuery` subscribes to a CSS media query and re-renders when it starts or stops matching.
+
+```tsx
+const phone = useMediaQuery("(max-width: 39.999rem)");
+
+return phone ? <FiltersDrawer /> : <FiltersPopover />;
+```
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `query` | `string` | Any media query `window.matchMedia` accepts |
+
+It returns `boolean`: whether the query matches. The server has no viewport, so it renders the `false` branch and the client switches after hydration. When the first server-rendered paint has to be right, express the layout in CSS, such as `max-sm:hidden` on one copy and `sm:hidden` on the other, and keep the hook for a choice CSS cannot make, such as rendering a Drawer instead of a Popover.
+
+## useReducedMotion
+
+`useReducedMotion` reports whether the viewer has asked for reduced motion with `prefers-reduced-motion: reduce`.
+
+```tsx
+const reduced = useReducedMotion();
+
+useEffect(() => {
+  if (reduced) {
+    return;
+  }
+  const animation = ref.current?.animate(keyframes, { duration: 200 });
+  return () => animation?.cancel();
+}, [reduced]);
+```
+
+It takes no parameters and returns `boolean`.
+
+`base.css` already stops CSS transitions and animations under this preference, so components need nothing extra. Use the hook only for motion CSS cannot reach: the Web Animations API, or a chart library that animates from script. On the server it returns `false`, so a server-rendered page can play one frame of motion before the client value arrives. [Motion](/docs/concepts/motion) explains the reduced-motion rule in `base.css`.

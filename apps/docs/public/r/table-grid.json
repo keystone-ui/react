@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "table-grid",
+  "title": "Table Grid",
+  "description": "Table example: Grid.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/table.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/table/grid.tsx",
+      "content": "\"use client\";\n\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@keystoneui/react/table\";\n\nconst deals = [\n  {\n    close: \"Dec 28, 2026\",\n    company: \"Northwind Freight\",\n    owner: \"Ada Okonkwo\",\n    stage: \"Qualified\",\n    value: \"$70,800\",\n  },\n  {\n    close: \"Nov 12, 2026\",\n    company: \"Bluefin Studio\",\n    owner: \"Chen Wei\",\n    stage: \"Negotiation\",\n    value: \"$18,000\",\n  },\n  {\n    close: \"Nov 3, 2026\",\n    company: \"Halcyon Research\",\n    owner: \"Dana Fischer\",\n    stage: \"Negotiation\",\n    value: \"$111,360\",\n  },\n  {\n    close: \"Nov 24, 2026\",\n    company: \"Orchard Analytics\",\n    owner: \"Bruno Silva\",\n    stage: \"Proposal\",\n    value: \"$960\",\n  },\n];\n\nexport default function TableGrid() {\n  return (\n    <Table dividers=\"grid\">\n      <TableHeader>\n        <TableRow>\n          <TableHead>Company</TableHead>\n          <TableHead>Stage</TableHead>\n          <TableHead numeric>Value</TableHead>\n          <TableHead>Expected close</TableHead>\n          <TableHead>Owner</TableHead>\n        </TableRow>\n      </TableHeader>\n      <TableBody>\n        {deals.map((deal) => (\n          <TableRow key={deal.company}>\n            <TableCell>{deal.company}</TableCell>\n            <TableCell>{deal.stage}</TableCell>\n            <TableCell numeric>{deal.value}</TableCell>\n            <TableCell>{deal.close}</TableCell>\n            <TableCell>{deal.owner}</TableCell>\n          </TableRow>\n        ))}\n      </TableBody>\n    </Table>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

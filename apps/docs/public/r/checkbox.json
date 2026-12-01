@@ -4,7 +4,8 @@
   "title": "Checkbox",
   "description": "A box that is checked or unchecked for a yes-or-no choice, with an indeterminate state for partial selections.",
   "dependencies": [
-    "@base-ui/react"
+    "@base-ui/react",
+    "lucide-react"
   ],
   "files": [
     {

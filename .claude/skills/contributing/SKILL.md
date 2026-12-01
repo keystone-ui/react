@@ -46,6 +46,8 @@ Blocks are full-page compositions, hand-registered (no `pnpm add:block` scaffold
 8. Run `pnpm docs:backlinks` to update `## Related blocks` on the linked component pages.
 9. Add the block to the Block Selection table in `skills/keystoneui-react/SKILL.md`.
 
+**Hooks in blocks.** Import hooks from `@keystoneui/react/hooks`, never a local copy. `pnpm sync:blocks` rewrites each hook to `@/hooks/<name>` in the installable copy, and the block lists that hook's registry item (`use-media-query`, `use-reduced-motion`) in `registryDependencies`. `registry-integrity.test.ts` fails on an undeclared hook and on a copy that still imports the package path. Exception until the next package release: admin-01 and dashboard-01 keep their identical `use-reduced-motion.ts`, because admin-01's copy ships in the npm flavours, which are checked against a published version that has no `useReducedMotion`.
+
 Run `pnpm registry:build` to refresh the installable items in `apps/docs/public/r/`.
 
 ### Block category taxonomy
@@ -58,8 +60,8 @@ Every block must carry at least one category. Current values in use:
 | `login` | `signin-0X` (alongside `authentication`) | ✅ |
 | `signup` | `signup-0X` (alongside `authentication`) | ✅ |
 | `navigation` | `profile-dropdown-01`, `category-nav-01`, `bottom-nav-01` | new |
-| `data` | `tickets-01`, `users-01` | new |
-| `dashboard` | `dashboard-01` | ✅ |
+| `data` | `tickets-01`, `users-01`, `leads-01` | new |
+| `dashboard` | `dashboard-01`, `leads-01` | ✅ |
 | `admin` | `admin-01`, `users-01`, `settings-01` | new |
 | `settings` | `settings-01` | new |
 | `betting` | `betting-panel-0X` | new |
@@ -153,7 +155,7 @@ different values across ten files).
 
 Drift between component source and the skill / AGENTS.md / MCP registry is the single biggest reliability risk for AI consumers. The `6adc8c2` commit is the canonical example: motion/layering tokens were added to `AGENTS.md` but not to `SKILL.md`, leaving the skill stale until manual reflow. Treat the agent surface as code — synced together, not as an afterthought.
 
-The eval suite at `skills/keystoneui-react/evals/evals.json` exists to catch this kind of drift; run it (or extend it) when you change a rule.
+The eval suite in `evals/` at the repo root (one directory per case: `prompt.md` plus `graders/*.md`) exists to catch this kind of drift; run it, or add a case, when you change a rule.
 
 ## Demo File Pattern
 
@@ -229,7 +231,7 @@ Authoring rules:
 
 ### AI agent surfaces
 - Skill (consumers): `skills/keystoneui-react/SKILL.md` + `mcp.md`, `cli.md`, `customization.md`, `rules/*.md`
-- Skill evals: `skills/keystoneui-react/evals/evals.json`
+- Skill evals: `evals/<case>/{prompt.md,graders/}` (repo root, not shipped with the skill)
 - AGENTS.md (root): `/AGENTS.md`
 - AGENTS.md route: `apps/docs/app/agents-md/route.ts`
 - LLMs.txt routes: `apps/docs/app/llms{,-full,-components}.txt/route.ts`

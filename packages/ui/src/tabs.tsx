@@ -700,7 +700,12 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         default: "bg-muted",
-        line: "gap-1 bg-transparent",
+        // Horizontal line tabs sit flush: no side padding on the list or the
+        // triggers, so the underline is exactly as wide as its label and the
+        // first label lines up with the content edge below. The 24px gap
+        // spaces the labels instead. Vertical and morphing line tabs keep the
+        // default: a morphing tab's padding is part of how it grows.
+        line: "gap-1 bg-transparent group-data-[orientation=horizontal]/tabs:not-data-[morphing]:gap-6 group-data-[orientation=horizontal]/tabs:not-data-[morphing]:px-0",
       },
     },
     defaultVariants: {
@@ -864,6 +869,10 @@ function TabsTrigger({
             "group/tabs-trigger relative z-[1] inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-0.5 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
             // Shape-aware styles
             "group-data-[shape=pill]/tabs-list:rounded-full group-data-[shape=pill]/tabs-list:px-3",
+            // Horizontal line tabs: no side padding or side border, so the
+            // label starts at the trigger's edge (see tabsListVariants).
+            // Morphing triggers keep both.
+            "group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:not-data-[morphing]:border-x-0 group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:not-data-[morphing]:px-0",
             // Orientation-aware styles
             "group-data-[orientation=vertical]/tabs:h-8 group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:flex-initial group-data-[orientation=vertical]/tabs:justify-start",
             // Active state (text color only — background/shadow handled by indicator/pill)

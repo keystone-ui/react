@@ -39,6 +39,16 @@ const categories = [
         description: "Searchable dropdown with autocomplete",
       },
       {
+        name: "Emoji Picker",
+        slug: "emoji-picker",
+        description: "Searchable emoji grid with categories",
+      },
+      {
+        name: "Icon Picker",
+        slug: "icon-picker",
+        description: "Emoji or coloured icon for a page or view",
+      },
+      {
         name: "Checkbox",
         slug: "checkbox",
         description: "Toggleable boolean input",
@@ -274,6 +284,11 @@ const categories = [
         description: "Group of tags",
       },
       {
+        name: "Timeline",
+        slug: "timeline",
+        description: "Activity feed or history with a connecting line",
+      },
+      {
         name: "Carousel",
         slug: "carousel",
         description: "Scrollable content carousel",
@@ -292,6 +307,11 @@ const categories = [
         name: "Countdown",
         slug: "countdown",
         description: "Time left until a deadline, compact or labelled",
+      },
+      {
+        name: "Relative Time",
+        slug: "relative-time",
+        description: "How long ago something happened, kept up to date",
       },
     ],
   },

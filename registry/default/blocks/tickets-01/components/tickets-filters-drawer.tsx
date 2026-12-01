@@ -1,6 +1,10 @@
 "use client";
 
-import { ArrowLeftIcon, ChevronRightIcon, FilterIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ChevronRightIcon,
+  Funnel as FilterIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { statusLabels } from "@/components/mock-tickets";
 import { type TicketColumnId, ticketColumns } from "@/components/tickets-table";

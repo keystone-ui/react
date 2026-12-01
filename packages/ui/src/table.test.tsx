@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, renderHook, screen } from "@testing-library/react";
 import type * as React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   Table,
@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
   TableSortButton,
+  useTableColumnWidths,
 } from "./table";
 
 // =============================================================================
@@ -763,5 +764,362 @@ describe("table container", () => {
     const scroller = container.querySelector('[data-slot="table-container"]');
     expect(scroller).toHaveAttribute("id", "scroller");
     expect(scroller).toHaveAttribute("aria-label", "Scrollable");
+  });
+});
+
+// =============================================================================
+// Row ladder, borders and layout
+//
+// Class wiring only: jsdom loads no CSS. The resolved heights, the sticky
+// divider and the ellipsis are asserted in real Chromium by the play()
+// functions of the Row Heights, Sticky Header and Truncate stories.
+// =============================================================================
+function OneRow(props: React.ComponentProps<typeof Table>) {
+  return (
+    <Table {...props}>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>Ada</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+
+describe("row ladder", () => {
+  it("separates borders so dividers live on the cells", () => {
+    render(<OneRow />);
+    expect(screen.getByRole("table")).toHaveClass(
+      "border-separate",
+      "border-spacing-0"
+    );
+    expect(screen.getByRole("columnheader")).toHaveClass("border-b");
+    expect(screen.getByRole("cell")).toHaveClass("border-b");
+    expect(screen.getAllByRole("row")[0]).not.toHaveClass("border-b");
+  });
+
+  it("gives a header and a body cell the same rung at every size", () => {
+    // The Table declares the rung as an inherited custom property; header
+    // and body cells read the same one. Pixels are measured in the Row
+    // Heights and Section Sizes stories.
+    render(<OneRow size="lg" />);
+    const rung = "h-(--ks-table-row-height,var(--ks-control-md,2.5rem))";
+    expect(screen.getByRole("columnheader")).toHaveClass(rung);
+    expect(screen.getByRole("cell")).toHaveClass(rung);
+    const table = screen.getByRole("table");
+    expect(table).toHaveAttribute("data-size", "lg");
+    expect(table).toHaveClass(
+      "data-[size=lg]:[--ks-table-row-height:var(--ks-control-lg,3rem)]"
+    );
+  });
+
+  it("lets a consumer's height class replace the rung", () => {
+    // The rung used to sit behind size variants, which beat a plain `h-14`
+    // at sm and lg. It is one utility now, so tailwind-merge replaces it.
+    render(
+      <Table size="sm">
+        <TableBody>
+          <TableRow>
+            <TableCell className="h-14">Tall</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    const cell = screen.getByRole("cell");
+    expect(cell).toHaveClass("h-14");
+    expect(cell.className).not.toContain("--ks-table-row-height");
+  });
+
+  it("keeps text-sm at every size", () => {
+    render(<OneRow size="sm" />);
+    const table = screen.getByRole("table");
+    expect(table).toHaveClass("text-sm");
+    expect(table.className).not.toContain("text-xs");
+  });
+
+  it("aligns headers to the start edge so RTL flips them", () => {
+    render(<OneRow />);
+    const head = screen.getByRole("columnheader");
+    expect(head).toHaveClass("text-start");
+    expect(head).not.toHaveClass("text-left");
+  });
+});
+
+describe("stickyHeader", () => {
+  it("is off by default", () => {
+    render(<OneRow />);
+    expect(screen.getByRole("table")).not.toHaveAttribute("data-sticky-header");
+  });
+
+  it("pins the header on the z scale, on the table surface, static in print", () => {
+    render(<OneRow stickyHeader />);
+    expect(screen.getByRole("table")).toHaveAttribute("data-sticky-header");
+    const thead = screen.getAllByRole("rowgroup")[0];
+    expect(thead).toHaveClass(
+      "group-data-[sticky-header]/table:sticky",
+      "group-data-[sticky-header]/table:top-0",
+      "group-data-[sticky-header]/table:z-(--z-sticky,30)",
+      "group-data-[sticky-header]/table:bg-(--ks-table-surface,var(--background))",
+      "group-data-[sticky-header]/table:print:static"
+    );
+  });
+});
+
+describe("layout and truncate", () => {
+  it("sets data-layout only for fixed", () => {
+    const { rerender } = render(<OneRow />);
+    expect(screen.getByRole("table")).not.toHaveAttribute("data-layout");
+    rerender(<OneRow layout="fixed" />);
+    expect(screen.getByRole("table")).toHaveAttribute("data-layout", "fixed");
+    expect(screen.getByRole("table")).toHaveClass(
+      "data-[layout=fixed]:table-fixed"
+    );
+  });
+
+  it("marks a truncating cell and never leaks the prop to the DOM", () => {
+    render(
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell truncate>Long</TableCell>
+            <TableCell>Short</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    const [cut, plain] = screen.getAllByRole("cell");
+    expect(cut).toHaveAttribute("data-truncate");
+    expect(cut).not.toHaveAttribute("truncate");
+    expect(plain).not.toHaveAttribute("data-truncate");
+  });
+});
+
+describe("wrap", () => {
+  it("lets a cell wrap with padding scaled to the size, off by default", () => {
+    render(
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell wrap>A long note</TableCell>
+            <TableCell>Owner</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    const [wrapping, plain] = screen.getAllByRole("cell");
+    expect(wrapping).toHaveAttribute("data-wrap");
+    expect(wrapping).not.toHaveAttribute("wrap");
+    // The padding is the rung's wrap padding (4, 8 or 12px), declared with
+    // the rung on the Table or a section; the Wrap story measures it.
+    expect(wrapping).toHaveClass(
+      "data-wrap:whitespace-normal",
+      "data-wrap:py-(--ks-table-wrap-py,0.5rem)"
+    );
+    expect(plain).not.toHaveAttribute("data-wrap");
+  });
+});
+
+describe("header type", () => {
+  it("is regular weight and muted, so the data carries the emphasis", () => {
+    render(<OneRow />);
+    const head = screen.getByRole("columnheader");
+    expect(head).toHaveClass("font-normal", "text-muted-foreground");
+    expect(head).not.toHaveClass("font-medium");
+  });
+
+  it("returns the actively sorted column to the foreground colour", () => {
+    render(<OneRow />);
+    expect(screen.getByRole("columnheader")).toHaveClass(
+      "aria-[sort=ascending]:text-foreground",
+      "aria-[sort=descending]:text-foreground"
+    );
+  });
+});
+
+describe("dividers", () => {
+  it("draws row lines only by default", () => {
+    render(<OneRow />);
+    expect(screen.getByRole("table")).not.toHaveAttribute("data-dividers");
+  });
+
+  it("adds column lines on every cell but the last for grid", () => {
+    render(<OneRow dividers="grid" />);
+    expect(screen.getByRole("table")).toHaveAttribute("data-dividers", "grid");
+    for (const cell of [
+      screen.getByRole("columnheader"),
+      screen.getByRole("cell"),
+    ]) {
+      expect(cell).toHaveClass(
+        "group-data-[dividers=grid]/table:not-last:border-e"
+      );
+    }
+  });
+
+  it("is ignored by the card variant, which separates rows with space", () => {
+    render(<OneRow dividers="grid" variant="card" />);
+    expect(screen.getByRole("table")).not.toHaveAttribute("data-dividers");
+  });
+});
+
+describe("selected rows", () => {
+  it("highlights data-selected rows as well as data-state=selected", () => {
+    render(<OneRow />);
+    const row = screen.getAllByRole("row")[1];
+    expect(row).toHaveClass(
+      "data-[state=selected]:bg-muted",
+      "data-selected:bg-muted"
+    );
+  });
+});
+
+describe("pinned columns", () => {
+  const Pinned = () => (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead pinned>Name</TableHead>
+          <TableHead
+            pinned
+            style={{ "--ks-pin-offset": "160px" } as React.CSSProperties}
+          >
+            Plan
+          </TableHead>
+          <TableHead>Value</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell pinned>Ada</TableCell>
+          <TableCell pinned>Scale</TableCell>
+          <TableCell>$1,200</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+
+  it("sticks pinned heads and cells to the inline start, at their offset", () => {
+    render(<Pinned />);
+    for (const name of ["Name", "Ada", "Scale"]) {
+      const cell = screen.getByText(name);
+      expect(cell).toHaveAttribute("data-pinned");
+      expect(cell).toHaveClass("sticky", "start-(--ks-pin-offset,0px)");
+      expect(cell).toHaveClass("print:static");
+    }
+    expect(screen.getByText("$1,200")).not.toHaveAttribute("data-pinned");
+    expect(screen.getByText("$1,200")).not.toHaveClass("sticky");
+  });
+
+  it("paints a pinned cell with its row's background, so it stays opaque", () => {
+    render(<Pinned />);
+    expect(screen.getByText("Ada")).toHaveClass(
+      "bg-(--ks-row-bg,var(--ks-table-surface,var(--background)))"
+    );
+    expect(screen.getAllByRole("row")[1]).toHaveClass(
+      "[--ks-row-bg:var(--ks-table-surface,var(--background))]",
+      "data-selected:[--ks-row-bg:var(--muted)]"
+    );
+  });
+
+  it("flags the container once it scrolls sideways, in either direction", () => {
+    const { container } = render(<Pinned />);
+    const scroller = container.querySelector(
+      '[data-slot="table-container"]'
+    ) as HTMLElement;
+    expect(scroller).not.toHaveAttribute("data-scrolled");
+    scroller.scrollLeft = 40;
+    scroller.dispatchEvent(new Event("scroll"));
+    expect(scroller).toHaveAttribute("data-scrolled");
+    scroller.scrollLeft = -40;
+    scroller.dispatchEvent(new Event("scroll"));
+    expect(scroller).toHaveAttribute("data-scrolled");
+    scroller.scrollLeft = 0;
+    scroller.dispatchEvent(new Event("scroll"));
+    expect(scroller).not.toHaveAttribute("data-scrolled");
+  });
+
+  it("still calls the container's own onScroll", () => {
+    const onScroll = vi.fn();
+    const { container } = render(
+      <Table containerProps={{ onScroll }}>
+        <TableBody>
+          <TableRow>
+            <TableCell pinned>Ada</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    const scroller = container.querySelector(
+      '[data-slot="table-container"]'
+    ) as HTMLElement;
+    scroller.dispatchEvent(new Event("scroll"));
+    expect(onScroll).toHaveBeenCalledTimes(1);
+  });
+});
+
+// =============================================================================
+// useTableColumnWidths: saved widths
+// =============================================================================
+describe("useTableColumnWidths with a storageKey", () => {
+  const KEY = "test:widths";
+  const DEFAULTS = { company: 200, value: 120 };
+
+  afterEach(() => {
+    localStorage.clear();
+    vi.useRealTimers();
+  });
+
+  it("restores the saved widths after mounting, clamped, ignoring the rest", () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ company: 260, stray: 50, value: 9000 })
+    );
+    const { result } = renderHook(() =>
+      useTableColumnWidths(DEFAULTS, { maxWidth: 400, storageKey: KEY })
+    );
+    expect(result.current.widths).toEqual({ company: 260, value: 400 });
+  });
+
+  it("saves a change once the drag settles", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() =>
+      useTableColumnWidths(DEFAULTS, { storageKey: KEY })
+    );
+    act(() => result.current.setWidth("company", 240));
+    expect(localStorage.getItem(KEY)).toBeNull();
+    act(() => vi.runAllTimers());
+    expect(JSON.parse(localStorage.getItem(KEY) ?? "{}")).toEqual({
+      company: 240,
+      value: 120,
+    });
+  });
+
+  it("forgets the saved widths when everything is reset", () => {
+    vi.useFakeTimers();
+    localStorage.setItem(KEY, JSON.stringify({ company: 260 }));
+    const { result } = renderHook(() =>
+      useTableColumnWidths(DEFAULTS, { storageKey: KEY })
+    );
+    act(() => result.current.reset());
+    act(() => vi.runAllTimers());
+    expect(localStorage.getItem(KEY)).toBeNull();
+    expect(result.current.widths).toEqual(DEFAULTS);
+  });
+
+  it("survives a storage that throws", () => {
+    const get = vi
+      .spyOn(Storage.prototype, "getItem")
+      .mockImplementation(() => {
+        throw new Error("blocked");
+      });
+    const { result } = renderHook(() =>
+      useTableColumnWidths(DEFAULTS, { storageKey: KEY })
+    );
+    expect(result.current.widths).toEqual(DEFAULTS);
+    get.mockRestore();
   });
 });

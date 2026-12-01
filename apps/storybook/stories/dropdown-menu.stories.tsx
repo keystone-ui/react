@@ -328,11 +328,11 @@ export const Submenu: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /^open$/i }));
 
-    // With no `size`, parent and submenu rows share the 36px popup item tier.
-    await expect(await itemHeight(/^team$/i)).toBe(36);
+    // With no `size`, parent and submenu rows share the 32px popup item tier.
+    await expect(await itemHeight(/^team$/i)).toBe(32);
     await userEvent.click(await menuItem(/invite users/i));
     await waitFor(async () => {
-      await expect(await itemHeight(/^email$/i)).toBe(36);
+      await expect(await itemHeight(/^email$/i)).toBe(32);
     });
   },
   parameters: {
@@ -371,14 +371,14 @@ export const CompactSubmenu: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /^open$/i }));
-    await expect(await itemHeight(/^team$/i)).toBe(32);
+    await expect(await itemHeight(/^team$/i)).toBe(28);
 
     // A submenu is portalled out of its parent popup, so it takes its own
-    // `size`: an explicit compact submenu matches the 32px parent rows. The
-    // default 36px tier is pinned by the Submenu story.
+    // `size`: an explicit compact submenu matches the 28px parent rows. The
+    // default 32px tier is pinned by the Submenu story.
     await userEvent.click(await menuItem(/invite users/i));
     await waitFor(async () => {
-      await expect(await itemHeight(/^email$/i)).toBe(32);
+      await expect(await itemHeight(/^email$/i)).toBe(28);
     });
   },
   parameters: {
@@ -912,11 +912,11 @@ export const Account: Story = {
   render: () => (
     <div className="flex items-start gap-8">
       <div className="flex flex-col items-center gap-2">
-        <span className="text-muted-foreground text-xs">Default (36px)</span>
+        <span className="text-muted-foreground text-xs">Default (32px)</span>
         <AccountMenu />
       </div>
       <div className="flex flex-col items-center gap-2">
-        <span className="text-muted-foreground text-xs">Compact (32px)</span>
+        <span className="text-muted-foreground text-xs">Compact (28px)</span>
         <AccountMenu size="compact" />
       </div>
     </div>
@@ -1197,11 +1197,11 @@ export const Complex: Story = {
   render: () => (
     <div className="flex items-start gap-8">
       <div className="flex flex-col items-center gap-2">
-        <span className="text-muted-foreground text-xs">Default (36px)</span>
+        <span className="text-muted-foreground text-xs">Default (32px)</span>
         <ComplexMenu />
       </div>
       <div className="flex flex-col items-center gap-2">
-        <span className="text-muted-foreground text-xs">Compact (32px)</span>
+        <span className="text-muted-foreground text-xs">Compact (28px)</span>
         <ComplexMenu size="compact" />
       </div>
     </div>

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "relative-time-hook",
+  "title": "Relative Time Hook",
+  "description": "Relative Time example: Hook.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/badge.json",
+    "https://keystoneui.io/r/relative-time.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/relative-time/hook.tsx",
+      "content": "\"use client\";\n\nimport { Badge } from \"@keystoneui/react/badge\";\nimport { useRelativeTime } from \"@keystoneui/react/relative-time\";\nimport { useEffect, useState } from \"react\";\n\nexport default function RelativeTimeHook() {\n  const [lastSeen, setLastSeen] = useState<number | null>(null);\n  useEffect(() => {\n    setLastSeen(Date.now() - 30 * 1000);\n  }, []);\n  // Online while the last activity is under five minutes old.\n  const { isPending, unit, value } = useRelativeTime({ date: lastSeen });\n  const online =\n    !isPending && (unit === \"second\" || (unit === \"minute\" && value > -5));\n  return (\n    <div className=\"flex items-center gap-2 text-sm\">\n      <span className=\"font-medium\">Ana Moreno</span>\n      {!isPending && (\n        <Badge variant={online ? \"success\" : \"secondary\"}>\n          {online ? \"Online\" : \"Away\"}\n        </Badge>\n      )}\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

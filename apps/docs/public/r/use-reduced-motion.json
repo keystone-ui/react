@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-reduced-motion",
+  "title": "useReducedMotion",
+  "description": "Whether the viewer has asked for reduced motion, for JavaScript-driven animation that CSS cannot reach.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/use-media-query.json"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/hooks/use-reduced-motion.ts",
+      "content": "import { useMediaQuery } from \"./use-media-query\";\n\nconst REDUCE = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Whether the viewer has asked for reduced motion.\n *\n * `base.css` already stops CSS transitions and animations under this\n * preference. Reach for the hook only for motion that CSS cannot reach:\n * JavaScript-driven animation such as the Web Animations API, or a chart\n * library that animates SVG attributes from script.\n *\n * False on the server, like every media query: the preference cannot be read\n * without a browser, so one frame of motion is the trade for no hydration\n * mismatch. The client value is there from the first client render.\n */\nexport function useReducedMotion(): boolean {\n  return useMediaQuery(REDUCE);\n}\n",
+      "type": "registry:hook"
+    }
+  ],
+  "type": "registry:hook"
+}

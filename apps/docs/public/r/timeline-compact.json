@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "timeline-compact",
+  "title": "Timeline Compact",
+  "description": "Timeline example: Compact.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/timeline.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/timeline/compact.tsx",
+      "content": "\"use client\";\n\nimport {\n  Timeline,\n  TimelineAction,\n  TimelineContent,\n  TimelineItem,\n  TimelineMarker,\n  TimelineTime,\n} from \"@keystoneui/react/timeline\";\n\nconst log = [\n  {\n    action: \"signed in from\",\n    at: \"09:42\",\n    detail: \"Lisbon, Portugal\",\n    who: \"Ada Okonkwo\",\n  },\n  {\n    action: \"changed the role of\",\n    at: \"09:31\",\n    detail: \"Chen Wei\",\n    who: \"Ada Okonkwo\",\n  },\n  { action: \"created an API key\", at: \"09:12\", detail: \"\", who: \"Bruno Silva\" },\n  {\n    action: \"exported\",\n    at: \"08:57\",\n    detail: \"Payments.csv\",\n    who: \"Dana Fischer\",\n  },\n];\n\nexport default function TimelineCompact() {\n  return (\n    <Timeline aria-label=\"Audit log\" className=\"w-full max-w-xl\" size=\"sm\">\n      {log.map((entry) => (\n        <TimelineItem key={entry.at}>\n          <TimelineMarker />\n          <TimelineContent>\n            {entry.who} <TimelineAction>{entry.action}</TimelineAction>{\" \"}\n            {entry.detail}\n          </TimelineContent>\n          <TimelineTime dateTime={`2026-11-29T${entry.at}`}>\n            {entry.at}\n          </TimelineTime>\n        </TimelineItem>\n      ))}\n    </Timeline>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

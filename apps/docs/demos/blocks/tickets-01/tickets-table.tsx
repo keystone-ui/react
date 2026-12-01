@@ -38,12 +38,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSortButton,
 } from "@keystoneui/react/table";
 import { cn } from "@keystoneui/react/utils";
 import {
-  ArrowDown as ArrowDownIcon,
-  ArrowUpDown as ArrowUpDownIcon,
-  ArrowUp as ArrowUpIcon,
   ChevronsUpDown as ChevronsUpDownIcon,
   Copy as CopyIcon,
   Eye as EyeIcon,
@@ -96,6 +94,21 @@ interface ColumnDef {
   responsive?: boolean;
   width?: string;
 }
+
+/**
+ * On a phone the row keeps its subject in view: the drag handle, checkbox
+ * and subject are pinned below `md`, the subject stops at 40% of the screen,
+ * and the ID gives up its room. Wider screens show every column, so nothing
+ * pins there. Each offset is the width of the pinned columns before it as
+ * the grid draws them, a 1px divider included: the handle column is 37px
+ * (its 28px button and padding), the checkbox column 41px.
+ */
+const PINNED_BELOW_MD = "md:static";
+const PHONE_COLUMN: Partial<Record<TicketColumnId, string>> = {
+  subject: `${PINNED_BELOW_MD} max-md:[--ks-pin-offset:78px]`,
+  ticketNumber: "max-md:hidden",
+};
+const AFTER_HANDLE = `${PINNED_BELOW_MD} max-md:[--ks-pin-offset:37px]`;
 
 export const ticketColumns: ColumnDef[] = [
   { id: "ticketNumber", label: "ID", icon: HashIcon, width: "w-[88px]" },
@@ -295,7 +308,7 @@ export function TicketsTable({
 
   const renderRowCells = (ticket: Ticket) => (
     <>
-      <TableCell className="px-3">
+      <TableCell className={AFTER_HANDLE} pinned>
         <Checkbox
           aria-label={`Select ticket ${ticket.ticketNumber}`}
           checked={selectedIds.has(ticket.id)}
@@ -306,9 +319,11 @@ export function TicketsTable({
         <TableCell
           className={cn(
             column.width,
-            column.responsive && "hidden lg:table-cell"
+            column.responsive && "hidden lg:table-cell",
+            PHONE_COLUMN[column.id]
           )}
           key={column.id}
+          pinned={column.id === "subject"}
         >
           {renderCell({
             ticket,
@@ -338,11 +353,15 @@ export function TicketsTable({
         onDragEnd={handleDragEnd}
         sensors={sensors}
       >
-        <Table hoverable>
-          <TableHeader className="bg-muted/40">
+        <Table dividers="grid" hoverable>
+          <TableHeader>
             <TableRow>
-              <TableHead aria-hidden="true" className="w-8" />
-              <TableHead className="w-10 px-3">
+              <TableHead
+                aria-hidden="true"
+                className={`w-8 ${PINNED_BELOW_MD}`}
+                pinned
+              />
+              <TableHead className={`w-10 ${AFTER_HANDLE}`} pinned>
                 <SelectAllCheckbox
                   checked={allVisibleSelected}
                   indeterminate={someVisibleSelected}
@@ -353,9 +372,12 @@ export function TicketsTable({
                 <TableHead
                   className={cn(
                     column.width,
-                    column.responsive && "hidden lg:table-cell"
+                    column.responsive && "hidden lg:table-cell",
+                    PHONE_COLUMN[column.id]
                   )}
                   key={column.id}
+                  pinned={column.id === "subject"}
+                  sortDirection={directionFor(column.id, sort)}
                 >
                   <SortableHeader
                     column={column}
@@ -402,17 +424,23 @@ export function TicketsTable({
             )}
           </TableBody>
 
-          <TableFooter className="bg-muted/30">
+          <TableFooter>
             <TableRow>
-              <TableCell aria-hidden="true" />
-              <TableCell className="px-3" />
+              <TableCell
+                aria-hidden="true"
+                className={PINNED_BELOW_MD}
+                pinned
+              />
+              <TableCell className={AFTER_HANDLE} pinned />
               {visibleColumnDefs.map((column) => (
                 <TableCell
                   className={cn(
-                    "text-muted-foreground text-xs",
-                    column.responsive && "hidden lg:table-cell"
+                    "font-normal text-muted-foreground",
+                    column.responsive && "hidden lg:table-cell",
+                    PHONE_COLUMN[column.id]
                   )}
                   key={column.id}
+                  pinned={column.id === "subject"}
                 >
                   {renderSummary(column.id, tickets.length, summary)}
                 </TableCell>
@@ -476,7 +504,7 @@ function DraggableRow({
         transition,
       }}
     >
-      <TableCell className="px-1">
+      <TableCell className={`px-1 ${PINNED_BELOW_MD}`} pinned>
         <DragHandle disabled={!dragEnabled} id={ticket.id} />
       </TableCell>
       {children}
@@ -484,6 +512,18 @@ function DraggableRow({
   );
 }
 
+/** The active sort direction of one column: null when it is sortable but not
+ * the sorted column. Feeds both `TableHead sortDirection` (aria-sort) and the
+ * `TableSortButton` arrow, so the two can't disagree. */
+function directionFor(
+  columnId: TicketColumnId,
+  sort: SortState | null
+): "asc" | "desc" | null {
+  return sort?.columnId === columnId ? sort.direction : null;
+}
+
+/** The header control: the column's icon and label, then the sort arrow,
+ * which stays visible at 40% when inactive so touch users can see it too. */
 function SortableHeader({
   column,
   sort,
@@ -494,35 +534,15 @@ function SortableHeader({
   onClick: () => void;
 }) {
   const Icon = column.icon;
-  const isActive = sort?.columnId === column.id;
-  const direction = isActive ? sort.direction : null;
-  let SortIcon = ArrowUpDownIcon;
-  if (direction === "asc") {
-    SortIcon = ArrowUpIcon;
-  } else if (direction === "desc") {
-    SortIcon = ArrowDownIcon;
-  }
-
   return (
-    <button
-      className={cn(
-        "group inline-flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-left text-muted-foreground text-xs uppercase tracking-wide transition-colors hover:bg-muted hover:text-foreground",
-        isActive && "text-foreground"
-      )}
+    <TableSortButton
+      className="gap-2"
+      direction={directionFor(column.id, sort)}
       onClick={onClick}
-      type="button"
     >
-      <Icon className="size-3.5 shrink-0" />
-      <span className="font-medium normal-case tracking-normal">
-        {column.label}
-      </span>
-      <SortIcon
-        className={cn(
-          "ml-auto size-3 shrink-0 transition-opacity",
-          isActive ? "opacity-100" : "opacity-0 group-hover:opacity-50"
-        )}
-      />
-    </button>
+      <Icon aria-hidden className="size-4 shrink-0" />
+      {column.label}
+    </TableSortButton>
   );
 }
 
@@ -572,7 +592,7 @@ function renderCell({
         );
       }
       return (
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 max-md:max-w-[40vw]">
           <button
             className="min-w-0 flex-1 cursor-text truncate rounded-md py-1 text-left text-sm hover:bg-muted/60"
             onClick={() =>
@@ -623,7 +643,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-8 cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
             data-slot="dropdown-menu-trigger"
           >
             <TicketPriorityCell priority={ticket.priority} />
@@ -653,7 +673,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-8 cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
             data-slot="dropdown-menu-trigger"
           >
             <AssigneeDisplay assignee={ticket.assignee} />
@@ -694,7 +714,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-8 cursor-pointer items-center rounded-md px-1.5 text-sm outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 text-sm outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
             data-slot="dropdown-menu-trigger"
           >
             {categoryLabels[ticket.category]}
@@ -724,7 +744,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-8 cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
             data-slot="dropdown-menu-trigger"
           >
             <TicketChannelCell channel={ticket.channel} />
@@ -754,7 +774,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-8 cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
             data-slot="dropdown-menu-trigger"
           >
             <TicketHealthBadge health={ticket.health} />

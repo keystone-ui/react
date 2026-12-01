@@ -26,8 +26,9 @@ export default function TableStickyHeader() {
       // nothing for the header to stick within.
       containerClassName="max-h-64 overflow-y-auto"
       hoverable
+      stickyHeader
     >
-      <TableHeader className="sticky top-0 z-[var(--z-sticky)] bg-background print:static">
+      <TableHeader>
         <TableRow>
           <TableHead>Squad</TableHead>
           <TableHead numeric>Deploys</TableHead>
@@ -36,7 +37,7 @@ export default function TableStickyHeader() {
       <TableBody>
         {rows.map((row) => (
           <TableRow key={row.id}>
-            <TableCell className="font-medium">{row.squad}</TableCell>
+            <TableCell>{row.squad}</TableCell>
             <TableCell numeric>{row.deploys}</TableCell>
           </TableRow>
         ))}

@@ -1,0 +1,146 @@
+---
+title: Timeline
+description: An ordered list of events, such as an activity feed, a record's history or an audit log, with a line joining each event to the next.
+contentType: Reference
+---
+
+<ComponentPreview name="timeline-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/timeline.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react@beta @base-ui/react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="timeline-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import {
+  Timeline,
+  TimelineAction,
+  TimelineContent,
+  TimelineGroup,
+  TimelineItem,
+  TimelineMarker,
+  TimelineTime,
+} from "@keystoneui/react/timeline";
+```
+
+## Composition
+
+```text
+Timeline
+└── TimelineGroup
+    └── TimelineItem
+        ├── TimelineMarker
+        ├── TimelineContent
+        │   └── TimelineAction
+        └── TimelineTime
+```
+
+`TimelineGroup` is optional: put `TimelineItem`s straight inside `Timeline` for an ungrouped list.
+
+## Examples
+
+### Grouped
+
+`TimelineGroup` puts a run of events under a heading, such as a month. The line joins events within a group and stops at the group's last event, so it never crosses a heading.
+
+<ComponentPreview name="timeline-grouped" />
+
+### With icons
+
+Put an icon in `TimelineMarker` to show the kind of event. Leave the marker empty for a dot.
+
+<ComponentPreview name="timeline-with-icons" />
+
+### Compact
+
+`size="sm"` sets 32px rows and a 20px marker, for a dense list such as an audit log.
+
+<ComponentPreview name="timeline-compact" />
+
+## Writing events
+
+Write each event as a sentence: the subject at full contrast, the verb in `TimelineAction`, then the object. Make the object a link when it has a page of its own. Links get a quiet underline that strengthens on hover.
+
+The marker is decorative and hidden from assistive tech, so name who or what in the sentence, not only in the avatar. Give `TimelineTime` the friendly form as its text ("2 weeks ago") and the exact one in `dateTime`.
+
+## API reference
+
+### Timeline
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"default" \| "sm"` | `"default"` | Row height: 40px or 32px. A row that wraps grows. |
+| `className` | `string` | - | Additional CSS classes |
+
+Renders an `ol`. Give it an `aria-label`, such as "Activity".
+
+### TimelineGroup
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | *required* | The group's heading. It also labels the group's list. |
+| `className` | `string` | - | Additional CSS classes |
+
+### TimelineItem
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | - | Additional CSS classes |
+
+Renders an `li` with the marker, content and time in three columns.
+
+### TimelineMarker
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | - | An avatar, an icon or a company mark. Empty draws a dot. |
+| `className` | `string` | - | Classes for the 24px marker slot (20px at `size="sm"`) |
+
+### TimelineContent
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | - | Additional CSS classes |
+
+### TimelineAction
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | - | Additional CSS classes |
+
+### TimelineTime
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `dateTime` | `string` | - | The exact date or time, as an ISO string |
+| `className` | `string` | - | Additional CSS classes |
+| `render` | `ReactElement` | - | Renders the time as another element that keeps the row's column, such as `<RelativeTime date={…} />`, which writes the text and `dateTime` and keeps them current |
+
+Renders a `time` element.

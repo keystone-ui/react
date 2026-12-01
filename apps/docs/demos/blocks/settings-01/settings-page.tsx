@@ -31,6 +31,7 @@ import {
   FieldLabel,
 } from "@keystoneui/react/field";
 import { Input } from "@keystoneui/react/input";
+import { RelativeTime } from "@keystoneui/react/relative-time";
 import { Switch } from "@keystoneui/react/switch";
 import {
   Table,
@@ -42,7 +43,12 @@ import {
 } from "@keystoneui/react/table";
 import { useState } from "react";
 
-import { NOTIFICATIONS, SAVED_PROFILE, SESSIONS } from "./mock-account";
+import {
+  DEMO_NOW,
+  NOTIFICATIONS,
+  SAVED_PROFILE,
+  SESSIONS,
+} from "./mock-account";
 import {
   changedFields,
   confirmsDeletion,
@@ -233,7 +239,11 @@ function SignedInSessionsCard() {
                   {s.location}
                 </TableCell>
                 <TableCell className="text-muted-foreground">
-                  {s.lastActive}
+                  <RelativeTime
+                    date={s.lastActiveAt}
+                    live={false}
+                    now={DEMO_NOW}
+                  />
                 </TableCell>
                 <TableCell className="text-end">
                   {s.current ? null : (

@@ -184,7 +184,7 @@ describe("keystoneui list and search", () => {
   it("names the new values when --type is wrong", async () => {
     serve();
     await expect(runCli(["list", "--type", "widget"])).rejects.toThrow(
-      'Invalid --type value "widget". Expected one of: ui, block, example, kit, style, theme, item.'
+      'Invalid --type value "widget". Expected one of: ui, block, example, kit, hook, style, theme, item.'
     );
   });
 });

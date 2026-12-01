@@ -92,6 +92,7 @@ const ITEM_TYPES = [
   "block",
   "example",
   "kit",
+  "hook",
   "style",
   "theme",
   "item",
@@ -127,7 +128,7 @@ export const listComponentsSchema = z.object({
     .enum(ITEM_TYPES)
     .optional()
     .describe(
-      "Filter by item type: 'ui' for components, 'block' for full-page blocks, 'example' for named demo variants like 'table-with-pagination', 'kit' for pieces taken from a block and installable on their own (such as 'sidebar' or 'filter-pills'), and 'style' | 'theme' | 'item' for those registry types"
+      "Filter by item type: 'ui' for components, 'block' for full-page blocks, 'example' for named demo variants like 'table-with-pagination', 'kit' for pieces taken from a block and installable on their own (such as 'sidebar' or 'filter-pills'), 'hook' for React hooks such as 'use-media-query', and 'style' | 'theme' | 'item' for those registry types"
     ),
   category: z
     .string()
@@ -168,7 +169,7 @@ export const searchComponentsSchema = z.object({
     .enum(ITEM_TYPES)
     .optional()
     .describe(
-      "Filter by item type: 'ui' for components, 'block' for full-page blocks, 'example' for named demo variants, 'kit' for pieces taken from a block and installable on their own, and 'style' | 'theme' | 'item' for those registry types"
+      "Filter by item type: 'ui' for components, 'block' for full-page blocks, 'example' for named demo variants, 'kit' for pieces taken from a block and installable on their own, 'hook' for React hooks, and 'style' | 'theme' | 'item' for those registry types"
     ),
   category: z
     .string()

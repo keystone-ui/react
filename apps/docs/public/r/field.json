@@ -3,6 +3,9 @@
   "name": "field",
   "title": "Field",
   "description": "Wraps a form control with its label, description and error message, and groups fields into fieldsets.",
+  "dependencies": [
+    "class-variance-authority"
+  ],
   "registryDependencies": [
     "https://keystoneui.io/r/label.json",
     "https://keystoneui.io/r/separator.json"

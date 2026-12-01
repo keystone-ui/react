@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "table-pinned-columns",
+  "title": "Table Pinned Columns",
+  "description": "Table example: Pinned Columns.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/table.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/table/pinned-columns.tsx",
+      "content": "\"use client\";\n\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@keystoneui/react/table\";\nimport type { CSSProperties } from \"react\";\n\nconst leads = [\n  {\n    company: \"Northwind Freight\",\n    owner: \"Ada Okonkwo\",\n    plan: \"Scale\",\n    source: \"Referral\",\n    stage: \"Proposal\",\n    value: \"$89,280\",\n  },\n  {\n    company: \"Copperleaf Dental\",\n    owner: \"Dana Fischer\",\n    plan: \"Growth\",\n    source: \"Website\",\n    stage: \"Qualified\",\n    value: \"$12,480\",\n  },\n  {\n    company: \"Ironbark Construction\",\n    owner: \"Chen Wei\",\n    plan: \"Starter\",\n    source: \"Event\",\n    stage: \"New\",\n    value: \"$4,320\",\n  },\n];\n\n/** The plan column starts where the 160px company column ends. */\nconst AFTER_COMPANY = { \"--ks-pin-offset\": \"160px\" } as CSSProperties;\n\nexport default function TablePinnedColumns() {\n  return (\n    <Table hoverable style={{ minWidth: 820 }}>\n      <TableHeader>\n        <TableRow>\n          <TableHead className=\"w-40 min-w-40\" pinned>\n            Company\n          </TableHead>\n          <TableHead className=\"w-24 min-w-24\" pinned style={AFTER_COMPANY}>\n            Plan\n          </TableHead>\n          <TableHead>Stage</TableHead>\n          <TableHead>Owner</TableHead>\n          <TableHead>Source</TableHead>\n          <TableHead numeric>Value</TableHead>\n        </TableRow>\n      </TableHeader>\n      <TableBody>\n        {leads.map((lead) => (\n          <TableRow key={lead.company}>\n            <TableCell pinned>{lead.company}</TableCell>\n            <TableCell pinned style={AFTER_COMPANY}>\n              {lead.plan}\n            </TableCell>\n            <TableCell>{lead.stage}</TableCell>\n            <TableCell>{lead.owner}</TableCell>\n            <TableCell>{lead.source}</TableCell>\n            <TableCell numeric>{lead.value}</TableCell>\n          </TableRow>\n        ))}\n      </TableBody>\n    </Table>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

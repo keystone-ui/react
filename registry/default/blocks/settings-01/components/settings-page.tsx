@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  DEMO_NOW,
   NOTIFICATIONS,
   SAVED_PROFILE,
   SESSIONS,
@@ -44,6 +45,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { Switch } from "@/components/ui/switch";
 import {
   Table,
@@ -236,7 +238,11 @@ function SignedInSessionsCard() {
                   {s.location}
                 </TableCell>
                 <TableCell className="text-muted-foreground">
-                  {s.lastActive}
+                  <RelativeTime
+                    date={s.lastActiveAt}
+                    live={false}
+                    now={DEMO_NOW}
+                  />
                 </TableCell>
                 <TableCell className="text-end">
                   {s.current ? null : (

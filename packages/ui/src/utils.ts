@@ -17,5 +17,8 @@ export function mergeClassName<State>(
     : cn(base, className);
 }
 
-/** Shared height class for popup list items (DropdownMenu, Select, Combobox) */
-export const POPUP_ITEM_HEIGHT = "h-9 [[data-size=compact]_&]:h-8";
+/**
+ * Shared height class for popup list items (DropdownMenu, Select, Combobox,
+ * Command): 32px, the `sm` control rung, and 28px under `size="compact"`.
+ */
+export const POPUP_ITEM_HEIGHT = "h-8 [[data-size=compact]_&]:h-7";

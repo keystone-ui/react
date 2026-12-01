@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusIcon, TrashIcon } from "lucide-react";
+import { PlusIcon, Trash2 as TrashIcon } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { Bound } from "@/components/drawer-parts";
 import { FilterTrigger } from "@/components/filter-trigger";
@@ -99,11 +99,7 @@ export function OptionPill({
                 separates the pills doing something from those merely present. */}
             <PillValue empty={empty} value={value} />
           </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="start"
-            className="min-w-44"
-            size="compact"
-          >
+          <DropdownMenuContent align="start" className="min-w-44">
             <DropdownMenuGroup>
               <DropdownMenuRadioGroup onValueChange={onSelect} value={selected}>
                 {options.map((option) => (
@@ -272,7 +268,6 @@ export function AddFilterMenu<K extends string>({
           picked.current = false;
           return !wasPick;
         }}
-        size="compact"
       >
         <DropdownMenuGroup>
           {items.map((item) => (

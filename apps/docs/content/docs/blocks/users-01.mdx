@@ -18,7 +18,7 @@ npx shadcn@latest add https://keystoneui.io/r/users-01.json
 - **Loading**: [`Skeleton`](/docs/components/skeleton) rows at the real rows' height while a query settles, and an [`Empty`](/docs/components/empty) state that offers `Clear filters` when nothing matches.
 - **Shareable views**: search, filters, sort and page live in the URL, so a link or a reload lands on the same rows.
 - **User record**: a name opens a read-only record view built from [`DescriptionList`](/docs/components/description-list), with [`CopyButton`](/docs/components/copy-button) on the values you'd paste elsewhere. It swaps in for the table on the same page: the open record is not in the URL, so a reload lands on the table. `Edit user` and `Archive user` in its header are placeholders with no handler.
-- **Mobile filters**: below `sm` the pills, view controls and sort fold into a bottom-sheet [`Drawer`](/docs/components/drawer) with a [`Stepper`](/docs/components/stepper) drilldown.
+- **Mobile filters**: below `md` the pills, view controls and sort fold into a bottom-sheet [`Drawer`](/docs/components/drawer) with a [`Stepper`](/docs/components/stepper) drilldown.
 
 [Filter and table patterns](/docs/concepts/filter-and-table-patterns) explains the design behind the toolbar, sorting, selection, loading and URL state.
 
@@ -36,7 +36,7 @@ The command at the top copies the components the block uses into `components/ui/
 npx shadcn@latest add https://keystoneui.io/r/npm/users-01.json
 ```
 
-- **It needs `@keystoneui/react` 1.0.0-beta.11 or later** (`pnpm add @keystoneui/react@beta`). It does not install or upgrade the package. Its only dependency is `lucide-react`, and shadcn leaves a version you already have alone.
+- **It needs `@keystoneui/react` 1.0.0-beta.19 or later** (`pnpm add @keystoneui/react@beta`). It does not install or upgrade the package. Its only dependency is `lucide-react`, and shadcn leaves a version you already have alone.
 - **`components.json`.** shadcn needs one to install anything. If your app already has a valid one, keep it. Without one, `shadcn add` offers to run `shadcn init`, which writes shadcn's own theme into your CSS and adds its own dependencies. A package app needs only this, written by hand. It is the Next App Router form: `"rsc": true` keeps the `"use client"` boundaries. In a Vite app, set `tailwind.css` to `src/index.css` and leave out `rsc`. Adding this item leaves the file and your CSS unchanged:
 
   ```json title="components.json"
@@ -125,10 +125,10 @@ UsersView
 └── AdminUsersTable                         (otherwise)
     ├── AdminUsersToolbar
     │   ├── InputGroup › InputGroupInput
-    │   ├── UserFilterPill × n              (hidden below sm)
+    │   ├── UserFilterPill × n              (hidden below md)
     │   ├── AddFilterMenu
-    │   ├── ColumnsMenu · Button (Export) · SortMenu   (sm+)
-    │   └── AdminFiltersDrawer              (sm:hidden)
+    │   ├── ColumnsMenu · Button (Export) · SortMenu   (md+)
+    │   └── AdminFiltersDrawer              (md:hidden)
     ├── Table › SortableHead · SkeletonRows · FilteredEmpty
     ├── TablePagination
     └── SelectionBar

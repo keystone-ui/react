@@ -72,7 +72,7 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           className={mergeClassName(
             cn(
-              "bg-popover text-popover-foreground ring-popup-ring",
+              "bg-popover text-popover-foreground ring-popup-ring [--ks-table-surface:var(--popover)]",
               "w-72 max-w-(--available-width) origin-(--transform-origin) rounded-lg p-4 shadow-lg outline-none ring-1"
             ),
             className

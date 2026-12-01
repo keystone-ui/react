@@ -94,7 +94,11 @@
     "./reel": "./src/reel.tsx",
     "./rolling-number": "./src/rolling-number.tsx",
     "./countdown": "./src/countdown.tsx",
-    "./strings": "./src/strings.tsx"
+    "./strings": "./src/strings.tsx",
+    "./timeline": "./src/timeline.tsx",
+    "./relative-time": "./src/relative-time.tsx",
+    "./emoji-picker": "./src/emoji-picker.tsx",
+    "./icon-picker": "./src/icon-picker.tsx"
   },
   "scripts": {
     "build": "tsup",
@@ -123,6 +127,7 @@
     "cmdk": "^1.1.1",
     "embla-carousel-react": "^8.6.0",
     "embla-carousel-wheel-gestures": "^8.1.0",
+    "frimousse": "^0.4.0",
     "lucide-react": "^1.55.0",
     "motion": "^14.6.0",
     "react-day-picker": "^10.0.2",
@@ -397,6 +402,22 @@
       "./strings": {
         "types": "./dist/strings.d.ts",
         "default": "./dist/strings.js"
+      },
+      "./timeline": {
+        "types": "./dist/timeline.d.ts",
+        "default": "./dist/timeline.js"
+      },
+      "./relative-time": {
+        "types": "./dist/relative-time.d.ts",
+        "default": "./dist/relative-time.js"
+      },
+      "./emoji-picker": {
+        "types": "./dist/emoji-picker.d.ts",
+        "default": "./dist/emoji-picker.js"
+      },
+      "./icon-picker": {
+        "types": "./dist/icon-picker.d.ts",
+        "default": "./dist/icon-picker.js"
       }
     }
   },
