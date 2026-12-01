@@ -31,6 +31,21 @@ type Story = StoryObj<typeof meta>;
 
 const EMOJI_PROPS = { emojiVersion: 15, resolveEmojiData: resolveFixture };
 
+/**
+ * The panel a named tab shows. Both panels stay mounted, and while a tab
+ * switch animates the old one is still a tabpanel too, so "the tabpanel" can
+ * match two elements on a busy machine. Ask the tab for its own panel.
+ */
+function panelFor(root: HTMLElement, tab: string): HTMLElement {
+  const trigger = within(root).getByText(tab, { selector: "[role=tab]" });
+  const id = trigger.getAttribute("aria-controls");
+  const panel = id ? root.ownerDocument.getElementById(id) : null;
+  if (!panel) {
+    throw new Error(`No panel for the ${tab} tab`);
+  }
+  return panel;
+}
+
 function Controlled({ initial }: { initial: string | null }) {
   const [value, setValue] = React.useState<string | null>(initial);
   return (
@@ -61,8 +76,8 @@ export const Default: Story = {
     await userEvent.click(
       canvas.getByText("Icons", { selector: "[role=tab]" })
     );
-    // Both tabs stay mounted; ask the one on show.
-    const panel = canvas.getByRole("tabpanel");
+    // Both tabs stay mounted; ask the Icons tab for its own panel.
+    const panel = panelFor(canvasElement, "Icons");
     const icons = within(panel);
     // After a pick it also shows under Recent; the full grid is the last.
     const cell = (label: string) =>
@@ -102,7 +117,7 @@ export const Default: Story = {
       canvas.getByText("Emoji", { selector: "[role=tab]" })
     );
     await userEvent.click(
-      await within(canvas.getByRole("tabpanel")).findByLabelText("rocket")
+      await within(panelFor(canvasElement, "Emoji")).findByLabelText("rocket")
     );
     await expect(value).toHaveTextContent("🚀");
 
@@ -162,7 +177,9 @@ export const InPopover: Story = {
     await userEvent.click(body.getByLabelText("Green"));
     await waitFor(() => expect(body.queryByLabelText("Green")).toBeNull());
     await userEvent.click(
-      within(body.getByRole("tabpanel")).getByLabelText("star")
+      within(
+        panelFor(canvasElement.ownerDocument.body, "Icons")
+      ).getByLabelText("star")
     );
     await waitFor(() =>
       expect(
