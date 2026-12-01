@@ -349,6 +349,20 @@ does not have.
 Duplicating an action that also exists inline is fine and often right: an icon
 button is the fast path, the menu item is the labelled one.
 
+## Bulk actions go in a SelectionBar
+
+Pass `onClear` so Escape and `SelectionBarClose` clear the selection; don't add
+your own Escape listener or an `onClick` on the close button. Write the count
+straight into `SelectionBarLabel`: the bar keeps its last contents while it
+slides out, so it never shows "0 selected". Beside a sidebar, render it last
+in the content column with `position="sticky"` so it centres on the table, not
+the window.
+
+A reversible bulk action that needs a pause takes `confirmLabel` ("Delete 3?");
+one you cannot undo opens an `AlertDialog`. Give a disabled action a
+`disabledReason` instead of leaving people to guess. In a bulk menu, mark the
+value every selected row shares and nothing when they differ.
+
 ## The pagination footer reports the visible range
 
 `Showing 1–10 of 20 tickets`, in `TablePaginationInfo`.

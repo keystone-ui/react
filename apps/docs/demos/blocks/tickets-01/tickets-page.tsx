@@ -323,6 +323,17 @@ export function TicketsPage() {
   ).length;
   const showSelectAllVisibleAction =
     visibleSelectedCount > 0 && visibleSelectedCount < visibleTickets.length;
+  const selectedTickets = tickets.filter((t) => selectedIds.has(t.id));
+  // A bulk menu marks the value every selected ticket already shares, and
+  // nothing when they differ.
+  const sharedValue = <K extends "status" | "priority" | "health" | "channel">(
+    key: K
+  ): string => {
+    const first = selectedTickets[0]?.[key];
+    return first !== undefined && selectedTickets.every((t) => t[key] === first)
+      ? first
+      : "";
+  };
 
   return (
     <div className="flex min-h-svh w-full flex-col bg-background">
@@ -427,8 +438,8 @@ export function TicketsPage() {
         )}
       </div>
 
-      <SelectionBar open={selectedCount > 0}>
-        <SelectionBarClose onClick={handleClearSelection} />
+      <SelectionBar onClear={handleClearSelection} open={selectedCount > 0}>
+        <SelectionBarClose />
         <SelectionBarGroup>
           <SelectionBarLabel>
             {selectedCount} {selectedCount === 1 ? "ticket" : "tickets"}{" "}
@@ -454,7 +465,7 @@ export function TicketsPage() {
                 onValueChange={(value) =>
                   applyToSelection({ status: value as TicketStatus })
                 }
-                value=""
+                value={sharedValue("status")}
               >
                 {(["open", "pending", "resolved", "closed"] as const).map(
                   (status) => (
@@ -501,7 +512,7 @@ export function TicketsPage() {
                 onValueChange={(value) =>
                   applyToSelection({ priority: value as TicketPriority })
                 }
-                value=""
+                value={sharedValue("priority")}
               >
                 {(["urgent", "high", "medium", "low", "todo"] as const).map(
                   (priority) => (
@@ -528,7 +539,7 @@ export function TicketsPage() {
                 onValueChange={(value) =>
                   applyToSelection({ health: value as TicketHealth })
                 }
-                value=""
+                value={sharedValue("health")}
               >
                 {(["on-track", "warning", "breached"] as const).map((h) => (
                   <DropdownMenuRadioItem key={h} value={h}>
@@ -544,7 +555,7 @@ export function TicketsPage() {
                 onValueChange={(value) =>
                   applyToSelection({ channel: value as TicketChannel })
                 }
-                value=""
+                value={sharedValue("channel")}
               >
                 {(["email", "chat", "slack"] as const).map((c) => (
                   <DropdownMenuRadioItem key={c} value={c}>

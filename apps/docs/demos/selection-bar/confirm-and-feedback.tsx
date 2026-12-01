@@ -1,0 +1,73 @@
+"use client";
+
+import {
+  SelectionBar,
+  SelectionBarButton,
+  SelectionBarClose,
+  SelectionBarGroup,
+  SelectionBarLabel,
+  SelectionBarSeparator,
+} from "@keystoneui/react/selection-bar";
+import {
+  Copy as CopyIcon,
+  FilePlus as FilePlusIcon,
+  Trash as TrashIcon,
+} from "lucide-react";
+import { useState } from "react";
+
+export default function SelectionBarConfirmAndFeedback() {
+  const [count, setCount] = useState(2);
+  const open = count > 0;
+  const clear = () => setCount(0);
+  const noun = count === 1 ? "customer" : "customers";
+
+  return (
+    <div className="flex min-h-[220px] flex-col items-center justify-end gap-4 pb-4">
+      <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
+        <button
+          className="cursor-pointer rounded-md border border-border bg-background px-2 py-1 text-xs hover:bg-accent"
+          onClick={() => setCount(1)}
+          type="button"
+        >
+          Select 1
+        </button>
+        <button
+          className="cursor-pointer rounded-md border border-border bg-background px-2 py-1 text-xs hover:bg-accent"
+          onClick={() => setCount(2)}
+          type="button"
+        >
+          Select 2
+        </button>
+      </div>
+      <SelectionBar onClear={clear} open={open} position="inline">
+        <SelectionBarClose />
+        <SelectionBarGroup>
+          <SelectionBarLabel>
+            {count} {noun} selected
+          </SelectionBarLabel>
+        </SelectionBarGroup>
+        <SelectionBarButton
+          disabled={count !== 1}
+          disabledReason="Select one customer to draft a contract"
+        >
+          <FilePlusIcon />
+          New contract
+        </SelectionBarButton>
+        <SelectionBarButton doneLabel="Copied">
+          <CopyIcon />
+          Copy
+        </SelectionBarButton>
+        <SelectionBarSeparator />
+        <SelectionBarButton
+          aria-label="Delete"
+          confirmLabel={`Delete ${count}?`}
+          onClick={clear}
+          shape="icon"
+          tone="destructive"
+        >
+          <TrashIcon />
+        </SelectionBarButton>
+      </SelectionBar>
+    </div>
+  );
+}

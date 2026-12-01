@@ -57,8 +57,8 @@ export default function SelectionBarWithBulkActions() {
         </button>
       </div>
 
-      <SelectionBar open={open} position="inline">
-        <SelectionBarClose onClick={() => setCount(0)} />
+      <SelectionBar onClear={() => setCount(0)} open={open} position="inline">
+        <SelectionBarClose />
         <SelectionBarGroup>
           <SelectionBarLabel>
             {count} {count === 1 ? "ticket" : "tickets"} selected
