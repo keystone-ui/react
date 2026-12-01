@@ -362,8 +362,16 @@ function PaymentSelectionBar({
   const rows = payments.filter((payment) => selected.has(payment.id));
 
   return (
-    <SelectionBar open={selected.size > 0}>
-      <SelectionBarClose onClick={onClear} />
+    // Sticky, last in the page column: it centres on the table beside the
+    // sidebar, where a fixed bar would centre on the window. The column's
+    // gap-6 would otherwise put 24px under the table while the bar shows.
+    <SelectionBar
+      className="-mt-6"
+      onClear={onClear}
+      open={selected.size > 0}
+      position="sticky"
+    >
+      <SelectionBarClose />
       <SelectionBarGroup>
         <SelectionBarLabel>
           {selected.size} {selected.size === 1 ? "payment" : "payments"}{" "}
