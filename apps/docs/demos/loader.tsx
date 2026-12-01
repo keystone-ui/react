@@ -278,9 +278,9 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-profile-dropdown-01", m.default),
     }))
   ),
-  "block-settings-01": dynamic(() =>
-    import("./blocks/settings-01/index").then((m) => ({
-      default: hydrated("block-settings-01", m.default),
+  "block-settings-02": dynamic(() =>
+    import("./blocks/settings-02/index").then((m) => ({
+      default: hydrated("block-settings-02", m.default),
     }))
   ),
   "block-signin-01": dynamic(() =>
@@ -731,6 +731,21 @@ const loaders: Record<string, ComponentType> = {
   "collapsible-settings": dynamic(() =>
     import("./collapsible/settings").then((m) => ({
       default: hydrated("collapsible-settings", m.default),
+    }))
+  ),
+  "color-picker-custom-palette": dynamic(() =>
+    import("./color-picker/custom-palette").then((m) => ({
+      default: hydrated("color-picker-custom-palette", m.default),
+    }))
+  ),
+  "color-picker-default": dynamic(() =>
+    import("./color-picker/default").then((m) => ({
+      default: hydrated("color-picker-default", m.default),
+    }))
+  ),
+  "color-picker-in-popover": dynamic(() =>
+    import("./color-picker/in-popover").then((m) => ({
+      default: hydrated("color-picker-in-popover", m.default),
     }))
   ),
   "combobox-compact-items": dynamic(() =>
@@ -1251,6 +1266,11 @@ const loaders: Record<string, ComponentType> = {
   "file-upload-with-field": dynamic(() =>
     import("./file-upload/with-field").then((m) => ({
       default: hydrated("file-upload-with-field", m.default),
+    }))
+  ),
+  "filter-chips-appearance": dynamic(() =>
+    import("./filter-chips/appearance").then((m) => ({
+      default: hydrated("filter-chips-appearance", m.default),
     }))
   ),
   "filter-chips-controlled": dynamic(() =>
@@ -2058,6 +2078,21 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("slider-with-label", m.default),
     }))
   ),
+  "sortable-list-default": dynamic(() =>
+    import("./sortable-list/default").then((m) => ({
+      default: hydrated("sortable-list-default", m.default),
+    }))
+  ),
+  "sortable-list-disabled": dynamic(() =>
+    import("./sortable-list/disabled").then((m) => ({
+      default: hydrated("sortable-list-disabled", m.default),
+    }))
+  ),
+  "sortable-list-with-actions": dynamic(() =>
+    import("./sortable-list/with-actions").then((m) => ({
+      default: hydrated("sortable-list-with-actions", m.default),
+    }))
+  ),
   "spinner-default": dynamic(() =>
     import("./spinner/default").then((m) => ({
       default: hydrated("spinner-default", m.default),
@@ -2526,6 +2561,16 @@ const loaders: Record<string, ComponentType> = {
   "toggle-sizes": dynamic(() =>
     import("./toggle/sizes").then((m) => ({
       default: hydrated("toggle-sizes", m.default),
+    }))
+  ),
+  "toggle-with-check": dynamic(() =>
+    import("./toggle/with-check").then((m) => ({
+      default: hydrated("toggle-with-check", m.default),
+    }))
+  ),
+  "toggle-with-checkbox": dynamic(() =>
+    import("./toggle/with-checkbox").then((m) => ({
+      default: hydrated("toggle-with-checkbox", m.default),
     }))
   ),
   "toggle-with-text": dynamic(() =>

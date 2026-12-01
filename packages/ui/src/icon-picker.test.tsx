@@ -2,7 +2,11 @@ import { render } from "@testing-library/react";
 import { Rocket } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
-import { IconPickerValue, parseIconPickerValue } from "./icon-picker";
+import {
+  IconPicker,
+  IconPickerValue,
+  parseIconPickerValue,
+} from "./icon-picker";
 
 describe("parseIconPickerValue", () => {
   it("reads an inherited property name as an emoji, not an icon", () => {
@@ -78,5 +82,18 @@ describe("IconPickerValue", () => {
       <IconPickerValue fallback="No icon" value={null} />
     );
     expect(getByText("No icon")).toBeInTheDocument();
+  });
+});
+
+const ignore = () => undefined;
+
+describe("IconPicker surface", () => {
+  it("takes its container's corners, so it cannot square off a popover", () => {
+    const { container } = render(
+      <IconPicker onValueChange={ignore} value={null} />
+    );
+    const root = container.querySelector("[data-slot=icon-picker]");
+    expect(root?.className).toContain("rounded-[inherit]");
+    expect(root?.className).toContain("overflow-hidden");
   });
 });

@@ -1138,6 +1138,8 @@ const MATRIX_SWATCHES = {
   accent: "bg-accent",
   destructive: "bg-destructive",
   foreground: "bg-foreground",
+  "foreground/8": "bg-foreground/8",
+  "foreground/10": "bg-foreground/10",
   "input-bg": "bg-input-bg",
   "input/50": "bg-input/50",
   muted: "bg-muted",
@@ -1232,11 +1234,9 @@ const onToken = (v: PressVariant, theme: MatrixTheme): MatrixToken => {
   if (v === "secondary") {
     return "foreground";
   }
-  // Toggle's own `dark:bg-input-bg` outranks `aria-pressed:bg-accent`.
-  if (v === "outline" && theme === "dark") {
-    return "input-bg";
-  }
-  return "accent";
+  // The pressed fill: the foreground at 8%, raised to 10% in dark. Outline's
+  // dark resting fill no longer applies to a pressed item.
+  return theme === "dark" ? "foreground/10" : "foreground/8";
 };
 
 /**
@@ -1265,17 +1265,16 @@ function expectedToken(
     // while held, on an item that is on too (before, it showed the
     // consumer's fill). Elsewhere the plain `active:` press fill is
     // outranked by `dark:hover:`, so the consumer's fill still shows.
-    return v === "outline" ? "input/50" : "warning";
+    // A pressed outline item held in dark shows its pressed fill.
+    if (v === "outline") {
+      return state === "on" ? "foreground/10" : "input/50";
+    }
+    return "warning";
   }
   if (state === "on") {
     // A consumer's `dark:active:` fill won on an on item, in every variant.
     if (consumerWinsDark) {
       return "destructive";
-    }
-    // Dark outline: Toggle's own `dark:hover:bg-input/50` shows on an on
-    // item held with a mouse, and nothing changes without hover.
-    if (v === "outline" && theme === "dark") {
-      return noHover ? "input-bg" : "input/50";
     }
     // `aria-pressed:` outranks a plain `active:` fill (consumer or library).
     return onToken(v, theme);

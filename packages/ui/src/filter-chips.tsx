@@ -26,7 +26,10 @@ import { cn } from "./utils";
 type FilterChipsSize = "sm" | "default" | "lg";
 
 /** State passed to a function `className` or `render` on `FilterChips`. */
+type FilterChipsAppearance = "soft" | "solid";
+
 interface FilterChipsState {
+  appearance: FilterChipsAppearance;
   disabled: boolean;
   size: FilterChipsSize;
 }
@@ -71,6 +74,13 @@ interface FilterChipsProps
     | "tabIndex"
     | "value"
   > {
+  /**
+   * How the selected chip stands out. `soft` (the default) gives it a faint
+   * foreground fill and mutes the rest; `solid` fills it with the
+   * foreground. Neither uses the primary colour.
+   * @default "soft"
+   */
+  appearance?: FilterChipsAppearance;
   className?: string | ((state: FilterChipsState) => string | undefined);
   /** The initially selected chip's value; `null` selects none. */
   defaultValue?: string | null;
@@ -169,16 +179,20 @@ const filterChipVariants = cva(
       },
       // End padding: tight when the pill sits at the end, else the start's.
       end: { count: "pe-1.5", sm: "pe-3", default: "pe-3.5", lg: "pe-4" },
+      // Both appearances paint from the foreground, never --primary: a
+      // filter row usually sits under something that already carries the
+      // primary colour (a tab, a primary button), and a second primary pill
+      // competes with it. Forced colours replace fill and border, which
+      // would leave the selected chip looking idle, so it takes the system
+      // highlight pair; system colours survive forcing.
       look: {
-        // The outline button's surface, its hairline shadow included: kept
-        // when hovered or disabled, in both themes, as the button keeps it.
-        idle: "border-input bg-background text-foreground shadow-xs dark:bg-input-bg",
-        // Forced colours replace both the fill and the border, which would
-        // leave the selected chip looking idle: paint it with the system
-        // highlight pair instead. System colours survive forcing, so the
-        // adjustment stays on for the pill and the focus outline.
+        idle: "",
         selected:
-          "border-primary bg-primary text-primary-foreground forced-colors:border-[Highlight] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
+          "forced-colors:border-[Highlight] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
+      },
+      appearance: {
+        soft: "",
+        solid: "",
       },
       interactive: {
         true: "",
@@ -186,7 +200,40 @@ const filterChipVariants = cva(
       },
     },
     compoundVariants: [
+      // Soft: unselected chips step back to an edge and muted text; the
+      // selected one is a faint foreground fill with full-strength text.
       {
+        appearance: "soft",
+        look: "idle",
+        className: "border-input bg-transparent text-muted-foreground",
+      },
+      {
+        appearance: "soft",
+        look: "selected",
+        className:
+          "border-transparent bg-foreground/8 text-foreground dark:bg-foreground/10",
+      },
+      {
+        appearance: "soft",
+        look: "idle",
+        interactive: true,
+        className: "hover:bg-accent hover:text-foreground",
+      },
+      // Solid: the outline button's surface at rest, and the foreground as a
+      // fill when selected.
+      {
+        appearance: "solid",
+        look: "idle",
+        className:
+          "border-input bg-background text-foreground shadow-xs dark:bg-input-bg",
+      },
+      {
+        appearance: "solid",
+        look: "selected",
+        className: "border-foreground bg-foreground text-background",
+      },
+      {
+        appearance: "solid",
         look: "idle",
         interactive: true,
         className:
@@ -217,9 +264,25 @@ const filterChipCountVariants = cva(
       look: {
         idle: "bg-foreground/8 text-foreground",
         selected:
-          "bg-primary-foreground/10 text-primary-foreground forced-colors:bg-transparent forced-colors:text-[HighlightText]",
+          "forced-colors:bg-transparent forced-colors:text-[HighlightText]",
+      },
+      appearance: {
+        soft: "",
+        solid: "",
       },
     },
+    compoundVariants: [
+      {
+        appearance: "soft",
+        look: "selected",
+        className: "bg-foreground/10 text-foreground",
+      },
+      {
+        appearance: "solid",
+        look: "selected",
+        className: "bg-background/10 text-background",
+      },
+    ],
   }
 );
 
@@ -459,6 +522,7 @@ type BaseUIEvent<E> = E & {
 
 interface FilterChipsContextValue {
   /** Spends the arrow's permission if this chip is the one it names. */
+  appearance: FilterChipsAppearance;
   consume: (element: HTMLElement) => void;
   disabled: boolean;
   disableEmpty: boolean;
@@ -486,6 +550,7 @@ function FilterChips({
   value: valueProp,
   defaultValue,
   onValueChange,
+  appearance = "soft",
   disabled = false,
   size = "default",
   disableEmpty = true,
@@ -804,10 +869,11 @@ function FilterChips({
     [onValueChange, controlled]
   );
 
-  const state: FilterChipsState = { disabled, size };
+  const state: FilterChipsState = { appearance, disabled, size };
 
   const context = useMemo<FilterChipsContextValue>(
     () => ({
+      appearance,
       value,
       size,
       disabled,
@@ -820,6 +886,7 @@ function FilterChips({
       reconcile,
     }),
     [
+      appearance,
       value,
       size,
       disabled,
@@ -837,7 +904,13 @@ function FilterChips({
     <FilterChipsContext.Provider value={context}>
       <RadioGroupPrimitive
         {...without(props, ROW_DROPPED)}
-        className={mapClassName("flex flex-wrap gap-2", className, state)}
+        className={mapClassName(
+          // In a Reel the row stays one line wide, so the Reel scrolls it.
+          "flex in-data-[slot=reel-viewport]:w-max flex-wrap in-data-[slot=reel-viewport]:flex-nowrap gap-2",
+          className,
+          state
+        )}
+        data-appearance={appearance}
         data-disabled={disabled ? "" : undefined}
         data-size={size}
         data-slot="filter-chips"
@@ -974,6 +1047,7 @@ function FilterChip({
           size,
           end: hasCount ? "count" : size,
           look,
+          appearance: context.appearance,
           interactive: !unavailable,
         }),
         className,
@@ -996,7 +1070,11 @@ function FilterChip({
         <>
           {/* A real space, so the name reads "Typography 3". */}{" "}
           <span
-            className={filterChipCountVariants({ size, look })}
+            className={filterChipCountVariants({
+              size,
+              look,
+              appearance: context.appearance,
+            })}
             data-slot="filter-chip-count"
           >
             {context.formatCount ? context.formatCount(count) : String(count)}
@@ -1014,6 +1092,7 @@ function FilterChip({
 export type {
   FilterChipProps,
   FilterChipState,
+  FilterChipsAppearance,
   FilterChipsChangeEventDetails,
   FilterChipsProps,
   FilterChipsRenderProp,

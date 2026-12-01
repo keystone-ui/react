@@ -87,6 +87,7 @@ You can use `<Form>` (the `<form>` element) on the outside and the rich `Field` 
 | Boolean (forms-style) | `Checkbox` |
 | Single choice from a few options | `RadioGroup` |
 | Toggle between 2–5 options | `ToggleGroup` + `ToggleGroupItem` |
+| Turn several things on in a row (sources, channels) | `Toggle` with `indicator="check"`, or `indicator="checkbox"` for a long or wrapping row |
 | OTP / verification code | `InputOTP` |
 | Date | `DateInput` |
 | Calendar picker | `Calendar` |

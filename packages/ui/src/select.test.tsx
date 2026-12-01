@@ -422,4 +422,20 @@ describe("Select", () => {
       expect(hiddenInput).toHaveValue("apple");
     });
   });
+
+  describe("popup padding", () => {
+    test("insets the list on every side, as DropdownMenu and Combobox do", async () => {
+      const user = userEvent.setup();
+      render(<BasicSelect />);
+      await user.click(screen.getByRole("combobox"));
+      const option = await screen.findByRole("option", { name: "Apple" });
+      // Items sit in a padded list, so a highlighted row never touches the
+      // popup's edge, and its text lines up with the trigger's (px-3).
+      const list =
+        option.closest("[role=listbox]") ?? option.parentElement?.parentElement;
+      const padded = option.closest(".p-1");
+      expect(padded, String(list?.className)).not.toBeNull();
+      expect(option.className).toContain("pl-2");
+    });
+  });
 });

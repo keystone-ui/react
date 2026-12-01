@@ -1,0 +1,116 @@
+---
+title: SortableList
+description: A vertical list whose items people reorder by dragging a handle or with the keyboard, with each move announced to screen readers.
+contentType: Reference
+---
+
+<ComponentPreview name="sortable-list-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/sortable-list.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react@beta @dnd-kit/core @dnd-kit/modifiers @dnd-kit/sortable @dnd-kit/utilities
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="sortable-list-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import {
+  SortableHandle,
+  SortableItem,
+  SortableList,
+} from "@keystoneui/react/sortable-list";
+```
+
+## Composition
+
+```text
+SortableList
+└── SortableItem
+    └── SortableHandle
+```
+
+## Examples
+
+### With controls in each item
+
+Only the handle starts a drag, so a switch, a button or an input inside an item keeps working. Here each sidebar page has a switch that shows or hides it.
+
+<ComponentPreview name="sortable-list-with-actions" />
+
+### Disabled
+
+`disabled` turns reordering off. The items stay where they are and the handles disable, such as while a different sort is applied.
+
+<ComponentPreview name="sortable-list-disabled" />
+
+## Behavior
+
+- **Pointer**: drag an item by its handle. A drag starts after 4px of travel, so a click on the handle stays a click. The item moves on the vertical axis and stays inside the list.
+- **Keyboard**: focus a handle and press <kbd>Space</kbd> or <kbd>Enter</kbd> to pick the item up, the arrow keys to move it, and <kbd>Space</kbd> or <kbd>Enter</kbd> to drop it. <kbd>Escape</kbd> puts it back.
+- **Screen readers**: each handle is described by those instructions, and each step is announced by the item's name and position, such as "Won moved to position 2 of 5". Pass `getItemLabel` to name items; without it, they are announced by position.
+- **Controlled**: the list reports the new order through `onValueChange` and renders whatever order `value` holds, so you can save it, undo it or reject it.
+- **Motion**: the other items slide aside with the duration tokens, so reduced motion stops them. The item being dragged follows the pointer with no transition.
+
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Settings 02](/docs/blocks/settings-02): A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
+
+{/* backlinks:end */}
+## API reference
+
+### SortableList
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `readonly string[]` | - | The items' ids, in order. Render the items in this order. |
+| `onValueChange` | `(value: string[]) => void` | - | Called with the ids in their new order after a move. |
+| `getItemLabel` | `(id: string) => string` | - | Names an item in the announcements. |
+| `disabled` | `boolean` | `false` | Turns reordering off and disables the handles. |
+| `aria-label` | `string` | - | Names the list. |
+
+### SortableItem
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | - | The item's id, one of the list's `value`. |
+
+### SortableHandle
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `string` | - | Required. Names the handle, such as "Reorder Won". |
+| `children` | `ReactNode` | grip icon | Replaces the grip icon. |
+
+### Styling hooks
+
+- the list: `data-slot="sortable-list"`, with `data-disabled` when disabled
+- an item: `data-slot="sortable-item"`, with `data-dragging` while it moves
+- a handle: `data-slot="sortable-handle"`

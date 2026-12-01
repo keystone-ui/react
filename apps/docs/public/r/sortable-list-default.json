@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sortable-list-default",
+  "title": "Sortable List Default",
+  "description": "Sortable List example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/sortable-list.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/sortable-list/default.tsx",
+      "content": "\"use client\";\n\nimport {\n  SortableHandle,\n  SortableItem,\n  SortableList,\n} from \"@keystoneui/react/sortable-list\";\nimport { useState } from \"react\";\n\nconst STAGES: Record<string, string> = {\n  lead: \"Lead\",\n  qualified: \"Qualified\",\n  proposal: \"Proposal\",\n  negotiation: \"Negotiation\",\n  won: \"Won\",\n};\n\nexport default function SortableListDefault() {\n  const [order, setOrder] = useState(Object.keys(STAGES));\n  return (\n    <SortableList\n      aria-label=\"Stages\"\n      className=\"w-full max-w-xs rounded-xl border border-border-muted bg-card\"\n      getItemLabel={(id) => STAGES[id] ?? id}\n      onValueChange={setOrder}\n      value={order}\n    >\n      {order.map((id) => (\n        <SortableItem\n          className=\"flex items-center gap-2 border-border-muted not-last:border-b bg-card px-2 py-2 text-sm first:rounded-t-xl last:rounded-b-xl data-dragging:rounded-lg data-dragging:shadow-md\"\n          id={id}\n          key={id}\n        >\n          <SortableHandle aria-label={`Reorder ${STAGES[id]}`} />\n          {STAGES[id]}\n        </SortableItem>\n      ))}\n    </SortableList>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

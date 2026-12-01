@@ -36,7 +36,8 @@ function EmojiPicker({ className, ...props }: EmojiPickerProps) {
   return (
     <EmojiPickerPrimitive.Root
       className={cn(
-        "isolate flex h-80 w-fit flex-col bg-popover text-popover-foreground",
+        // Takes its container's corners; see IconPicker.
+        "isolate flex h-80 w-fit flex-col rounded-[inherit] bg-popover text-popover-foreground",
         className
       )}
       data-slot="emoji-picker"

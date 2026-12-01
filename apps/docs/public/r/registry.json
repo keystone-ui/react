@@ -165,8 +165,8 @@
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.92 0.004 286.32)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem",
@@ -242,8 +242,8 @@
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.92 0.004 286.32)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
@@ -305,8 +305,8 @@
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.551 0.027 264.364)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
@@ -368,8 +368,8 @@
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.556 0 0)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
@@ -431,8 +431,8 @@
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.554 0.046 257.417)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
@@ -494,8 +494,8 @@
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.553 0.013 58.071)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
@@ -557,8 +557,8 @@
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.92 0.004 286.32)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
@@ -1770,6 +1770,43 @@
       ]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A row of color swatches chosen like radio buttons, with an optional custom color that opens a saturation, hue and hex picker in place.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/color-picker.tsx",
+          "target": "@ui/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list",
+      "type": "registry:ui",
+      "title": "Sortable List",
+      "description": "A vertical list whose items people reorder by dragging a handle or with the keyboard, with each move announced to screen readers.",
+      "dependencies": [
+        "@dnd-kit/core",
+        "@dnd-kit/modifiers",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/sortable-list.tsx",
+          "target": "@ui/sortable-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "signin-01",
       "type": "registry:block",
       "title": "Sign in 01",
@@ -2768,38 +2805,175 @@
       }
     },
     {
-      "name": "settings-01",
+      "name": "settings-02",
       "type": "registry:block",
-      "title": "Settings 01",
-      "description": "An account settings page: a validated profile form that only saves real changes, notification switches, a sessions table with sign-out, and a delete-account confirmation that asks for the email typed back.",
+      "title": "Settings 02",
+      "description": "A multi-page settings area: grouped page nav, a search across every setting that deep-links to the row, a drawer nav on phones, and pages for profile, preferences, notifications, workspace details, people, security, billing, the audit log, tags, statuses, the sidebar, AI agents, an app library and API keys.",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/alert-dialog.json",
+        "https://keystoneui.io/r/alert.json",
         "https://keystoneui.io/r/avatar.json",
         "https://keystoneui.io/r/badge.json",
         "https://keystoneui.io/r/button.json",
         "https://keystoneui.io/r/card.json",
+        "https://keystoneui.io/r/checkbox.json",
+        "https://keystoneui.io/r/collapsible.json",
+        "https://keystoneui.io/r/color-picker.json",
+        "https://keystoneui.io/r/command.json",
+        "https://keystoneui.io/r/copy-button.json",
+        "https://keystoneui.io/r/description-list.json",
+        "https://keystoneui.io/r/drawer.json",
+        "https://keystoneui.io/r/dropdown-menu.json",
+        "https://keystoneui.io/r/empty.json",
         "https://keystoneui.io/r/field.json",
+        "https://keystoneui.io/r/filter-chips.json",
+        "https://keystoneui.io/r/icon-picker.json",
+        "https://keystoneui.io/r/input-group.json",
         "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/item.json",
+        "https://keystoneui.io/r/kbd.json",
+        "https://keystoneui.io/r/modal.json",
+        "https://keystoneui.io/r/popover.json",
+        "https://keystoneui.io/r/progress.json",
+        "https://keystoneui.io/r/radio-group.json",
+        "https://keystoneui.io/r/reel.json",
         "https://keystoneui.io/r/relative-time.json",
+        "https://keystoneui.io/r/select.json",
+        "https://keystoneui.io/r/sortable-list.json",
         "https://keystoneui.io/r/switch.json",
-        "https://keystoneui.io/r/table.json"
+        "https://keystoneui.io/r/table.json",
+        "https://keystoneui.io/r/tag-group.json",
+        "https://keystoneui.io/r/textarea.json",
+        "https://keystoneui.io/r/toggle-group.json",
+        "https://keystoneui.io/r/toggle.json"
       ],
       "files": [
         {
-          "path": "registry/default/blocks/settings-01/page.tsx",
+          "path": "registry/default/blocks/settings-02/page.tsx",
           "type": "registry:page",
           "target": "app/settings/page.tsx"
         },
         {
-          "path": "registry/default/blocks/settings-01/components/mock-account.ts",
+          "path": "registry/default/blocks/settings-02/components/settings-shell.tsx",
           "type": "registry:component"
         },
         {
-          "path": "registry/default/blocks/settings-01/components/settings-model.ts",
+          "path": "registry/default/blocks/settings-02/components/settings-search.tsx",
           "type": "registry:component"
         },
         {
-          "path": "registry/default/blocks/settings-01/components/settings-page.tsx",
+          "path": "registry/default/blocks/settings-02/components/settings-parts.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/settings-index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/settings-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/account-model.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/api-keys-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/audit-log-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/billing-model.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/billing-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/general-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/mock-settings.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/notifications-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/people-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/preferences-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/profile-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/secret-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/security-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/tags-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/usage-meter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/workspace-model.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/ai-agents-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/apps-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/integrations-model.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/mock-integrations.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/app-logos.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/statuses-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/sidebar-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/workflow-model.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/mock-workflow.ts",
           "type": "registry:component"
         }
       ],
@@ -5106,6 +5280,53 @@
       ]
     },
     {
+      "name": "color-picker-custom-palette",
+      "type": "registry:example",
+      "title": "Color Picker Custom Palette",
+      "description": "Color Picker example: Custom Palette.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/color-picker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/color-picker/custom-palette.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "color-picker-default",
+      "type": "registry:example",
+      "title": "Color Picker Default",
+      "description": "Color Picker example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/color-picker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/color-picker/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "color-picker-in-popover",
+      "type": "registry:example",
+      "title": "Color Picker In Popover",
+      "description": "Color Picker example: In Popover.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/color-picker.json",
+        "https://keystoneui.io/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/color-picker/in-popover.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "combobox-compact-items",
       "type": "registry:example",
       "title": "Combobox Compact Items",
@@ -6808,6 +7029,21 @@
       "files": [
         {
           "path": "apps/docs/demos/file-upload/with-field.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "filter-chips-appearance",
+      "type": "registry:example",
+      "title": "Filter Chips Appearance",
+      "description": "Filter Chips example: Appearance.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/filter-chips.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/filter-chips/appearance.tsx",
           "type": "registry:example"
         }
       ]
@@ -9322,6 +9558,52 @@
       ]
     },
     {
+      "name": "sortable-list-default",
+      "type": "registry:example",
+      "title": "Sortable List Default",
+      "description": "Sortable List example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/sortable-list.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/sortable-list/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list-disabled",
+      "type": "registry:example",
+      "title": "Sortable List Disabled",
+      "description": "Sortable List example: Disabled.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/sortable-list.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/sortable-list/disabled.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list-with-actions",
+      "type": "registry:example",
+      "title": "Sortable List With Actions",
+      "description": "Sortable List example: With Actions.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/sortable-list.json",
+        "https://keystoneui.io/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/sortable-list/with-actions.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "spinner-default",
       "type": "registry:example",
       "title": "Spinner Default",
@@ -10616,6 +10898,36 @@
       "files": [
         {
           "path": "apps/docs/demos/toggle/sizes.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "toggle-with-check",
+      "type": "registry:example",
+      "title": "Toggle With Check",
+      "description": "Toggle example: With Check.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/toggle.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/toggle/with-check.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "toggle-with-checkbox",
+      "type": "registry:example",
+      "title": "Toggle With Checkbox",
+      "description": "Toggle example: With Checkbox.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/toggle.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/toggle/with-checkbox.tsx",
           "type": "registry:example"
         }
       ]

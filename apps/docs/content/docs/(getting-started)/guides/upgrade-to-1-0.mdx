@@ -170,6 +170,12 @@ Chips in a multiple `Combobox` take `Tag`'s shape: a 24px pill instead of a 22px
 
 Rows in `DropdownMenu`, `Select`, `Combobox` and `Command` drop from 36px to 32px, the `sm` rung, and `size="compact"` now gives 28px instead of 32px. If you set `size="compact"` to match a dense screen, remove it: the default is that height now. Keep it only for a long list that needs tighter rows.
 
+{/* changeset: filter-chips-soft */}
+
+### Filter chips are soft by default
+
+`FilterChips` no longer fills the selected chip with the primary color. The selected chip is a faint foreground fill and the others are an edge with muted text. To keep a filled pill, add `appearance="solid"` to the row; it fills with the foreground, not the primary color. If you styled the selected chip from `bg-primary`, style it from `data-selected` instead.
+
 ### Popups and overlays
 
 Check these 3 changes if you style popups:
@@ -180,7 +186,7 @@ Check these 3 changes if you style popups:
 
 ## Reinstall registry components
 
-Registry installs need 3 fixes.
+Registry installs need 4 fixes.
 
 ### Add components installed by URL again
 
@@ -189,6 +195,12 @@ Until this release, installing a Keystone UI item by URL also installed *shadcn'
 ### Add `admin-01` again
 
 `admin-01` now ships its own `components/sidebar.tsx`. If you installed an earlier version, `components/ui/sidebar.tsx` and `components/ui/sheet.tsx` came from shadcn and can be deleted once you add the block again.
+
+{/* changeset: settings-02-block */}
+
+### Replace `settings-01` with `settings-02`
+
+`settings-01` is retired, and its registry item no longer exists. Your installed copy keeps working, but it gets no fixes. Install `settings-02` with `npx shadcn@latest add https://keystoneui.io/r/settings-02.json`; its Profile and Security pages cover what `settings-01` did, and it adds the other settings pages beside them.
 
 ### Use shadcn CLI 4.7 or later
 

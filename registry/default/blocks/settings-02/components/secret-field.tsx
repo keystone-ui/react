@@ -1,0 +1,56 @@
+"use client";
+
+import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { useState } from "react";
+import { maskSecret } from "@/components/billing-model";
+import { CopyButton } from "@/components/ui/copy-button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+
+/**
+ * A secret shown masked, with Reveal and Copy. Copy always copies the real
+ * value, so nobody has to reveal a key to use it. Pass `revealed` for the one
+ * moment a new key is shown in full.
+ */
+export function SecretField({
+  id,
+  label,
+  revealed = false,
+  value,
+}: {
+  id?: string;
+  /** Names the field for screen readers, such as "API key". */
+  label: string;
+  revealed?: boolean;
+  value: string;
+}) {
+  const [show, setShow] = useState(revealed);
+  return (
+    <InputGroup data-slot="secret-field" size="sm">
+      <InputGroupInput
+        aria-label={label}
+        className="font-mono text-xs"
+        id={id}
+        onFocus={(event) => event.currentTarget.select()}
+        readOnly
+        spellCheck={false}
+        value={show ? value : maskSecret(value)}
+      />
+      <InputGroupAddon align="inline-end">
+        <InputGroupButton
+          aria-label={show ? `Hide ${label}` : `Reveal ${label}`}
+          aria-pressed={show}
+          onClick={() => setShow((s) => !s)}
+          size="icon-xs"
+        >
+          {show ? <EyeOffIcon /> : <EyeIcon />}
+        </InputGroupButton>
+        <CopyButton aria-label={`Copy ${label}`} size="icon-xs" value={value} />
+      </InputGroupAddon>
+    </InputGroup>
+  );
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color-picker-custom-palette",
+  "title": "Color Picker Custom Palette",
+  "description": "Color Picker example: Custom Palette.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/color-picker.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/color-picker/custom-palette.tsx",
+      "content": "\"use client\";\n\nimport { ColorPicker } from \"@keystoneui/react/color-picker\";\n\nconst BRAND = [\n  { label: \"Ink\", value: \"#18181b\" },\n  { label: \"Ocean\", value: \"#0050ff\" },\n  { label: \"Moss\", value: \"#4d7c0f\" },\n  { label: \"Clay\", value: \"#c2410c\" },\n];\n\nexport default function ColorPickerCustomPalette() {\n  return (\n    <ColorPicker\n      allowCustom={false}\n      aria-label=\"Brand color\"\n      colors={BRAND}\n      defaultValue=\"#0050ff\"\n    />\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -387,7 +387,9 @@ function IconPicker({
   return (
     <Tabs
       className={mergeClassName(
-        "flex w-80 max-w-full flex-col gap-0 bg-popover text-popover-foreground",
+        // Painted, so it takes its container's corners: inside a Popover
+        // a square fill would cover the popover's rounding and ring.
+        "flex w-80 max-w-full flex-col gap-0 overflow-hidden rounded-[inherit] bg-popover text-popover-foreground",
         className
       )}
       data-slot="icon-picker"

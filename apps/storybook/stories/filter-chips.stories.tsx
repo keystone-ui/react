@@ -9,6 +9,7 @@ import {
   type FilterChipsSize,
   type FilterChipsState,
 } from "@keystoneui/react/filter-chips";
+import { Reel } from "@keystoneui/react/reel";
 import { Tabs, TabsList, TabsTrigger } from "@keystoneui/react/tabs";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
@@ -104,6 +105,27 @@ export const Sizes: Story = {
           defaultValue="all"
           key={size}
           size={size}
+        >
+          {TOPICS.map((t) => (
+            <FilterChip count={t.count} key={t.value} value={t.value}>
+              {t.label}
+            </FilterChip>
+          ))}
+        </FilterChips>
+      ))}
+    </div>
+  ),
+};
+
+export const Appearance: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-4">
+      {(["soft", "solid"] as const).map((appearance) => (
+        <FilterChips
+          appearance={appearance}
+          aria-label={`Topic, ${appearance}`}
+          defaultValue="all"
+          key={appearance}
         >
           {TOPICS.map((t) => (
             <FilterChip count={t.count} key={t.value} value={t.value}>
@@ -1324,19 +1346,19 @@ function Swatches() {
         "bg-input-bg",
         "bg-accent",
         "bg-input/50",
-        "bg-primary",
+        "bg-foreground",
         "bg-muted",
         "border-input",
-        "border-primary",
+        "border-foreground",
         "text-foreground",
         "text-accent-foreground",
-        "text-primary-foreground",
+        "text-background",
         "font-mono",
       ].map((token) => (
         <span className={`border ${token}`} data-token={token} key={token} />
       ))}
-      <span className="bg-primary">
-        <span className="bg-primary-foreground/10" data-token="pill-selected" />
+      <span className="bg-foreground">
+        <span className="bg-background/10" data-token="pill-selected" />
       </span>
       <span className="bg-foreground/8" data-token="pill-idle" />
       <Button
@@ -1378,7 +1400,12 @@ function ThemedRow({ theme }: { theme: "light" | "dark" }) {
       <Swatches />
       {/* The outline button beside each row is the idle chip's reference. */}
       <div className="flex items-center gap-2">
-        <FilterChips aria-label={`Topic, ${theme}`} defaultValue="all">
+        {/* Pins the solid appearance: the soft default has its own story. */}
+        <FilterChips
+          appearance="solid"
+          aria-label={`Topic, ${theme}`}
+          defaultValue="all"
+        >
           {TOPICS.map((t) => (
             <FilterChip
               count={t.count}
@@ -1400,6 +1427,7 @@ function ThemedRow({ theme }: { theme: "light" | "dark" }) {
         data-testid={`${theme}-tinted`}
       >
         <FilterChips
+          appearance="solid"
           aria-label={`Topic on a tinted surface, ${theme}`}
           defaultValue="all"
         >
@@ -1421,6 +1449,7 @@ function ThemedRow({ theme }: { theme: "light" | "dark" }) {
       <Card className="w-fit">
         <CardContent className="flex items-center gap-2">
           <FilterChips
+            appearance="solid"
             aria-label={`Topic in a card, ${theme}`}
             defaultValue="all"
           >
@@ -1441,7 +1470,10 @@ function ThemedRow({ theme }: { theme: "light" | "dark" }) {
         </CardContent>
       </Card>
       {/* No selection, so a real Tab lands on an idle chip. */}
-      <FilterChips aria-label={`Topic, nothing chosen, ${theme}`}>
+      <FilterChips
+        appearance="solid"
+        aria-label={`Topic, nothing chosen, ${theme}`}
+      >
         {TOPICS.slice(1, 3).map((t) => (
           <FilterChip
             count={t.count}
@@ -1551,22 +1583,22 @@ export const Looks: Story = {
         getComputedStyle(pill("typography")).fontVariantNumeric
       ).toContain("tabular-nums");
 
-      // Selected: primary fill and border, primary-foreground text, and a
-      // pill of primary-foreground at 10%.
+      // Selected: foreground fill and border (never primary), background
+      // text, and a pill of the background at 10%.
       await expect(getComputedStyle(selected).backgroundColor).toBe(
-        token("bg-primary", "backgroundColor")
+        token("bg-foreground", "backgroundColor")
       );
       await expect(getComputedStyle(selected).borderTopColor).toBe(
-        token("border-primary", "borderTopColor")
+        token("border-foreground", "borderTopColor")
       );
       await expect(getComputedStyle(selected).color).toBe(
-        token("text-primary-foreground", "color")
+        token("text-background", "color")
       );
       await expect(getComputedStyle(pill("all")).backgroundColor).toBe(
         token("pill-selected", "backgroundColor")
       );
       await expect(getComputedStyle(pill("all")).color).toBe(
-        token("text-primary-foreground", "color")
+        token("text-background", "color")
       );
       // Selected: no shadow, as the solid button has none.
       await expect(getComputedStyle(selected).boxShadow).toBe("none");
@@ -1674,10 +1706,10 @@ export const Looks: Story = {
       await user.hover(selected);
       await settle();
       await expect(getComputedStyle(selected).backgroundColor).toBe(
-        token("bg-primary", "backgroundColor")
+        token("bg-foreground", "backgroundColor")
       );
       await expect(getComputedStyle(selected).color).toBe(
-        token("text-primary-foreground", "color")
+        token("text-background", "color")
       );
       // A disabled (empty) chip takes no hover fill.
       const empty = chip("motion");
@@ -1866,14 +1898,14 @@ const SELECTED_PILL_STRENGTHS = [
     label: "Middle, 15%",
     alpha: 0.15,
     className:
-      "[&_[data-slot=filter-chip][data-selected]_[data-slot=filter-chip-count]]:bg-primary-foreground/15",
+      "[&_[data-slot=filter-chip][data-selected]_[data-slot=filter-chip-count]]:bg-background/15",
   },
   {
     strength: "previous",
     label: "Previous, 20%",
     alpha: 0.2,
     className:
-      "[&_[data-slot=filter-chip][data-selected]_[data-slot=filter-chip-count]]:bg-primary-foreground/20",
+      "[&_[data-slot=filter-chip][data-selected]_[data-slot=filter-chip-count]]:bg-background/20",
   },
 ] as const;
 
@@ -1902,6 +1934,7 @@ export const SelectedPillStrengths: Story = {
               <div className="flex flex-wrap items-center gap-4">
                 {(["sm", "default", "lg"] as const).map((size) => (
                   <FilterChips
+                    appearance="solid"
                     aria-label={`Topic, ${s.strength} selected pill, ${size}, ${theme}`}
                     className={s.className}
                     data-selected-strength={s.strength}
@@ -2170,6 +2203,35 @@ export const Wrapping: Story = {
       await expect(r.right + reach).toBeLessThanOrEqual(clip.right);
       await expect(r.bottom + reach).toBeLessThanOrEqual(clip.bottom);
     }
+  },
+};
+
+/** In a Reel the row stays on one line and the Reel scrolls it. */
+export const InReel: Story = {
+  render: () => (
+    <div className="w-60" data-testid="reel-box">
+      <Reel>
+        <FilterChips aria-label="Topic" defaultValue="a">
+          {["All", "Typography", "Color", "Motion", "Layout", "Icons"].map(
+            (label) => (
+              <FilterChip key={label} value={label === "All" ? "a" : label}>
+                {label}
+              </FilterChip>
+            )
+          )}
+        </FilterChips>
+      </Reel>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByTestId("reel-box");
+    const chips = [...box.querySelectorAll<HTMLElement>('[role="radio"]')];
+    const tops = new Set(chips.map((c) => c.getBoundingClientRect().top));
+    await expect(tops.size).toBe(1);
+    const viewport = box.querySelector(
+      '[data-slot="reel-viewport"]'
+    ) as HTMLElement;
+    await expect(viewport.scrollWidth).toBeGreaterThan(viewport.clientWidth);
   },
 };
 

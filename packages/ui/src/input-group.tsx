@@ -58,8 +58,10 @@ export const InputGroup = ({
         className={cn(
           "group/input-group relative flex w-full items-center rounded-md border border-input bg-input-bg shadow-xs outline-none transition-[color]",
           "min-w-0",
-          size === "default" && "h-(--ks-control-md,2.5rem)",
-          size === "sm" && "h-(--ks-control-sm,2rem)",
+          size === "default" &&
+            "h-(--ks-control-md,2.5rem) [--ks-input-group-h:var(--ks-control-md,2.5rem)]",
+          size === "sm" &&
+            "h-(--ks-control-sm,2rem) [--ks-input-group-h:var(--ks-control-sm,2rem)]",
 
           // Textarea: auto-height, bottom-align addon so it stays anchored as textarea grows
           "has-[>textarea]:h-auto has-[>textarea]:items-end",
@@ -101,8 +103,13 @@ const inputGroupAddonVariants = cva(
   {
     variants: {
       align: {
-        "inline-start": "order-first pl-3 has-[>button]:-ml-2",
-        "inline-end": "order-last pr-3 has-[>button]:-mr-2",
+        // A Kbd alone (a shortcut hint) sits as far from the side as from
+        // the top and bottom: half of the group's inner height less the
+        // Kbd's 20px.
+        "inline-start":
+          "order-first pl-3 has-[>button]:-ml-2 has-[>kbd:only-child]:pl-[calc((var(--ks-input-group-h,2.5rem)-1.25rem-2px)/2)]",
+        "inline-end":
+          "order-last pr-3 has-[>button]:-mr-2 has-[>kbd:only-child]:pr-[calc((var(--ks-input-group-h,2.5rem)-1.25rem-2px)/2)]",
         "block-start":
           "order-first w-full justify-start px-3 pt-3 group-has-[[data-slot=input-group-control]]/input-group:pt-2.5",
         "block-end":
