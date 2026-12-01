@@ -152,9 +152,17 @@ Body rows now sit on the same height as the header: 32, 40 or 48px for `size="sm
 - **Header look.** Headers are regular weight and muted. Add `font-medium text-foreground` to a `TableHead` to restore the old look.
 - **Sticky headers.** Replace the `sticky top-0 …` classes on `TableHeader` with `<Table stickyHeader>`. The old classes still work.
 
+{/* changeset: combobox-chip-pill */}
+
 ### `ComboboxChip` is a pill
 
 Chips in a multiple `Combobox` take `Tag`'s shape: a 24px pill instead of a 22px rounded rectangle, with a round remove button that fills on hover. Each row of chips grows by 2px, and a chips field 32px tall still fits one row. To style the remove button, pass `removeClassName` instead of reaching for its `data-slot`.
+
+{/* changeset: tabs-line-flush */}
+
+### Horizontal line tabs lose their padding
+
+`TabsList variant="line"` in a horizontal `Tabs` no longer pads its triggers or its sides: the underline is as wide as the label and labels sit 24px apart. To keep the old spacing, add `className="px-2"` to each `TabsTrigger` and `className="gap-1 px-1"` to the `TabsList`. Vertical, morphing and pill tabs are unchanged.
 
 {/* changeset: popup-item-32 */}
 

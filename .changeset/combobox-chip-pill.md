@@ -10,4 +10,4 @@ The padding is now logical. Before, a chip in a right-to-left layout put its tex
 
 `removeClassName` styles the remove button, for example a fill that shows before hover, without targeting its `data-slot`.
 
-Each row of chips grows by 2px. A chips field 32px tall still holds one row.
+Breaking: each row of chips grows by 2px. A chips field 32px tall still holds one row.
