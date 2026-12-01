@@ -374,7 +374,7 @@ function AppCard({
             <Button
               aria-label={`Connect ${app.name}`}
               onClick={onConnect}
-              size="sm"
+              size="xs"
               variant="outline"
             >
               Connect
