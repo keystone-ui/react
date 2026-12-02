@@ -14,7 +14,7 @@
  * That is safe only because the wrapper calls no hook. The client boundary
  * is the "use client" in Base UI's own `@base-ui/react/button` module, which
  * a Next build turns into a client reference (checked with `next build` on
- * an app installing the packed package and `@keystoneui/react@beta`).
+ * an app installing the packed package and `@keystoneui/react`).
  *
  * This test pins that property on a real build. It runs tsup with the
  * package's own config (without declarations) into a temporary directory,

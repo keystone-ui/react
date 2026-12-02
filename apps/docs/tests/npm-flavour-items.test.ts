@@ -11,8 +11,7 @@
  * Every file lands flat in the consumer's components directory, so a
  * relative import the item does not ship resolves to nothing; and a
  * `@keystoneui/react` dependency would make shadcn run `npm install
- * @keystoneui/react`, which resolves the `latest` dist-tag (a stale beta, see
- * install-dist-tag.test.ts) and can move the consumer's version.
+ * @keystoneui/react`, which resolves the `latest` dist-tag and can move the consumer's version.
  */
 
 import { readFileSync } from "node:fs";

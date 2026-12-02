@@ -7,7 +7,7 @@
     "changeset": "changeset",
     "sync-unreleased": "node scripts/sync-unreleased.mjs",
     "version-packages": "node scripts/sync-unreleased.mjs && changeset version && node scripts/rotate-changelog.mjs",
-    "release": "turbo run build --filter=@keystoneui/storybook^... --filter=@keystoneui/mcp && changeset publish",
+    "release": "turbo run build --filter=@keystoneui/storybook^... --filter=@keystoneui/mcp && node scripts/publish-latest.mjs",
     "preview-storybook": "turbo run preview-storybook",
     "test": "turbo run test",
     "check": "ultracite check",

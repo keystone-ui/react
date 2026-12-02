@@ -66,7 +66,7 @@ pnpm build        # Build all packages and apps via Turborepo
 Install the package:
 
 ```bash
-pnpm add @keystoneui/react@beta
+pnpm add @keystoneui/react
 ```
 
 Import individual components:
@@ -99,7 +99,7 @@ pnpm add:component MyComponent  # Scaffold a new component
 
 ## Release & Changelog
 
-This project uses [Changesets](https://github.com/changesets/changesets) in **pre-release mode** (`@beta` dist-tag). To queue a change for the next release:
+This project uses [Changesets](https://github.com/changesets/changesets) in **pre-release mode**: versions are `1.0.0-beta.N`, published to the `latest` dist-tag. To queue a change for the next release:
 
 ```bash
 pnpm changeset           # interactive — pick package, bump type, write summary
