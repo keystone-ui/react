@@ -82,20 +82,13 @@ The push triggers `.github/workflows/release.yml`, which runs `changesets/action
 
 ## Phase 2 — npm publish (CI, no local action)
 
-`changesets/action@v2` runs `turbo run build --filter=@keystoneui/storybook^... && changeset publish`. Idempotent — re-running after a successful publish is a no-op.
+`changesets/action@v2` runs `pnpm release`: `turbo run build --filter=@keystoneui/storybook^... --filter=@keystoneui/mcp && node scripts/publish-latest.mjs`, which runs `changeset publish --tag latest` with `.changeset/pre.json` set aside. Idempotent — re-running after a successful publish is a no-op.
 
 Auth is npm **Trusted Publishing** (OIDC): the job needs `id-token: write`, npm >= 11.5.1 (the workflow upgrades it), and **no** `NPM_TOKEN` / `NODE_AUTH_TOKEN` in the env — a configured token makes npm skip the OIDC exchange. If publish 404s or 403s, check the trusted-publisher entry for each package on npmjs.com (repo `keystone-ui/react`, workflow `release.yml`).
 
-## Phase 3 — optional: level the npm dist-tags (needs the user's npm login)
+## Phase 3 — nothing: both packages land on `latest`
 
-`changeset publish` sets one dist-tag per package — `@keystoneui/react` → `beta`, `@keystoneui/mcp` → `latest` — and a Trusted Publishing credential can't manage dist-tags. Releases don't need this step: the docs install `@keystoneui/react@beta` and `npx @keystoneui/mcp@latest`, which are the tags CI moves. Leveling the other tag only matters for someone installing without a tag. The Release run's job summary lists the commands; they are, per published package:
-
-```
-npm dist-tag add <name>@<version> latest
-npm dist-tag add <name>@<version> beta
-```
-
-These change the public registry, so hand them to the user to run (e.g. with the `!` prefix) rather than running them yourself. Verify with `npm view <name> dist-tags`.
+`scripts/publish-latest.mjs` publishes every release to the `latest` dist-tag, which is what the docs install (`pnpm add @keystoneui/react`, `npx @keystoneui/mcp@latest`). There is no tag to move by hand. To confirm, read the registry directly: `curl https://registry.npmjs.org/-/package/@keystoneui%2freact/dist-tags` (`npm view` can serve a cached tag for a while).
 
 ## Exiting pre-release mode
 

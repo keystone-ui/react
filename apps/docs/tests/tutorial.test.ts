@@ -5,8 +5,8 @@
  * every name on the page resolves to a demo. A typo would render a red "demo
  * not found" box on the page instead of failing CI.
  *
- * The `@beta` dist-tag on install commands is guarded for every docs page,
- * this one included, by install-dist-tag.test.ts.
+ * Install commands on every docs page, this one included, are kept free of
+ * a dist-tag by install-dist-tag.test.ts.
  */
 
 import { readdirSync, readFileSync } from "node:fs";

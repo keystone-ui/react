@@ -1297,7 +1297,7 @@ npx shadcn@latest add https://keystoneui.io/r/${kebab}.json
 <Step>Install dependencies.</Step>
 
 \`\`\`bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 \`\`\`
 
 <Step>Copy the source.</Step>

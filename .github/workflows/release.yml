@@ -86,20 +86,7 @@ jobs:
       # scripts/rotate-changelog.mjs -- so the docs changelog is never rotated
       # into a dated entry and apps/docs/content/changelog/unreleased.mdx keeps
       # accumulating. `pnpm version-packages` chains all three.
-      #
-      # `version` also has to run before `publish` for the npm dist-tag to be
-      # right. @changesets/cli picks the tag with:
-      #
-      #   if (preState != null && publishedState !== "only-pre")
-      #     return preState.tag;   // "beta"
-      #   return "latest";
-      #
-      # It tests for the mere *existence* of .changeset/pre.json, not for
-      # mode === "pre". `changeset pre exit` only rewrites the file to
-      # mode: "exit"; it is `changeset version` that deletes it. So publishing
-      # between those two steps still lands on @beta. The action's two-phase
-      # flow (version PR, then publish once no changesets remain) keeps that
-      # order correct.
+
       - name: Create Release Pull Request or Publish to npm
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
@@ -113,52 +100,17 @@ jobs:
         # one here makes it authenticate as that token instead and Trusted
         # Publishing never engages.
 
-      # `changeset publish` chooses a dist-tag per package, and chooses
-      # differently for our two. From its own logic:
-      #
-      #   if (preState != null && publishedState !== "only-pre")
-      #     return preState.tag;   // "beta"
-      #   return "latest";
-      #
-      # @keystoneui/react has a non-prerelease 0.0.0 on npm, so it is not
-      # "only-pre" and lands on `beta` -- leaving `latest` pinned to that empty
-      # 0.0.0 stub, so a bare `npm i @keystoneui/react` installs nothing.
-      # @keystoneui/mcp has only ever published prereleases, so it *is*
-      # "only-pre", falls through, and lands on `latest` -- leaving its `beta`
-      # tag behind on the previous version. One release, two different holes.
-      #
-      # While the 1.0 beta train is the only thing we ship, both packages
-      # should answer to both tags. Once `changeset pre exit` lands and a real
-      # 1.0.0 publishes to `latest` on its own, `beta` still needs moving level
-      # with it rather than rotting at the last prerelease.
-      #
-      # CI can't do that. A Trusted Publishing credential may publish but not
-      # manage dist-tags -- the first real run got
-      # `E403 ... This trusted publisher cannot manage dist-tags`. The docs
-      # therefore install the tag CI does move (`@beta` for react, enforced by
-      # apps/docs/tests/install-dist-tag.test.ts), and this step only lists the
-      # optional commands to level the other tag by hand. Every published package gets both commands: `dist-tag add` is
-      # a no-op when the tag already points there, and the registry can serve
-      # stale dist-tags for a while after a publish, so diffing would be
-      # unreliable.
-      - name: List npm dist-tags to sync by hand
-        if: steps.changesets.outputs.published == 'true'
-        env:
-          PACKAGES: ${{ steps.changesets.outputs.published-packages }}
-        run: |
-          cmds=$(echo "$PACKAGES" | jq -r '.[] | "npm dist-tag add \(.name)@\(.version) latest", "npm dist-tag add \(.name)@\(.version) beta"')
-          {
-            echo "### npm dist-tags to sync"
-            echo
-            echo "Optional -- the docs install @beta (react) and latest (mcp), which CI already moved. To level the other tag too, run these with your own npm login:"
-            echo
-            echo '```sh'
-            echo "$cmds"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "$cmds" | while read -r cmd; do
-            echo "::notice title=Sync npm dist-tag::$cmd"
-          done
+      # Every release lands on the `latest` dist-tag, for both packages, so a
+      # bare `pnpm add @keystoneui/react` installs it and nobody moves a tag
+      # by hand. `pnpm release` publishes through scripts/publish-latest.mjs:
+      # `changeset publish` refuses `--tag` in pre mode and would otherwise
+      # put @keystoneui/react on `beta` (the 0.0.0 stub on npm stops it
+      # counting as prerelease-only), and a Trusted Publishing credential
+      # cannot move a tag afterwards (`E403 ... This trusted publisher cannot
+      # manage dist-tags`). The script sets .changeset/pre.json aside for the
+      # publish only; the beta version numbers come from `changeset version`
+      # in the Version Packages PR. apps/docs/tests/install-dist-tag.test.ts
+      # keeps every install command tag-free to match.
 
       - name: Create GitHub releases
         if: steps.changesets.outputs.published == 'true'
