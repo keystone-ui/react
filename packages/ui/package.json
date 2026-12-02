@@ -102,7 +102,8 @@
     "./color-picker": "./src/color-picker.tsx",
     "./sortable-list": "./src/sortable-list.tsx",
     "./message": "./src/message.tsx",
-    "./bubble": "./src/bubble.tsx"
+    "./bubble": "./src/bubble.tsx",
+    "./message-scroller": "./src/message-scroller.tsx"
   },
   "scripts": {
     "build": "tsup",
@@ -130,6 +131,7 @@
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@shadcn/react": "0.3.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -442,6 +444,10 @@
       "./bubble": {
         "types": "./dist/bubble.d.ts",
         "default": "./dist/bubble.js"
+      },
+      "./message-scroller": {
+        "types": "./dist/message-scroller.d.ts",
+        "default": "./dist/message-scroller.js"
       }
     }
   },

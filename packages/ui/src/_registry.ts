@@ -491,4 +491,11 @@ export const ui: RegistryItem[] = [
     dependencies: ["@base-ui/react", "class-variance-authority"],
     files: [{ path: "ui/bubble.tsx", type: "registry:ui" }],
   },
+  {
+    name: "message-scroller",
+    type: "registry:ui",
+    dependencies: ["@shadcn/react@0.3.1", "lucide-react"],
+    registryDependencies: ["button"],
+    files: [{ path: "ui/message-scroller.tsx", type: "registry:ui" }],
+  },
 ];

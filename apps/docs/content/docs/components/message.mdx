@@ -46,6 +46,8 @@ import {
   MessageFooter,
   MessageGroup,
   MessageHeader,
+  MessageTyping,
+  MessageTypingDots,
 } from "@keystoneui/react/message";
 import { Bubble, BubbleContent } from "@keystoneui/react/bubble";
 ```
@@ -62,13 +64,16 @@ MessageGroup
         ├── MessageHeader
         ├── Bubble
         └── MessageFooter
+
+MessageTyping
+└── MessageTypingDots (optional)
 ```
 
 ## Examples
 
 ### With footer
 
-`MessageFooter` holds the time, delivery state or actions under the bubbles. With a footer present, the avatar lines up with the last bubble instead of the footer:
+`MessageFooter` holds the time, delivery state or actions under the bubbles. It is one 24px row, so `size="icon-xs"` actions fit, and with a footer present the avatar lines up with the last bubble instead of the footer:
 
 <ComponentPreview name="message-with-footer" />
 
@@ -78,6 +83,19 @@ Consecutive messages from one sender go in a `BubbleGroup` inside one `Message`,
 
 <ComponentPreview name="message-group" />
 
+### Typing
+
+`MessageTyping` says someone is writing. Put `MessageTypingDots` inside it in place of a bubble, or write the words, such as **Oliver** is typing. The words shimmer until you set `shimmer={false}`, and the shimmer stops under reduced motion:
+
+<ComponentPreview name="message-typing" />
+
+## Accessibility
+
+- `MessageTyping` is a polite `status`, so its words are announced. With dots only, give it an `aria-label` such as `"Oliver is typing"`; the dots are hidden from assistive technology.
+- Give icon-only footer actions an `aria-label`, such as `"Copy message"`.
+- Don't rely on side or color alone to say who sent a message. Show the sender's name in a `MessageHeader` when it isn't obvious, as in a group chat.
+- Put a conversation in a [MessageScroller](/docs/components/message-scroller), which renders it as a `log` so new messages are announced.
+
 ## API reference
 
 ### Message
@@ -86,6 +104,15 @@ Consecutive messages from one sender go in a `BubbleGroup` inside one `Message`,
 | --- | --- | --- | --- |
 | `align` | `"start" \| "end"` | `"start"` | The side the message sits on. `end` is for the current user's own messages |
 | `className` | `string` | - | Additional CSS classes |
+
+### MessageTyping
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `shimmer` | `boolean` | `true` | Sweep a shimmer across the text |
+| `className` | `string` | - | Additional CSS classes |
+
+Renders a `div` with `role="status"`. `MessageTypingDots` renders a decorative `span`.
 
 ### MessageGroup, MessageAvatar, MessageContent, MessageHeader, MessageFooter
 

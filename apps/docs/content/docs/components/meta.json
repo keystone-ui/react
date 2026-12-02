@@ -84,6 +84,7 @@
     "color-picker",
     "sortable-list",
     "message",
-    "bubble"
+    "bubble",
+    "message-scroller"
   ]
 }

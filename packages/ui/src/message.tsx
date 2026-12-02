@@ -110,7 +110,69 @@ function MessageFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-export type { MessageAlign, MessageProps };
+interface MessageTypingProps extends React.ComponentProps<"div"> {
+  /**
+   * Sweep a shimmer across the text while it shows. Stops under reduced
+   * motion.
+   * @default true
+   */
+  shimmer?: boolean;
+}
+
+/**
+ * Says someone is writing: "Oliver is typing…", or `MessageTypingDots` in
+ * place of a bubble. A polite `status`, so the words are announced; with dots
+ * only, give it an `aria-label`. Mount it while they type and remove it when
+ * their message arrives.
+ */
+function MessageTyping({
+  className,
+  shimmer = true,
+  ...props
+}: MessageTypingProps) {
+  return (
+    <div
+      className={cn(
+        "flex min-h-6 w-fit min-w-0 max-w-full items-center gap-1 text-muted-foreground text-xs [&_b,&_strong]:font-medium",
+        shimmer && "ks-shimmer",
+        className
+      )}
+      data-slot="message-typing"
+      role="status"
+      {...props}
+    />
+  );
+}
+
+/** Three pulsing dots in a bubble-shaped box; decorative. */
+function MessageTypingDots({
+  className,
+  ...props
+}: React.ComponentProps<"span">) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-flex h-8 items-center gap-1 rounded-xl bg-muted px-3",
+        className
+      )}
+      data-slot="message-typing-dots"
+      {...props}
+    >
+      {[0, 1, 2].map((dot) => (
+        <span
+          className="size-1.5 animate-pulse rounded-full bg-muted-foreground"
+          key={dot}
+          style={{
+            animationDelay: `calc(var(--duration-slow, 250ms) * ${dot})`,
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+export type { MessageAlign, MessageProps, MessageTypingProps };
 export {
   Message,
   MessageAvatar,
@@ -118,4 +180,6 @@ export {
   MessageFooter,
   MessageGroup,
   MessageHeader,
+  MessageTyping,
+  MessageTypingDots,
 };
