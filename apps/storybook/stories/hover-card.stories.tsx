@@ -74,6 +74,8 @@ export const Default: Story = {
     await expect(trigger).toHaveFocus();
     await waitFor(() => expect(card()).toBeVisible(), { timeout: 2000 });
     const content = card() as HTMLElement;
+    // Opened by focus, so base.css drops the transition.
+    await expect(content).toHaveAttribute("data-instant", "focus");
     await expect(content).toHaveTextContent("Priya Silva");
     await expect(content).toHaveClass("bg-popover");
     await expect(
@@ -123,13 +125,22 @@ export const Delay: Story = {
     if (!user) {
       return;
     }
-    const short = within(canvasElement).getByRole("link", named("Short delay"));
-    const opened = performance.now();
-    await user.hover(short);
-    await waitFor(() => expect(card()).toBeVisible(), { timeout: 2000 });
-    // Well under the 600ms default.
-    await expect(performance.now() - opened).toBeLessThan(550);
-    await user.unhover(short);
-    await waitFor(() => expect(card()).toBeNull(), { timeout: 2000 });
+    const canvas = within(canvasElement);
+    // Time each card from hover to visible. Compared with each other rather
+    // than with a wall-clock bound, so a slow runner slows both alike.
+    const timeToOpen = async (name: string) => {
+      const link = canvas.getByRole("link", named(name));
+      const start = performance.now();
+      await user.hover(link);
+      await waitFor(() => expect(card()).toBeVisible(), { timeout: 2000 });
+      const elapsed = performance.now() - start;
+      await user.unhover(link);
+      await waitFor(() => expect(card()).toBeNull(), { timeout: 2000 });
+      return elapsed;
+    };
+    const fallback = await timeToOpen("Default delay");
+    const short = await timeToOpen("Short delay");
+    // 600ms against 200ms: the short card wins by a wide margin.
+    await expect(fallback - short).toBeGreaterThan(200);
   },
 };

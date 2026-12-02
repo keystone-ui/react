@@ -57,6 +57,25 @@ const named = (accessibleName: string | RegExp) => ({ name: accessibleName });
 const lines = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLElement>('[data-slot="trace-line"]'));
 
+type RealUser = typeof import("vitest/browser").userEvent;
+
+/** Vitest's real (Playwright) input, for real `:hover`; absent in Storybook. */
+const realUser = () =>
+  (globalThis as { __realUserEvent?: RealUser }).__realUserEvent;
+
+/** The computed colour of a Tailwind text utility, read from a probe. */
+const colorOf = (utility: string) => {
+  const probe = document.createElement("span");
+  probe.className = utility;
+  document.body.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+};
+
+const lineIn = (row: HTMLElement) =>
+  row.querySelector('[data-slot="trace-line"]') as HTMLElement;
+
 const titleOf = (line: HTMLElement) =>
   line.querySelector('[data-slot="trace-title"]') as HTMLElement;
 
@@ -164,6 +183,26 @@ export const ToolCall: Story = {
     await expect(getComputedStyle(failed).color).not.toBe(
       getComputedStyle(ran).color
     );
+
+    const user = realUser();
+    if (!user) {
+      return;
+    }
+    // Hover lifts a done row to the foreground; a failed row stays
+    // destructive.
+    const foreground = colorOf("text-foreground");
+    const destructive = colorOf("text-destructive");
+    await expect(getComputedStyle(lineIn(ran)).color).not.toBe(foreground);
+    await user.hover(ran);
+    await waitFor(() =>
+      expect(getComputedStyle(lineIn(ran)).color).toBe(foreground)
+    );
+    await user.hover(failed);
+    await waitFor(() =>
+      expect(getComputedStyle(lineIn(ran)).color).not.toBe(foreground)
+    );
+    await expect(getComputedStyle(lineIn(failed)).color).toBe(destructive);
+    await expect(getComputedStyle(failed).color).toBe(destructive);
   },
 };
 
@@ -197,6 +236,18 @@ export const Nested: Story = {
     await expect(first).toHaveAccessibleName(/\(opens in a new tab\)$/);
     await expect(second).toHaveAttribute("target", "_blank");
     await expect(second).toHaveAccessibleName(/\(opens in a new tab\)$/);
+
+    const user = realUser();
+    if (!user) {
+      return;
+    }
+    // A link wrapping a line is a row: hover lifts its line to the foreground.
+    const foreground = colorOf("text-foreground");
+    await expect(getComputedStyle(lineIn(first)).color).not.toBe(foreground);
+    await user.hover(first);
+    await waitFor(() =>
+      expect(getComputedStyle(lineIn(first)).color).toBe(foreground)
+    );
   },
 };
 
