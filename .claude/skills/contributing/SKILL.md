@@ -41,10 +41,12 @@ Blocks are full-page compositions, hand-registered (no `pnpm add:block` scaffold
    - If the block installs a page, declare a `registry:page` file with a source `path` and a `target` such as `app/<slug>/page.tsx`.
 4. For each `registry:page` entry, write the page by hand at its `path`, such as `registry/default/blocks/<name>/page.tsx`. The entry's `target` is the install location in the consumer's app. Have the page import and render the installed component.
 5. Run `pnpm sync:blocks` to generate the installable components. For example, `@keystoneui/react/button` becomes `@/components/ui/button` and `@keystoneui/react/utils` becomes `@/lib/utils`. The script rewrites `from "./sibling"` to `from "@/components/sibling"`, removes aliases from named `lucide-react` imports and formats the generated files. Edit the demo source when the components need changes. `pnpm lint:docs` checks the copies for drift.
-6. Write `apps/docs/content/docs/blocks/<name>.mdx` using `apps/docs/content/docs/blocks/_block-template.mdx`. Include the install command in a bash fence, `<BlockPreview name="block-<name>" />` and links to the primitives under `## Components Used`.
+6. Write `apps/docs/content/docs/blocks/<name>.mdx` using `apps/docs/content/docs/blocks/_block-template.mdx`. Include the install command in a bash fence, `<BlockPreview name="block-<name>" />` and links to the primitives under `## Components used`.
 7. Run `pnpm gen:static-paths`. In `apps/docs/lib/static-paths.json`, the MDX filename supplies `/docs/blocks/<name>` in `docs`. The demo manifest supplies `block-<name>` in `preview`. The docs entry can exist before the preview key. `<BlockPreview>` embeds `/preview/block-<name>` in an iframe.
-8. Run `pnpm docs:backlinks` to update `## Related Blocks` on the linked component pages.
+8. Run `pnpm docs:backlinks` to update `## Related blocks` on the linked component pages.
 9. Add the block to the Block Selection table in `skills/keystoneui-react/SKILL.md`.
+
+**Hooks in blocks.** Import hooks from `@keystoneui/react/hooks`, never a local copy. `pnpm sync:blocks` rewrites each hook to `@/hooks/<name>` in the installable copy, and the block lists that hook's registry item (`use-media-query`, `use-reduced-motion`) in `registryDependencies`. `registry-integrity.test.ts` fails on an undeclared hook and on a copy that still imports the package path. Exception until the next package release: admin-01 and dashboard-01 keep their identical `use-reduced-motion.ts`, because admin-01's copy ships in the npm flavours, which are checked against a published version that has no `useReducedMotion`.
 
 Run `pnpm registry:build` to refresh the installable items in `apps/docs/public/r/`.
 
@@ -58,10 +60,10 @@ Every block must carry at least one category. Current values in use:
 | `login` | `signin-0X` (alongside `authentication`) | ✅ |
 | `signup` | `signup-0X` (alongside `authentication`) | ✅ |
 | `navigation` | `profile-dropdown-01`, `category-nav-01`, `bottom-nav-01` | new |
-| `data` | `tickets-01`, `users-01` | new |
-| `dashboard` | `dashboard-01` | ✅ |
-| `admin` | `admin-01`, `users-01`, `settings-01` | new |
-| `settings` | `settings-01` | new |
+| `data` | `tickets-01`, `users-01`, `leads-01` | new |
+| `dashboard` | `dashboard-01`, `leads-01` | ✅ |
+| `admin` | `admin-01`, `users-01`, `settings-02` | new |
+| `settings` | `settings-02` | new |
 | `betting` | `betting-panel-0X` | new |
 
 When adding a new category, prefer single-word lowercase strings that mirror shadcn naming where any overlap exists (shadcn's own registry, at https://ui.shadcn.com/r/styles/new-york-v4/registry.json, is the reference; its blocks are the `registry:block` items). Document the new category in this table and in `AGENTS.md` → "Block Authoring".
@@ -73,7 +75,7 @@ When adding a new category, prefer single-word lowercase strings that mirror sha
 1. Update component source
 2. Update Storybook stories
 3. Update Fumadocs demos if user-facing
-4. Update MDX API Reference table
+4. Update MDX API reference table
 5. **If a sub-component was added/removed/renamed**: update the `## Composition` ASCII tree in the MDX
 6. Update `_registry.ts` if dependencies changed
 7. Sync the AI agent surface (below) — *if the change affects rules, conventions, or the public API the skill teaches*
@@ -102,14 +104,14 @@ Three surfaces drift if not maintained explicitly. Run through this checklist af
 | `packages/ui/tsup.config.ts` entryPoints | Add the source path. |
 | `skills/keystoneui-react/SKILL.md` | Bump the exact component count at the **Component List** heading and add the kebab-case name to the list. |
 | `skills/keystoneui-react/SKILL.md` Component Selection table | Add the component to the appropriate row (e.g. "Form layout" / "Overlays" / "Feedback"). |
-| `apps/docs/content/docs/(getting-started)/agents/mcp-server.mdx` | Keep its `50+` component count; see the count policy below. |
+| `apps/docs/content/docs/(getting-started)/agents/how-mcp-works.mdx` | Keep its `50+` component count; see the count policy below. |
 | Component counts elsewhere | **Do not bump them.** Every other surface says `50+` on purpose. |
 
 **Count policy.** The component count is hardcoded in ~12 places. Only **two**
 state an exact number and both must be updated:
 
 - `skills/keystoneui-react/SKILL.md` — the `## Component List` heading.
-- `apps/docs/content/docs/(getting-started)/rtl.mdx` — a *ratio* ("30 of its 56
+- `apps/docs/content/docs/(getting-started)/concepts/rtl.mdx` — a *ratio* ("30 of its 56
   components"), so recompute it rather than incrementing:
 
   ```bash
@@ -119,7 +121,7 @@ state an exact number and both must be updated:
   ```
 
 Everywhere else — `README.md`, the home page, the gallery, `index.mdx`,
-`llms-utils.ts`, `mcp-server.mdx`, the intro blog post — says `50+` and should
+`llms-utils.ts`, `how-mcp-works.mdx`, the intro blog post — says `50+` and should
 stay that way. Bumping a dozen numbers per component is how they end up
 disagreeing with each other, which is exactly the state this replaced (three
 different values across ten files).
@@ -137,7 +139,7 @@ different values across ten files).
 | New popup behavior (height, animation, z-stack) | `skills/keystoneui-react/rules/composition.md` AND `.claude/skills/popup-patterns/SKILL.md`. |
 | New data-table convention (filter toolbar, applied state, sort affordance, pagination footer, mobile fold) | `skills/keystoneui-react/rules/data-tables.md` AND `.claude/skills/data-table-patterns/SKILL.md` AND the Notes section of every block that already does it differently. The shipped rule is the consumer-facing half; the project skill keeps the repo-only material (guard discipline, e2e paths). |
 | New install path or CLI flow | `skills/keystoneui-react/cli.md` AND `apps/docs/content/docs/(getting-started)/agents/skills.mdx`. |
-| New MCP tool | `packages/keystoneui-mcp/src/{server,tools,fetcher}.ts` AND `skills/keystoneui-react/mcp.md` AND `apps/docs/content/docs/(getting-started)/agents/mcp-server.mdx`. |
+| New MCP tool | `packages/keystoneui-mcp/src/{server,tools,fetcher}.ts` AND `skills/keystoneui-react/mcp.md` AND the tool table in `apps/docs/content/docs/(getting-started)/agents/mcp-tools.mdx`. |
 | New block | Follow [Adding a New Block](#adding-a-new-block). |
 | New block category | `AGENTS.md` "Block Authoring" taxonomy AND the table in [Adding a New Block](#adding-a-new-block) above AND the **Block Selection** table in `skills/keystoneui-react/SKILL.md`. |
 | New story or demo variant | Run `pnpm lint:stories-demos`. If the lint flags it as story-only or demo-only and that's intentional (per-variant story vs consolidated `variants.tsx` demo, dev-only fixture, etc.), add the entry to `scripts/stories-demos-allowlist.json` with a one-line rationale in the `_notes` block. Otherwise author the missing counterpart on the other surface. |
@@ -153,7 +155,7 @@ different values across ten files).
 
 Drift between component source and the skill / AGENTS.md / MCP registry is the single biggest reliability risk for AI consumers. The `6adc8c2` commit is the canonical example: motion/layering tokens were added to `AGENTS.md` but not to `SKILL.md`, leaving the skill stale until manual reflow. Treat the agent surface as code — synced together, not as an afterthought.
 
-The eval suite at `skills/keystoneui-react/evals/evals.json` exists to catch this kind of drift; run it (or extend it) when you change a rule.
+The eval suite in `evals/` at the repo root (one directory per case: `prompt.md` plus `graders/*.md`) exists to catch this kind of drift; run it, or add a case, when you change a rule.
 
 ## Demo File Pattern
 
@@ -229,12 +231,12 @@ Authoring rules:
 
 ### AI agent surfaces
 - Skill (consumers): `skills/keystoneui-react/SKILL.md` + `mcp.md`, `cli.md`, `customization.md`, `rules/*.md`
-- Skill evals: `skills/keystoneui-react/evals/evals.json`
+- Skill evals: `evals/<case>/{prompt.md,graders/}` (repo root, not shipped with the skill)
 - AGENTS.md (root): `/AGENTS.md`
 - AGENTS.md route: `apps/docs/app/agents-md/route.ts`
 - LLMs.txt routes: `apps/docs/app/llms{,-full,-components}.txt/route.ts`
 - MCP server: `packages/keystoneui-mcp/src/{server,tools,fetcher,config}.ts`
-- MCP docs: `apps/docs/content/docs/(getting-started)/agents/{mcp-server,skills,llms-txt,agents-md}.mdx`
+- MCP docs: `apps/docs/content/docs/(getting-started)/agents/{choose-an-integration,mcp-server,how-mcp-works,mcp-tools,troubleshoot-mcp,skills,llms-txt,agents-md}.mdx`
 
 ### Project-internal Claude/Cursor skills
 - `.claude/skills/{component-architecture,design-tokens,popup-patterns,data-table-patterns,contributing}/SKILL.md`

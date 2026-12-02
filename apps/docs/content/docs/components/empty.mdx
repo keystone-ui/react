@@ -1,6 +1,7 @@
 ---
 title: Empty
-description: Empty state placeholder with icon and message for when no content is available.
+description: A placeholder with an icon, a title and a message for a view that has no content yet.
+contentType: Reference
 ---
 
 <ComponentPreview name="empty-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/empty.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 ```
 
 <Step>Copy the source.</Step>
@@ -67,91 +68,82 @@ Empty draws no border until you add `border`, which turns on a dashed outline (`
 
 <ComponentPreview name="empty-outline" />
 
+### With avatar
 
-### With Avatar
-
-Display an avatar or icon inside the media area:
+`EmptyMedia` can hold an avatar or an icon:
 
 <ComponentPreview name="empty-with-avatar" />
 
-
 ### Background
 
-A filled background variant for more visual emphasis:
+A background class such as `bg-muted/50` gives the empty state more emphasis:
 
 <ComponentPreview name="empty-background" />
 
-
 ### With Spinner
 
-Use a Spinner inside EmptyMedia for loading/processing states:
+A Spinner inside `EmptyMedia` shows a loading or processing state:
 
 <ComponentPreview name="empty-with-spinner" />
 
+### With action
 
-### With Action
-
-Empty state with action buttons:
+`EmptyContent` holds action buttons:
 
 <ComponentPreview name="empty-with-action" />
 
+### With description
 
-### With Description
-
-Empty state with descriptive text:
+`EmptyDescription` adds a line of text below the title:
 
 <ComponentPreview name="empty-with-description" />
 
+### With image
 
-### With Image
-
-Empty state with an image placeholder:
+An empty state with an image placeholder:
 
 <ComponentPreview name="empty-with-image" />
 
+### With form
 
-### With Form
-
-Empty state containing a form:
+An empty state that contains a form:
 
 <ComponentPreview name="empty-with-form" />
 
+### With search
 
-### With Search
-
-Empty state with search input:
+An empty state with a search input:
 
 <ComponentPreview name="empty-with-search" />
 
+### With input
 
-### With Input
-
-Empty state with an input field:
+An empty state with an input field:
 
 <ComponentPreview name="empty-with-input" />
 
+### With list
 
-### With List
-
-Empty state with a list of suggestions:
+An empty state with a list of suggestions:
 
 <ComponentPreview name="empty-with-list" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/rtl) for what works today.
-
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 {/* backlinks:start */}
 
-## Related Blocks
+## Related blocks
 
-- [Admin 01](/docs/blocks/admin-01) — An admin panel — collapsible sidebar shell, topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
-- [Bet Slip 01](/docs/blocks/bet-slip-01) — A sportsbook bet slip with singles and accumulator modes, live odds changes that must be accepted, and a responsible-gambling daily limit.
-- [Users 01](/docs/blocks/users-01) — The users view from admin-01 on its own — a filterable, sortable users table with row selection, CSV export, loading states and URL-synced filters, and a record view for each user. No sidebar, overview or payments.
+- [Admin 01](/docs/blocks/admin-01): An admin panel with a collapsible sidebar shell, a topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
+- [Bet Slip 01](/docs/blocks/bet-slip-01): A sportsbook bet slip with singles and accumulator modes, live odds changes that must be accepted, and a responsible-gambling daily limit.
+- [Leads 01](/docs/blocks/leads-01): A CRM leads list with saved views, a pipeline summary and a dense leads table that has pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.
+- [Settings 02](/docs/blocks/settings-02): A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
+- [Users 01](/docs/blocks/users-01): The users view from admin-01 on its own, a filterable, sortable users table with row selection, CSV export, loading states, URL-synced filters and a record view for each user.
 
 {/* backlinks:end */}
-## API Reference
+## API reference
 
 ### Empty
 

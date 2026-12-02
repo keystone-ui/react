@@ -286,7 +286,7 @@ export const CollapsedWithDropdown: Story = {
                 </Button>
               }
             />
-            <DropdownMenuContent align="start" size="compact">
+            <DropdownMenuContent align="start">
               <DropdownMenuGroup>
                 <DropdownMenuItem>Documentation</DropdownMenuItem>
                 <DropdownMenuItem>Themes</DropdownMenuItem>

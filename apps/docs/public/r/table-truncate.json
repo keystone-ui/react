@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "table-truncate",
+  "title": "Table Truncate",
+  "description": "Table example: Truncate.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/table.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/table/truncate.tsx",
+      "content": "\"use client\";\n\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@keystoneui/react/table\";\n\nconst accounts = [\n  {\n    company: \"Northwind Freight\",\n    email: \"accounts.payable@northwind-freight.example.com\",\n    id: \"acc_01\",\n    plan: \"Scale\",\n  },\n  {\n    company: \"Bluefin Studio\",\n    email: \"hello@bluefin.example.com\",\n    id: \"acc_02\",\n    plan: \"Starter\",\n  },\n  {\n    company: \"Halcyon Research Partners International\",\n    email: \"procurement.team@halcyon-research-partners.example.com\",\n    id: \"acc_03\",\n    plan: \"Enterprise\",\n  },\n];\n\nexport default function TableTruncate() {\n  return (\n    <Table layout=\"fixed\">\n      <TableHeader>\n        <TableRow>\n          <TableHead className=\"w-48\">Company</TableHead>\n          <TableHead>Billing email</TableHead>\n          <TableHead className=\"w-28\">Plan</TableHead>\n        </TableRow>\n      </TableHeader>\n      <TableBody>\n        {accounts.map((account) => (\n          <TableRow key={account.id}>\n            <TableCell title={account.company} truncate>\n              {account.company}\n            </TableCell>\n            <TableCell title={account.email} truncate>\n              {account.email}\n            </TableCell>\n            <TableCell>{account.plan}</TableCell>\n          </TableRow>\n        ))}\n      </TableBody>\n    </Table>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

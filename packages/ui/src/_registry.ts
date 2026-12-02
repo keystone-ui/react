@@ -94,7 +94,7 @@ export const ui: RegistryItem[] = [
   {
     name: "checkbox",
     type: "registry:ui",
-    dependencies: ["@base-ui/react"],
+    dependencies: ["@base-ui/react", "lucide-react"],
     files: [{ path: "ui/checkbox.tsx", type: "registry:ui" }],
   },
   {
@@ -120,6 +120,7 @@ export const ui: RegistryItem[] = [
   {
     name: "date-input",
     type: "registry:ui",
+    dependencies: ["lucide-react"],
     files: [{ path: "ui/date-input.tsx", type: "registry:ui" }],
   },
   {
@@ -149,6 +150,7 @@ export const ui: RegistryItem[] = [
   {
     name: "field",
     type: "registry:ui",
+    dependencies: ["class-variance-authority"],
     registryDependencies: ["label", "separator"],
     files: [{ path: "ui/field.tsx", type: "registry:ui" }],
   },
@@ -172,13 +174,14 @@ export const ui: RegistryItem[] = [
   {
     name: "input-group",
     type: "registry:ui",
+    dependencies: ["class-variance-authority"],
     registryDependencies: ["button"],
     files: [{ path: "ui/input-group.tsx", type: "registry:ui" }],
   },
   {
     name: "input-otp",
     type: "registry:ui",
-    dependencies: ["@base-ui/react"],
+    dependencies: ["@base-ui/react", "lucide-react"],
     files: [{ path: "ui/input-otp.tsx", type: "registry:ui" }],
   },
   {
@@ -231,7 +234,7 @@ export const ui: RegistryItem[] = [
   {
     name: "radio-group",
     type: "registry:ui",
-    dependencies: ["@base-ui/react"],
+    dependencies: ["@base-ui/react", "lucide-react"],
     files: [{ path: "ui/radio-group.tsx", type: "registry:ui" }],
   },
   {
@@ -354,8 +357,12 @@ export const ui: RegistryItem[] = [
   {
     name: "selection-bar",
     type: "registry:ui",
-    dependencies: ["class-variance-authority", "lucide-react"],
-    registryDependencies: ["button"],
+    dependencies: [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react",
+    ],
+    registryDependencies: ["button", "kbd", "tooltip"],
     files: [{ path: "ui/selection-bar.tsx", type: "registry:ui" }],
   },
   {
@@ -375,7 +382,7 @@ export const ui: RegistryItem[] = [
   {
     name: "copy-button",
     type: "registry:ui",
-    dependencies: [],
+    dependencies: ["lucide-react"],
     files: [{ path: "ui/copy-button.tsx", type: "registry:ui" }],
   },
   {
@@ -421,5 +428,55 @@ export const ui: RegistryItem[] = [
     dependencies: ["class-variance-authority"],
     registryDependencies: ["rolling-number"],
     files: [{ path: "ui/countdown.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "timeline",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react"],
+    files: [{ path: "ui/timeline.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "relative-time",
+    type: "registry:ui",
+    dependencies: [],
+    files: [{ path: "ui/relative-time.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "emoji-picker",
+    type: "registry:ui",
+    dependencies: ["frimousse", "lucide-react"],
+    registryDependencies: ["button", "input-group", "spinner"],
+    files: [{ path: "ui/emoji-picker.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "icon-picker",
+    type: "registry:ui",
+    dependencies: ["lucide-react"],
+    registryDependencies: [
+      "button",
+      "emoji-picker",
+      "input-group",
+      "popover",
+      "tabs",
+    ],
+    files: [{ path: "ui/icon-picker.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "color-picker",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    files: [{ path: "ui/color-picker.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "sortable-list",
+    type: "registry:ui",
+    dependencies: [
+      "@dnd-kit/core",
+      "@dnd-kit/modifiers",
+      "@dnd-kit/sortable",
+      "@dnd-kit/utilities",
+      "lucide-react",
+    ],
+    files: [{ path: "ui/sortable-list.tsx", type: "registry:ui" }],
   },
 ];

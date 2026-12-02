@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "carousel",
   "title": "Carousel",
-  "description": "Horizontally scrollable content carousel with navigation controls for browsing items.",
+  "description": "A row of slides, such as content cards, that you page through with arrows, dots or swipes.",
   "dependencies": [
     "embla-carousel-react",
     "embla-carousel-wheel-gestures",

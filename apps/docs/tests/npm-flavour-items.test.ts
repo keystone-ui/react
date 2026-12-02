@@ -11,8 +11,7 @@
  * Every file lands flat in the consumer's components directory, so a
  * relative import the item does not ship resolves to nothing; and a
  * `@keystoneui/react` dependency would make shadcn run `npm install
- * @keystoneui/react`, which resolves the `latest` dist-tag (a stale beta, see
- * install-dist-tag.test.ts) and can move the consumer's version.
+ * @keystoneui/react`, which resolves the `latest` dist-tag and can move the consumer's version.
  */
 
 import { readFileSync } from "node:fs";
@@ -32,14 +31,15 @@ import {
 const PACKAGE_ITEMS = ["npm/filter-pills", "npm/sidebar", "npm/users-01"];
 const PACKAGE_PREFIX = "npm/";
 /**
- * What each item says about the package version. users-01 needs beta.11
- * (Stepper's `animateHeight`); filter-pills and sidebar were only tested
- * with it.
+ * What each item says about the package version. users-01 needs beta.20
+ * (SelectionBar's `onClear` and `position="sticky"`; beta.19 added Table's
+ * `pinned`, for the User column on a phone); filter-pills and
+ * sidebar were only tested with beta.11.
  */
 const VERSION_STATEMENT: Record<string, string> = {
   "npm/filter-pills": "Tested with `@keystoneui/react` 1.0.0-beta.11.",
   "npm/sidebar": "Tested with `@keystoneui/react` 1.0.0-beta.11.",
-  "npm/users-01": "Needs `@keystoneui/react` 1.0.0-beta.11 or later.",
+  "npm/users-01": "Needs `@keystoneui/react` 1.0.0-beta.20 or later.",
 };
 
 const DEMO_DIR = "apps/docs/demos/blocks/admin-01/";

@@ -1,6 +1,7 @@
 ---
 title: Button
-description: A versatile button component with multiple variants, sizes, and states.
+description: A button that triggers an action, in 6 visual variants and 8 sizes, with loading and disabled states.
+contentType: Reference
 ---
 
 <ComponentPreview name="button-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/button.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 ```
 
 <Step>Copy the source.</Step>
@@ -45,127 +46,128 @@ import { Button } from "@keystoneui/react/button";
 <Button>Default Button</Button>
 ```
 
+### Links that look like buttons
+
+A link that should look like a button is a plain `<a>` styled with `buttonVariants`. It stays a link: screen readers announce it as a link, and Enter follows it but Space doesn't. `buttonVariants` takes the same `variant`, `size` and `fullWidth` options as `Button`. It's exported from a client module, so call it in a client component (`"use client"`), as the [As link](#as-link) demo does.
+
+Don't render an anchor through `Button` (`nativeButton={false} render={<a href="…" />}`). Base UI gives it `role="button"`, so screen readers announce it as a button, and Space follows it.
+
 ## Examples
 
 ### Variants
 
-The Button component supports six visual variants:
+Button has 6 visual variants, set with `variant`:
 
 <ComponentPreview name="button-variants" />
 
-| Variant | Use Case |
+| Variant | Use case |
 | --- | --- |
-| `default` | Primary actions, CTAs |
+| `default` | Primary actions, calls to action |
 | `secondary` | Secondary actions alongside a primary |
 | `destructive` | Delete, remove, or dangerous operations |
-| `outline` | Bordered button, often used for cancel |
+| `outline` | Bordered button, for example a Cancel action |
 | `ghost` | Minimal emphasis, toolbar actions |
 | `link` | Inline text-style links with button behavior |
 
-### Link Variant
+### Link variant
+
+`variant="link"` draws the button as inline text with button behavior:
 
 <ComponentPreview name="button-link" />
 
-
 ### Sizes
+
+`size` sets the height from the shared control ladder, described in [Control sizing](/docs/concepts/control-sizing):
 
 <ComponentPreview name="button-sizes" />
 
-### Icon Buttons
+### Icon buttons
 
-Square icon buttons across different variants:
+The `icon` sizes make a square button for a single icon, in any variant:
 
 <ComponentPreview name="button-icon-buttons" />
 
+### With icons
 
-### With Icons
-
-Icons are automatically sized and positioned:
+Button sizes and positions an icon placed beside the label:
 
 <ComponentPreview name="button-with-icons" />
 
+### Loading state
 
-### Loading State
-
-Click the buttons to see the interactive loading state with a spinner overlay:
+`isLoading` shows a spinner over the label and disables the button. Click a button in the preview to see it:
 
 <ComponentPreview name="button-loading" />
 
-
 ### Disabled
+
+A disabled button shows `opacity-50` and `cursor-not-allowed`, and skips the press animation:
 
 <ComponentPreview name="button-disabled" />
 
-Disabled buttons show `opacity-50` and `cursor-not-allowed`, and the press animation is cancelled.
+### Full width
 
-
-### Full Width
+`className="w-full"` makes the button fill its container:
 
 <ComponentPreview name="button-full-width" />
 
+### As link
 
-### As Link
-
-A link that should look like a button is a plain `<a>` styled with `buttonVariants`. It stays a link: it is announced as a link and follows on Enter, not on Space. `buttonVariants` takes the same `variant`, `size` and `fullWidth` options as `Button`. It is exported from a client module, so call it in a client component (`"use client"`), as the demo below does:
+A plain `<a>` styled with `buttonVariants`, from a client component. [Links that look like buttons](#links-that-look-like-buttons) explains why it isn't a `Button`:
 
 <ComponentPreview name="button-as-link" />
 
-Don't render an anchor through `Button` (`nativeButton={false} render={<a href="…" />}`): Base UI gives it `role="button"`, so it is announced as a button, and Space follows it.
-
-
 ### Rounded
 
-Apply `rounded-full` for pill-shaped buttons:
+`rounded-full` makes a pill-shaped button:
 
 <ComponentPreview name="button-rounded" />
 
+### Social buttons
 
-### Social Buttons
-
-Social media login buttons:
+Outline buttons with brand icons work as social sign-in buttons:
 
 <ComponentPreview name="button-social-buttons" />
 
+### Custom loading
 
-### Custom Loading
-
-Button with a custom loading indicator:
+A disabled button with your own spinner icon replaces the default loading indicator:
 
 <ComponentPreview name="button-custom-loading" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/rtl) for what works today.
-
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 {/* backlinks:start */}
 
-## Related Blocks
+## Related blocks
 
-- [Admin 01](/docs/blocks/admin-01) — An admin panel — collapsible sidebar shell, topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
-- [Bet Slip 01](/docs/blocks/bet-slip-01) — A sportsbook bet slip with singles and accumulator modes, live odds changes that must be accepted, and a responsible-gambling daily limit.
-- [Betting Panel 01](/docs/blocks/betting-panel-01) — A betting panel with inline ½ / 2× multipliers inside the bet amount field and risk-level toggles.
-- [Betting Panel 02](/docs/blocks/betting-panel-02) — A slider-based betting panel with a gradient risk slider for visual feedback on the chosen risk level.
-- [Betting Panel 03](/docs/blocks/betting-panel-03) — A betting panel with quick-pick preset amounts for rapid bet placement.
-- [Betting Panel 04](/docs/blocks/betting-panel-04) — A stepper-based betting panel with circular +/− controls for bet amount and rows.
-- [Category Nav 01](/docs/blocks/category-nav-01) — A bar of category links that scrolls sideways in a Reel, with the current page marked and scrolled into view.
-- [Dashboard 01](/docs/blocks/dashboard-01) — An analytics dashboard — KPI row with semantic deltas, a stacked revenue chart with a toggleable legend, a sessions area chart, and a sortable, paginated top-pages table.
-- [Settings 01](/docs/blocks/settings-01) — An account settings page — a validated profile form that only saves real changes, notification switches, a sessions table with sign-out, and a delete-account confirmation.
-- [Sign in 01](/docs/blocks/signin-01) — A simple sign-in form inside a card with email and password fields.
-- [Sign in 02](/docs/blocks/signin-02) — A two-column sign-in page with a cover image and GitHub social login.
-- [Sign in 03](/docs/blocks/signin-03) — A sign-in page with a form and image side by side inside a card.
-- [Sign in 04](/docs/blocks/signin-04) — A minimal email-only sign-in page with Apple and Google social providers.
-- [Signup 01](/docs/blocks/signup-01) — A simple signup form inside a card with name, email, and password fields.
-- [Signup 02](/docs/blocks/signup-02) — A two-column signup page with a cover image and GitHub social login.
-- [Signup 03](/docs/blocks/signup-03) — A signup page with a card form and side-by-side password fields.
-- [Signup 04](/docs/blocks/signup-04) — A signup page with a form and image side by side inside a card.
-- [Signup 05](/docs/blocks/signup-05) — A minimal email-only signup page with Apple and Google social providers.
-- [Tickets 01](/docs/blocks/tickets-01) — A sortable, filterable tickets table with inline cell editing, a new-ticket modal, and a floating bulk-edit action bar.
-- [Users 01](/docs/blocks/users-01) — The users view from admin-01 on its own — a filterable, sortable users table with row selection, CSV export, loading states and URL-synced filters, and a record view for each user. No sidebar, overview or payments.
+- [Admin 01](/docs/blocks/admin-01): An admin panel with a collapsible sidebar shell, a topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
+- [Bet Slip 01](/docs/blocks/bet-slip-01): A sportsbook bet slip with singles and accumulator modes, live odds changes that must be accepted, and a responsible-gambling daily limit.
+- [Betting Panel 01](/docs/blocks/betting-panel-01): A betting panel with inline ½ / 2× multipliers inside the bet amount field and risk-level toggles.
+- [Betting Panel 02](/docs/blocks/betting-panel-02): A slider-based betting panel with a gradient risk slider for visual feedback on the chosen risk level.
+- [Betting Panel 03](/docs/blocks/betting-panel-03): A betting panel with quick-pick preset amounts for rapid bet placement.
+- [Betting Panel 04](/docs/blocks/betting-panel-04): A stepper-based betting panel with circular +/− controls for bet amount and rows.
+- [Category Nav 01](/docs/blocks/category-nav-01): A bar of category links that scrolls sideways in a Reel, with the current page marked and scrolled into view.
+- [Dashboard 01](/docs/blocks/dashboard-01): An analytics dashboard with a KPI row of semantic deltas, a stacked revenue chart with a toggleable legend, a sessions area chart, and a sortable, paginated top-pages table.
+- [Leads 01](/docs/blocks/leads-01): A CRM leads list with saved views, a pipeline summary and a dense leads table that has pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.
+- [Settings 02](/docs/blocks/settings-02): A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
+- [Sign in 01](/docs/blocks/signin-01): A sign-in form inside a card with email and password fields.
+- [Sign in 02](/docs/blocks/signin-02): A two-column sign-in page with a cover image and GitHub social login.
+- [Sign in 03](/docs/blocks/signin-03): A sign-in page with a form and image side by side inside a card.
+- [Sign in 04](/docs/blocks/signin-04): A minimal email-only sign-in page with Apple and Google social providers.
+- [Signup 01](/docs/blocks/signup-01): A signup form inside a card with name, email, and password fields.
+- [Signup 02](/docs/blocks/signup-02): A two-column signup page with a cover image and GitHub social login.
+- [Signup 03](/docs/blocks/signup-03): A signup page with a card form and side-by-side password fields.
+- [Signup 04](/docs/blocks/signup-04): A signup page with a form and image side by side inside a card.
+- [Signup 05](/docs/blocks/signup-05): A minimal email-only signup page with Apple and Google social providers.
+- [Tickets 01](/docs/blocks/tickets-01): A sortable, filterable tickets table with inline cell editing, a new-ticket modal, and a floating bulk-edit action bar.
+- [Users 01](/docs/blocks/users-01): The users view from admin-01 on its own, a filterable, sortable users table with row selection, CSV export, loading states, URL-synced filters and a record view for each user.
 
 {/* backlinks:end */}
 
-## API Reference
+## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -173,5 +175,6 @@ RTL support in Keystone UI is partial: Base UI handles keyboard navigation and p
 | `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"default"` | Size of the button |
 | `isLoading` | `boolean` | `false` | Shows a loading spinner and disables the button. It keeps its label as its name and stays focusable (`aria-disabled`, not the native `disabled`), so focus isn't lost when a pressed button starts loading; `focusableWhenDisabled={false}` opts out. An explicitly `disabled` button is natively disabled. |
 | `disabled` | `boolean` | `false` | Disables the button |
+| `fullWidth` | `boolean` | `false` | Stretch the button to the full width of its container |
 | `className` | `string` | - | Additional CSS classes |
 | `render` | `React.ReactElement` | - | Render as a different element (Base UI polymorphism) |

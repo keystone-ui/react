@@ -1,4 +1,5 @@
-import { Badge } from "@keystoneui/react/badge";
+import { Avatar, AvatarFallback } from "@keystoneui/react/avatar";
+import { Badge, BadgeDot } from "@keystoneui/react/badge";
 import { Spinner } from "@keystoneui/react/spinner";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
@@ -39,14 +40,14 @@ import { Badge } from "@keystoneui/react/badge";
 
 // Semantic variants
 <Badge variant="secondary">Secondary</Badge>
-<Badge variant="error" appearance="soft">Error</Badge>
+<Badge variant="error">Error</Badge>
 <Badge variant="outline">Outline</Badge>
 <Badge variant="ghost">Ghost</Badge>
 <Badge variant="link">Link</Badge>
 
-// Status tones: solid by default, or soft
-<Badge variant="success">Paid</Badge>
-<Badge variant="error" appearance="soft">Failed</Badge>
+// Status tones: soft by default, or solid
+<Badge variant="success"><BadgeDot />Paid</Badge>
+<Badge variant="error" appearance="solid">Failed</Badge>
 
 // Badge sizes
 <Badge size="sm">Small</Badge>
@@ -118,9 +119,9 @@ import { Badge } from "@keystoneui/react/badge";
     appearance: {
       control: "select",
       options: ["solid", "soft"],
-      defaultValue: "solid",
+      defaultValue: "soft",
       description:
-        "Solid or soft fill. Applies to `success`, `warning`, `info`, `error` and the deprecated `destructive` alias.",
+        "Soft or solid fill. Applies to `success`, `warning`, `info`, `error` and the deprecated `destructive` alias.",
     },
     size: {
       control: "select",
@@ -171,9 +172,7 @@ export const Variants: Story = {
       <Badge variant="success">Success</Badge>
       <Badge variant="warning">Warning</Badge>
       <Badge variant="info">Info</Badge>
-      <Badge appearance="soft" variant="error">
-        Error
-      </Badge>
+      <Badge variant="error">Error</Badge>
       <Badge variant="outline">Outline</Badge>
       <Badge variant="ghost">Ghost</Badge>
       <Badge variant="link">Link</Badge>
@@ -223,13 +222,13 @@ const STEP = {
   "red-950": "0.258 0.092 26.042",
   // Soft text only: a palette step moved by lightness, chroma and hue kept, so
   // the text clears 4.5:1 on a selected table row (`bg-muted`).
-  "blue-400-soft": "0.721 0.165 254.624",
+  "blue-400-soft": "0.74 0.165 254.624",
   "red-400-soft": "0.755 0.191 22.216",
   "red-700-soft": "0.491 0.213 27.518",
 } as const;
 type Step = keyof typeof STEP;
 
-/** The expected colours: the fill step (soft takes it at 15%, its border at 30%) and the text step. */
+/** The expected colours: the fill step (soft is a borderless tint of it) and the text step. */
 const EXPECTED: Record<
   Theme,
   Record<StatusTone, { fill: Step; solidText: Step; softText: Step }>
@@ -308,12 +307,12 @@ async function expectPaletteColors(
       computedColor(scope, oklch(expected.solidText))
     );
   } else {
+    // A borderless tint. Amber is so light it needs 15% to show on white.
+    const fill = tone === "warning" || theme === "dark" ? 15 : 10;
     await expect(style.backgroundColor).toBe(
-      computedColor(scope, mixed(expected.fill, 15))
+      computedColor(scope, mixed(expected.fill, fill))
     );
-    await expect(style.borderTopColor).toBe(
-      computedColor(scope, mixed(expected.fill, 30))
-    );
+    await expect(style.borderTopColor).toBe("rgba(0, 0, 0, 0)");
     await expect(style.color).toBe(
       computedColor(scope, oklch(expected.softText))
     );
@@ -817,6 +816,88 @@ export const StatusAsLink: Story = {
 // Sizes
 // ---------------------------------------------------------------------------
 
+export const Dot: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge variant="secondary">
+        <BadgeDot />
+        Draft
+      </Badge>
+      <Badge variant="info">
+        <BadgeDot />
+        Awaiting signature
+      </Badge>
+      <Badge variant="success">
+        <BadgeDot />
+        Active
+      </Badge>
+      <Badge variant="warning">
+        <BadgeDot />
+        Expiring
+      </Badge>
+      <Badge variant="error">
+        <BadgeDot />
+        Overdue
+      </Badge>
+      <Badge data-testid="dot-end" variant="info">
+        Syncing
+        <BadgeDot data-icon="inline-end" />
+      </Badge>
+      <Badge appearance="solid" data-testid="dot-solid" variant="success">
+        <BadgeDot />
+        Live
+      </Badge>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const dots = Array.from(
+      canvasElement.querySelectorAll<SVGElement>('[data-slot="badge-dot"]')
+    );
+    await expect(dots).toHaveLength(7);
+    const style = (el: Element) => viewOf(el).getComputedStyle(el);
+    const labelOf = (dot: Element) => dot.parentElement as HTMLElement;
+    // A soft tone's dot is the hue's 500 step, brighter than its label.
+    const HUE = {
+      info: "blue",
+      success: "green",
+      warning: "amber",
+      error: "red",
+    };
+    const soft = dots.filter(
+      (dot) =>
+        labelOf(dot).dataset.variant !== "secondary" &&
+        labelOf(dot).dataset.appearance === "soft"
+    );
+    await expect(soft).toHaveLength(5);
+    await expect(soft.map((dot) => style(dot).fill)).toEqual(
+      soft.map((dot) =>
+        computedColor(
+          labelOf(dot),
+          `var(--color-${HUE[labelOf(dot).dataset.variant as keyof typeof HUE]}-500)`
+        )
+      )
+    );
+    // A neutral or solid Badge's dot takes the label's own colour.
+    const plain = dots.filter((dot) => !soft.includes(dot));
+    await expect(plain.map((dot) => style(dot).fill)).toEqual(
+      plain.map((dot) => style(labelOf(dot)).color)
+    );
+    // The dot is an icon at 6px, and the Badge pads its side the way it
+    // does for any icon.
+    await expect(dots.map((dot) => style(dot).width)).toEqual(
+      dots.map(() => "6px")
+    );
+    const badges = dots.map((dot) => dot.parentElement as Element);
+    const end = canvasElement.querySelector(
+      '[data-testid="dot-end"]'
+    ) as Element;
+    await expect(
+      badges.filter((b) => b !== end).map((b) => style(b).paddingLeft)
+    ).toEqual(badges.filter((b) => b !== end).map(() => "6px"));
+    await expect(style(end).paddingRight).toBe("6px");
+  },
+};
+
 export const Sizes: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-2">
@@ -846,8 +927,50 @@ export const AsLink: Story = {
         Outline Link
         <ArrowUpRightIcon data-icon="inline-end" />
       </Badge>
+      <Badge
+        data-testid="record-link"
+        render={<a href="#lead" />}
+        variant="outline"
+      >
+        <Avatar className="size-3">
+          <AvatarFallback className="bg-primary" />
+        </Avatar>
+        Northwind Freight
+      </Badge>
+      <span dir="rtl">
+        <Badge
+          data-testid="record-link-rtl"
+          render={<a href="#lead" />}
+          variant="outline"
+        >
+          <Avatar className="size-3">
+            <AvatarFallback className="bg-primary" />
+          </Avatar>
+          Northwind Freight
+        </Badge>
+      </span>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    // A reference chip: the avatar sits 4px from the start in both
+    // directions, and the badge stays 20px.
+    for (const [id, rtl] of [
+      ["record-link", false],
+      ["record-link-rtl", true],
+    ] as const) {
+      const badge = canvasElement.querySelector(
+        `[data-testid="${id}"]`
+      ) as HTMLElement;
+      const box = badge.getBoundingClientRect();
+      const avatar = badge
+        .querySelector('[data-slot="avatar"]')
+        ?.getBoundingClientRect() as DOMRect;
+      const inset = rtl ? box.right - avatar.right : avatar.left - box.left;
+      // biome-ignore lint/performance/noAwaitInLoops: one direction at a time
+      await expect(Math.round(inset)).toBe(4);
+      await expect(box.height).toBe(20);
+    }
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -1023,7 +1146,7 @@ export const WithSpinner: Story = {
   name: "With Spinner",
   render: () => (
     <div className="flex flex-wrap gap-2">
-      <Badge appearance="soft" variant="error">
+      <Badge variant="error">
         <Spinner data-icon="inline-start" />
         Deleting
       </Badge>

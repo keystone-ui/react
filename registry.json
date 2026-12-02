@@ -32,10 +32,10 @@
         },
         "@layer base": {
           "*": {
-            "@apply": "border-border outline-ring/50"
+            "@apply border-border outline-ring/50": {}
           },
           "body": {
-            "@apply": "bg-background text-foreground"
+            "@apply bg-background text-foreground": {}
           },
           "pre::-webkit-scrollbar": {
             "width": "5px"
@@ -112,7 +112,7 @@
           "muted-foreground": "oklch(0.552 0.016 285.938)",
           "accent": "oklch(0.967 0.001 286.375)",
           "accent-foreground": "oklch(0.21 0.006 285.885)",
-          "destructive": "oklch(0.577 0.245 27.325)",
+          "destructive": "oklch(0.54 0.245 27.325)",
           "destructive-foreground": "oklch(0.971 0.013 17.38)",
           "border": "oklch(0.92 0.004 286.32)",
           "border-muted": "oklch(0.92 0.004 286.32 / 0.5)",
@@ -128,6 +128,8 @@
           "warning-foreground": "oklch(0.279 0.077 45.635)",
           "info": "oklch(0.546 0.245 262.881)",
           "info-foreground": "oklch(0.97 0.014 254.604)",
+          "success-text": "oklch(0.527 0.154 150.069)",
+          "warning-text": "oklch(0.536 0.163 48.998)",
           "sidebar": "color-mix(in oklch, var(--background) 97%, var(--foreground))",
           "sidebar-foreground": "var(--foreground)",
           "sidebar-primary": "var(--primary)",
@@ -159,12 +161,12 @@
           "accent": "oklch(0.274 0.006 286.033)",
           "accent-foreground": "oklch(0.985 0 0)",
           "destructive": "oklch(0.704 0.191 22.216)",
-          "destructive-foreground": "oklch(0.971 0.013 17.38)",
+          "destructive-foreground": "oklch(0.258 0.092 26.042)",
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.92 0.004 286.32)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem",
@@ -174,6 +176,8 @@
           "warning-foreground": "oklch(0.279 0.077 45.635)",
           "info": "oklch(0.707 0.165 254.624)",
           "info-foreground": "oklch(0.282 0.091 267.935)",
+          "success-text": "oklch(0.723 0.19 149.579)",
+          "warning-text": "oklch(0.828 0.189 84.429)",
           "sidebar": "var(--card)",
           "chart-1": "oklch(0.65 0.16 258)",
           "chart-2": "oklch(0.74 0.14 150)",
@@ -206,7 +210,7 @@
           "muted-foreground": "oklch(0.552 0.016 285.938)",
           "accent": "oklch(0.967 0.001 286.375)",
           "accent-foreground": "oklch(0.21 0.006 285.885)",
-          "destructive": "oklch(0.577 0.245 27.325)",
+          "destructive": "oklch(0.54 0.245 27.325)",
           "destructive-foreground": "oklch(0.971 0.013 17.38)",
           "border": "oklch(0.92 0.004 286.32)",
           "border-muted": "oklch(0.92 0.004 286.32 / 0.5)",
@@ -234,12 +238,12 @@
           "accent": "oklch(0.274 0.006 286.033)",
           "accent-foreground": "oklch(0.985 0 0)",
           "destructive": "oklch(0.704 0.191 22.216)",
-          "destructive-foreground": "oklch(0.971 0.013 17.38)",
+          "destructive-foreground": "oklch(0.258 0.092 26.042)",
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.92 0.004 286.32)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
@@ -269,7 +273,7 @@
           "muted-foreground": "oklch(0.551 0.027 264.364)",
           "accent": "oklch(0.967 0.003 264.542)",
           "accent-foreground": "oklch(0.21 0.034 264.665)",
-          "destructive": "oklch(0.577 0.245 27.325)",
+          "destructive": "oklch(0.54 0.245 27.325)",
           "destructive-foreground": "oklch(0.971 0.013 17.38)",
           "border": "oklch(0.928 0.006 264.531)",
           "border-muted": "oklch(0.928 0.006 264.531 / 0.5)",
@@ -297,12 +301,12 @@
           "accent": "oklch(0.278 0.033 256.848)",
           "accent-foreground": "oklch(0.985 0.002 247.839)",
           "destructive": "oklch(0.704 0.191 22.216)",
-          "destructive-foreground": "oklch(0.971 0.013 17.38)",
+          "destructive-foreground": "oklch(0.258 0.092 26.042)",
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.551 0.027 264.364)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
@@ -332,7 +336,7 @@
           "muted-foreground": "oklch(0.556 0 0)",
           "accent": "oklch(0.97 0 0)",
           "accent-foreground": "oklch(0.205 0 0)",
-          "destructive": "oklch(0.577 0.245 27.325)",
+          "destructive": "oklch(0.54 0.245 27.325)",
           "destructive-foreground": "oklch(0.971 0.013 17.38)",
           "border": "oklch(0.922 0 0)",
           "border-muted": "oklch(0.922 0 0 / 0.5)",
@@ -360,12 +364,12 @@
           "accent": "oklch(0.269 0 0)",
           "accent-foreground": "oklch(0.985 0 0)",
           "destructive": "oklch(0.704 0.191 22.216)",
-          "destructive-foreground": "oklch(0.971 0.013 17.38)",
+          "destructive-foreground": "oklch(0.258 0.092 26.042)",
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.556 0 0)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
@@ -395,7 +399,7 @@
           "muted-foreground": "oklch(0.554 0.046 257.417)",
           "accent": "oklch(0.968 0.007 247.896)",
           "accent-foreground": "oklch(0.208 0.042 265.755)",
-          "destructive": "oklch(0.577 0.245 27.325)",
+          "destructive": "oklch(0.54 0.245 27.325)",
           "destructive-foreground": "oklch(0.971 0.013 17.38)",
           "border": "oklch(0.929 0.013 255.508)",
           "border-muted": "oklch(0.929 0.013 255.508 / 0.5)",
@@ -423,12 +427,12 @@
           "accent": "oklch(0.279 0.041 260.031)",
           "accent-foreground": "oklch(0.984 0.003 247.858)",
           "destructive": "oklch(0.704 0.191 22.216)",
-          "destructive-foreground": "oklch(0.971 0.013 17.38)",
+          "destructive-foreground": "oklch(0.258 0.092 26.042)",
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.554 0.046 257.417)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
@@ -458,7 +462,7 @@
           "muted-foreground": "oklch(0.553 0.013 58.071)",
           "accent": "oklch(0.97 0.001 106.424)",
           "accent-foreground": "oklch(0.216 0.006 56.043)",
-          "destructive": "oklch(0.577 0.245 27.325)",
+          "destructive": "oklch(0.54 0.245 27.325)",
           "destructive-foreground": "oklch(0.971 0.013 17.38)",
           "border": "oklch(0.923 0.003 48.717)",
           "border-muted": "oklch(0.923 0.003 48.717 / 0.5)",
@@ -486,12 +490,12 @@
           "accent": "oklch(0.268 0.007 34.298)",
           "accent-foreground": "oklch(0.985 0.001 106.423)",
           "destructive": "oklch(0.704 0.191 22.216)",
-          "destructive-foreground": "oklch(0.971 0.013 17.38)",
+          "destructive-foreground": "oklch(0.258 0.092 26.042)",
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.553 0.013 58.071)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
@@ -521,7 +525,7 @@
           "muted-foreground": "oklch(0.552 0.016 285.938)",
           "accent": "oklch(0.967 0.001 286.375)",
           "accent-foreground": "oklch(0.21 0.006 285.885)",
-          "destructive": "oklch(0.577 0.245 27.325)",
+          "destructive": "oklch(0.54 0.245 27.325)",
           "destructive-foreground": "oklch(0.971 0.013 17.38)",
           "border": "oklch(0.92 0.004 286.32)",
           "border-muted": "oklch(0.92 0.004 286.32 / 0.5)",
@@ -549,12 +553,12 @@
           "accent": "oklch(0.274 0.006 286.033)",
           "accent-foreground": "oklch(0.985 0 0)",
           "destructive": "oklch(0.704 0.191 22.216)",
-          "destructive-foreground": "oklch(0.971 0.013 17.38)",
+          "destructive-foreground": "oklch(0.258 0.092 26.042)",
           "border": "oklch(1 0 0 / 10%)",
           "border-muted": "oklch(1 0 0 / 5%)",
           "popup-ring": "oklch(1 0 0 / 3%)",
-          "input": "oklch(1 0 0 / 15%)",
-          "input-bg": "oklch(1 0 0 / 5%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.92 0.004 286.32)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
@@ -580,7 +584,7 @@
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
-      "description": "Vertically stacked expandable and collapsible content sections for organizing dense information.",
+      "description": "A vertical stack of sections that each expand and collapse, for organizing long or dense content.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react"
@@ -597,7 +601,7 @@
       "name": "aspect-ratio",
       "type": "registry:ui",
       "title": "Aspect Ratio",
-      "description": "Constrains content to a consistent width-to-height ratio for images, videos, or embeds.",
+      "description": "A box that keeps its content at a fixed width-to-height ratio, for an image, a video or an embed.",
       "files": [
         {
           "path": "packages/ui/src/aspect-ratio.tsx",
@@ -610,7 +614,7 @@
       "name": "alert-dialog",
       "type": "registry:ui",
       "title": "Alert Dialog",
-      "description": "Modal confirmation dialog for destructive or irreversible actions requiring user acknowledgement.",
+      "description": "A modal dialog that asks for confirmation before a destructive or irreversible action runs.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -629,7 +633,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "User avatar displaying a profile image with a text or icon fallback.",
+      "description": "Shows a person's profile image, with a text or icon fallback when the image is missing.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -645,7 +649,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "Small status indicator or count label for highlighting categories, statuses, or counts.",
+      "description": "A small label that marks a status, a category or a count.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -662,7 +666,7 @@
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
-      "description": "Navigation breadcrumb trail showing the user's current location within a hierarchy.",
+      "description": "A trail of links that shows where the current page sits in the site's hierarchy.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react"
@@ -679,7 +683,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "A versatile button component with multiple variants, sizes, and states.",
+      "description": "A button that triggers an action, in 6 visual variants and 8 sizes, with loading and disabled states.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -697,7 +701,7 @@
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button Group",
-      "description": "Groups related buttons together with consistent spacing and connected styling.",
+      "description": "Joins related buttons and controls into one connected group, such as a toolbar or a split button.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -717,7 +721,7 @@
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
-      "description": "Interactive date calendar for browsing and selecting dates by month.",
+      "description": "A month grid for picking a date, several dates or a date range.",
       "dependencies": [
         "react-day-picker",
         "lucide-react"
@@ -738,7 +742,7 @@
       "name": "carousel",
       "type": "registry:ui",
       "title": "Carousel",
-      "description": "Horizontally scrollable content carousel with navigation controls for browsing items.",
+      "description": "A row of slides, such as content cards, that you page through with arrows, dots or swipes.",
       "dependencies": [
         "embla-carousel-react",
         "embla-carousel-wheel-gestures",
@@ -759,7 +763,7 @@
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
-      "description": "Prominent message banner for displaying important information, warnings, or errors to users.",
+      "description": "A banner that shows an important message, such as a warning, an error or a confirmation, inline on the page.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -775,7 +779,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "Structured container with header, content, and footer sections for grouping related information.",
+      "description": "A container with header, content and footer parts that groups related information on one surface.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -791,7 +795,7 @@
       "name": "circular-progress",
       "type": "registry:ui",
       "title": "Circular Progress",
-      "description": "Circular progress indicator for showing completion percentage in a ring format.",
+      "description": "A ring that shows how far a task has progressed, as a percentage.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -808,9 +812,10 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "A toggle control for binary choices, supporting checked, unchecked, and indeterminate states.",
+      "description": "A box that is checked or unchecked for a yes-or-no choice, with an indeterminate state for partial selections.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "lucide-react"
       ],
       "files": [
         {
@@ -824,7 +829,7 @@
       "name": "collapsible",
       "type": "registry:ui",
       "title": "Collapsible",
-      "description": "Single expandable content section that toggles between collapsed and expanded states.",
+      "description": "One section of content that a trigger shows and hides.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -840,7 +845,7 @@
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
-      "description": "Searchable dropdown with autocomplete for filtering and selecting from a list of options.",
+      "description": "A text input that filters a list of options as you type, for picking one value or several.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react"
@@ -861,7 +866,7 @@
       "name": "command",
       "type": "registry:ui",
       "title": "Command",
-      "description": "A searchable command menu for quick actions, navigation, and filtering.",
+      "description": "A searchable menu of commands, inline or in a dialog, that you filter by typing and run from the keyboard.",
       "dependencies": [
         "cmdk",
         "lucide-react"
@@ -882,7 +887,10 @@
       "name": "date-input",
       "type": "registry:ui",
       "title": "Date Input",
-      "description": "Date picker input field for selecting dates with keyboard and calendar support.",
+      "description": "A native date input, typed with the keyboard, with a button that opens the browser's date picker.",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/input-group.json"
       ],
@@ -898,7 +906,7 @@
       "name": "description-list",
       "type": "registry:ui",
       "title": "Description List",
-      "description": "Displays term-description pairs for presenting metadata, settings, or key-value information.",
+      "description": "A list of term and value pairs, for metadata, settings or a read-only record.",
       "files": [
         {
           "path": "packages/ui/src/description-list.tsx",
@@ -911,7 +919,7 @@
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
-      "description": "Slide-out panel that emerges from screen edges for supplementary content or navigation.",
+      "description": "A panel that slides in from an edge of the screen to hold secondary content, filters or navigation.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -927,7 +935,7 @@
       "name": "empty",
       "type": "registry:ui",
       "title": "Empty",
-      "description": "Empty state placeholder with icon and message for when no content is available.",
+      "description": "A placeholder with an icon, a title and a message for a view that has no content yet.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -943,7 +951,7 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown Menu",
-      "description": "Contextual menu triggered by a button, with support for items, separators, and sub-menus.",
+      "description": "A menu of actions or options that opens from a button, with groups, checkbox and radio items, and submenus.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react"
@@ -963,7 +971,10 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "Form field wrapper that provides a label, description, and error message around a form control.",
+      "description": "Wraps a form control with its label, description and error message, and groups fields into fieldsets.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/label.json",
         "https://keystoneui.io/r/separator.json"
@@ -980,7 +991,7 @@
       "name": "form",
       "type": "registry:ui",
       "title": "Form",
-      "description": "A form wrapper component that provides consistent layout and validation support.",
+      "description": "A form element with consistent spacing between its fields, plus the label, description and error message parts.",
       "registryDependencies": [
         "https://keystoneui.io/r/label.json"
       ],
@@ -996,7 +1007,7 @@
       "name": "item",
       "type": "registry:ui",
       "title": "Item",
-      "description": "Generic list item primitive for building consistent list-based interfaces.",
+      "description": "A row of media, a title, a description and actions, for building lists such as settings, notifications and feeds.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -1013,7 +1024,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A form input field with consistent styling and focus states.",
+      "description": "A single-line text field for forms, with sizes, a focus ring and an invalid state.",
       "files": [
         {
           "path": "packages/ui/src/input.tsx",
@@ -1026,7 +1037,10 @@
       "name": "input-group",
       "type": "registry:ui",
       "title": "Input Group",
-      "description": "Groups an input with adjacent buttons, icons, or text add-ons for combined input actions.",
+      "description": "Joins an input or textarea with buttons, icons or text add-ons inside one bordered frame.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/button.json",
         "https://keystoneui.io/r/input.json",
@@ -1044,9 +1058,10 @@
       "name": "input-otp",
       "type": "registry:ui",
       "title": "Input OTP",
-      "description": "One-time password input with individual digit slots for verification codes.",
+      "description": "A one-time password input with one slot per character, for verification and recovery codes.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "lucide-react"
       ],
       "files": [
         {
@@ -1060,7 +1075,7 @@
       "name": "kbd",
       "type": "registry:ui",
       "title": "Kbd",
-      "description": "Inline keyboard shortcut display for showing key combinations and hotkeys.",
+      "description": "Shows a keyboard key or shortcut inline, such as ⌘K in a menu or a sentence.",
       "files": [
         {
           "path": "packages/ui/src/kbd.tsx",
@@ -1073,7 +1088,7 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
-      "description": "An accessible label component for form controls with optional description and error messages.",
+      "description": "Names a form control, with sibling parts for helper text and an error message.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -1089,7 +1104,7 @@
       "name": "modal",
       "type": "registry:ui",
       "title": "Modal",
-      "description": "A dialog overlay for focused interactions like confirmations, forms, and detail views.",
+      "description": "A dialog that opens over the page for a confirmation, a form or a detail view, and keeps focus inside until it closes.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -1111,7 +1126,7 @@
       "name": "native-select",
       "type": "registry:ui",
       "title": "Native Select",
-      "description": "Native browser select dropdown for simple selection scenarios with optimal mobile support.",
+      "description": "The browser's own select element, styled to match, for picking one option with the platform's native picker on mobile.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1127,7 +1142,7 @@
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
-      "description": "Page navigation controls for browsing through paginated content.",
+      "description": "A list of page links, with previous and next controls, for moving through paginated content.",
       "dependencies": [
         "class-variance-authority",
         "lucide-react"
@@ -1147,7 +1162,7 @@
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
-      "description": "Floating content panel anchored to a trigger element for contextual information or controls.",
+      "description": "A floating panel anchored to a trigger that holds extra information or controls for it.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -1163,7 +1178,7 @@
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
-      "description": "Linear progress bar for visualizing completion or loading progress.",
+      "description": "A horizontal bar that shows how far a task has progressed.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -1180,9 +1195,10 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
-      "description": "A set of mutually exclusive options where only one can be selected at a time.",
+      "description": "A set of mutually exclusive options, of which exactly one is selected.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "lucide-react"
       ],
       "files": [
         {
@@ -1196,7 +1212,7 @@
       "name": "resizable",
       "type": "registry:ui",
       "title": "Resizable",
-      "description": "Resizable panel layout that allows users to adjust the size of content areas by dragging handles.",
+      "description": "A group of panels whose sizes change when you drag the handle between them.",
       "dependencies": [
         "react-resizable-panels"
       ],
@@ -1212,7 +1228,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "A dropdown control for selecting one or more options from a list.",
+      "description": "A control that opens a list of options and sets one or more of them as the value.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react"
@@ -1229,7 +1245,7 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "Range slider input for selecting a numeric value within a defined range.",
+      "description": "A draggable control for picking a number, or a range of numbers, between a minimum and a maximum.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -1245,7 +1261,7 @@
       "name": "separator",
       "type": "registry:ui",
       "title": "Separator",
-      "description": "Visual divider for separating content sections horizontally or vertically.",
+      "description": "A horizontal or vertical line that divides sections of content.",
       "files": [
         {
           "path": "packages/ui/src/separator.tsx",
@@ -1258,7 +1274,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "Animated placeholder shapes for previewing content layout while data is loading.",
+      "description": "Placeholder shapes that show the layout of content while it loads.",
       "files": [
         {
           "path": "packages/ui/src/skeleton.tsx",
@@ -1271,7 +1287,7 @@
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
-      "description": "Animated loading spinner for indicating indeterminate loading states.",
+      "description": "An animated ring that shows something is loading when you can't say how long it will take.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1287,7 +1303,7 @@
       "name": "stepper",
       "type": "registry:ui",
       "title": "Stepper",
-      "description": "Multi-step progress indicator for guiding users through sequential workflows.",
+      "description": "A container that shows one step of a sequential flow at a time and animates between steps.",
       "dependencies": [
         "motion",
         "react-use-measure"
@@ -1317,7 +1333,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "A toggle control for boolean states with smooth animation.",
+      "description": "A toggle that turns a setting on or off.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -1333,7 +1349,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "Structured data table with rows, columns, headers, and cells for displaying tabular data.",
+      "description": "Shows data in rows and columns, with optional sorting, numeric columns, a sticky header and an empty state.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react"
@@ -1350,7 +1366,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "Tabbed interface for organizing content into selectable panels.",
+      "description": "A row of tabs that shows one panel of content at a time.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -1372,7 +1388,7 @@
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
-      "description": "A multi-line text input for longer form content.",
+      "description": "A multi-line text input that grows with its content, for messages, comments and other long text.",
       "files": [
         {
           "path": "packages/ui/src/textarea.tsx",
@@ -1385,7 +1401,7 @@
       "name": "tag",
       "type": "registry:ui",
       "title": "Tag",
-      "description": "Removable label element for displaying categories, filters, or selections.",
+      "description": "A pressable label for a category, filter or selection, with an optional remove button.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -1403,7 +1419,7 @@
       "name": "tag-group",
       "type": "registry:ui",
       "title": "Tag Group",
-      "description": "Managed group of tags with add and remove capabilities for multi-value selection.",
+      "description": "A group of tags for picking one value or several, with optional remove buttons.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -1423,7 +1439,7 @@
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",
-      "description": "Two-state toggle button that switches between pressed and unpressed states.",
+      "description": "A button that switches between pressed and unpressed, for turning one option on or off.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -1440,7 +1456,7 @@
       "name": "toggle-group",
       "type": "registry:ui",
       "title": "Toggle Group",
-      "description": "Group of toggle buttons where one or multiple options can be selected.",
+      "description": "A group of toggle buttons where one option, or several, can be pressed.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -1460,7 +1476,7 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "Small floating label that appears on hover to provide additional descriptive text.",
+      "description": "A small floating label that shows a short description of its trigger on hover or keyboard focus.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -1476,7 +1492,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "Temporary notification messages that appear briefly to provide non-intrusive feedback.",
+      "description": "Short notifications that appear briefly over the page to confirm an action or report its result.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react"
@@ -1493,13 +1509,16 @@
       "name": "selection-bar",
       "type": "registry:ui",
       "title": "Selection Bar",
-      "description": "Floating bulk-action toolbar that appears when items are selected in a list or table.",
+      "description": "A floating bar of bulk actions that shows while items in a list or table are selected.",
       "dependencies": [
+        "@base-ui/react",
         "class-variance-authority",
         "lucide-react"
       ],
       "registryDependencies": [
-        "https://keystoneui.io/r/button.json"
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/kbd.json",
+        "https://keystoneui.io/r/tooltip.json"
       ],
       "files": [
         {
@@ -1513,7 +1532,7 @@
       "name": "stat",
       "type": "registry:ui",
       "title": "Stat",
-      "description": "The headline number of a metric and its change, with colour derived from what the metric means rather than from the sign of the delta.",
+      "description": "Shows the headline number of a metric and its change, colored by what the metric means rather than by the sign of the delta.",
       "dependencies": [
         "class-variance-authority",
         "lucide-react"
@@ -1533,7 +1552,7 @@
       "name": "table-pagination",
       "type": "registry:ui",
       "title": "Table Pagination",
-      "description": "The footer of a paginated data table — rows selected, rows per page, which page, and the four navigation buttons.",
+      "description": "The footer of a paginated data table, with the selected-row count, rows per page, the current page and the four navigation buttons.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1555,6 +1574,9 @@
       "type": "registry:ui",
       "title": "Copy Button",
       "description": "An icon button that copies a value to the clipboard and confirms it.",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/button.json"
       ],
@@ -1570,7 +1592,7 @@
       "name": "code-block",
       "type": "registry:ui",
       "title": "Code Block",
-      "description": "Code, terminal output, logs and diffs, with an optional header and copy button.",
+      "description": "Shows code, terminal output, logs and diffs, with an optional header and copy button.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -1612,7 +1634,7 @@
       "name": "filter-chips",
       "type": "registry:ui",
       "title": "Filter Chips",
-      "description": "Pill-shaped choices that filter one list in place, with at most one selected and an optional result count.",
+      "description": "A row of pill-shaped choices that filters one list in place, with at most one selected and an optional result count per chip.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -1648,7 +1670,7 @@
       "name": "rolling-number",
       "type": "registry:ui",
       "title": "Rolling Number",
-      "description": "A number formatted by Intl.NumberFormat whose changed digits roll one step when the value changes.",
+      "description": "Shows a number formatted by Intl.NumberFormat whose changed digits roll one step when the value changes.",
       "files": [
         {
           "path": "packages/ui/src/rolling-number.tsx",
@@ -1661,7 +1683,7 @@
       "name": "countdown",
       "type": "registry:ui",
       "title": "Countdown",
-      "description": "The time left until a deadline, in a compact or a labelled form, ticking on the boundary of the smallest unit it shows.",
+      "description": "Shows the time left until a deadline, in a compact or a labeled form, ticking on the boundary of the smallest unit it shows.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -1672,6 +1694,117 @@
         {
           "path": "packages/ui/src/countdown.tsx",
           "target": "@ui/countdown.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "An ordered list of events, such as an activity feed, a record's history or an audit log, with a line joining each event to the next.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/timeline.tsx",
+          "target": "@ui/timeline.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "relative-time",
+      "type": "registry:ui",
+      "title": "Relative Time",
+      "description": "Shows how long ago something happened, such as \"2 weeks ago\", in a time element that updates as time passes.",
+      "files": [
+        {
+          "path": "packages/ui/src/relative-time.tsx",
+          "target": "@ui/relative-time.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "Emoji Picker",
+      "description": "Searchable grid of emoji with categories and keyboard navigation, built on frimousse.",
+      "dependencies": [
+        "frimousse",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/emoji-picker.tsx",
+          "target": "@ui/emoji-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "icon-picker",
+      "type": "registry:ui",
+      "title": "Icon Picker",
+      "description": "Picks an emoji or a colored line icon for a page, a project or a saved view, as Notion and Linear do.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/emoji-picker.json",
+        "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/popover.json",
+        "https://keystoneui.io/r/tabs.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/icon-picker.tsx",
+          "target": "@ui/icon-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A row of color swatches chosen like radio buttons, with an optional custom color that opens a saturation, hue and hex picker in place.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/color-picker.tsx",
+          "target": "@ui/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list",
+      "type": "registry:ui",
+      "title": "Sortable List",
+      "description": "A vertical list whose items people reorder by dragging a handle or with the keyboard, with each move announced to screen readers.",
+      "dependencies": [
+        "@dnd-kit/core",
+        "@dnd-kit/modifiers",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/sortable-list.tsx",
+          "target": "@ui/sortable-list.tsx",
           "type": "registry:ui"
         }
       ]
@@ -2032,19 +2165,20 @@
         "https://keystoneui.io/r/drawer.json",
         "https://keystoneui.io/r/dropdown-menu.json",
         "https://keystoneui.io/r/empty.json",
-        "https://keystoneui.io/r/input.json",
         "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/input.json",
         "https://keystoneui.io/r/label.json",
         "https://keystoneui.io/r/native-select.json",
         "https://keystoneui.io/r/popover.json",
         "https://keystoneui.io/r/radio-group.json",
+        "https://keystoneui.io/r/reel.json",
         "https://keystoneui.io/r/selection-bar.json",
         "https://keystoneui.io/r/separator.json",
         "https://keystoneui.io/r/skeleton.json",
         "https://keystoneui.io/r/stat.json",
         "https://keystoneui.io/r/stepper.json",
-        "https://keystoneui.io/r/table.json",
         "https://keystoneui.io/r/table-pagination.json",
+        "https://keystoneui.io/r/table.json",
         "https://keystoneui.io/r/toggle.json",
         "https://keystoneui.io/r/tooltip.json"
       ],
@@ -2264,17 +2398,18 @@
         "https://keystoneui.io/r/drawer.json",
         "https://keystoneui.io/r/dropdown-menu.json",
         "https://keystoneui.io/r/empty.json",
-        "https://keystoneui.io/r/input.json",
         "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/input.json",
         "https://keystoneui.io/r/label.json",
         "https://keystoneui.io/r/native-select.json",
         "https://keystoneui.io/r/popover.json",
         "https://keystoneui.io/r/radio-group.json",
+        "https://keystoneui.io/r/reel.json",
         "https://keystoneui.io/r/selection-bar.json",
         "https://keystoneui.io/r/skeleton.json",
         "https://keystoneui.io/r/stepper.json",
-        "https://keystoneui.io/r/table.json",
         "https://keystoneui.io/r/table-pagination.json",
+        "https://keystoneui.io/r/table.json",
         "https://keystoneui.io/r/toggle.json"
       ],
       "files": [
@@ -2406,10 +2541,134 @@
       ]
     },
     {
+      "name": "leads-01",
+      "type": "registry:block",
+      "title": "Leads 01",
+      "description": "A CRM leads list: saved views with counts, a pipeline summary, and a sortable, selectable leads table with pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json",
+        "https://keystoneui.io/r/breadcrumb.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/calendar.json",
+        "https://keystoneui.io/r/card.json",
+        "https://keystoneui.io/r/checkbox.json",
+        "https://keystoneui.io/r/combobox.json",
+        "https://keystoneui.io/r/command.json",
+        "https://keystoneui.io/r/drawer.json",
+        "https://keystoneui.io/r/dropdown-menu.json",
+        "https://keystoneui.io/r/empty.json",
+        "https://keystoneui.io/r/icon-picker.json",
+        "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/kbd.json",
+        "https://keystoneui.io/r/label.json",
+        "https://keystoneui.io/r/modal.json",
+        "https://keystoneui.io/r/popover.json",
+        "https://keystoneui.io/r/reel.json",
+        "https://keystoneui.io/r/relative-time.json",
+        "https://keystoneui.io/r/resizable.json",
+        "https://keystoneui.io/r/spinner.json",
+        "https://keystoneui.io/r/stat.json",
+        "https://keystoneui.io/r/table.json",
+        "https://keystoneui.io/r/tabs.json",
+        "https://keystoneui.io/r/textarea.json",
+        "https://keystoneui.io/r/timeline.json",
+        "https://keystoneui.io/r/toggle.json",
+        "https://keystoneui.io/r/tooltip.json",
+        "https://keystoneui.io/r/use-media-query.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/leads-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/leads/page.tsx"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/leads-view.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/leads-table.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/mock-leads.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-detail.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-fact.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-sections.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-art.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-format.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-activity.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-activity-feed.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-email.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-filters.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-filter-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-menu-pages.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-view-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/date-filter.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-views.ts",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "data",
+        "dashboard"
+      ]
+    },
+    {
       "name": "npm/users-01",
       "type": "registry:block",
       "title": "Users 01 (package)",
-      "description": "The users-01 block, for apps that use the `@keystoneui/react` package instead of vendored components: the same files as users-01, importing `@keystoneui/react/*` rather than `@/components/ui/*`. Needs `@keystoneui/react` 1.0.0-beta.11 or later.",
+      "description": "The users-01 block, for apps that use the `@keystoneui/react` package instead of vendored components: the same files as users-01, importing `@keystoneui/react/*` rather than `@/components/ui/*`. Needs `@keystoneui/react` 1.0.0-beta.20 or later.",
       "dependencies": [
         "lucide-react"
       ],
@@ -2543,43 +2802,181 @@
       "meta": {
         "keystoneui": {
           "flavourOf": "users-01",
-          "minPackageVersion": "1.0.0-beta.11",
+          "minPackageVersion": "1.0.0-beta.20",
           "docs": "/docs/blocks/users-01#apps-that-use-the-npm-package"
         }
       }
     },
     {
-      "name": "settings-01",
+      "name": "settings-02",
       "type": "registry:block",
-      "title": "Settings 01",
-      "description": "An account settings page: a validated profile form that only saves real changes, notification switches, a sessions table with sign-out, and a delete-account confirmation that asks for the email typed back.",
+      "title": "Settings 02",
+      "description": "A multi-page settings area: grouped page nav, a search across every setting that deep-links to the row, a drawer nav on phones, and pages for profile, preferences, notifications, workspace details, people, security, billing, the audit log, tags, statuses, the sidebar, AI agents, an app library and API keys.",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://keystoneui.io/r/alert-dialog.json",
+        "https://keystoneui.io/r/alert.json",
         "https://keystoneui.io/r/avatar.json",
         "https://keystoneui.io/r/badge.json",
         "https://keystoneui.io/r/button.json",
         "https://keystoneui.io/r/card.json",
+        "https://keystoneui.io/r/checkbox.json",
+        "https://keystoneui.io/r/collapsible.json",
+        "https://keystoneui.io/r/color-picker.json",
+        "https://keystoneui.io/r/command.json",
+        "https://keystoneui.io/r/copy-button.json",
+        "https://keystoneui.io/r/description-list.json",
+        "https://keystoneui.io/r/drawer.json",
+        "https://keystoneui.io/r/dropdown-menu.json",
+        "https://keystoneui.io/r/empty.json",
         "https://keystoneui.io/r/field.json",
+        "https://keystoneui.io/r/filter-chips.json",
+        "https://keystoneui.io/r/icon-picker.json",
+        "https://keystoneui.io/r/input-group.json",
         "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/item.json",
+        "https://keystoneui.io/r/kbd.json",
+        "https://keystoneui.io/r/modal.json",
+        "https://keystoneui.io/r/popover.json",
+        "https://keystoneui.io/r/progress.json",
+        "https://keystoneui.io/r/radio-group.json",
+        "https://keystoneui.io/r/reel.json",
+        "https://keystoneui.io/r/relative-time.json",
+        "https://keystoneui.io/r/select.json",
+        "https://keystoneui.io/r/sortable-list.json",
         "https://keystoneui.io/r/switch.json",
-        "https://keystoneui.io/r/table.json"
+        "https://keystoneui.io/r/table.json",
+        "https://keystoneui.io/r/tag-group.json",
+        "https://keystoneui.io/r/textarea.json",
+        "https://keystoneui.io/r/toggle-group.json",
+        "https://keystoneui.io/r/toggle.json"
       ],
       "files": [
         {
-          "path": "registry/default/blocks/settings-01/page.tsx",
+          "path": "registry/default/blocks/settings-02/page.tsx",
           "type": "registry:page",
           "target": "app/settings/page.tsx"
         },
         {
-          "path": "registry/default/blocks/settings-01/components/mock-account.ts",
+          "path": "registry/default/blocks/settings-02/components/settings-shell.tsx",
           "type": "registry:component"
         },
         {
-          "path": "registry/default/blocks/settings-01/components/settings-model.ts",
+          "path": "registry/default/blocks/settings-02/components/settings-search.tsx",
           "type": "registry:component"
         },
         {
-          "path": "registry/default/blocks/settings-01/components/settings-page.tsx",
+          "path": "registry/default/blocks/settings-02/components/settings-parts.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/settings-index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/settings-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/account-model.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/api-keys-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/audit-log-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/billing-model.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/billing-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/general-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/mock-settings.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/notifications-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/people-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/preferences-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/profile-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/secret-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/security-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/tags-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/usage-meter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/workspace-model.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/ai-agents-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/apps-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/integrations-model.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/mock-integrations.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/app-logos.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/statuses-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/sidebar-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/workflow-model.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/settings-02/components/mock-workflow.ts",
           "type": "registry:component"
         }
       ],
@@ -2628,7 +3025,7 @@
       ],
       "meta": {
         "keystoneui": {
-          "docs": "/docs/blocks/admin-01#reusing-the-filter-pills",
+          "docs": "/docs/guides/adapt-admin-01#install-the-filter-pills-on-their-own",
           "partOf": [
             "admin-01"
           ]
@@ -2639,7 +3036,7 @@
       "name": "sidebar",
       "type": "registry:component",
       "title": "Sidebar",
-      "description": "The collapsible app sidebar from admin-01, installable on its own: shadcn's sidebar adapted onto Keystone's Button, Drawer, Input, Separator, Skeleton and Tooltip, with an icon rail, a drawer on phones and a Cmd/Ctrl+B shortcut. Your theme must declare the six --sidebar-* tokens it reads (the default style declares all eight of the set). Install it by its full URL, https://keystoneui.io/r/sidebar.json: the bare name `sidebar` selects shadcn's item. Docs: https://keystoneui.io/docs/interop#the-sidebar-item",
+      "description": "The collapsible app sidebar from admin-01, installable on its own: shadcn's sidebar adapted onto Keystone's Button, Drawer, Input, Separator, Skeleton and Tooltip, with an icon rail, a drawer on phones and a Cmd/Ctrl+B shortcut. Your theme must declare the six --sidebar-* tokens it reads (the default style declares all eight of the set). Install it by its full URL, https://keystoneui.io/r/sidebar.json: the bare name `sidebar` selects shadcn's item. Docs: https://keystoneui.io/docs/reference/shadcn-sidebar",
       "categories": [
         "navigation"
       ],
@@ -2664,7 +3061,7 @@
       ],
       "meta": {
         "keystoneui": {
-          "docs": "/docs/interop#the-sidebar-item",
+          "docs": "/docs/reference/shadcn-sidebar#installation",
           "partOf": [
             "admin-01"
           ]
@@ -2693,7 +3090,7 @@
       "meta": {
         "keystoneui": {
           "flavourOf": "sidebar",
-          "docs": "/docs/interop#the-sidebar-item"
+          "docs": "/docs/reference/shadcn-sidebar#package-flavour"
         }
       }
     },
@@ -2729,7 +3126,7 @@
       "meta": {
         "keystoneui": {
           "flavourOf": "filter-pills",
-          "docs": "/docs/blocks/admin-01#reusing-the-filter-pills"
+          "docs": "/docs/guides/adapt-admin-01#install-the-filter-pills-on-their-own"
         }
       }
     },
@@ -3046,6 +3443,33 @@
       ],
       "categories": [
         "betting"
+      ]
+    },
+    {
+      "name": "use-media-query",
+      "type": "registry:hook",
+      "title": "useMediaQuery",
+      "description": "Subscribes to a CSS media query. Correct from the first client render; false on the server.",
+      "files": [
+        {
+          "path": "packages/ui/src/hooks/use-media-query.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-reduced-motion",
+      "type": "registry:hook",
+      "title": "useReducedMotion",
+      "description": "Whether the viewer has asked for reduced motion, for JavaScript-driven animation that CSS cannot reach.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/use-media-query.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/hooks/use-reduced-motion.ts",
+          "type": "registry:hook"
+        }
       ]
     },
     {
@@ -3450,6 +3874,7 @@
       "title": "Badge As Link",
       "description": "Badge example: As Link.",
       "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
         "https://keystoneui.io/r/badge.json"
       ],
       "files": [
@@ -3500,6 +3925,21 @@
       "files": [
         {
           "path": "apps/docs/demos/badge/destructive.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "badge-dot",
+      "type": "registry:example",
+      "title": "Badge Dot",
+      "description": "Badge example: Dot.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/badge/dot.tsx",
           "type": "registry:example"
         }
       ]
@@ -4843,6 +5283,69 @@
       ]
     },
     {
+      "name": "collapsible-with-switch",
+      "type": "registry:example",
+      "title": "Collapsible With Switch",
+      "description": "Collapsible example: With Switch.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/collapsible.json",
+        "https://keystoneui.io/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/collapsible/with-switch.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "color-picker-custom-palette",
+      "type": "registry:example",
+      "title": "Color Picker Custom Palette",
+      "description": "Color Picker example: Custom Palette.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/color-picker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/color-picker/custom-palette.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "color-picker-default",
+      "type": "registry:example",
+      "title": "Color Picker Default",
+      "description": "Color Picker example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/color-picker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/color-picker/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "color-picker-in-popover",
+      "type": "registry:example",
+      "title": "Color Picker In Popover",
+      "description": "Color Picker example: In Popover.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/color-picker.json",
+        "https://keystoneui.io/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/color-picker/in-popover.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "combobox-compact-items",
       "type": "registry:example",
       "title": "Combobox Compact Items",
@@ -4879,7 +5382,8 @@
       "title": "Combobox Countries",
       "description": "Combobox example: Countries.",
       "registryDependencies": [
-        "https://keystoneui.io/r/combobox.json"
+        "https://keystoneui.io/r/combobox.json",
+        "https://keystoneui.io/r/input-group.json"
       ],
       "files": [
         {
@@ -5150,6 +5654,21 @@
       "files": [
         {
           "path": "apps/docs/demos/command/with-shortcuts.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "command-without-input",
+      "type": "registry:example",
+      "title": "Command Without Input",
+      "description": "Command example: Without Input.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/command.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/command/without-input.tsx",
           "type": "registry:example"
         }
       ]
@@ -5984,6 +6503,38 @@
       ]
     },
     {
+      "name": "emoji-picker-default",
+      "type": "registry:example",
+      "title": "Emoji Picker Default",
+      "description": "Emoji Picker example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/emoji-picker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/emoji-picker/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker-in-popover",
+      "type": "registry:example",
+      "title": "Emoji Picker In Popover",
+      "description": "Emoji Picker example: In Popover.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/emoji-picker.json",
+        "https://keystoneui.io/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/emoji-picker/in-popover.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "empty-background",
       "type": "registry:example",
       "title": "Empty Background",
@@ -6502,6 +7053,21 @@
       ]
     },
     {
+      "name": "filter-chips-appearance",
+      "type": "registry:example",
+      "title": "Filter Chips Appearance",
+      "description": "Filter Chips example: Appearance.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/filter-chips.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/filter-chips/appearance.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "filter-chips-controlled",
       "type": "registry:example",
       "title": "Filter Chips Controlled",
@@ -6607,6 +7173,38 @@
       "files": [
         {
           "path": "apps/docs/demos/form/with-validation.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "icon-picker-default",
+      "type": "registry:example",
+      "title": "Icon Picker Default",
+      "description": "Icon Picker example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/icon-picker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/icon-picker/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "icon-picker-in-popover",
+      "type": "registry:example",
+      "title": "Icon Picker In Popover",
+      "description": "Icon Picker example: In Popover.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/icon-picker.json",
+        "https://keystoneui.io/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/icon-picker/in-popover.tsx",
           "type": "registry:example"
         }
       ]
@@ -6980,7 +7578,8 @@
       "title": "Input Group Search",
       "description": "Input Group example: Search.",
       "registryDependencies": [
-        "https://keystoneui.io/r/input-group.json"
+        "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/kbd.json"
       ],
       "files": [
         {
@@ -8287,6 +8886,83 @@
       ]
     },
     {
+      "name": "relative-time-activity-feed",
+      "type": "registry:example",
+      "title": "Relative Time Activity Feed",
+      "description": "Relative Time example: Activity Feed.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/activity-feed.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "relative-time-default",
+      "type": "registry:example",
+      "title": "Relative Time Default",
+      "description": "Relative Time example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "relative-time-future",
+      "type": "registry:example",
+      "title": "Relative Time Future",
+      "description": "Relative Time example: Future.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/future.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "relative-time-hook",
+      "type": "registry:example",
+      "title": "Relative Time Hook",
+      "description": "Relative Time example: Hook.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json",
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/hook.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "relative-time-numeric",
+      "type": "registry:example",
+      "title": "Relative Time Numeric",
+      "description": "Relative Time example: Numeric.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/relative-time.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/relative-time/numeric.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "resizable-collapsible",
       "type": "registry:example",
       "title": "Resizable Collapsible",
@@ -8507,6 +9183,22 @@
       ]
     },
     {
+      "name": "select-ghost",
+      "type": "registry:example",
+      "title": "Select Ghost",
+      "description": "Select example: Ghost.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/select.json",
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/select/ghost.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "select-groups",
       "type": "registry:example",
       "title": "Select Groups",
@@ -8615,6 +9307,21 @@
       ]
     },
     {
+      "name": "selection-bar-confirm-and-feedback",
+      "type": "registry:example",
+      "title": "Selection Bar Confirm And Feedback",
+      "description": "Selection Bar example: Confirm And Feedback.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/selection-bar.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/selection-bar/confirm-and-feedback.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "selection-bar-default",
       "type": "registry:example",
       "title": "Selection Bar Default",
@@ -8626,6 +9333,22 @@
       "files": [
         {
           "path": "apps/docs/demos/selection-bar/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "selection-bar-keyboard-shortcuts",
+      "type": "registry:example",
+      "title": "Selection Bar Keyboard Shortcuts",
+      "description": "Selection Bar example: Keyboard Shortcuts.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/dropdown-menu.json",
+        "https://keystoneui.io/r/selection-bar.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/selection-bar/keyboard-shortcuts.tsx",
           "type": "registry:example"
         }
       ]
@@ -8897,6 +9620,52 @@
       "files": [
         {
           "path": "apps/docs/demos/slider/with-label.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list-default",
+      "type": "registry:example",
+      "title": "Sortable List Default",
+      "description": "Sortable List example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/sortable-list.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/sortable-list/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list-disabled",
+      "type": "registry:example",
+      "title": "Sortable List Disabled",
+      "description": "Sortable List example: Disabled.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/sortable-list.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/sortable-list/disabled.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list-with-actions",
+      "type": "registry:example",
+      "title": "Sortable List With Actions",
+      "description": "Sortable List example: With Actions.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/sortable-list.json",
+        "https://keystoneui.io/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/sortable-list/with-actions.tsx",
           "type": "registry:example"
         }
       ]
@@ -9265,6 +10034,21 @@
       ]
     },
     {
+      "name": "table-grid",
+      "type": "registry:example",
+      "title": "Table Grid",
+      "description": "Table example: Grid.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/grid.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "table-hoverable",
       "type": "registry:example",
       "title": "Table Hoverable",
@@ -9275,6 +10059,52 @@
       "files": [
         {
           "path": "apps/docs/demos/table/hoverable.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "table-pinned-columns",
+      "type": "registry:example",
+      "title": "Table Pinned Columns",
+      "description": "Table example: Pinned Columns.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/pinned-columns.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "table-resizable",
+      "type": "registry:example",
+      "title": "Table Resizable",
+      "description": "Table example: Resizable.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/resizable.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "table-section-sizes",
+      "type": "registry:example",
+      "title": "Table Section Sizes",
+      "description": "Table example: Section Sizes.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json",
+        "https://keystoneui.io/r/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/section-sizes.tsx",
           "type": "registry:example"
         }
       ]
@@ -9342,6 +10172,21 @@
       ]
     },
     {
+      "name": "table-truncate",
+      "type": "registry:example",
+      "title": "Table Truncate",
+      "description": "Table example: Truncate.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/truncate.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "table-with-badges",
       "type": "registry:example",
       "title": "Table With Badges",
@@ -9370,6 +10215,21 @@
       "files": [
         {
           "path": "apps/docs/demos/table/with-pagination.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "table-wrap",
+      "type": "registry:example",
+      "title": "Table Wrap",
+      "description": "Table example: Wrap.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/table/wrap.tsx",
           "type": "registry:example"
         }
       ]
@@ -9831,6 +10691,67 @@
       ]
     },
     {
+      "name": "timeline-compact",
+      "type": "registry:example",
+      "title": "Timeline Compact",
+      "description": "Timeline example: Compact.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/timeline/compact.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "timeline-default",
+      "type": "registry:example",
+      "title": "Timeline Default",
+      "description": "Timeline example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/timeline/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "timeline-grouped",
+      "type": "registry:example",
+      "title": "Timeline Grouped",
+      "description": "Timeline example: Grouped.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/timeline/grouped.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "timeline-with-icons",
+      "type": "registry:example",
+      "title": "Timeline With Icons",
+      "description": "Timeline example: With Icons.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/timeline/with-icons.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "toast-custom",
       "type": "registry:example",
       "title": "Toast Custom",
@@ -10049,6 +10970,36 @@
       ]
     },
     {
+      "name": "toggle-with-check",
+      "type": "registry:example",
+      "title": "Toggle With Check",
+      "description": "Toggle example: With Check.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/toggle.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/toggle/with-check.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "toggle-with-checkbox",
+      "type": "registry:example",
+      "title": "Toggle With Checkbox",
+      "description": "Toggle example: With Checkbox.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/toggle.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/toggle/with-checkbox.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "toggle-with-text",
       "type": "registry:example",
       "title": "Toggle With Text",
@@ -10210,6 +11161,21 @@
       "files": [
         {
           "path": "apps/docs/demos/toggle-group/vertical.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group-with-indicator",
+      "type": "registry:example",
+      "title": "Toggle Group With Indicator",
+      "description": "Toggle Group example: With Indicator.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/toggle-group/with-indicator.tsx",
           "type": "registry:example"
         }
       ]

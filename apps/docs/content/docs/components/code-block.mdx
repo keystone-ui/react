@@ -1,6 +1,7 @@
 ---
 title: Code Block
-description: Code, terminal output, logs and diffs, with an optional header and copy button.
+description: Shows code, terminal output, logs and diffs, with an optional header and copy button.
+contentType: Reference
 ---
 
 <ComponentPreview name="code-block-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/code-block.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta lucide-react
+pnpm add @keystoneui/react lucide-react
 ```
 
 <Step>Copy the source.</Step>
@@ -52,6 +53,12 @@ Pass the source to `CodeBlock` as `code` and render it with `CodeBlockContent`.
 `CodeBlockHeader` is optional; `CodeBlockCopyButton` copies `code` itself, so it
 never picks up line numbers or diff markers.
 
+### Accessibility
+
+`CodeBlockContent` is a scroll container, so it's focusable (`tabIndex={0}`)
+and keyboard users can scroll long lines with the arrow keys. The copy button is
+labeled "Copy code"; pass `aria-label` to name what it copies.
+
 ## Composition
 
 ```text
@@ -63,7 +70,7 @@ CodeBlock
 └── CodeBlockContent
 ```
 
-**Invalid nesting:** every part must sit inside `CodeBlock`, which holds the
+**Invalid nesting**: every part must sit inside `CodeBlock`, which holds the
 code. Rendered on its own, `CodeBlockContent` throws
 `CodeBlockContent must be used within <CodeBlock>`.
 
@@ -104,13 +111,7 @@ and the copy button still copies the plain `code`.
 </CodeBlock>
 ```
 
-## Accessibility
-
-`CodeBlockContent` is a scroll container, so it is focusable (`tabIndex={0}`)
-and keyboard users can scroll long lines with the arrow keys. The copy button is
-labelled "Copy code"; pass `aria-label` to name what it copies.
-
-## API Reference
+## API reference
 
 ### CodeBlock
 

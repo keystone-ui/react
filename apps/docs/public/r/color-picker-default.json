@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color-picker-default",
+  "title": "Color Picker Default",
+  "description": "Color Picker example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/color-picker.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/color-picker/default.tsx",
+      "content": "\"use client\";\n\nimport { ColorPicker } from \"@keystoneui/react/color-picker\";\n\nexport default function ColorPickerDefault() {\n  return <ColorPicker aria-label=\"Label color\" defaultValue=\"#6366f1\" />;\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

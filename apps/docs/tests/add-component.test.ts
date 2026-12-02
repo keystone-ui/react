@@ -44,9 +44,37 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+// Each test runs the scaffold as a child process with up to 30 seconds to
+// finish. Vitest's default 5-second test timeout is shorter than that, so on
+// a busy machine a slow but healthy child failed the test; give the test more
+// room than its child, so only a real hang fails it.
+vi.setConfig({ testTimeout: 40_000 });
+
+/** stderr, plus why the child failed to run at all (a timeout, a spawn error). */
+const why = (result: { stderr: string; error?: Error }) =>
+  result.error ? `${result.stderr}\n${result.error.message}` : result.stderr;
 
 const REPO_ROOT = join(import.meta.dirname, "../../..");
+
+/**
+ * The last path in the real tsup.config.ts `entry` list, quoted as it
+ * appears there. The close-moves fixtures edit the text around it, and it
+ * changes every time a component is added, so it is read, not hard-coded.
+ */
+const LAST_TSUP_ENTRY = (() => {
+  const source = readFileSync(
+    join(REPO_ROOT, "packages/ui/tsup.config.ts"),
+    "utf8"
+  );
+  const paths = source.match(/"src\/[a-z0-9-]+\.tsx?"/g);
+  const last = paths?.at(-1);
+  if (!last) {
+    throw new Error("no entry paths found in packages/ui/tsup.config.ts");
+  }
+  return last;
+})();
 
 /** Files the scaffold needs, copied verbatim. */
 const COPIED = [
@@ -268,12 +296,12 @@ function createdLine(paths: string[]) {
 }
 
 function expectStop(
-  result: { status: number | null; stderr: string },
+  result: { status: number | null; stderr: string; error?: Error },
   at: string,
   code: string,
   created: string[]
 ) {
-  expect(result.status, result.stderr).toBe(1);
+  expect(result.status, why(result)).toBe(1);
   expect(result.stderr).toContain(`Stopped at ${at} (${code}).`);
   if (code === "EEXIST") {
     expect(result.stderr).toContain(`${at} (appeared after the check)`);
@@ -681,7 +709,7 @@ before("writeSync", (fd) => fd === storyFd, () => fail("ENOSPC"));`
 });`
     );
 
-    expect(result.status, result.stderr).toBe(1);
+    expect(result.status, why(result)).toBe(1);
     expect(result.stderr).toContain(
       demoKeySentence(
         "scaffold-probe-default",
@@ -742,7 +770,7 @@ ${action}
 });`
       );
 
-      expect(result.status, result.stderr).toBe(1);
+      expect(result.status, why(result)).toBe(1);
       expect(result.stderr).toContain(
         `Stopped at ${FILES.demo} (demo key "${KEBAB}-default" not in the rescan).`
       );
@@ -781,7 +809,7 @@ ${action}
 
     const result = run(repo, "Blocks");
 
-    expect(result.status, result.stderr).toBe(1);
+    expect(result.status, why(result)).toBe(1);
     expect(result.stderr).toContain(
       'Stopped at apps/docs/demos/blocks/default.tsx (demo key "blocks-default" not in the rescan).'
     );
@@ -835,12 +863,12 @@ ${action}
 
 /** A late stop: exit 1, the reason, the created list, never "Nothing was written.". */
 function expectLateStop(
-  result: { status: number | null; stderr: string },
+  result: { status: number | null; stderr: string; error?: Error },
   path: string,
   reason: string,
   created: string[]
 ) {
-  expect(result.status, result.stderr).toBe(1);
+  expect(result.status, why(result)).toBe(1);
   expect(result.stderr).toContain(stoppedLine(path, reason));
   expect(result.stderr).toContain(createdLine(created));
   expect(result.stderr).not.toContain("Nothing was written.");
@@ -1035,7 +1063,7 @@ pkg.publishConfig.exports["./saved"] = "./saved.js";
 real.writeFileSync(at(${JSON.stringify(PACKAGE)}), JSON.stringify(pkg, null, 2) + "\\n");`
     );
 
-    expect(result.status, result.stderr).toBe(0);
+    expect(result.status, why(result)).toBe(0);
     const pkg = JSON.parse(read(repo, PACKAGE));
     expect(pkg.publishConfig.exports["./saved"]).toBe("./saved.js");
     expect(pkg.exports[`./${KEBAB}`]).toBe(`./src/${KEBAB}.tsx`);
@@ -1553,7 +1581,7 @@ describe("JSON registries: deep nesting (row 18)", () => {
         result = seamRun.result;
       }
 
-      expect(result.status, result.stderr).toBe(0);
+      expect(result.status, why(result)).toBe(0);
       expect(result.stderr).toBe("");
       const live = read(repo, path);
       expect(live).toContain(`"x":${nested("0")}}`);
@@ -1629,7 +1657,7 @@ real.symlinkSync("package.real.json", at(${JSON.stringify(PACKAGE)}));`;
 
       const result = run(repo, PASCAL);
 
-      expect(result.status, result.stderr).toBe(0);
+      expect(result.status, why(result)).toBe(0);
       expect(statSync(join(repo, path)).mode % 0o1_0000).toBe(0o640);
     }
   );
@@ -2118,7 +2146,7 @@ describe("JSON registries: a named pipe never blocks the run (review r3 finding 
         { encoding: "utf8", timeout: 10_000 }
       );
 
-      expect(result.status, result.stderr).toBe(1);
+      expect(result.status, why(result)).toBe(1);
       expect(result.stderr).toContain(stoppedLine(path, "not a regular file"));
       expect(result.stderr).toContain("Nothing was written.");
       for (const created of ALL_FIVE) {
@@ -2155,7 +2183,7 @@ describe("JSON registries: the edit changes nothing but the new entry", () => {
 
       const result = run(repo, PASCAL);
 
-      expect(result.status, result.stderr).toBe(0);
+      expect(result.status, why(result)).toBe(0);
       const after = read(repo, path);
       expect(after).toContain(`\n${REVIEW_LINE}\n`);
       expect(after.replace(`${REVIEW_LINE}\n`, "")).toBe(read(solo, path));
@@ -2250,10 +2278,10 @@ const withUiEntry = (source: string) =>
  */
 function expectComplete(
   repo: string,
-  result: { status: number | null; stderr: string },
+  result: { status: number | null; stderr: string; error?: Error },
   { tsup, ui }: { tsup: string; ui: string }
 ) {
-  expect(result.status, result.stderr).toBe(0);
+  expect(result.status, why(result)).toBe(0);
   expect(result.stderr).toBe("");
   for (const path of Object.values(FILES)) {
     expect(existsSync(join(repo, path)), path).toBe(true);
@@ -2378,7 +2406,7 @@ describe("TypeScript registries: comments are not entries (row 5)", () => {
 });
 
 describe("TypeScript registries: the close may move (row 6)", () => {
-  const STRINGS = `"src/strings.tsx"`;
+  const STRINGS = LAST_TSUP_ENTRY;
   it.each([
     [
       "ui `  ];` after a trailing comma",
@@ -2476,14 +2504,14 @@ describe("TypeScript registries: a save just before the edit open (row 8)", () =
       TSUP,
       rewriteAction(
         TSUP,
-        `(text) => text.replace('"src/strings.tsx",\\n  ],', '"src/strings.tsx" /*saved*/],')`
+        `(text) => text.replace('${LAST_TSUP_ENTRY},\\n  ],', '${LAST_TSUP_ENTRY} /*saved*/],')`
       )
     );
 
     expectComplete(repo, result, {
       tsup: read(repo, "saved.txt").replace(
-        `"src/strings.tsx" /*saved*/],`,
-        `"src/strings.tsx", /*saved*/\n${TSUP_ENTRY}\n  ],`
+        `${LAST_TSUP_ENTRY} /*saved*/],`,
+        `${LAST_TSUP_ENTRY}, /*saved*/\n${TSUP_ENTRY}\n  ],`
       ),
       ui: withUiEntry(ui),
     });
@@ -2629,7 +2657,7 @@ describe("TypeScript registries: read, staged and published like the JSON ones",
 
       const result = run(repo, PASCAL);
 
-      expect(result.status, result.stderr).toBe(0);
+      expect(result.status, why(result)).toBe(0);
       expect(statSync(join(repo, path)).mode % 0o1_0000).toBe(0o640);
     }
   );
@@ -2669,7 +2697,7 @@ describe("TypeScript registries: read, staged and published like the JSON ones",
         { encoding: "utf8", timeout: 10_000 }
       );
 
-      expect(result.status, result.stderr).toBe(1);
+      expect(result.status, why(result)).toBe(1);
       expect(result.stderr).toContain(stoppedLine(path, "not a regular file"));
       expect(result.stderr).toContain("Nothing was written.");
     }
@@ -2699,10 +2727,10 @@ describe("TypeScript registries: read, staged and published like the JSON ones",
 function expectPreflightStop(
   repo: string,
   before: Record<string, string>,
-  result: { status: number | null; stderr: string },
+  result: { status: number | null; stderr: string; error?: Error },
   lines: string[]
 ) {
-  expect(result.status, result.stderr).toBe(1);
+  expect(result.status, why(result)).toBe(1);
   expect(result.stderr).toContain("Nothing was written.");
   for (const line of lines) {
     expect(result.stderr).toContain(line);
@@ -2844,7 +2872,7 @@ describe("a new name", () => {
 
     const result = run(repo, PASCAL);
 
-    expect(result.status, result.stderr).toBe(0);
+    expect(result.status, why(result)).toBe(0);
     expect(result.stderr).toBe("");
     for (const path of Object.values(FILES)) {
       expect(existsSync(join(repo, path)), path).toBe(true);
@@ -2920,5 +2948,19 @@ describe("add-component arguments", () => {
         expect(existsSync(join(REPO_ROOT, path)), path).toBe(false);
       }
     }
+  });
+});
+
+describe("scaffolded MDX page", () => {
+  it("passes the prose lint, so a new page needs no baseline entry", async () => {
+    const { lintProse } = await import("../../../scripts/lint-docs-prose.mjs");
+    const repo = scratchRepo();
+    expect(run(repo, PASCAL).status).toBe(0);
+
+    const findings = lintProse(read(repo, FILES.mdx), FILES.mdx, {
+      properNouns: [PASCAL],
+    });
+
+    expect(findings).toEqual([]);
   });
 });

@@ -2,7 +2,7 @@
 
 import {
   ArrowLeftRightIcon,
-  BuildingIcon,
+  Building2 as BuildingIcon,
   CreditCardIcon,
   GaugeIcon,
   KeyRoundIcon,

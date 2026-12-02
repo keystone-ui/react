@@ -1,0 +1,89 @@
+---
+title: Settings 02
+description: A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/settings-02.json
+```
+
+<BlockPreview name="block-settings-02" />
+
+## Features
+
+- **Search every setting**: press <kbd>/</kbd> or the search field to find a setting by its name or a word people use for it, such as "dark mode" for Theme or "2fa" for two-factor authentication. Picking a result opens its page, scrolls the row into view, outlines it for a moment and focuses its control.
+- **Links to any page or setting**: the URL hash is the only record of where you are. `#preferences` opens a page and `#preferences-time-zone` points at one row, so Back works and every setting has a link you can share.
+- **Phone layout**: below `md` the nav moves into a `Drawer` that closes when you pick a page, and a top bar keeps the page title and search in reach.
+- **Forms save only real changes**: Profile and General show an unsaved-changes bar only when a field differs from what is saved, ignoring whitespace nobody can see. The bar rises into place and keeps to the page's own surface, so Save is the one thing in it that asks for attention. Errors appear on submit, on the field they belong to.
+- **Preferences and Notifications apply right away**: theme, density and layout style are radio cards with a picture of each choice. Notifications is a table of checkboxes, one row per kind of event and one column per channel, plus a daily summary and quiet hours that read back as a sentence. A channel that must stay on, such as email for security alerts, is checked and disabled. Slack has its own card: a preset picker with a description for each preset, the exact list of updates behind a button, and a test notification. Editing the list by hand turns the preset to Custom.
+- **General**: the workspace URL checks reserved and taken addresses on save, and tidies a pasted name into an address when you leave the field. A red-edged danger zone holds Transfer ownership and Delete workspace, for the owner only; deleting asks for the workspace name typed back.
+- **People**: search members, change roles, remove people, and invite a pasted list of addresses. The invite dialog says which addresses it skips and why: not an address, already in the workspace, or outside the allowed domains. The owner's role moves only by a transfer.
+- **Security**: require two-factor authentication, with a count of who has not set it up yet, and how long before idle people are signed out. Single sign-on and SCIM show as an Enterprise feature: the rows stay visible but dimmed, with See plans linking to Billing. Then allowed email domains that tidy what you paste, and your own signed-in sessions.
+- **Billing**: the current subscription with its price, and Change plan opening the plans as radio cards with a Monthly / Yearly switch. A plan that holds fewer people than the workspace has is refused with the number to remove. The upcoming bill shows its date, card and lines. Usage meters turn amber from 80% and red at the limit, and API requests forecast the day the current pace reaches it. Payment methods list each card with its expiry, and only a card that is not the default can be removed. Add card marks where your payment provider's own form goes. Invoices show their status, and you can retry a failed payment.
+- **API keys**: a new key is shown once, in full, with Copy, and masked everywhere after, such as `ks_live_…4FeU`. Revoking asks first. Webhooks accept only public `https://` endpoints, need at least one event, and show their signing secret masked with Reveal and Copy.
+- **Tags**: color, name, a preview of the tag as records show it, how many records carry it, and a hide toggle that keeps a tag on records without showing it. Names are unique ignoring case. The color tile opens a `ColorPicker`, and a change applies at once; the New tag dialog uses the same picker, custom colors included.
+- **Statuses**: the stages a record moves through, in order, in a `SortableList`: drag a handle, or focus it and press Space, then the arrow keys. Each stage has a color tile that opens a `ColorPicker`, a type (open, won or lost) and a count of records. Names are unique, and every type keeps at least one stage, so the only won stage cannot be deleted or turned open. Deleting a stage with records asks which stage they move to. Lost reasons are a list you add to and remove from.
+- **Sidebar**: which pages the app's sidebar shows, and in what order, in a `SortableList` with a switch on each page. Home is always shown. A preview beside the list shows the sidebar as it will look, and Reset to default undoes every change.
+- **AI agents**: each agent is a card with its switch on the header and its model and data sources underneath. Open one to pick a model, set a tone and choose what it can read; those apply at once. Instructions wait for Save so a half-written prompt never runs. The default agent stays on, and only custom agents can be deleted. Memory sets how long conversations are kept and clears them after a confirm.
+- **Apps**: an app library with one chip row (All, Connected, then each category, with counts) and a search beside the page title. On this page <kbd>/</kbd> focuses that search instead of the settings search. Each card names the app's category under its name. Apps split into Connected and Available, with recommended apps first among the available ones; the chips and the search narrow both. Each card keeps its action at the foot (Connect, or Connected with a menu), so three fit a row. Connect walks through three steps in one dialog: sign in, choose what the app can access, choose which agents can use it. A connected app reads as a status, with its menu (Manage access, Disconnect) behind the ellipsis beside it. Each app shows its mark in white on its brand color, from simpleicons.org (CC0); Slack uses the full-color mark from its own media kit on a white tile, and an app with no mark shows its initial. The marks belong to their owners, so check their guidelines or swap in your own logos. The page widens to three columns.
+- **Audit log**: events grouped by day, as a list with who did what and from which IP. Filter chips by kind carry their counts, and a search narrows them. Open an event to see each field's value before and after.
+- **Sizing**: every control uses the `sm` tier. Tables of values (members, invoices, keys, sessions, the notification matrix) use the `lg` row so a page never mixes row heights, and lists of records (invitations, the audit log) are `Item` rows rather than tables.
+
+The routing and the search ranking live in `settings-index.ts`. The rules for each page live in `account-model.ts`, `workspace-model.ts` and `billing-model.ts`, separate from the UI. Saved values live in `useSettingsState`, above the pages, so they survive switching pages; each page keeps only its own unsaved draft. Replace the mock values there with what your API returns. API keys and webhook secrets are made in the browser only for the demo; in an app, the server creates them and keeps a hash.
+
+`UsageMeter` and `SecretField` ship with the block, in `usage-meter.tsx` and `secret-field.tsx`.
+
+To add a page, add it to `SETTINGS_PAGES`, list its rows in `SETTINGS_INDEX`, and render it in `SettingsPageView`. Give each `SettingsRow` the `id` of its index entry so search can land on it.
+
+The shell fills its parent's height and scrolls its own content pane. Give the parent a height: `h-svh` for a page of its own, or the space your app shell leaves.
+
+## Components used
+
+- [Alert Dialog](/docs/components/alert-dialog)
+- [Alert](/docs/components/alert)
+- [Avatar](/docs/components/avatar)
+- [Badge](/docs/components/badge)
+- [Button](/docs/components/button)
+- [Card](/docs/components/card)
+- [Checkbox](/docs/components/checkbox)
+- [Collapsible](/docs/components/collapsible)
+- [Color Picker](/docs/components/color-picker)
+- [Command](/docs/components/command)
+- [Copy Button](/docs/components/copy-button)
+- [Description List](/docs/components/description-list)
+- [Drawer](/docs/components/drawer)
+- [Dropdown Menu](/docs/components/dropdown-menu)
+- [Empty](/docs/components/empty)
+- [Field](/docs/components/field)
+- [Filter Chips](/docs/components/filter-chips)
+- [Icon Picker](/docs/components/icon-picker)
+- [Input Group](/docs/components/input-group)
+- [Input](/docs/components/input)
+- [Item](/docs/components/item)
+- [Kbd](/docs/components/kbd)
+- [Modal](/docs/components/modal)
+- [Popover](/docs/components/popover)
+- [Progress](/docs/components/progress)
+- [Radio Group](/docs/components/radio-group)
+- [Reel](/docs/components/reel)
+- [Relative Time](/docs/components/relative-time)
+- [Select](/docs/components/select)
+- [Sortable List](/docs/components/sortable-list)
+- [Switch](/docs/components/switch)
+- [Table](/docs/components/table)
+- [Tag Group](/docs/components/tag-group)
+- [Textarea](/docs/components/textarea)
+- [Toggle Group](/docs/components/toggle-group)
+- [Toggle](/docs/components/toggle)
+
+## Composition
+
+```text
+SettingsShell
+├── SettingsNav (aside from md up, Drawer below)
+├── SettingsSearch (CommandDialog)
+└── Page
+    └── SettingsSection
+        └── SettingsRow
+```

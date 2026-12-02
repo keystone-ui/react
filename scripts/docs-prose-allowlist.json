@@ -1,0 +1,20 @@
+[
+  {
+    "file": "components/date-picker.mdx",
+    "rule": "banned-word",
+    "match": "Quick picks",
+    "reason": "names the date-picker presets demo"
+  },
+  {
+    "file": "blocks/admin-01.mdx",
+    "rule": "the-user",
+    "match": "user",
+    "reason": "the block manages user records; the user is a row in the table, not the reader"
+  },
+  {
+    "file": "components/filter-chips.mdx",
+    "rule": "the-user",
+    "match": "the user",
+    "reason": "the end user of the app picking a chip"
+  }
+]

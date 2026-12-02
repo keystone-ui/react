@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "select-ghost",
+  "title": "Select Ghost",
+  "description": "Select example: Ghost.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/select.json",
+    "https://keystoneui.io/r/table.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/select/ghost.tsx",
+      "content": "\"use client\";\n\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@keystoneui/react/select\";\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@keystoneui/react/table\";\n\nconst ROLES = [\n  { label: \"Admin\", value: \"admin\" },\n  { label: \"Member\", value: \"member\" },\n  { label: \"Viewer\", value: \"viewer\" },\n];\n\nconst PEOPLE = [\n  { name: \"Grace Hopper\", role: \"admin\" },\n  { name: \"Alan Turing\", role: \"member\" },\n  { name: \"Katherine Johnson\", role: \"viewer\" },\n];\n\nexport default function SelectGhost() {\n  return (\n    <Table className=\"max-w-md\" size=\"lg\">\n      <TableHeader>\n        <TableRow>\n          <TableHead>Member</TableHead>\n          <TableHead className=\"w-40\">Role</TableHead>\n        </TableRow>\n      </TableHeader>\n      <TableBody>\n        {PEOPLE.map((person) => (\n          <TableRow key={person.name}>\n            <TableCell className=\"font-medium\">{person.name}</TableCell>\n            <TableCell>\n              <Select defaultValue={person.role} items={ROLES}>\n                <SelectTrigger\n                  aria-label={`Role for ${person.name}`}\n                  className=\"w-full\"\n                  size=\"sm\"\n                  variant=\"ghost\"\n                >\n                  <SelectValue />\n                </SelectTrigger>\n                <SelectContent>\n                  {ROLES.map((role) => (\n                    <SelectItem key={role.value} value={role.value}>\n                      {role.label}\n                    </SelectItem>\n                  ))}\n                </SelectContent>\n              </Select>\n            </TableCell>\n          </TableRow>\n        ))}\n      </TableBody>\n    </Table>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

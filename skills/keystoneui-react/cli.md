@@ -14,6 +14,7 @@ keystoneui search "table pagination"
 keystoneui search signin --type block
 keystoneui list --type example --limit 20
 keystoneui list --type kit           # pieces taken from a block: sidebar, filter-pills
+keystoneui list --type hook          # useMediaQuery, useReducedMotion
 
 # Inspect
 keystoneui view button
@@ -71,9 +72,9 @@ keystoneui view button             # confirm the name before installing
 Keystone UI is also published as `@keystoneui/react`. Use this when you want the package as a dependency rather than vendored source:
 
 ```bash
-npm install @keystoneui/react@beta
+npm install @keystoneui/react
 # or
-pnpm add @keystoneui/react@beta
+pnpm add @keystoneui/react
 ```
 
 Then import via subpaths (see SKILL.md). You still need the base CSS:

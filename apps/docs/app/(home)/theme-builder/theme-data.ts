@@ -127,8 +127,8 @@ export const baseColors: Record<BaseColorId, BaseColor> = {
       "--border": "oklch(1 0 0 / 10%)",
       "--border-muted": "oklch(1 0 0 / 5%)",
       "--popup-ring": "oklch(1 0 0 / 3%)",
-      "--input": "oklch(1 0 0 / 15%)",
-      "--input-bg": "oklch(1 0 0 / 5%)",
+      "--input": "oklch(1 0 0 / 10%)",
+      "--input-bg": "oklch(1 0 0 / 3%)",
       "--skeleton-shimmer": "oklch(1 0 0 / 0.1)",
     },
   },
@@ -174,8 +174,8 @@ export const baseColors: Record<BaseColorId, BaseColor> = {
       "--border": "oklch(1 0 0 / 10%)",
       "--border-muted": "oklch(1 0 0 / 5%)",
       "--popup-ring": "oklch(1 0 0 / 3%)",
-      "--input": "oklch(1 0 0 / 15%)",
-      "--input-bg": "oklch(1 0 0 / 5%)",
+      "--input": "oklch(1 0 0 / 10%)",
+      "--input-bg": "oklch(1 0 0 / 3%)",
       "--skeleton-shimmer": "oklch(1 0 0 / 0.1)",
     },
   },
@@ -221,8 +221,8 @@ export const baseColors: Record<BaseColorId, BaseColor> = {
       "--border": "oklch(1 0 0 / 10%)",
       "--border-muted": "oklch(1 0 0 / 5%)",
       "--popup-ring": "oklch(1 0 0 / 3%)",
-      "--input": "oklch(1 0 0 / 15%)",
-      "--input-bg": "oklch(1 0 0 / 5%)",
+      "--input": "oklch(1 0 0 / 10%)",
+      "--input-bg": "oklch(1 0 0 / 3%)",
       "--skeleton-shimmer": "oklch(1 0 0 / 0.1)",
     },
   },
@@ -268,8 +268,8 @@ export const baseColors: Record<BaseColorId, BaseColor> = {
       "--border": "oklch(1 0 0 / 10%)",
       "--border-muted": "oklch(1 0 0 / 5%)",
       "--popup-ring": "oklch(1 0 0 / 3%)",
-      "--input": "oklch(1 0 0 / 15%)",
-      "--input-bg": "oklch(1 0 0 / 5%)",
+      "--input": "oklch(1 0 0 / 10%)",
+      "--input-bg": "oklch(1 0 0 / 3%)",
       "--skeleton-shimmer": "oklch(1 0 0 / 0.1)",
     },
   },
@@ -315,8 +315,8 @@ export const baseColors: Record<BaseColorId, BaseColor> = {
       "--border": "oklch(1 0 0 / 10%)",
       "--border-muted": "oklch(1 0 0 / 5%)",
       "--popup-ring": "oklch(1 0 0 / 3%)",
-      "--input": "oklch(1 0 0 / 15%)",
-      "--input-bg": "oklch(1 0 0 / 5%)",
+      "--input": "oklch(1 0 0 / 10%)",
+      "--input-bg": "oklch(1 0 0 / 3%)",
       "--skeleton-shimmer": "oklch(1 0 0 / 0.1)",
     },
   },
@@ -434,12 +434,12 @@ export const primaryPresets: Record<PrimaryPresetId, PrimaryPreset> = {
 
 export const destructiveTokens = {
   light: {
-    "--destructive": "oklch(0.577 0.245 27.325)",
+    "--destructive": "oklch(0.54 0.245 27.325)",
     "--destructive-foreground": "oklch(0.971 0.013 17.38)",
   },
   dark: {
     "--destructive": "oklch(0.704 0.191 22.216)",
-    "--destructive-foreground": "oklch(0.971 0.013 17.38)",
+    "--destructive-foreground": "oklch(0.258 0.092 26.042)",
   },
 };
 
@@ -456,6 +456,10 @@ export const statusTokens = {
     "--warning-foreground": "oklch(0.279 0.077 45.635)",
     "--info": "oklch(0.546 0.245 262.881)",
     "--info-foreground": "oklch(0.97 0.014 254.604)",
+    // Text and icon colour on the page. The fills above are under AA as
+    // text in light mode; --info is dark enough as it is.
+    "--success-text": "oklch(0.527 0.154 150.069)",
+    "--warning-text": "oklch(0.536 0.163 48.998)",
   },
   dark: {
     "--success": "oklch(0.723 0.19 149.579)",
@@ -464,6 +468,8 @@ export const statusTokens = {
     "--warning-foreground": "oklch(0.279 0.077 45.635)",
     "--info": "oklch(0.707 0.165 254.624)",
     "--info-foreground": "oklch(0.282 0.091 267.935)",
+    "--success-text": "oklch(0.723 0.19 149.579)",
+    "--warning-text": "oklch(0.828 0.189 84.429)",
   },
 };
 

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "emoji-picker-default",
+  "title": "Emoji Picker Default",
+  "description": "Emoji Picker example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/emoji-picker.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/emoji-picker/default.tsx",
+      "content": "\"use client\";\n\nimport {\n  EmojiPicker,\n  EmojiPickerContent,\n  EmojiPickerFooter,\n  EmojiPickerSearch,\n} from \"@keystoneui/react/emoji-picker\";\n\nexport default function EmojiPickerDefault() {\n  return (\n    <EmojiPicker\n      className=\"h-80 rounded-lg border\"\n      onEmojiSelect={({ emoji }) => console.log(emoji)}\n    >\n      <EmojiPickerSearch />\n      <EmojiPickerContent />\n      <EmojiPickerFooter />\n    </EmojiPicker>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

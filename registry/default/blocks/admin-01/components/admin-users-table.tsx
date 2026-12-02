@@ -5,7 +5,7 @@ import {
   DownloadIcon,
   EyeIcon,
   HashIcon,
-  MoreHorizontalIcon,
+  Ellipsis as MoreHorizontalIcon,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import {
@@ -22,7 +22,12 @@ import { FilteredEmpty } from "@/components/filtered-empty";
 import { statusLabels, type User } from "@/components/mock-users";
 import { ResultSummary } from "@/components/result-summary";
 import { SkeletonRows } from "@/components/skeleton-rows";
-import { SortableHead } from "@/components/sort-menu";
+import {
+  AFTER_CHECKBOX,
+  FOOTER_ONE_LINE,
+  PIN_ON_PHONES,
+  SortableHead,
+} from "@/components/sort-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -74,6 +79,8 @@ interface UserColumn {
   /** The name the Columns menu shows, when `label` is not plain text. */
   menuLabel: string;
   numeric?: boolean;
+  /** Keeps the column beside the checkbox on a phone. */
+  pinned?: boolean;
   /** Present on the columns that sort. */
   sortKey?: UserSortKey;
 }
@@ -85,7 +92,9 @@ const COLUMNS: readonly UserColumn[] = [
     ),
     // Explicit width: the table distributes free space, and an id needs only
     // enough room for its own text — matching `tickets-01`'s ID column.
-    headClassName: "w-[116px]",
+    // Hidden on a phone, where the user's name is what identifies the row.
+    className: "max-md:hidden",
+    headClassName: "w-[116px] max-md:hidden",
     id: "id",
     label: (
       <>
@@ -98,22 +107,33 @@ const COLUMNS: readonly UserColumn[] = [
   },
   {
     cell: (row, onOpenUser) => (
-      <div className="min-w-0">
+      // One line, the secondary value muted after a dot: the row stays on the
+      // table's rung instead of growing to fit a name stacked over an email.
+      // On a phone the column is pinned and stops at 40% of the screen, so
+      // the email goes (the record page has it) and a long name ends in an
+      // ellipsis.
+      <div className="flex min-w-0 items-baseline gap-1.5 max-md:max-w-[40vw]">
         <button
-          className="cursor-pointer rounded-sm text-left font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+          className="shrink-0 cursor-pointer rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 max-md:min-w-0 max-md:shrink max-md:truncate"
           onClick={() => onOpenUser(row.id)}
           type="button"
         >
           {row.name}
         </button>
-        <div className="truncate text-muted-foreground text-xs">
+        <span aria-hidden className="text-muted-foreground max-md:hidden">
+          ·
+        </span>
+        <span className="truncate text-muted-foreground max-md:hidden">
           {row.email}
-        </div>
+        </span>
       </div>
     ),
+    className: AFTER_CHECKBOX,
+    headClassName: AFTER_CHECKBOX,
     id: "name",
     label: "User",
     menuLabel: "User",
+    pinned: true,
     sortKey: "name",
   },
   {
@@ -193,13 +213,13 @@ export function AdminUsersTable({
         <h1 className="font-semibold text-2xl tracking-tight">Users</h1>
 
         <Card variant="outline">
-          <CardContent className="flex flex-col gap-4">
+          <CardContent className="@container/table-card flex flex-col gap-4">
             <AdminUsersToolbar columns={USER_COLUMNS} table={table} />
 
             <Table aria-busy={loading} hoverable>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-10">
+                  <TableHead className={`w-10 ${PIN_ON_PHONES}`} pinned>
                     <Checkbox
                       aria-label="Select all users on this page"
                       checked={allOnPageSelected}
@@ -212,12 +232,17 @@ export function AdminUsersTable({
                   {visible.map((column) =>
                     column.sortKey ? (
                       <SortableHead
-                        className={column.headClassName}
+                        className={
+                          column.pinned
+                            ? `${column.headClassName ?? ""} ${PIN_ON_PHONES}`
+                            : column.headClassName
+                        }
                         columnKey={column.sortKey}
                         defaultDirection={defaultDirection}
                         key={column.id}
                         numeric={column.numeric}
                         onSortChange={table.setSort}
+                        pinned={column.pinned}
                         sort={table.sort}
                       >
                         {column.label}
@@ -245,12 +270,10 @@ export function AdminUsersTable({
               <TableBody>
                 {loading ? (
                   <SkeletonRows
+                    cellClassName={(index) => visible[index]?.className}
                     checkbox
                     columns={visible.length}
                     count={result.page.length || table.pageSize}
-                    twoLine={visible.findIndex(
-                      (column) => column.id === "name"
-                    )}
                   />
                 ) : null}
                 {!loading && result.page.length === 0 ? (
@@ -271,7 +294,7 @@ export function AdminUsersTable({
                         }
                         key={row.id}
                       >
-                        <TableCell>
+                        <TableCell className={PIN_ON_PHONES} pinned>
                           <Checkbox
                             aria-label={`Select ${row.name}`}
                             checked={selected.has(row.id)}
@@ -280,10 +303,15 @@ export function AdminUsersTable({
                         </TableCell>
                         {visible.map((column) => (
                           <TableCell
-                            className={column.className}
+                            className={
+                              column.pinned
+                                ? `${column.className ?? ""} ${PIN_ON_PHONES}`
+                                : column.className
+                            }
                             data-column={column.id}
                             key={column.id}
                             numeric={column.numeric}
+                            pinned={column.pinned}
                           >
                             {column.cell(row, onOpenUser)}
                           </TableCell>
@@ -303,10 +331,11 @@ export function AdminUsersTable({
             {/* Composed: the info slot's only props-driven content is a
                 selection count, which the `SelectionBar` already states. */}
             <TablePagination
+              className={FOOTER_ONE_LINE.root}
               pageCount={result.pageCount}
               pageIndex={table.pageIndex}
             >
-              <TablePaginationInfo>
+              <TablePaginationInfo className={FOOTER_ONE_LINE.info}>
                 <ResultSummary
                   noun={["user", "users"]}
                   pageIndex={table.pageIndex}
@@ -315,8 +344,9 @@ export function AdminUsersTable({
                   totalCount={result.total}
                 />
               </TablePaginationInfo>
-              <TablePaginationControls>
+              <TablePaginationControls className={FOOTER_ONE_LINE.controls}>
                 <TablePaginationPageSize
+                  className={FOOTER_ONE_LINE.pageSize}
                   onValueChange={table.setPageSize}
                   options={PAGE_SIZES}
                   value={table.pageSize}
@@ -326,6 +356,7 @@ export function AdminUsersTable({
                   pageIndex={table.pageIndex}
                 />
                 <TablePaginationButtons
+                  className={FOOTER_ONE_LINE.buttons}
                   onPageIndexChange={table.setPageIndex}
                   pageCount={result.pageCount}
                   pageIndex={table.pageIndex}
@@ -363,8 +394,16 @@ function UserSelectionBar({
   const rows = users.filter((user) => selected.has(user.id));
 
   return (
-    <SelectionBar open={selected.size > 0}>
-      <SelectionBarClose onClick={onClear} />
+    // Sticky, last in the page column: it centres on the table beside the
+    // sidebar, where a fixed bar would centre on the window. The column's
+    // gap-6 would otherwise put 24px under the table while the bar shows.
+    <SelectionBar
+      className="-mt-6"
+      onClear={onClear}
+      open={selected.size > 0}
+      position="sticky"
+    >
+      <SelectionBarClose />
       <SelectionBarGroup>
         <SelectionBarLabel>
           {selected.size} {selected.size === 1 ? "user" : "users"} selected

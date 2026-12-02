@@ -132,3 +132,35 @@ test.describe("tickets row actions", () => {
     expect(counts.foot).toBe(counts.head);
   });
 });
+
+/**
+ * The bulk bar: a menu marks the value the selection already shares, Escape
+ * closes the menu first and clears the selection second, and focus goes back
+ * to the row it came from rather than to <body>.
+ */
+test.describe("tickets selection bar", () => {
+  test("marks the shared status, clears on Escape, returns focus", async ({
+    page,
+  }) => {
+    await gotoPreview(page, "block-tickets-01");
+    const checkbox = page
+      .locator('[data-slot="table-body"] [role="checkbox"]')
+      .first();
+    await checkbox.click();
+    const bar = page.getByRole("toolbar", { name: "1 ticket selected" });
+    await expect(bar).toBeVisible();
+
+    await bar.getByRole("button", { name: "Change status" }).click();
+    const checked = page.getByRole("menuitemradio", { checked: true });
+    await expect(checked).toHaveCount(1);
+
+    await page.keyboard.press("Escape");
+    await expect(checked).toHaveCount(0);
+    await expect(bar).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator('[data-slot="selection-bar"]')).toHaveCount(0);
+    await expect(checkbox).toBeFocused();
+    await expect(checkbox).toHaveAttribute("aria-checked", "false");
+  });
+});

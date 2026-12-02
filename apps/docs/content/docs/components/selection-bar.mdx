@@ -1,6 +1,7 @@
 ---
 title: Selection Bar
-description: Floating bulk-action toolbar that appears when items are selected in a list or table.
+description: A floating bar of bulk actions that shows while items in a list or table are selected.
+contentType: Reference
 ---
 
 <ComponentPreview name="selection-bar-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/selection-bar.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 ```
 
 <Step>Copy the source.</Step>
@@ -65,12 +66,11 @@ SelectionBar
 
 ## Examples
 
-### With Bulk Actions
+### With bulk actions
 
 Compose with [Dropdown Menu](/docs/components/dropdown-menu) triggers for grouped bulk operations. A `tone` prop sets semantic colors on the trailing action buttons.
 
 <ComponentPreview name="selection-bar-with-bulk-actions" />
-
 
 ### Tones
 
@@ -78,35 +78,56 @@ Compose with [Dropdown Menu](/docs/components/dropdown-menu) triggers for groupe
 
 <ComponentPreview name="selection-bar-tones" />
 
+### Keyboard shortcuts
+
+Pass `shortcut` to show a key beside an action and set `aria-keyshortcuts`. The bar shows the hint only, so bind the key yourself and skip text fields. Pass `onClear` to `SelectionBar` so Escape clears the selection.
+
+<ComponentPreview name="selection-bar-keyboard-shortcuts" />
+
+### Confirm and feedback
+
+`confirmLabel` asks for a second click before the action runs. `doneLabel` shows a check for a moment afterwards. `disabledReason` explains a disabled action in a tooltip. Use an [Alert Dialog](/docs/components/alert-dialog) for an action you cannot undo.
+
+<ComponentPreview name="selection-bar-confirm-and-feedback" />
+
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 
 {/* backlinks:start */}
 
-## Related Blocks
+## Related blocks
 
-- [Admin 01](/docs/blocks/admin-01) — An admin panel — collapsible sidebar shell, topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
-- [Tickets 01](/docs/blocks/tickets-01) — A sortable, filterable tickets table with inline cell editing, a new-ticket modal, and a floating bulk-edit action bar.
-- [Users 01](/docs/blocks/users-01) — The users view from admin-01 on its own — a filterable, sortable users table with row selection, CSV export, loading states and URL-synced filters, and a record view for each user. No sidebar, overview or payments.
+- [Admin 01](/docs/blocks/admin-01): An admin panel with a collapsible sidebar shell, a topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
+- [Tickets 01](/docs/blocks/tickets-01): A sortable, filterable tickets table with inline cell editing, a new-ticket modal, and a floating bulk-edit action bar.
+- [Users 01](/docs/blocks/users-01): The users view from admin-01 on its own, a filterable, sortable users table with row selection, CSV export, loading states, URL-synced filters and a record view for each user.
 
 {/* backlinks:end */}
 
-## API Reference
+## API reference
 
 ### SelectionBar
 
-| Prop       | Type                       | Default  | Description                                                                |
-| ---------- | -------------------------- | -------- | -------------------------------------------------------------------------- |
-| `open`     | `boolean`                  | —        | Whether the bar is visible. Drives the 200ms enter/exit animation.         |
-| `position` | `"fixed" \| "inline"`      | `"fixed"`| `fixed` anchors to the viewport bottom; `inline` lets the consumer place it. |
+| Prop         | Type                                  | Default          | Description                                                                                                                                                  |
+| ------------ | ------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `open`       | `boolean`                             | —                | Whether the bar is visible. Drives the enter and exit animation. While it slides out, the bar keeps showing its last contents.                                 |
+| `onClear`    | `() => void`                          | —                | Clears the selection. Escape calls it unless a text field, popup or dialog has focus, and `SelectionBarClose` calls it when it has no `onClick` of its own.   |
+| `position`   | `"fixed" \| "sticky" \| "inline"`     | `"fixed"`        | `fixed` anchors to the viewport bottom. `sticky` sticks to the bottom of its column, so it centres on the content beside a sidebar; render it last in the column. `inline` lets you place it. |
+| `aria-label` | `string`                              | `"Bulk actions"` | The toolbar's name when it has no `SelectionBarLabel`. With one, the label names it.                                                                         |
+
+The bar is a Base UI [Toolbar](https://base-ui.com/react/components/toolbar): one tab stop, with the arrow keys moving between actions. A polite live region announces the label, the confirm prompt and the done label. When an action closes the bar while it has focus, focus goes back to where it came from.
 
 ### SelectionBarButton
 
-| Prop    | Type                                       | Default     | Description                                       |
-| ------- | ------------------------------------------ | ----------- | ------------------------------------------------- |
-| `tone`  | `"default" \| "success" \| "destructive"` | `"default"` | Semantic color treatment for hover and text.      |
-| `shape` | `"text" \| "icon"`                         | `"text"`    | Use `icon` for square icon-only triggers.         |
+| Prop             | Type                                       | Default     | Description                                                                                                           |
+| ---------------- | ------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| `tone`           | `"default" \| "success" \| "destructive"` | `"default"` | Semantic color treatment for hover and text.                                                                          |
+| `shape`          | `"text" \| "icon"`                         | `"text"`    | Use `icon` for square icon-only triggers.                                                                             |
+| `shortcut`       | `string`                                   | —           | A key shown beside the label and set as `aria-keyshortcuts`. Binding the key is up to you.                             |
+| `confirmLabel`   | `string`                                   | —           | Asks for a second click first, showing this text as the button's name until it is clicked, blurred or four seconds pass. |
+| `doneLabel`      | `string`                                   | —           | Shown with a check for 1.5 seconds after the click and announced. Skipped when the handler calls `preventDefault()`.  |
+| `disabledReason` | `string`                                   | —           | Why a disabled button is disabled, in a tooltip and as its description. Disabled buttons stay focusable.              |
+| `collapseLabel`  | `boolean`                                  | `true`      | Below 42rem of room, an action with an icon and text shows the icon alone and keeps the text as its accessible name. Keyboard hints hide too. |
 
 Pass to a `DropdownMenuTrigger` via `render={<SelectionBarButton />}` to combine selection-bar styling with menu behavior.

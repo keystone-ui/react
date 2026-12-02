@@ -1480,10 +1480,16 @@ test.describe("payments view controls", () => {
     const height = await skeleton
       .first()
       .evaluate((row) => row.getBoundingClientRect().height);
-    expect(Math.round(height)).toBe(49);
+    // The table's default rung, the same as a real row and the header.
+    expect(height).toBe(40);
 
     await settled(page);
     await expect(skeleton).toHaveCount(0);
+    const real = await page
+      .locator('[data-slot="table-body"] tr')
+      .first()
+      .evaluate((row) => row.getBoundingClientRect().height);
+    expect(real).toBe(height);
   });
 
   test("the URL carries the view, and a reload lands on it", async ({
@@ -1522,5 +1528,43 @@ test.describe("payments view controls", () => {
       "Sort:Created(Newest first)"
     );
     expect(await rowCount(page)).toBe(10);
+  });
+});
+
+/**
+ * The bulk bar sits in the page column, not the window: beside an open
+ * sidebar a fixed bar centred on the viewport sat off-centre from the table.
+ * Escape clears the selection, and focus goes back to the ticked row.
+ */
+test.describe("payments selection bar", () => {
+  test("centres on the table and clears on Escape", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openPayments(page);
+    const checkbox = page
+      .locator('[data-slot="table-body"] [role="checkbox"]')
+      .first();
+    await checkbox.click();
+
+    const bar = page.getByRole("toolbar", { name: "1 payment selected" });
+    await expect(bar).toBeVisible();
+    const barBox = await bar.boundingBox();
+    // The card, not the <table>: the table is wider and scrolls inside it.
+    const cardBox = await page
+      .locator('[data-slot="card"]')
+      .filter({ has: page.locator('[data-slot="table"]') })
+      .boundingBox();
+    if (!(barBox && cardBox)) {
+      throw new Error("bar or card has no box");
+    }
+    const barCentre = barBox.x + barBox.width / 2;
+    const tableCentre = cardBox.x + cardBox.width / 2;
+    expect(Math.abs(barCentre - tableCentre)).toBeLessThan(24);
+    // Inside the window, above the fold.
+    expect(barBox.y + barBox.height).toBeLessThanOrEqual(800);
+
+    await checkbox.focus();
+    await page.keyboard.press("Escape");
+    await expect(page.locator('[data-slot="selection-bar"]')).toHaveCount(0);
+    await expect(checkbox).toHaveAttribute("aria-checked", "false");
   });
 });

@@ -1,0 +1,185 @@
+---
+title: Relative Time
+description: Shows how long ago something happened, such as "2 weeks ago", in a time element that updates as time passes.
+contentType: Reference
+---
+
+<ComponentPreview name="relative-time-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/relative-time.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react
+```
+
+<Step>Copy this usage example into your app.</Step>
+
+<ComponentSource name="relative-time-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import { RelativeTime } from "@keystoneui/react/relative-time";
+```
+
+Pass the instant as `date`. It renders a `<time>` element that reads, for example, "5 minutes ago":
+
+```tsx
+<p>
+  Last active <RelativeTime date={user.lastActiveAt} />
+</p>
+```
+
+RelativeTime is the past-tense partner of [Countdown](/docs/components/countdown). Use it for a time in the past shown relative to now, such as last active, last edited or an activity feed. For the time left until a deadline, such as an offer or a session expiry, use Countdown.
+
+### Wording and units
+
+RelativeTime formats with `Intl.RelativeTimeFormat` and picks one unit from the time elapsed between `date` and now:
+
+| Time elapsed | Text (`numeric="always"`) | Text (`numeric="auto"`) |
+| --- | --- | --- |
+| Under 1 minute | now | now |
+| 1 to 59 minutes | 1 minute ago, 59 minutes ago | the same |
+| 1 to 23 hours | 1 hour ago, 23 hours ago | the same |
+| 1 to 6 days | 1 day ago, 6 days ago | yesterday, 2 days ago |
+| 1 to 4 weeks (under 35 days) | 1 week ago, 4 weeks ago | last week, 2 weeks ago |
+| 35 days to under 1 year | 1 month ago, 11 months ago | last month, 2 months ago |
+| 1 year or more | 1 year ago, 3 years ago | last year, 3 years ago |
+
+- Values round down, so the text never claims more time than has passed: 1 hour 59 minutes reads "1 hour ago".
+- A month is 1/12 of an average year (about 30.44 days) and a year is 365.2425 days, so 12 months always make a year.
+- Units measure elapsed time, not calendar days. With `numeric="auto"`, "yesterday" means 24 to 48 hours ago, not the previous calendar day.
+- Under a minute reads Intl's "now" in both modes, never "0 seconds ago". The word follows `locale`.
+- `numeric` defaults to `"always"`, so the wording stays fixed and countable in a list. Use `"auto"` for natural wording in a sentence.
+
+### Dates in the future
+
+A future date reads "in 3 days" with the same thresholds, rounded down, and counts down to "now". For a deadline the reader acts on, use [Countdown](/docs/components/countdown), which ticks every second and calls `onComplete`.
+
+### Date input
+
+- `date` takes a `Date`, epoch milliseconds or a string. A string is parsed with `Date.parse`, so send ISO 8601 with `Z` or an offset, such as `2026-11-19T12:00:00Z`. Without one, the string is local time, so the server and the browser read different instants and the `dateTime` doesn't match on hydration.
+- `null` or `undefined` is pending: the element is empty and starts no timer. An unparseable string, an invalid `Date` or a non-finite number is pending too, and warns in development.
+- `dateTime` is the ISO string of the date, so the machine-readable value is always present when the date is valid.
+
+### Live updates
+
+- RelativeTime updates as time passes: "now" turns into "1 minute ago" a minute after the date, then "2 minutes ago", and so on.
+- Every mounted RelativeTime shares one timer. It wakes at the earliest moment any instance's text changes, at least once an hour, and stops when the last one unmounts. An instance a day old wakes the page once an hour, not once a minute.
+- The text resamples the clock when the page becomes visible again, so a background tab or a sleeping device catches up straight away.
+- `live={false}` starts no timer. The text keeps the value from its first render, or from `now` when you pass one.
+
+### Server rendering and hydration
+
+The relative text depends on the clock, so the server and the client can't compute it independently and agree. RelativeTime handles this the way Countdown does:
+
+- Without `now`, the server and the hydrating client render an empty `<time>` with its `dateTime` and `data-pending`. After hydration the client shows the text. With JavaScript off, the element stays empty. A RelativeTime first mounted on the client, such as in a modal, shows its text on its first render.
+- With `now`, the server and the hydrating client render the text against `now`, so the text is in the server HTML. After hydration the device clock takes over. Pass the instant the server rendered at, such as the request time.
+- The default `title` depends on the reader's time zone, so it appears only after hydration. A `title` you pass renders on both sides.
+- `locale` defaults to `en-US`, not the runtime's default, so the server and the client print the same words. Pass the reader's locale explicitly, the same on both sides.
+
+```tsx
+<RelativeTime date={post.updatedAt} now={requestTime} />
+```
+
+[Server rendering](/docs/concepts/server-rendering) explains why live components avoid the clock and the runtime locale during hydration.
+
+### Accessibility
+
+- The `<time>` element carries the date in `dateTime`, and the visible text is what assistive technology reads.
+- The default `title` gives the full date and time, such as "November 19, 2026 at 12:00 PM", as a tooltip on hover. Touch and keyboard users can't reach a `title`, so show the full date elsewhere when the reader needs it.
+- RelativeTime sets no live region, so a change of text isn't announced.
+
+## Composition
+
+```text
+RelativeTime                 data-slot="relative-time", a <time> element
+```
+
+RelativeTime renders text only, with no child elements. It sets no color, size or weight, so it inherits the surrounding text; add `className="text-muted-foreground"` for a secondary label. The root carries `data-pending` while the date is pending.
+
+## Examples
+
+### Numeric wording
+
+`numeric="auto"` switches to Intl's natural wording, such as "yesterday" and "last week".
+
+<ComponentPreview name="relative-time-numeric" />
+
+### Activity feed
+
+Each entry shows when it happened in a muted line below it, and all the entries share one timer.
+
+<ComponentPreview name="relative-time-activity-feed" />
+
+### Future date
+
+A date in the future reads "in 3 days". For a deadline, use Countdown.
+
+<ComponentPreview name="relative-time-future" />
+
+### Custom layout
+
+`useRelativeTime` returns the value and unit as data, here to show a presence badge.
+
+<ComponentPreview name="relative-time-hook" />
+
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Settings 02](/docs/blocks/settings-02): A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
+
+{/* backlinks:end */}
+## API reference
+
+### RelativeTime
+
+Renders a `<time>` element with text only, so it can sit inside a sentence or a heading. Other `<time>` props, including `ref`, `className`, events and ARIA attributes, are forwarded to the root. The component owns its children and its `dateTime`, and excludes `dangerouslySetInnerHTML`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `date` | `Date \| number \| string \| null \| undefined` | - | Required. The instant to describe; a number is epoch milliseconds and a string is parsed with `Date.parse` (ISO 8601 with `Z` or an offset). Nullish or invalid is pending. |
+| `numeric` | `"always" \| "auto"` | `"always"` | `always`: "1 day ago". `auto`: Intl's natural wording, "yesterday" or "last week". |
+| `locale` | `Intl.LocalesArgument` | `"en-US"` | The text and the default `title`. For consistent server and client markup, pass the same locale and use compatible Intl locale data. |
+| `now` | `Date \| number` | - | The instant the server renders against. The server and the hydrating render use it; the device clock takes over after hydration unless `live` is `false`. |
+| `live` | `boolean` | `true` | Updates the text as time passes, on one timer shared by every instance. |
+| `title` | `string` | The full date and time | Replaces the default tooltip; `title=""` removes it. The default appears only after hydration. |
+| `className` | `string` | - | Classes for the root. |
+
+### useRelativeTime
+
+The hook takes `date`, `now` and `live`, as on RelativeTime, and returns a snapshot:
+
+```ts
+function useRelativeTime(options: UseRelativeTimeOptions): RelativeTimeSnapshot;
+```
+
+The snapshot is `isPending`, `value` and `unit`:
+
+- `unit` is `"second"`, `"minute"`, `"hour"`, `"day"`, `"week"`, `"month"` or `"year"`, chosen by the thresholds above.
+- `value` is negative in the past and positive in the future, so `new Intl.RelativeTimeFormat(locale).format(value, unit)` prints the text. Under a minute it's `0` with `"second"`.
+- While pending (on the server without `now`, during hydration, or for a pending date) both are `null`.
+
+The same object is returned until the value or unit changes.

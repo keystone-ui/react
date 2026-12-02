@@ -14,13 +14,13 @@ Consolidated conventions for the four popup components: DropdownMenu, Select, Co
 All popup item components use the shared `POPUP_ITEM_HEIGHT` constant from `packages/ui/src/utils.ts`:
 
 ```ts
-export const POPUP_ITEM_HEIGHT = "h-9 [[data-size=compact]_&]:h-8";
+export const POPUP_ITEM_HEIGHT = "h-8 [[data-size=compact]_&]:h-7";
 ```
 
 | Size | Class | Pixels | Use case |
 |---|---|---|---|
-| **default** | `h-9` | 36px | Standard menus and dropdowns — comfortable touch targets, good for most interfaces |
-| **compact** | `h-8` | 32px | Dense lists with many items — reduces vertical space while staying accessible |
+| **default** | `h-8` | 32px | Every menu, select, combobox and command list, on any screen: the `sm` rung, so it matches a dense toolbar |
+| **compact** | `h-7` | 28px | Only a long list inside a dense popup (a filter's values). Not a default for dense screens. |
 
 ### How it works
 
@@ -30,18 +30,18 @@ The content component (`DropdownMenuContent`, `SelectContent`, `ComboboxContent`
 size?: "default" | "compact";
 ```
 
-This sets `data-size="compact"` on the content container. The `POPUP_ITEM_HEIGHT` class uses Tailwind's descendant selector `[[data-size=compact]_&]:h-8` to detect the parent attribute and override `h-9` to `h-8` on all items inside.
+This sets `data-size="compact"` on the content container. The `POPUP_ITEM_HEIGHT` class uses Tailwind's descendant selector `[[data-size=compact]_&]:h-7` to detect the parent attribute and override `h-8` to `h-7` on all items inside.
 
 ### Usage
 
 ```tsx
-// Default — 36px items
+// Default — 32px items
 <DropdownMenuContent>
   <DropdownMenuItem>Profile</DropdownMenuItem>
   <DropdownMenuItem>Settings</DropdownMenuItem>
 </DropdownMenuContent>
 
-// Compact — 32px items
+// Compact — 28px items
 <DropdownMenuContent size="compact">
   <DropdownMenuItem>Profile</DropdownMenuItem>
   <DropdownMenuItem>Settings</DropdownMenuItem>
@@ -54,7 +54,7 @@ This sets `data-size="compact"` on the content container. The `POPUP_ITEM_HEIGHT
 
 ### Rules
 
-- **Always use `POPUP_ITEM_HEIGHT`** — never hardcode `h-9` or `h-8` on popup items directly
+- **Always use `POPUP_ITEM_HEIGHT`** — never hardcode `h-8` or `h-7` on popup items directly
 - **Import from `./utils`**: `import { cn, POPUP_ITEM_HEIGHT } from "./utils";`
 - **Applies to all item types**: MenuItem, SubTrigger, CheckboxItem, RadioItem, SelectItem, ComboboxItem
 - **Popover does not use item heights** — Popover has arbitrary content, not standardized items

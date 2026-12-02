@@ -1,6 +1,7 @@
 ---
 title: Command
-description: A searchable command menu for quick actions, navigation, and filtering.
+description: A searchable menu of commands, inline or in a dialog, that you filter by typing and run from the keyboard.
+contentType: Reference
 ---
 
 <ComponentPreview name="command-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/command.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 ```
 
 <Step>Copy the source.</Step>
@@ -71,49 +72,60 @@ CommandDialog
 
 ### Shortcuts
 
-Items can display keyboard shortcut labels using `CommandShortcut`:
+`CommandShortcut` shows an item's keyboard shortcut.
 
 <ComponentPreview name="command-with-shortcuts" />
 
-
 ### Groups
 
-Organize items into groups with headings and separators:
+Items sorted into groups with headings and separators.
 
 <ComponentPreview name="command-groups" />
 
-
 ### Scrollable
 
-The command list scrolls automatically when content exceeds the max height:
+The list scrolls once its content passes the maximum height.
 
 <ComponentPreview name="command-scrollable" />
 
+### Keyboard trigger
 
-### Keyboard Trigger
-
-Command palette triggered by keyboard shortcut:
+A keyboard shortcut opens the command palette.
 
 <ComponentPreview name="command-keyboard-trigger" />
 
+### Without a search box
 
-### Disabled Items
+A short list of options, such as a setting in a menu, can leave out `CommandInput`. The list then joins the tab order: Tab reaches it, the arrow keys move through the items and Enter picks one. Name the list with `label`.
 
-Command menu with disabled items:
+<ComponentPreview name="command-without-input" />
+
+### Disabled items
+
+A menu in which some items are disabled.
 
 <ComponentPreview name="command-disabled-items" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
-## API Reference
 
-Built on top of [cmdk](https://github.com/dip/cmdk). See the cmdk documentation for the full API reference.
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Leads 01](/docs/blocks/leads-01): A CRM leads list with saved views, a pipeline summary and a dense leads table that has pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.
+- [Settings 02](/docs/blocks/settings-02): A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
+
+{/* backlinks:end */}
+## API reference
+
+Command is built on [cmdk](https://github.com/dip/cmdk). The [cmdk documentation](https://github.com/dip/cmdk) lists the full API.
 
 ### Command
 
-The root command menu wrapper. Handles filtering, sorting, and keyboard navigation.
+The root of the menu. It filters and sorts the items and handles keyboard navigation.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -125,7 +137,7 @@ The root command menu wrapper. Handles filtering, sorting, and keyboard navigati
 
 ### CommandDialog
 
-A command menu rendered inside a modal dialog.
+The menu inside a modal dialog.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -137,17 +149,26 @@ A command menu rendered inside a modal dialog.
 
 ### CommandInput
 
-Search input with a built-in search icon.
+The search input, with a built-in search icon.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string` | - | Controlled search value |
+| `size` | `"sm" \| "default"` | `"default"` | The input's height on the control ladder: `sm` is 32px, for a compact popup on a dense screen; `default` is 40px |
 | `onValueChange` | `(value: string) => void` | - | Callback when search value changes |
 | `placeholder` | `string` | - | Placeholder text |
 
+### CommandList
+
+The scrolling list of groups and items. With a `CommandInput`, focus stays in the input and the list follows it. Without one, the list takes focus itself and screen readers follow the highlighted item through its `aria-activedescendant`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | - | Accessible name for the list. Give one whenever the Command has no `CommandInput` |
+
 ### CommandItem
 
-An individual command item. Becomes active on pointer enter.
+One command. It becomes active when the pointer enters it.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -155,10 +176,11 @@ An individual command item. Becomes active on pointer enter.
 | `onSelect` | `(value: string) => void` | - | Callback when item is selected |
 | `disabled` | `boolean` | `false` | Whether the item is disabled |
 | `keywords` | `string[]` | - | Additional keywords for filtering |
+| `data-checked` | `boolean` | - | Shows the trailing check, for the current choice in a list of options |
 
 ### CommandGroup
 
-Groups items together with an optional heading.
+A group of items with an optional heading.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

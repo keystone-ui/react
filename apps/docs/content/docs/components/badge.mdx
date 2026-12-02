@@ -1,6 +1,7 @@
 ---
 title: Badge
-description: Small status indicator or count label for highlighting categories, statuses, or counts.
+description: A small label that marks a status, a category or a count.
+contentType: Reference
 ---
 
 <ComponentPreview name="badge-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/badge.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 ```
 
 <Step>Copy the source.</Step>
@@ -37,42 +38,70 @@ pnpm add @keystoneui/react@beta @base-ui/react
 
 ## Usage
 
+Import Badge from its subpath.
+
 ```tsx
 import { Badge } from "@keystoneui/react/badge";
 ```
 
+Put the label text inside it.
+
 ```tsx
 <Badge>Badge</Badge>
+```
+
+## Composition
+
+A Badge holds its label and, optionally, an icon on either side. `BadgeDot` is one of those icons.
+
+```text
+Badge
+├── BadgeDot or any icon, data-icon="inline-start"
+├── label
+└── icon, data-icon="inline-end"
+```
+
+```tsx
+<Badge variant="success">
+  <BadgeDot />
+  Active
+</Badge>
 ```
 
 ## Examples
 
 ### Variants
 
+Set `variant` to pick one of 10 styles.
+
 <ComponentPreview name="badge-variants" />
 
-| Variant | Use Case |
+`secondary`, `outline` and `ghost` share the same quiet neutral text. `secondary` is a fill with no border, and `outline` is a border with no fill. Use `secondary` on the page and in tables. Use `outline` on a card, a tinted panel or a colored row, where a fill blurs into the surface.
+
+| Variant | Use case |
 | --- | --- |
-| `default` | Primary emphasis badges |
-| `secondary` | Subtle secondary labels |
+| `default` | Solid primary fill for a count or a label that has to stand out. A bare `<Badge>` draws this |
+| `secondary` | Neutral labels on the page or in a table, such as a draft or a category |
 | `success` | Positive status, such as completed or active |
 | `warning` | Needs attention, such as pending or expiring |
 | `info` | Neutral, informational status |
 | `error` | Failed or blocked status |
 | `destructive` | Deprecated: use `error`, which it draws |
-| `outline` | Bordered minimal badges |
-| `ghost` | Low-emphasis hover-revealed badges |
+| `outline` | Neutral labels on a tinted surface, where a gray fill looks muddy |
+| `ghost` | Unframed labels; a linked or button ghost Badge highlights on hover |
 | `link` | Underlined text-style badges |
 
 ### Status
 
-The four status tones, `success`, `warning`, `info` and `error`, each come in two appearances. Solid is the default. `appearance="soft"` tints the fill with the tone's colour and adds a border in the same colour, for a quieter badge in dense lists and tables. A status Badge rendered as a link underlines on hover and keeps its fill.
+The 4 status tones, `success`, `warning`, `info` and `error`, each come in 2 appearances. Soft is the default: a borderless tint of the tone's color, so a column of statuses in a table doesn't outweigh the data. Set `appearance="solid"` for a count or an alert that has to stand out. `appearance` only affects the status tones, so a bare `<Badge>` is still the solid `default` fill. A status Badge rendered as a link or a button underlines on hover and keeps its fill.
 
 <ComponentPreview name="badge-status" />
 
+This snippet renders a soft `success` badge and a solid `error` badge with an icon.
+
 ```tsx
 <Badge variant="success">Paid</Badge>
-<Badge variant="error" appearance="soft">
+<Badge variant="error" appearance="solid">
   <CircleXIcon data-icon="inline-start" />
   Failed
 </Badge>
@@ -80,85 +109,97 @@ The four status tones, `success`, `warning`, `info` and `error`, each come in tw
 
 `appearance` only affects the status tones; `default`, `secondary`, `outline`, `ghost` and `link` ignore it.
 
-The red fill, text and soft border use Tailwind's red palette. A customised `--destructive` still supplies the focus-ring colour.
+The red fill and text use Tailwind's red palette. A customized `--destructive` still supplies the focus-ring color.
 
 ### Destructive (deprecated)
 
-`variant="destructive"` is a deprecated alias of `error` and draws exactly what `error` draws. A Badge with `variant="destructive"` now draws the solid red by default. Use `appearance="soft"` for the tinted look, which now has a border, a slightly deeper red in light mode and a slightly fainter tint in dark mode. Prefer `variant="error"`: `destructive` is deprecated on Badge and will be removed in a later release. Button's `destructive` variant is unchanged.
+`variant="destructive"` is a deprecated alias of `error` and draws exactly what `error` draws, soft by default. Use `variant="error"` instead: we'll remove `destructive` from Badge in a later release. Button's `destructive` variant is unchanged.
 
 <ComponentPreview name="badge-destructive" />
 
+### With a dot
+
+`BadgeDot` is an icon like any other: put it in the Badge as a child, before the label. In a soft status tone it paints the tone's 500 step, a little brighter than the label, so the status reads at a glance. In a neutral or solid Badge it takes the label's color. It's decorative, since the label already says the status. It takes `data-icon` like an icon, `inline-start` by default, and a `fill-*` class to recolor it, such as `fill-destructive`.
+
+<ComponentPreview name="badge-dot" />
 
 ### Sizes
 
+Set `size="sm"` for a smaller badge.
+
 <ComponentPreview name="badge-sizes" />
 
+### With an icon
 
-### With Icon
-
-Add an icon before or after the badge text:
+Put any icon in the Badge as a child and mark its side with `data-icon="inline-start"` or `data-icon="inline-end"`, which tightens the padding on that side. The same convention covers `BadgeDot` and a Spinner.
 
 <ComponentPreview name="badge-with-icon" />
 
+### As a link
 
-### As Link
-
-Render a badge as an anchor element:
+Render a badge as an anchor element with the `render` prop. To link to another record, such as the lead a customer was won from, put the record's avatar or mark first: the badge pads 4px before an `Avatar` or any element with `data-slot="avatar"`. Render it as a `button` instead when it opens a preview. Use an outline badge, keep it 20px so it sits in a line of text, and leave off a remove button, which belongs to an input chip.
 
 <ComponentPreview name="badge-as-link" />
 
-
 ### With Spinner
 
-A badge with a loading spinner:
+Add a Spinner to a badge for a status that is still loading.
 
 <ComponentPreview name="badge-with-spinner" />
 
-
 ### Removable
 
-Badges with a remove button:
+Add a remove button inside the badge.
 
 <ComponentPreview name="badge-removable" />
 
+### Custom colors
 
-### Custom Colors
-
-Badges with custom color styling:
+Override the colors with `className`.
 
 <ComponentPreview name="badge-custom-colors" />
 
-
 ### Stats
 
-Badges used for displaying statistics:
+Badges with an icon show a statistic, such as a count or the days left.
 
 <ComponentPreview name="badge-stats" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/rtl) for what works today.
-
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 {/* backlinks:start */}
 
-## Related Blocks
+## Related blocks
 
-- [Admin 01](/docs/blocks/admin-01) — An admin panel — collapsible sidebar shell, topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
-- [Bet Slip 01](/docs/blocks/bet-slip-01) — A sportsbook bet slip with singles and accumulator modes, live odds changes that must be accepted, and a responsible-gambling daily limit.
-- [Bottom Nav 01](/docs/blocks/bottom-nav-01) — A phone's main navigation, four or five labelled links in a bar fixed to the bottom of the screen, the current page marked, hidden from md up.
-- [Profile Dropdown 01](/docs/blocks/profile-dropdown-01) — A user profile dropdown with avatar, level progress, and navigation menu.
-- [Settings 01](/docs/blocks/settings-01) — An account settings page — a validated profile form that only saves real changes, notification switches, a sessions table with sign-out, and a delete-account confirmation.
-- [Tickets 01](/docs/blocks/tickets-01) — A sortable, filterable tickets table with inline cell editing, a new-ticket modal, and a floating bulk-edit action bar.
-- [Users 01](/docs/blocks/users-01) — The users view from admin-01 on its own — a filterable, sortable users table with row selection, CSV export, loading states and URL-synced filters, and a record view for each user. No sidebar, overview or payments.
+- [Admin 01](/docs/blocks/admin-01): An admin panel with a collapsible sidebar shell, a topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
+- [Bet Slip 01](/docs/blocks/bet-slip-01): A sportsbook bet slip with singles and accumulator modes, live odds changes that must be accepted, and a responsible-gambling daily limit.
+- [Bottom Nav 01](/docs/blocks/bottom-nav-01): A phone's main navigation, four or five labeled links in a bar fixed to the bottom of the screen, the current page marked, hidden from md up.
+- [Leads 01](/docs/blocks/leads-01): A CRM leads list with saved views, a pipeline summary and a dense leads table that has pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.
+- [Profile Dropdown 01](/docs/blocks/profile-dropdown-01): A user profile dropdown with avatar, level progress, and navigation menu.
+- [Settings 02](/docs/blocks/settings-02): A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
+- [Tickets 01](/docs/blocks/tickets-01): A sortable, filterable tickets table with inline cell editing, a new-ticket modal, and a floating bulk-edit action bar.
+- [Users 01](/docs/blocks/users-01): The users view from admin-01 on its own, a filterable, sortable users table with row selection, CSV export, loading states, URL-synced filters and a record view for each user.
 
 {/* backlinks:end */}
 
-## API Reference
+## API reference
+
+### Badge
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "secondary" \| "success" \| "warning" \| "info" \| "error" \| "destructive" \| "outline" \| "ghost" \| "link"` | `"default"` | Visual style variant. `destructive` is deprecated: use `error`, which it draws. |
-| `appearance` | `"solid" \| "soft"` | `"solid"` | How a status tone is filled: solid, or a soft tint with a border. Applies to `success`, `warning`, `info`, `error` and the deprecated `destructive` alias. Other variants ignore it. |
+| `appearance` | `"solid" \| "soft"` | `"soft"` | How a status tone is filled: a soft tint, or solid. Applies to `success`, `warning`, `info`, `error` and the deprecated `destructive` alias. Other variants ignore it. |
 | `size` | `"default" \| "sm"` | `"default"` | Size of the badge |
 | `className` | `string` | - | Additional CSS classes |
+
+### BadgeDot
+
+A decorative `<svg>` with `aria-hidden="true"`. It accepts every `<svg>` prop.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data-icon` | `"inline-start" \| "inline-end"` | `"inline-start"` | The side the dot sits on, as for any icon |
+| `className` | `string` | - | Additional CSS classes. Pass a `fill-*` class, such as `fill-destructive`, to recolor the dot |

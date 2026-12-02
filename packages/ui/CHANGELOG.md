@@ -1,5 +1,201 @@
 # @keystoneui/react
 
+## 1.0.0-beta.20
+
+### Minor Changes
+
+- 045ce22: SelectTrigger takes `variant="ghost"`: no edge or fill until hover, focus or open, for a select inside a table row. Every trigger's chevron is softer at rest (muted at 70%) and returns to the muted color on hover, focus and while open.
+- 846678c: SelectionBar: the bar is now a Base UI Toolbar (one tab stop, arrow keys move between actions) named by its `SelectionBarLabel`. It keeps showing its last contents while it slides out, so a label written from the live count no longer flashes "0 selected", and it ignores clicks during the exit. New `onClear` makes Escape clear the selection and lets `SelectionBarClose` work without an `onClick`. New `position="sticky"` centres the bar on its content column beside a sidebar. Focus returns to where it came from when an action closes the bar, and a persistent live region announces the count. The surface now paints `bg-foreground text-background`, so custom themes reach it, and it sits on `--z-sticky` (30, below drawers) instead of a literal `z-40`. `SelectionBarButton` gains `shortcut`, `confirmLabel`, `doneLabel` and `disabledReason`; disabled buttons stay focusable and set `aria-disabled` instead of `disabled`. Below 42rem of room, an action with an icon and text shows the icon alone (its text stays as the accessible name) and keyboard hints hide; opt out per button with `collapseLabel={false}`.
+- 045ce22: ToggleGroup takes `indicator` (`"check"` or `"checkbox"`), set once on the group, so every pressed item shows a drawn check before its label, for a `multiple` group whose items each turn something on. `ToggleGroupItem` takes `indicator` too, to override the group. `ToggleIndicator` is exported from `@keystoneui/react/toggle`.
+
+### Patch Changes
+
+- 045ce22: Checkbox draws its check as a stroke when checked, and runs it back when unchecked, like Toggle's indicator, instead of fading it in. It uses the duration tokens, so reduced motion stops it. The indicator no longer imports `lucide-react`.
+
+## 1.0.0-beta.19
+
+### Minor Changes
+
+- b1b4e98: Badge pads for an avatar, so it works as a link to a record
+  
+  A `Badge` that holds an `Avatar`, or any element with `data-slot="avatar"`, now places it 4px from its start, as `Tag` and `ComboboxChip` do. Render an outline Badge as a link with the record's avatar first to point at a related record, such as the lead a customer was won from. Before, the avatar sat 9px in unless you set the padding yourself.
+- b1b4e98: Badge: quieter neutral text, soft status tones by default, and a new `BadgeDot`
+  
+  Behavior change for consumers: a status Badge (`success`, `warning`, `info`, `error`) with no `appearance` now draws the soft tint instead of the solid fill. Set `appearance="solid"` to keep a solid Badge, for a count or an alert that has to stand out.
+  
+  - **Neutral text is quieter.** `secondary`, `outline` and `ghost` painted their text at the full foreground, about 16:1 on the secondary fill, so a label read as loud as a heading. They now paint `text-foreground/70`: a secondary Badge measures 7.26:1 in light mode and 8.18:1 in dark mode on the page, and at least 6.10:1 on a selected table row.
+  - **Secondary keeps its fill on a selected row.** `--secondary` and `--muted` are the same color, so a secondary Badge in a selected or hovered table row lost its fill. Its fill is now a translucent foreground tint, 6% in light mode and 10% in dark mode, which always stands a step away from the row under it. A theme's own `--secondary` and `--secondary-foreground` therefore no longer reach Badge.
+  - **Borderless soft tints.** The soft appearance drops its border, since a table's row lines already frame each cell. The fill is 10% of the tone in light mode, down from 15%, and stays at 15% for amber and in dark mode. The text colors are unchanged except dark-mode info, lifted from 72.1% to 74% OKLCH lightness: on the slate and gray registry themes it measured 4.50:1 on a selected row, with no margin. Every tone now measures at least 4.61:1 on every table row, card and popover in all five registry themes and in both modes.
+  - **`BadgeDot`.** A status dot that works like any icon: put it in as a child, `<Badge variant="success"><BadgeDot />Active</Badge>`. In a soft status tone it paints the tone's 500 step, brighter than the label; in a neutral or solid Badge it takes the label's color. It takes `data-icon`, `inline-start` by default, and a `fill-*` class to recolor it.
+  - **Regular weight for quiet Badges.** `secondary`, `outline`, `ghost`, `link` and soft tones are `font-normal` (400) at the default 12px, so a label reads quieter than the controls around it. The `default` variant, solid tones and `size="sm"` keep `font-medium` (500): light text on a strong fill, and 10px text, need the weight to stay legible.
+  - **Hover only where it can be clicked.** Every variant's hover style, including `link`'s underline, now applies only when the Badge renders as a link or a button, which also get `cursor-pointer`. A static label no longer reacts to the pointer. `outline` and `ghost` hover with the same tint as `secondary`, which stays visible on a selected row.
+  
+  To restore the old look on one Badge: `secondary` takes `className="bg-secondary text-secondary-foreground font-medium"`; `outline` and `ghost` take `className="text-foreground font-medium"`; a soft tone's old border is `className="border-current/30"`.
+- 911cda9: New ColorPicker
+  
+  A row of color swatches chosen like radio buttons, with an optional custom swatch that opens a saturation, hue and hex picker in place: the swatches fade and the picker grows below them, so a popover holding it grows instead of opening a second popup. It takes a controlled or uncontrolled `value`, reports `#rrggbb` as you drag or type (never a half-typed hex), and accepts your own palette through `colors`. `COLOR_PICKER_COLORS`, `normalizeHexColor`, `hexToHsv` and `hsvToHex` are exported. Put it in a `Popover` opened from the color dot it changes, as label editors do.
+- b1b4e98: `ComboboxChip` takes Tag's shape, and a `removeClassName` prop
+  
+  Chips in a multiple `Combobox` are now a pill on the `xs` control rung (24px by default, up from 22px) with their text 10px in, matching `Tag`. The remove button is a round 16px button 4px from the chip's end that fills on hover, with a 24px hit area. An avatar (any element with `data-slot="avatar"`) sits 4px from the start.
+  
+  The padding is now logical. Before, a chip in a right-to-left layout put its text flush against the start edge and left a gap after the remove button.
+  
+  `removeClassName` styles the remove button, for example a fill that shows before hover, without targeting its `data-slot`.
+  
+  Breaking: each row of chips grows by 2px. A chips field 32px tall still holds one row.
+- b1b4e98: `CommandInput` takes a `size`
+  
+  `size="sm"` puts the search input on the 32px rung of the control ladder, for a compact command list in a popup on a dense screen, such as a filter menu beside `size="sm"` buttons. The default stays 40px. The input now fills its group, so the group's size alone sets its height.
+- b1b4e98: `CommandList` works from the keyboard without a search box
+  
+  CommandList: a Command without a CommandInput is now usable from the keyboard. The list joins the tab order, so Tab reaches it, the arrow keys move through the items and Enter picks one; screen readers follow the highlighted item through the list's `aria-activedescendant`. Name the list with its `label` prop. With a CommandInput, nothing changes: focus stays in the input.
+- b1b4e98: New `EmojiPicker` component
+  
+  EmojiPicker: a new component for picking an emoji, built on frimousse. `EmojiPicker`, `EmojiPickerSearch` (on the 32px rung), `EmojiPickerContent` (28px cells, categories, a spinner while loading, a message when nothing matches) and `EmojiPickerFooter` (a bar of one height that shows "Select an emoji…" and then the highlighted emoji and its name, so the grid never moves; with a skin-tone button at the end, as frimousse has, which `skinToneSelector={false}` removes). Arrow keys from the search move through the grid and Enter picks. The emoji data downloads from jsDelivr by default; set `emojibaseUrl` to serve it from your own origin, or `resolveEmojiData` to supply it.
+- 911cda9: FilterChips are soft by default, and never primary
+  
+  The selected chip is now a faint foreground fill with full-strength text, and the other chips are an edge and muted text, so a filter row no longer competes with the primary button or tab above it. `appearance="solid"` fills the selected chip instead, with the foreground rather than `--primary`. Breaking: a row that relied on the solid primary pill now renders soft; add `appearance="solid"` to keep a filled pill. The root's `className` and `render` state gains `appearance`, and the row carries `data-appearance`.
+- b1b4e98: Hooks install from the registry, and a new `useReducedMotion` hook
+  
+  `useMediaQuery` and the new `useReducedMotion` are registry items (`use-media-query`, `use-reduced-motion`), so a copied block can depend on them instead of carrying its own media-query hook. `npx shadcn@latest add https://keystoneui.io/r/use-media-query.json` writes the hook to your hooks directory.
+  
+  `useReducedMotion` reports whether the viewer has asked for reduced motion. Use it for motion that CSS cannot reach, such as the Web Animations API or a chart library that animates from script; `base.css` already stops CSS transitions under that preference. It is exported from `@keystoneui/react/hooks`.
+- b1b4e98: New `IconPicker` component
+  
+  IconPicker: a new component for the icon a page, project or saved view carries, as Notion and Linear pick one. An Emoji tab (the EmojiPicker) and an Icons tab with a filter, Shuffle and a color button on one 32px row, six colors from theme tokens in a small popover, recently used icons, and a grid of 28px lucide icons, edge to edge, that the arrow keys move through. The value is one string, the emoji or `"rocket blue"`, or `null` from Remove; `IconPickerValue` draws it and `parseIconPickerValue` reads it. `onValueChange` also says what changed the value, so a picker in a popover can close on a pick and stay open while a color or Shuffle changes the icon. Pass `icons` for your own set.
+- b1b4e98: Popup rows are 32px, and 28px when compact
+  
+  Menu, select, combobox and command rows drop from 36px to 32px, the `sm` rung of the control ladder, so a menu opened from a `size="sm"` toolbar has rows the height of the buttons beside it without a prop. `size="compact"` on `DropdownMenuContent`, `SelectContent` or `ComboboxContent` now gives 28px rows, for a long list in a dense popup. Breaking: a popup that set `size="compact"` to get 32px rows now gets 28px; remove the prop to keep 32px.
+- b1b4e98: Add RelativeTime and useRelativeTime, how long ago something happened
+  
+  `@keystoneui/react/relative-time` renders a `<time>` element whose text says how long ago `date` was, such as "5 minutes ago" or "2 weeks ago", with `dateTime` set to the ISO string. `date` takes a `Date`, epoch milliseconds or an ISO string. It formats with `Intl.RelativeTimeFormat` in `locale` (default `en-US`), picks one unit from the elapsed time (now under a minute, then minutes, hours, days, weeks under 35 days, months and years) and rounds down. `numeric="auto"` switches to Intl's natural wording, "yesterday" or "last week". A future date reads "in 3 days"; use Countdown for deadlines. Every mounted RelativeTime shares one timer, which wakes when any instance's text changes and stops when the last one unmounts; `live={false}` turns updates off. Without `now`, the server and the hydrating client render an empty `<time>` with its `dateTime`; with `now`, both render the text against it, then the device clock takes over. The default `title`, the full date and time, appears after hydration. The root renders text only, so it can sit inside a paragraph, and sets no color. `useRelativeTime` returns the signed value and unit for a custom layout.
+- 911cda9: Add the `settings-02` block, and retire `settings-01`
+  
+  `settings-02` is a multi-page settings area: grouped page nav, a search that finds any setting and jumps to its row, a drawer nav on phones, and pages for profile, preferences, notifications, the workspace, people, security, billing, the audit log, tags, statuses, the sidebar, AI agents, an app library and API keys. Breaking: `settings-01` is retired and its registry item no longer exists; install `settings-02` instead.
+- 911cda9: New SortableList
+  
+  A vertical list whose items people reorder by dragging a handle or with the keyboard (Space to pick up, the arrow keys to move, Space to drop, Escape to cancel), with each move announced by the item's name. `SortableList` takes the ids in order and reports the new order through `onValueChange`; `SortableItem` moves as a whole and only `SortableHandle` starts a drag, so controls inside an item keep working. Built on dnd-kit, which `@keystoneui/react` now depends on.
+- b1b4e98: `useTableColumnWidths` can keep widths across reloads
+  
+  Pass `storageKey` and the widths are saved to `localStorage` once a resize settles, and restored after the first render, so a server render and hydration still agree. Saved widths are clamped to the current limits and unknown columns are ignored; `reset()` clears the saved entry.
+- b1b4e98: Pin table columns with `pinned`
+  
+  `TableHead` and `TableCell` take `pinned`, which keeps a column in view while the table scrolls sideways. The column sticks at the inline start and paints its row's background, so the scrolled cells never show through it on a hovered or selected row. The last pinned column draws an edge once the table has scrolled; the edge is reserved from the start, so no column shifts. A second pinned column starts at `--ks-pin-offset`, the width of the pinned columns before it.
+  
+  `TableRow` exposes its background as `--ks-row-bg` for this, and the table's scroll container gets `data-scrolled` while it is scrolled sideways.
+- b1b4e98: Table rows share the header's height, and sticky headers keep their divider
+  
+  **Breaking for custom row borders:** tables now use separate borders drawn on the cells, so a `border-b` or `divide-y` on a `TableRow`, `TableHeader`, `TableFooter` or `TableBody` no longer paints. Move it to the cells. See the last paragraph.
+  
+  Body rows used to size to their content under a fixed-height header: 37px for text, 38px with a badge, 49px with an `icon-sm` row-actions button, all under a 40px header. Now `size` sets the header and the body together, on the control ladder:
+  
+  - **`size="sm" | "default" | "lg"`**: 32, 40 or 48px rows. `lg` is new. The height is a minimum, so a cell that wraps to two lines still grows. Cells have 12px side padding (8px at `sm`) and no vertical padding except 4px at `lg`, so a 32px control or a name over an email fits a 40px row.
+  - **`size="sm"` keeps 14px text.** It used to switch the body, footer and caption to 12px. Add `text-xs` on the `Table` if you want the old type size.
+  - **`stickyHeader`**: pins the header to the top of a height-capped container: `<Table stickyHeader containerClassName="max-h-96 overflow-y-auto">`. The header paints `--ks-table-surface`, which a filled `Card` sets to `--card`, so it no longer shows as a band in dark mode. `Modal`, `Drawer`, `AlertDialog` and `Popover` set it to `--popover` for the same reason.
+  - **Sticky headers keep their divider.** The divider was drawn on the header row, and with collapsed borders it stayed behind when the header stuck. Tables now use `border-separate border-spacing-0` and every cell draws its own divider, which also fixes rows that measured on half pixels (36.5px). Headers made sticky with the old class recipe keep their divider too.
+  - **`layout="fixed"` and `truncate`**: a fixed table takes its column widths from the `TableHead`s, and a `truncate` cell cuts its text with an ellipsis instead of widening the table.
+  - **Quieter headers.** `TableHead` is regular weight in `text-muted-foreground`, so the data carries the emphasis. The column you sort by returns to `text-foreground`. Add `font-medium text-foreground` to a head to restore the old look.
+  - **`wrap`** on a `TableCell` lets a value run onto more lines, with vertical padding (4, 8 or 12px at `sm`, `default` and `lg`) so wrapped lines keep clear of the dividers. A `wrap` cell that fits one line keeps the row at its size.
+  - **Resizable columns.** `TableColumnResizer` goes inside a `TableHead` and resizes its column by drag, arrow keys (flipped in RTL), Home/End and double-click or Enter to reset. It is a focusable `separator` with `aria-valuenow`. `useTableColumnWidths` holds the widths, clamps them and gives the total width for the table.
+  - **`dividers="grid"`** adds a line between columns as well as under each row, for dense, spreadsheet-like tables. `variant="card"` ignores it.
+  - **Checkbox cells keep their end padding.** The shadcn `pr-0` on any head or cell holding a checkbox is gone: a squeezed selection column put the checkbox 1px from the next column's line. A selection column is now 40px (32px at `sm`).
+  - **`TableHead` aligns to `text-start`**, so headers follow the cells in RTL. It was `text-left`.
+  - **Selected rows** also highlight with `data-selected`, as well as shadcn's `data-state="selected"`. It is a presence attribute, so set it only on selected rows.
+  
+  If you styled rows or sections with borders, move them to the cells: in the separate border model a `border-b` on a `TableRow`, `TableHeader` or `TableFooter` paints nothing. If you set a height or vertical padding on cells to line rows up, remove it and pick a `size` instead.
+- b1b4e98: `TableHeader` and `TableFooter` take their own `size`
+  
+  Table: `TableHeader` and `TableFooter` take a `size` of their own, so a row-height setting can change the rows while the header and footer keep the 40px rung (`<Table size={rowHeight}>` with `size="default"` on both). Inline padding stays with the `Table`, so labels and totals keep lining up with their cells. Row heights are now inherited custom properties declared by the `Table` and its sections, which also lets a cell's own height class (`className="h-14"`) replace the rung at every size; it used to lose at `sm` and `lg`.
+- b1b4e98: Horizontal line tabs sit flush with the content below them
+  
+  `TabsList variant="line"` in a horizontal `Tabs` no longer pads its triggers or its own sides. The underline is now exactly as wide as the label, the first label lines up with the content edge below, and the labels are spaced by a 24px gap instead of padding. Vertical line tabs, morphing line tabs (`morphing`, whose padding is part of how the active tab grows) and the default (pill) tabs are unchanged.
+  
+  Breaking: if you relied on the old padding, add `className="px-2"` to each `TabsTrigger` and `className="gap-1 px-1"` to the `TabsList`.
+- b1b4e98: Add `Timeline` for activity feeds, record histories and audit logs
+  
+  `@keystoneui/react/timeline` is an ordered list of events with a line joining each event's marker to the next:
+  
+  - **`Timeline`** renders an `ol`; `size="sm"` gives 32px rows instead of 40px, on the control ladder.
+  - **`TimelineGroup`** puts a run of events under a heading ("September") and labels its list with it. The line stops at a group's last event, so it never crosses a heading.
+  - **`TimelineItem`** lays out a **`TimelineMarker`** (an avatar, an icon, or empty for a dot), the **`TimelineContent`** sentence with the verb in a muted **`TimelineAction`**, and a **`TimelineTime`** that renders a `time` element at 12px. Pass `render={<RelativeTime date={…} />}` to let RelativeTime write and update the time while the row keeps its column.
+  
+  The marker and the line are decorative and hidden from assistive tech, so name who or what in the sentence.
+- 911cda9: Toggle: an `indicator` prop for a row of toggles that each turn something on. `"check"` slides a check in before the label while pressed, widening the toggle smoothly from its usual width. `"checkbox"` keeps a box before the label that fills and draws a check, so nothing moves. Both draw the check with a stroke rather than fading it in.
+
+### Patch Changes
+
+- b1b4e98: A highlighted `CommandItem` leaves a nested Checkbox alone
+  
+  Command: a highlighted item now recolors only its direct children, as Select and DropdownMenu items do, and leaves a Checkbox alone. A checked Checkbox inside a highlighted item kept a white tick on its light fill in dark mode, and the tick faded out and back when the highlight moved.
+- b1b4e98: `CommandList` follows a `CommandInput` added or removed later
+  
+  The list checked for a search box only when it mounted, so an input rendered later left the list as a second Tab stop, and removing the input left the list unreachable. It now updates whenever the input comes or goes.
+- b1b4e98: A non-modal Drawer leaves the page beside it usable
+  
+  `<Drawer modal={false}>` with `overlayClassName="hidden"` used to block clicks on the page anyway: the full-screen viewport that positions the drawer sat over everything. The viewport now lets presses through and the drawer takes them, so the page beside a non-modal drawer takes clicks. Add `disablePointerDismissal` to the root to keep the drawer open while it does. A modal drawer still blocks the page, with or without its overlay.
+- 911cda9: FilterChips inside a `Reel` stays on one line, so the Reel scrolls it with its arrows and fade instead of the row wrapping. You no longer need `w-max flex-nowrap` on the row.
+- 911cda9: InputGroup: an addon holding only a `Kbd` now sits as far from the side as from the top and bottom, at `sm` and `default`, instead of 12px in from the side.
+- 911cda9: Pickers keep a popover's rounded corners
+  
+  `IconPicker` and `EmojiPicker` take their container's corner radius. Inside a `Popover`, their square background used to paint over the popover's rounded corners and its ring. To round a picker on its own, pass a radius in `className` (for example `rounded-lg`).
+- b1b4e98: Registry items list every package they import
+  
+  `npx shadcn add` installs a component's listed packages and nothing else. Timeline left out `@base-ui/react`; Checkbox, Radio Group, Input OTP, Copy Button and Date Input left out `lucide-react`; Field and Input Group left out `class-variance-authority`. Each now lists them, so adding one of these to an app without those packages no longer leaves an unresolved import.
+- 911cda9: Select: options inside a `SelectGroup` sit 4px from the popup's sides, the same as ungrouped options and as their top inset; the group no longer adds 4px of its own. A `SelectLabel` lines up with its options' text.
+- 911cda9: Select options sit inside the popup
+  
+  `SelectContent` now pads its list on every side (`p-1`), as `DropdownMenuContent` and `ComboboxList` already did. A highlighted option no longer runs edge to edge in the popup, and an option's text now sits 12px in, lined up with the trigger's text.
+- b1b4e98: `SelectionBarLink` no longer underlines on hover
+  
+  The link already fills its background on hover, so the underline doubled it and broke into pieces under a count such as "Select all 20". Hover shows the fill alone.
+- 911cda9: Softer control edges in dark mode
+  
+  Dark `--input` drops from 15% to 10% white and `--input-bg` from 5% to 3%, the "input at 30%" the fill was always meant to be. Inputs, select triggers, outline buttons, toggles and filter chips lose about a third of their edge contrast against a card, and their hover fill (`bg-input/50`) still reads above the resting one. Light mode is unchanged. An app that preferred the stronger edge can set `--input: oklch(1 0 0 / 15%)` and `--input-bg: oklch(1 0 0 / 5%)` in its `.dark` block.
+- b1b4e98: Pinned cells match the footer and card rows, and skip hidden columns
+  
+  A `pinned` cell in a `TableFooter` painted the page color, an opaque block in the footer's muted band; it now paints the footer's own fill, and a pinned cell in a `variant="card"` row paints the row's. The edge a pinned column draws once the table scrolls now goes on the last pinned column even when a hidden column sits between pinned ones, such as an ID hidden on phones.
+- 911cda9: A pressed toggle reads as pressed
+  
+  Toggle and ToggleGroup fill a pressed item with the foreground at 8% (10% in dark), with full-strength text, the selected filter chip's recipe. In dark mode the outline variant's own resting fill used to outrank the pressed fill, so a pressed outline toggle looked identical to an unpressed one but for its text color. `secondary` keeps its solid fill, and a consumer's `active:` or `dark:active:` classes still win as before.
+
+## 1.0.0-beta.18
+
+### Minor Changes
+
+- 780faa7: Destructive colours now meet WCAG AA contrast in light and dark mode
+  
+  The label on a destructive Button did not reach the 4.5:1 contrast ratio WCAG AA asks of normal text. It now does in the style item, all six registry themes and every theme the theme builder generates:
+  
+  - **Light mode.** `--destructive` is a little darker: `oklch(0.577 0.245 27.325)` becomes `oklch(0.54 0.245 27.325)`. Only the lightness changes; the hue and chroma are the same, and `--destructive-foreground` is still near-white. Label contrast as a browser paints it rises from 4.36:1 to 4.85:1, and from 4.13:1 to 4.54:1 under `hover:bg-destructive/90`. `text-destructive` error text on the page rises from 4.76:1 to 5.30:1.
+  - **Dark mode.** `--destructive-foreground` changes from near-white `oklch(0.971 0.013 17.38)` to a dark red, `oklch(0.258 0.092 26.042)`, like the dark-mode success, warning and info foregrounds. `--destructive` itself is unchanged. Label contrast rises from 2.65:1 to 5.58:1, and to at least 4.61:1 under hover. The same dark red marks an invalid checked Checkbox or Radio in dark mode. A darker red with white text could not reach 4.5:1 without pulling `text-destructive` on the dark page below 4.5:1, so the foreground flips instead. `text-destructive` stays at 6.88:1 on the page. A disabled destructive Button's label in dark mode is now as faint as it already was in light mode, about 1.5:1 instead of 3:1.
+  
+  If you installed the style or a theme before this release, your CSS still has the old values. Run the same add command again, for example `npx shadcn add https://keystoneui.io/r/themes/zinc.json`, or `npx shadcn add https://keystoneui.io/r/theme/<code>.json` for a theme from the theme builder. You can also edit the two values by hand: `--destructive` in `:root`, and `--destructive-foreground` in `.dark`.
+- 6aaeef7: Success and warning text now meet WCAG AA contrast in light mode
+  
+  `--success` and `--warning` are tuned as fills, for a Progress bar or a filled chip. As text on white they measured 3.22:1 and 2.15:1, under the 4.5:1 WCAG AA asks of normal text, and StatDelta, Toast and Alert painted them as text or icons.
+  
+  - **New `--success-text` and `--warning-text` tokens**, as the `text-success-text` and `text-warning-text` utilities. In light mode they are darker versions of the same hues: `oklch(0.527 0.154 150.069)` for success and `oklch(0.536 0.163 48.998)` for warning, the same amber as the soft warning Badge's text. In dark mode they equal the fills, which already measure at least 7.68:1 and 10.19:1.
+  - **StatDelta.** The `positive` and `warning` tones paint the text tokens. On the page, a card or a popover, success text rises from 3.22:1 to 4.94:1 and warning text from 2.15:1 to 5.47:1.
+  - **Toast and Alert icons.** The success and warning icons paint the text tokens too. Toast's icons rise to the same figures. On an Alert's tint, the success icon rises from 2.87:1 to 4.41:1 and the warning icon from 1.98:1 to 5.06:1.
+  - `--success` and `--warning` are unchanged, so every fill, Progress bar and SelectionBar tone looks as it did. `--info` and `--destructive` need no text token: they measure 5.26:1 and 5.30:1 on white.
+  
+  The style item and every theme the theme builder generates now declare both tokens; the six registry themes carry no status tones and are unchanged. If you installed the style before this release, your CSS has no `--success-text` or `--warning-text`. The components read each token with its fill as an inline fallback, and `base.css` registers the utilities the same way, so nothing loses its colour: an older theme paints exactly what it painted before, still under AA. That includes StatDelta, Alert or Toast source added from the registry onto an older `@keystoneui/react`. Use `text-success-text` and `text-warning-text` in your own markup only once your `@keystoneui/react` includes this release, since the utilities come from its `base.css`. To get the new contrast, run `npx shadcn add https://keystoneui.io/r/default.json` again, run `npx shadcn add https://keystoneui.io/r/theme/<code>.json` for a theme from the theme builder, or add the four values by hand: `--success-text: oklch(0.527 0.154 150.069)` and `--warning-text: oklch(0.536 0.163 48.998)` in `:root`, and `--success-text: oklch(0.723 0.19 149.579)` and `--warning-text: oklch(0.828 0.189 84.429)` in `.dark`.
+  
+  The MCP server's theme guidance now points status text at `text-success-text` and `text-warning-text`. `keystoneui audit --theme` and the theme builder's contrast panel also measure `--success-text` and `--warning-text` on the page. For a theme without them, the audit measures `--success` and `--warning`, which is what paints, and says so.
+
+### Patch Changes
+
+- bfe3190: Accordion: every part has a `data-slot`
+  
+  `Accordion`, `AccordionItem`, `AccordionHeader`, `AccordionTrigger` and `AccordionPanel` now render `data-slot="accordion"`, `"accordion-item"`, `"accordion-header"`, `"accordion-trigger"` and `"accordion-panel"`, like every other component's parts. Target them in CSS or tests with `[data-slot="accordion-trigger"]` instead of Base UI's internal attributes. Nothing else about the markup changes.
+- e559f38: Checkbox: an invalid, checked checkbox is red in dark mode too
+  
+  In dark mode a checked `Checkbox` with `aria-invalid` painted the primary fill instead of the destructive one, so the error state disappeared once the box was ticked. A redundant `dark:data-checked:bg-primary` class outranked `aria-invalid:data-checked:bg-destructive`; it is removed, and the checked fill is unchanged everywhere else. Radio was not affected.
+- cdba1ea: README: point the theming and AI agent links at the restructured Getting Started docs (the theme tokens reference and the AI agents section).
+- 26e8e89: Registry style: the base layer's `@apply` rules now reach your CSS
+  
+  `npx shadcn add https://keystoneui.io/r/default.json` wrote `@apply: border-border outline-ring/50;` and `@apply: bg-background text-foreground;` into your global CSS. Tailwind ignores a declaration named `@apply:`, so unthemed borders (table rows, separators) drew in the text colour and `body` had no theme background, which left a dark-mode page white. The style item now writes each rule as an at-rule (`@apply border-border outline-ring/50;`). If you installed the style before this release, remove the colon after `@apply` in those two rules, or run the add command again.
+
 ## 1.0.0-beta.17
 
 ### Minor Changes

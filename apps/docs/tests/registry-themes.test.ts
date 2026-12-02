@@ -128,6 +128,8 @@ const STYLE_ONLY_TOKENS: readonly string[] = [
   "warning-foreground",
   "info",
   "info-foreground",
+  "success-text",
+  "warning-text",
   // Sidebar surface: aliases of theme tokens, so they follow the active theme
   // without each theme item restating them. Read by an imported shadcn
   // sidebar; keystone ships none of its own.

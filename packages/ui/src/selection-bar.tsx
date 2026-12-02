@@ -1,17 +1,28 @@
 "use client";
 
+import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { cva, type VariantProps } from "class-variance-authority";
-import { X as XIcon } from "lucide-react";
+import { Check as CheckIcon, X as XIcon } from "lucide-react";
 import {
+  Children,
+  createContext,
+  type FocusEvent,
   type HTMLAttributes,
+  isValidElement,
+  type ReactNode,
   type RefAttributes,
   type TransitionEvent,
+  use,
   useEffect,
+  useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 
 import { Button, type ButtonProps } from "./button";
+import { Kbd } from "./kbd";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { cn, mergeClassName } from "./utils";
 
 function clearTimer(ref: { current: number | null }) {
@@ -36,25 +47,79 @@ function getExitFallbackMs(element: HTMLElement | null): number {
   return Math.max(0, ...durations) + 50;
 }
 
+/**
+ * Where Escape belongs to something else: a text field (clears or reverts
+ * its own value), a popup (closes itself first) or a dialog.
+ */
+const ESCAPE_OWNERS =
+  "input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable=''], [contenteditable=true], [role=menu], [role=listbox], [role=dialog], [role=alertdialog]";
+
+/** Popups opened from the bar; focus inside one counts as inside the bar. */
+const BAR_POPUPS = "[role=menu], [role=listbox]";
+
+/** How long a confirm step waits for the second click. */
+const CONFIRM_TIMEOUT_MS = 4000;
+/** How long a done label shows. */
+const DONE_TIMEOUT_MS = 1500;
+
+interface SelectionBarContextValue {
+  announce: (message: string) => void;
+  labelId: string;
+  onClear?: () => void;
+  open: boolean;
+}
+
+const SelectionBarContext = createContext<SelectionBarContextValue | null>(
+  null
+);
+
 interface SelectionBarProps extends HTMLAttributes<HTMLDivElement> {
+  /**
+   * Clears the selection. When set, Escape calls it (unless a text field,
+   * popup or dialog owns the key) and `SelectionBarClose` calls it without an
+   * `onClick` of its own.
+   */
+  onClear?: () => void;
   /** Whether the bar is visible. Drives the enter/exit animation. */
   open: boolean;
-  /** Where the bar is positioned. `fixed` (default) anchors to the viewport bottom; `inline` lets the consumer place it. */
-  position?: "fixed" | "inline";
+  /**
+   * Where the bar is positioned.
+   * - `fixed` (default) anchors to the viewport bottom.
+   * - `sticky` sticks to the bottom of the nearest scroll container while its
+   *   parent is on screen, so it centres on the content beside a sidebar.
+   *   Render it as the last child of the content column.
+   * - `inline` leaves placement to the consumer.
+   */
+  position?: "fixed" | "sticky" | "inline";
 }
 
 function SelectionBar({
   open,
+  onClear,
   position = "fixed",
   className,
   children,
   style,
+  "aria-label": ariaLabel,
   ...props
 }: SelectionBarProps) {
   const [shouldRender, setShouldRender] = useState(open);
   const [isVisible, setIsVisible] = useState(open);
+  // While the bar slides out, keep showing what it showed when it was last
+  // open: the consumer's children re-render with an empty selection, and a
+  // "0 selected" label would flash for the length of the exit.
+  const [shownChildren, setShownChildren] = useState<ReactNode>(children);
+  if (open && shownChildren !== children) {
+    setShownChildren(children);
+  }
+  const [message, setMessage] = useState("");
+  const labelId = useId();
   const innerRef = useRef<HTMLDivElement>(null);
   const exitTimeoutRef = useRef<number | null>(null);
+  const focusInsideRef = useRef(false);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const onClearRef = useRef(onClear);
+  onClearRef.current = onClear;
 
   useEffect(() => {
     clearTimer(exitTimeoutRef);
@@ -68,6 +133,7 @@ function SelectionBar({
     }
 
     setIsVisible(false);
+    setMessage("");
     // Unmount on `transitionend`; this timer is the fallback for when no
     // transition runs (reduced motion, display:none ancestors).
     exitTimeoutRef.current = window.setTimeout(() => {
@@ -77,6 +143,43 @@ function SelectionBar({
 
     return () => clearTimer(exitTimeoutRef);
   }, [open]);
+
+  // When an action empties the selection, the button that had focus goes
+  // inert and then unmounts, which drops focus on <body>. Send it back to
+  // where it came from (usually a row checkbox) before that happens.
+  useLayoutEffect(() => {
+    if (open) {
+      return;
+    }
+    const active = document.activeElement;
+    const focusLost =
+      focusInsideRef.current ||
+      (active instanceof HTMLElement && active.closest(BAR_POPUPS) !== null);
+    const target = returnFocusRef.current;
+    focusInsideRef.current = false;
+    returnFocusRef.current = null;
+    if (focusLost && target?.isConnected) {
+      target.focus({ preventScroll: true });
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!(open && onClear)) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) {
+        return;
+      }
+      const target = event.target;
+      if (target instanceof Element && target.closest(ESCAPE_OWNERS)) {
+        return;
+      }
+      onClearRef.current?.();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClear]);
 
   const handleTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
     if (
@@ -89,27 +192,121 @@ function SelectionBar({
     }
   };
 
+  const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const from = event.relatedTarget;
+    if (
+      !focusInsideRef.current &&
+      from instanceof HTMLElement &&
+      !event.currentTarget.contains(from) &&
+      from.closest(BAR_POPUPS) === null
+    ) {
+      returnFocusRef.current = from;
+    }
+    focusInsideRef.current = true;
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const to = event.relatedTarget;
+    if (!(to instanceof Node && event.currentTarget.contains(to))) {
+      focusInsideRef.current = false;
+    }
+  };
+
+  const context: SelectionBarContextValue = {
+    announce: setMessage,
+    labelId,
+    onClear,
+    open,
+  };
+
+  // Mounted for the page's whole life, so the first count is announced too:
+  // a live region that mounts together with its text is often not read.
+  const liveRegion = (
+    <span
+      aria-atomic="true"
+      aria-live="polite"
+      className="sr-only"
+      data-slot="selection-bar-status"
+      role="status"
+    >
+      {message}
+    </span>
+  );
+
   if (!shouldRender) {
-    return null;
+    return (
+      <SelectionBarContext value={context}>
+        {liveRegion}
+        {null}
+      </SelectionBarContext>
+    );
   }
 
   const inner = (
-    <div
-      className={cn(barInnerClass, isVisible ? barVisible : barHidden)}
+    <ToolbarPrimitive.Root
+      aria-label={ariaLabel ?? "Bulk actions"}
+      aria-labelledby={labelId}
+      className={cn(
+        barInnerClass,
+        isVisible ? barVisible : barHidden,
+        position === "sticky" && "absolute inset-x-0 bottom-0 mx-auto"
+      )}
+      onBlur={handleBlur}
+      onFocus={handleFocus}
       onTransitionEnd={handleTransitionEnd}
       ref={innerRef}
     >
-      {children}
-    </div>
+      {open ? children : shownChildren}
+    </ToolbarPrimitive.Root>
   );
 
+  const shared = {
+    "data-slot": "selection-bar",
+    "data-state": isVisible ? "open" : "closed",
+    inert: !isVisible,
+  };
+  const bottom = "calc(env(safe-area-inset-bottom, 0px) + 1rem)";
+
+  let bar: ReactNode;
   if (position === "inline") {
-    return (
+    bar = (
       <div
-        className={cn("flex w-full justify-center", className)}
-        data-slot="selection-bar"
-        data-state={isVisible ? "open" : "closed"}
+        className={cn(
+          "@container/selection-bar flex w-full justify-center",
+          className
+        )}
         style={style}
+        {...shared}
+        {...props}
+      >
+        {inner}
+      </div>
+    );
+  } else if (position === "sticky") {
+    // A zero-height sticky row: it takes no space in the column, and the bar
+    // hangs up from its bottom edge, centred on the column's width.
+    bar = (
+      <div
+        className={cn(
+          "@container/selection-bar pointer-events-none sticky z-(--z-sticky,30) h-0 w-full px-1 sm:px-2 print:static",
+          className
+        )}
+        style={{ bottom, ...style }}
+        {...shared}
+        {...props}
+      >
+        {inner}
+      </div>
+    );
+  } else {
+    bar = (
+      <div
+        className={cn(
+          "@container/selection-bar pointer-events-none fixed z-(--z-sticky,30) flex justify-center px-1 sm:px-2",
+          className
+        )}
+        style={{ bottom, left: 0, width: "100%", ...style }}
+        {...shared}
         {...props}
       >
         {inner}
@@ -118,32 +315,24 @@ function SelectionBar({
   }
 
   return (
-    <div
-      className={cn(
-        "pointer-events-none fixed z-40 flex justify-center px-1 sm:px-2",
-        className
-      )}
-      data-slot="selection-bar"
-      data-state={isVisible ? "open" : "closed"}
-      style={{
-        bottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)",
-        left: 0,
-        width: "100%",
-        ...style,
-      }}
-      {...props}
-    >
-      {inner}
-    </div>
+    <SelectionBarContext value={context}>
+      {liveRegion}
+      {bar}
+    </SelectionBarContext>
   );
 }
 
+// The bar inverts against the page, as Tooltip does: `foreground` paints it
+// and `background` is the ink on it. Every tint below is drawn from those two,
+// so a custom theme reaches the bar too.
 const barInnerClass =
-  "pointer-events-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto overflow-y-hidden rounded-2xl border border-zinc-800/90 bg-zinc-950 px-1.5 py-1.5 text-zinc-100 shadow-xl ring-1 ring-black/20 dark:border-zinc-300/80 dark:bg-zinc-100 dark:text-zinc-900 dark:ring-white/25 transition-[opacity,translate] ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) motion-reduce:transition-none";
-// Enter at --duration-base from the @starting-style values; exit faster.
+  "pointer-events-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto overflow-y-hidden rounded-2xl border border-background/15 bg-foreground px-1.5 py-1.5 text-background shadow-xl ring-1 ring-foreground/20 transition-[opacity,translate] ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) motion-reduce:transition-none";
+// Enter at --duration-base from the @starting-style values; exit faster. The
+// exiting bar takes no clicks: its selection is already empty.
 const barVisible =
   "translate-y-0 opacity-100 duration-(--duration-base,180ms) starting:translate-y-3 starting:opacity-0";
-const barHidden = "translate-y-3 opacity-0 duration-(--duration-fast,125ms)";
+const barHidden =
+  "pointer-events-none translate-y-3 opacity-0 duration-(--duration-fast,125ms)";
 
 function SelectionBarGroup({
   className,
@@ -152,7 +341,7 @@ function SelectionBarGroup({
   return (
     <div
       className={cn(
-        "flex h-8 shrink-0 items-center gap-1.5 border-white/10 border-r pr-2 dark:border-black/10",
+        "flex h-8 shrink-0 items-center gap-1.5 border-background/15 border-r pr-2 first:pl-2",
         className
       )}
       data-slot="selection-bar-group"
@@ -163,15 +352,33 @@ function SelectionBarGroup({
 
 function SelectionBarLabel({
   className,
+  id,
+  children,
   ...props
 }: HTMLAttributes<HTMLSpanElement>) {
+  const context = use(SelectionBarContext);
+  const ref = useRef<HTMLSpanElement>(null);
+  const open = context?.open ?? false;
+  const announce = context?.announce;
+
+  // Mirror the label into the bar's live region, which outlives the bar.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-read the text whenever the children change
+  useEffect(() => {
+    if (open && announce) {
+      announce(ref.current?.textContent ?? "");
+    }
+  }, [open, announce, children]);
+
   return (
     <span
-      aria-live="polite"
       className={cn("font-medium text-xs sm:text-sm", className)}
       data-slot="selection-bar-label"
+      id={id ?? context?.labelId}
+      ref={ref}
       {...props}
-    />
+    >
+      {children}
+    </span>
   );
 }
 
@@ -183,7 +390,7 @@ function SelectionBarBullet({
   return (
     <span
       aria-hidden="true"
-      className={cn("text-zinc-500 dark:text-zinc-500", className)}
+      className={cn("text-background/50", className)}
       data-slot="selection-bar-bullet"
       {...props}
     >
@@ -192,16 +399,29 @@ function SelectionBarBullet({
   );
 }
 
-const linkClass =
-  "h-7 rounded-md px-2 text-xs font-medium text-inherit underline-offset-4 hover:bg-white/10 hover:text-inherit hover:underline dark:hover:bg-black/8 dark:hover:text-inherit";
+/** Parts sit in a Base UI Toolbar, which keeps a disabled item focusable. */
+const itemClass =
+  "focus-visible:outline-background/60 data-disabled:cursor-not-allowed data-disabled:opacity-50";
 
-function SelectionBarLink({ className, ...props }: ButtonProps) {
+const linkClass =
+  "h-7 rounded-md px-2 text-xs font-medium text-inherit hover:bg-background/10 hover:text-inherit";
+
+function SelectionBarLink({
+  className,
+  ref,
+  ...props
+}: ButtonProps & RefAttributes<HTMLButtonElement>) {
   return (
-    <Button
-      className={mergeClassName(cn(linkClass), className)}
-      data-slot="selection-bar-link"
-      size="sm"
-      variant="ghost"
+    <ToolbarPrimitive.Button
+      ref={ref}
+      render={
+        <Button
+          className={mergeClassName(cn(linkClass, itemClass), className)}
+          data-slot="selection-bar-link"
+          size="sm"
+          variant="ghost"
+        />
+      }
       {...props}
     />
   );
@@ -210,12 +430,11 @@ function SelectionBarLink({ className, ...props }: ButtonProps) {
 function SelectionBarSeparator({
   className,
   ...props
-}: HTMLAttributes<HTMLDivElement>) {
+}: ToolbarPrimitive.Separator.Props) {
   return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "h-6 w-px shrink-0 bg-white/10 dark:bg-black/10",
+    <ToolbarPrimitive.Separator
+      className={mergeClassName(
+        "h-6 w-px shrink-0 bg-background/15",
         className
       )}
       data-slot="selection-bar-separator"
@@ -225,12 +444,11 @@ function SelectionBarSeparator({
 }
 
 const selectionBarButtonVariants = cva(
-  "shrink-0 text-inherit hover:text-inherit dark:hover:text-inherit",
+  `shrink-0 text-inherit hover:text-inherit ${itemClass}`,
   {
     variants: {
       tone: {
-        default:
-          "hover:bg-white/10 aria-expanded:bg-white/10 dark:aria-expanded:bg-black/8 dark:hover:bg-black/8",
+        default: "hover:bg-background/10 aria-expanded:bg-background/10",
         // The bar is an inverted surface — dark on a light page, light on a
         // dark one — so a status token tuned for the page reads wrong on it.
         // Mixing it toward --background moves it the right way in both
@@ -254,51 +472,297 @@ const selectionBarButtonVariants = cva(
   }
 );
 
+/** The confirm step paints the destructive tint whatever the tone. */
+const confirmingClass =
+  "bg-destructive/15 text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))] hover:bg-destructive/25 hover:text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))]";
+
+// Below 42rem of room (a phone, or a narrow column) an action that has an icon
+// shows the icon alone: its text stays as the accessible name, visually
+// hidden. Keyboard hints go too; a phone has no keys to press.
+const NARROW_LABEL = "@max-2xl/selection-bar:sr-only";
+const NARROW_ICON_BUTTON =
+  "@max-2xl/selection-bar:w-8 @max-2xl/selection-bar:px-0";
+
+const kbdClass =
+  "ml-0.5 border-background/20 bg-transparent text-background/60 @max-2xl/selection-bar:hidden";
+
+/**
+ * Wraps the text beside an icon in a span the bar can hide when narrow.
+ * Text-only children (a menu trigger reading "Assign") are left alone: with
+ * nothing to fall back to, they keep their words and the bar scrolls.
+ */
+function collapsibleContent(children: ReactNode): {
+  content: ReactNode;
+  collapses: boolean;
+} {
+  const items = Children.toArray(children);
+  const isText = (child: ReactNode) =>
+    typeof child === "string" || typeof child === "number";
+  if (!(items.some(isValidElement) && items.some(isText))) {
+    return { content: children, collapses: false };
+  }
+  return {
+    collapses: true,
+    content: items.map((child, index) =>
+      isText(child) ? (
+        <span
+          className={NARROW_LABEL}
+          data-slot="selection-bar-button-label"
+          // biome-ignore lint/suspicious/noArrayIndexKey: children order is stable within one render
+          key={`label-${index}`}
+        >
+          {child}
+        </span>
+      ) : (
+        child
+      )
+    ),
+  };
+}
+
+/** What the button shows: the confirm prompt, the done label, or its children. */
+function buttonContent({
+  children,
+  collapseLabel,
+  confirmLabel,
+  doneLabel,
+}: {
+  children: ReactNode;
+  collapseLabel: boolean;
+  confirmLabel?: string;
+  doneLabel?: string;
+}): { content: ReactNode; collapses: boolean } {
+  if (confirmLabel) {
+    return { content: confirmLabel, collapses: false };
+  }
+  if (doneLabel) {
+    return {
+      collapses: false,
+      content: (
+        <>
+          <CheckIcon />
+          {doneLabel}
+        </>
+      ),
+    };
+  }
+  return collapseLabel
+    ? collapsibleContent(children)
+    : { content: children, collapses: false };
+}
+
 type SelectionBarButtonShape = "text" | "icon";
 type SelectionBarButtonTone = "default" | "success" | "destructive";
 
 interface SelectionBarButtonProps
   extends Omit<ButtonProps, "size" | "variant">,
     VariantProps<typeof selectionBarButtonVariants> {
+  /**
+   * Below 42rem of room, show only the icon and keep the text as the
+   * accessible name. Applies when the children are an icon plus text.
+   * @default true
+   */
+  collapseLabel?: boolean;
+  /**
+   * Ask for a second click first. The button shows this text (and takes it
+   * as its accessible name) until it is clicked again, loses focus, gets
+   * Escape, or four seconds pass: `"Delete 3?"`. For an action that cannot
+   * be undone, open an AlertDialog instead.
+   */
+  confirmLabel?: string;
+  /**
+   * Why the button is disabled. Shown in a tooltip on hover and focus, and
+   * set as the button's description. The button stays focusable.
+   */
+  disabledReason?: string;
+  /**
+   * Shown with a check for a moment after the click, and announced:
+   * `"Copied"`. Skipped when the click handler calls `preventDefault()`.
+   */
+  doneLabel?: string;
   shape?: SelectionBarButtonShape;
+  /**
+   * A keyboard shortcut to show beside the label, such as `"E"`. Rendered as
+   * a `Kbd` and set as `aria-keyshortcuts`. The bar shows the hint only;
+   * binding the key is up to you.
+   */
+  shortcut?: string;
   tone?: SelectionBarButtonTone;
 }
+
+type ClickEvent = Parameters<NonNullable<ButtonProps["onClick"]>>[0];
 
 const SelectionBarButton = ({
   className,
   shape = "text",
   tone = "default",
+  shortcut,
+  confirmLabel,
+  doneLabel,
+  disabledReason,
+  collapseLabel = true,
+  disabled,
+  children,
+  onClick,
+  onBlur,
+  onKeyDown,
+  "aria-label": ariaLabel,
+  "aria-keyshortcuts": ariaKeyShortcuts,
+  "aria-describedby": ariaDescribedBy,
+  "data-slot": dataSlot = "selection-bar-button",
   ref,
   ...props
-}: SelectionBarButtonProps & RefAttributes<HTMLButtonElement>) => (
-  <Button
-    className={mergeClassName(
-      cn(selectionBarButtonVariants({ shape, tone })),
-      className
-    )}
-    data-slot="selection-bar-button"
-    ref={ref}
-    size={shape === "icon" ? "icon-sm" : "sm"}
-    variant="ghost"
-    {...props}
-  />
-);
+}: SelectionBarButtonProps & {
+  "data-slot"?: string;
+} & RefAttributes<HTMLButtonElement>) => {
+  const context = use(SelectionBarContext);
+  const [confirming, setConfirming] = useState(false);
+  const [done, setDone] = useState(false);
+  const confirmTimerRef = useRef<number | null>(null);
+  const doneTimerRef = useRef<number | null>(null);
+  const reasonId = useId();
+
+  useEffect(
+    () => () => {
+      clearTimer(confirmTimerRef);
+      clearTimer(doneTimerRef);
+    },
+    []
+  );
+
+  const cancelConfirm = () => {
+    clearTimer(confirmTimerRef);
+    setConfirming(false);
+  };
+
+  const handleClick = (event: ClickEvent) => {
+    if (confirmLabel && !confirming) {
+      setConfirming(true);
+      context?.announce(confirmLabel);
+      clearTimer(confirmTimerRef);
+      confirmTimerRef.current = window.setTimeout(() => {
+        confirmTimerRef.current = null;
+        setConfirming(false);
+      }, CONFIRM_TIMEOUT_MS);
+      return;
+    }
+    cancelConfirm();
+    onClick?.(event);
+    if (doneLabel && !event.defaultPrevented) {
+      setDone(true);
+      context?.announce(doneLabel);
+      clearTimer(doneTimerRef);
+      doneTimerRef.current = window.setTimeout(() => {
+        doneTimerRef.current = null;
+        setDone(false);
+      }, DONE_TIMEOUT_MS);
+    }
+  };
+
+  const showReason = Boolean(disabledReason && disabled);
+  const collapsible = buttonContent({
+    children,
+    collapseLabel,
+    confirmLabel: confirming ? confirmLabel : undefined,
+    doneLabel: done ? doneLabel : undefined,
+  });
+  const content = collapsible.content;
+  // A transient label needs room: an icon button widens to fit it.
+  const effectiveShape = confirming || done ? "text" : shape;
+
+  const button = (
+    <ToolbarPrimitive.Button
+      aria-describedby={
+        cn(ariaDescribedBy, showReason && reasonId) || undefined
+      }
+      aria-keyshortcuts={ariaKeyShortcuts ?? shortcut}
+      aria-label={confirming && ariaLabel ? confirmLabel : ariaLabel}
+      data-confirming={confirming || undefined}
+      data-done={done || undefined}
+      disabled={disabled}
+      onBlur={(event) => {
+        cancelConfirm();
+        onBlur?.(event);
+      }}
+      onClick={handleClick}
+      onKeyDown={(event) => {
+        if (confirming && event.key === "Escape") {
+          event.preventDefault();
+          cancelConfirm();
+        }
+        onKeyDown?.(event);
+      }}
+      ref={ref}
+      render={
+        <Button
+          className={mergeClassName(
+            cn(
+              selectionBarButtonVariants({ shape: effectiveShape, tone }),
+              confirming && confirmingClass,
+              collapsible.collapses &&
+                effectiveShape === "text" &&
+                NARROW_ICON_BUTTON
+            ),
+            className
+          )}
+          // The render element's props win over the outer ones, so a part
+          // built on this one (SelectionBarClose) passes its slot through.
+          data-slot={dataSlot}
+          size={effectiveShape === "icon" ? "icon-sm" : "sm"}
+          variant="ghost"
+        />
+      }
+      {...props}
+    >
+      {content}
+      {shortcut && !(confirming || done) ? (
+        <Kbd aria-hidden="true" className={kbdClass}>
+          {shortcut}
+        </Kbd>
+      ) : null}
+    </ToolbarPrimitive.Button>
+  );
+
+  if (!showReason) {
+    return button;
+  }
+
+  return (
+    <>
+      <Tooltip>
+        <TooltipTrigger render={button} />
+        <TooltipContent side="top">{disabledReason}</TooltipContent>
+      </Tooltip>
+      <span hidden id={reasonId}>
+        {disabledReason}
+      </span>
+    </>
+  );
+};
 
 SelectionBarButton.displayName = "SelectionBarButton";
 
 interface SelectionBarCloseProps
-  extends Omit<SelectionBarButtonProps, "shape" | "tone" | "children"> {
+  extends Omit<
+    SelectionBarButtonProps,
+    "shape" | "tone" | "children" | "confirmLabel" | "doneLabel"
+  > {
   "aria-label"?: string;
 }
 
 function SelectionBarClose({
   "aria-label": ariaLabel = "Clear selection",
+  onClick,
   ...props
-}: SelectionBarCloseProps) {
+}: SelectionBarCloseProps & RefAttributes<HTMLButtonElement>) {
+  const context = use(SelectionBarContext);
+  const onClear = context?.onClear;
   return (
     <SelectionBarButton
+      aria-keyshortcuts={onClear ? "Escape" : undefined}
       aria-label={ariaLabel}
       data-slot="selection-bar-close"
+      onClick={onClick ?? (onClear ? () => onClear() : undefined)}
       shape="icon"
       {...props}
     >

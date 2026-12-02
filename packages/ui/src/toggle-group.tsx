@@ -4,7 +4,7 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
 import type { VariantProps } from "class-variance-authority";
 import { type CSSProperties, createContext, useContext, useMemo } from "react";
-import { toggleVariants } from "./toggle";
+import { ToggleIndicator, toggleVariants } from "./toggle";
 import { cn, mergeClassName } from "./utils";
 
 // ---------------------------------------------------------------------------
@@ -12,6 +12,7 @@ import { cn, mergeClassName } from "./utils";
 // ---------------------------------------------------------------------------
 
 type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
+  indicator?: "check" | "checkbox";
   spacing?: number;
   orientation?: "horizontal" | "vertical";
 };
@@ -30,6 +31,14 @@ const ToggleGroupContext = createContext<ToggleGroupContextValue>({
 export interface ToggleGroupProps
   extends ToggleGroupPrimitive.Props,
     VariantProps<typeof toggleVariants> {
+  /**
+   * A check before each item's label while it is pressed, for a `multiple`
+   * group whose items each turn something on. `"check"` slides it in and
+   * widens the item; `"checkbox"` keeps a box in place. Set it once here;
+   * an item's own `indicator` overrides it. A single-choice group needs none:
+   * its one pressed item already reads as chosen.
+   */
+  indicator?: "check" | "checkbox";
   /**
    * The layout direction of the toggle group.
    * @default "horizontal"
@@ -59,13 +68,14 @@ function ToggleGroup({
   size,
   spacing = 0,
   orientation = "horizontal",
+  indicator,
   children,
   style,
   ...props
 }: ToggleGroupProps) {
   const contextValue = useMemo(
-    () => ({ variant, size, spacing, orientation }),
-    [variant, size, spacing, orientation]
+    () => ({ variant, size, spacing, orientation, indicator }),
+    [variant, size, spacing, orientation, indicator]
   );
 
   return (
@@ -124,8 +134,8 @@ function ToggleGroup({
 // So its colour comes from `--ks-toggle-press` (internal to this component:
 // not a theme token, not documented API): the hover fill
 // (`input/50`) for an off item, and for an on item exactly what Toggle shows
-// it while held without this rule (`input-bg`, or `input/50` under a
-// hovering pointer). The setters only set the property, so a consumer's
+// it while held without this rule: its pressed fill, the foreground at
+// 10%. The setters only set the property, so a consumer's
 // `dark:active:bg-*` still replaces the fill itself.
 const joinedPressVariants = {
   default: "active:bg-muted active:text-foreground",
@@ -133,8 +143,8 @@ const joinedPressVariants = {
     "active:bg-accent active:text-accent-foreground",
     "dark:active:bg-(color:--ks-toggle-press)",
     "dark:[--ks-toggle-press:color-mix(in_oklab,var(--input)_50%,transparent)]",
-    "dark:aria-pressed:[--ks-toggle-press:var(--input-bg)]",
-    "dark:aria-pressed:hover:[--ks-toggle-press:color-mix(in_oklab,var(--input)_50%,transparent)]",
+    "dark:aria-pressed:[--ks-toggle-press:color-mix(in_oklab,var(--foreground)_10%,transparent)]",
+    "dark:aria-pressed:hover:[--ks-toggle-press:color-mix(in_oklab,var(--foreground)_10%,transparent)]",
   ].join(" "),
   secondary: "active:bg-secondary-hover active:text-secondary-foreground",
 } as const;
@@ -142,6 +152,8 @@ const joinedPressVariants = {
 export interface ToggleGroupItemProps
   extends TogglePrimitive.Props,
     VariantProps<typeof toggleVariants> {
+  /** Overrides the group's `indicator` for this item. */
+  indicator?: "check" | "checkbox";
   /** Unique value identifying this toggle within the group */
   value: string;
 }
@@ -150,11 +162,13 @@ function ToggleGroupItem({
   className,
   variant,
   size,
+  indicator,
   value,
   children,
   ...props
 }: ToggleGroupItemProps) {
   const context = useContext(ToggleGroupContext);
+  const resolvedIndicator = indicator ?? context.indicator;
   const resolvedVariant = variant ?? context.variant;
   const resolvedSize = size ?? context.size;
   const isJoined = context.spacing === 0;
@@ -180,6 +194,7 @@ function ToggleGroupItem({
       value={value}
       {...props}
     >
+      {resolvedIndicator ? <ToggleIndicator kind={resolvedIndicator} /> : null}
       {children}
     </TogglePrimitive>
   );

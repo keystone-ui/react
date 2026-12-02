@@ -92,6 +92,7 @@ const ITEM_TYPES = [
   "block",
   "example",
   "kit",
+  "hook",
   "style",
   "theme",
   "item",
@@ -127,7 +128,7 @@ export const listComponentsSchema = z.object({
     .enum(ITEM_TYPES)
     .optional()
     .describe(
-      "Filter by item type: 'ui' for components, 'block' for full-page blocks, 'example' for named demo variants like 'table-with-pagination', 'kit' for pieces taken from a block and installable on their own (such as 'sidebar' or 'filter-pills'), and 'style' | 'theme' | 'item' for those registry types"
+      "Filter by item type: 'ui' for components, 'block' for full-page blocks, 'example' for named demo variants like 'table-with-pagination', 'kit' for pieces taken from a block and installable on their own (such as 'sidebar' or 'filter-pills'), 'hook' for React hooks such as 'use-media-query', and 'style' | 'theme' | 'item' for those registry types"
     ),
   category: z
     .string()
@@ -168,7 +169,7 @@ export const searchComponentsSchema = z.object({
     .enum(ITEM_TYPES)
     .optional()
     .describe(
-      "Filter by item type: 'ui' for components, 'block' for full-page blocks, 'example' for named demo variants, 'kit' for pieces taken from a block and installable on their own, and 'style' | 'theme' | 'item' for those registry types"
+      "Filter by item type: 'ui' for components, 'block' for full-page blocks, 'example' for named demo variants, 'kit' for pieces taken from a block and installable on their own, 'hook' for React hooks, and 'style' | 'theme' | 'item' for those registry types"
     ),
   category: z
     .string()
@@ -578,9 +579,10 @@ Ratios, not pixel offsets — the scale stays proportional at any base.
 - \`--popup-ring\`: Subtle popup container ring
 - \`--border-muted\`: Lower-contrast separator inside popups, and Card's filled ring
 - \`--success-foreground\` / \`--warning-foreground\`: Text on a success/warning fill. \`--warning-foreground\` is dark, not near-white — near-white on amber-500 is ~1.9:1 and fails WCAG
+- \`--success-text\` / \`--warning-text\`: Success/warning as text or an icon on the page, a card or a popover. The fills are under AA as text on white (3.22 and 2.15)
 - \`--sidebar\` + 7 \`--sidebar-*\`: Read by the sidebar item (\`sidebar\`) and by an imported shadcn sidebar. Declared as aliases, so the sidebar follows the active keystone theme
 
-Use \`text-success\` / \`bg-warning\` rather than raw \`emerald\`/\`amber\` classes, and never add a \`dark:\` override to a status token.
+Use \`text-success-text\` / \`bg-warning\` rather than raw \`emerald\`/\`amber\` classes, and never add a \`dark:\` override to a status token.
 
 ## Dark Mode
 

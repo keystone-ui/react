@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "emoji-picker-in-popover",
+  "title": "Emoji Picker In Popover",
+  "description": "Emoji Picker example: In Popover.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/button.json",
+    "https://keystoneui.io/r/emoji-picker.json",
+    "https://keystoneui.io/r/popover.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/emoji-picker/in-popover.tsx",
+      "content": "\"use client\";\n\nimport { Button } from \"@keystoneui/react/button\";\nimport {\n  EmojiPicker,\n  EmojiPickerContent,\n  EmojiPickerFooter,\n  EmojiPickerSearch,\n} from \"@keystoneui/react/emoji-picker\";\nimport {\n  Popover,\n  PopoverContent,\n  PopoverTrigger,\n} from \"@keystoneui/react/popover\";\nimport { useState } from \"react\";\n\nexport default function EmojiPickerInPopover() {\n  const [emoji, setEmoji] = useState(\"💼\");\n  const [open, setOpen] = useState(false);\n\n  return (\n    <Popover onOpenChange={setOpen} open={open}>\n      <PopoverTrigger\n        render={\n          <Button\n            aria-label={`Change icon, now ${emoji}`}\n            size=\"icon\"\n            variant=\"outline\"\n          />\n        }\n      >\n        <span aria-hidden className=\"text-lg\">\n          {emoji}\n        </span>\n      </PopoverTrigger>\n      <PopoverContent align=\"start\" className=\"w-fit p-0\">\n        <EmojiPicker\n          className=\"h-80\"\n          onEmojiSelect={(picked) => {\n            setEmoji(picked.emoji);\n            setOpen(false);\n          }}\n        >\n          <EmojiPickerSearch />\n          <EmojiPickerContent />\n          <EmojiPickerFooter />\n        </EmojiPicker>\n      </PopoverContent>\n    </Popover>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

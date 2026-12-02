@@ -15,7 +15,8 @@ import {
   Underline as UnderlineIcon,
 } from "lucide-react";
 import { type CSSProperties, useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import ToggleGroupWithIndicator from "../../docs/demos/toggle-group/with-indicator";
 
 const meta = {
   title: "Components/ToggleGroup",
@@ -1138,6 +1139,8 @@ const MATRIX_SWATCHES = {
   accent: "bg-accent",
   destructive: "bg-destructive",
   foreground: "bg-foreground",
+  "foreground/8": "bg-foreground/8",
+  "foreground/10": "bg-foreground/10",
   "input-bg": "bg-input-bg",
   "input/50": "bg-input/50",
   muted: "bg-muted",
@@ -1232,11 +1235,9 @@ const onToken = (v: PressVariant, theme: MatrixTheme): MatrixToken => {
   if (v === "secondary") {
     return "foreground";
   }
-  // Toggle's own `dark:bg-input-bg` outranks `aria-pressed:bg-accent`.
-  if (v === "outline" && theme === "dark") {
-    return "input-bg";
-  }
-  return "accent";
+  // The pressed fill: the foreground at 8%, raised to 10% in dark. Outline's
+  // dark resting fill no longer applies to a pressed item.
+  return theme === "dark" ? "foreground/10" : "foreground/8";
 };
 
 /**
@@ -1265,17 +1266,16 @@ function expectedToken(
     // while held, on an item that is on too (before, it showed the
     // consumer's fill). Elsewhere the plain `active:` press fill is
     // outranked by `dark:hover:`, so the consumer's fill still shows.
-    return v === "outline" ? "input/50" : "warning";
+    // A pressed outline item held in dark shows its pressed fill.
+    if (v === "outline") {
+      return state === "on" ? "foreground/10" : "input/50";
+    }
+    return "warning";
   }
   if (state === "on") {
     // A consumer's `dark:active:` fill won on an on item, in every variant.
     if (consumerWinsDark) {
       return "destructive";
-    }
-    // Dark outline: Toggle's own `dark:hover:bg-input/50` shows on an on
-    // item held with a mouse, and nothing changes without hover.
-    if (v === "outline" && theme === "dark") {
-      return noHover ? "input-bg" : "input/50";
     }
     // `aria-pressed:` outranks a plain `active:` fill (consumer or library).
     return onToken(v, theme);
@@ -1404,4 +1404,32 @@ export const PressMatrixSecondaryDark: Story = {
 export const PressMatrixSecondaryDarkNoHover: Story = {
   ...matrixStory("secondary", "dark", true),
   name: "Press Matrix Secondary Dark No Hover",
+};
+
+// A constant, so the stories/demos lint does not read it as a story name.
+const SMS_CHANNEL = "SMS";
+
+/**
+ * `indicator` on the group reaches every item: pressing one draws its check
+ * and widens it by the check and its gap; an item at rest has no extra room.
+ */
+export const WithIndicator: Story = {
+  render: () => <ToggleGroupWithIndicator />,
+  play: async ({ canvasElement }) => {
+    const item = within(canvasElement).getByRole("button", {
+      name: SMS_CHANNEL,
+    });
+    const before = item.getBoundingClientRect().width;
+    await expect(item).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(item);
+    const path = item.querySelector(
+      '[data-slot="toggle-indicator"] path'
+    ) as SVGPathElement;
+    await waitFor(() =>
+      expect(getComputedStyle(path).strokeDashoffset).toBe("0px")
+    );
+    await waitFor(() =>
+      expect(item.getBoundingClientRect().width - before).toBeCloseTo(20, 0)
+    );
+  },
 };

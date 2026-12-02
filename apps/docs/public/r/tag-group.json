@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "tag-group",
   "title": "Tag Group",
-  "description": "Managed group of tags with add and remove capabilities for multi-value selection.",
+  "description": "A group of tags for picking one value or several, with optional remove buttons.",
   "dependencies": [
     "@base-ui/react",
     "class-variance-authority"

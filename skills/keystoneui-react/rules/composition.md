@@ -9,6 +9,7 @@ How Keystone UI components are composed and how to extend them.
 - Compound parts and named exports
 - The `render` prop for custom triggers
 - Items always inside their group
+- Popup rows are 32px; compact is for long lists
 - Modal, Drawer, AlertDialog need a title
 - Footer actions: cancel first, primary last
 - Drawer bodies scroll — use `DrawerBody`
@@ -182,6 +183,17 @@ For the `morphing` variant on `TabsList`, wrap each trigger's text in `<TabsTrig
 <TabsList morphing>
   <TabsTrigger value="home"><HomeIcon /><TabsTriggerLabel>Home</TabsTriggerLabel></TabsTrigger>
 </TabsList>
+```
+
+---
+
+## Popup rows are 32px; compact is for long lists
+
+Menu, select, combobox and command rows are 32px by default, the `sm` rung, so they match the `size="sm"` controls of a dense screen without any prop. Leave every popup on a screen at the default so menus opened side by side read as one set. `size="compact"` (28px rows) is only for a long list inside a dense popup, such as a filter's values; don't add it to ordinary menus.
+
+```tsx
+<DropdownMenuContent>…</DropdownMenuContent>
+<ComboboxContent size="compact">…</ComboboxContent> {/* a long list of values */}
 ```
 
 ---

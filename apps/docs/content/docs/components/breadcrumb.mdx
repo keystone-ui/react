@@ -1,6 +1,7 @@
 ---
 title: Breadcrumb
-description: Navigation breadcrumb trail showing the user's current location within a hierarchy.
+description: A trail of links that shows where the current page sits in the site's hierarchy.
+contentType: Reference
 ---
 
 <ComponentPreview name="breadcrumb-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/breadcrumb.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 ```
 
 <Step>Copy the source.</Step>
@@ -81,46 +82,43 @@ Breadcrumb
 
 ## Examples
 
-### Custom Separator
+### Custom separator
 
-Use a custom separator character or icon:
+`BreadcrumbSeparator` takes a custom character or icon as its child:
 
 <ComponentPreview name="breadcrumb-custom-separator" />
 
-
 ### Collapsed
 
-Collapse middle items with an ellipsis when the trail is long:
+`BreadcrumbEllipsis` stands in for the middle items of a long trail:
 
 <ComponentPreview name="breadcrumb-collapsed" />
 
+### With dropdown
 
-### With Dropdown
-
-Expand collapsed items into a dropdown menu:
+A dropdown menu on the ellipsis lists the collapsed items:
 
 <ComponentPreview name="breadcrumb-with-dropdown" />
 
+### Link component
 
-### Link Component
-
-Using a custom link component for routing integration:
+`BreadcrumbLink` takes a `render` element, so it can render your router's link component:
 
 <ComponentPreview name="breadcrumb-link-component" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/rtl) for what works today.
-
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 {/* backlinks:start */}
 
-## Related Blocks
+## Related blocks
 
-- [Admin 01](/docs/blocks/admin-01) — An admin panel — collapsible sidebar shell, topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
+- [Admin 01](/docs/blocks/admin-01): An admin panel with a collapsible sidebar shell, a topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
+- [Leads 01](/docs/blocks/leads-01): A CRM leads list with saved views, a pipeline summary and a dense leads table that has pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.
 
 {/* backlinks:end */}
-## API Reference
+## API reference
 
 ### BreadcrumbLink
 

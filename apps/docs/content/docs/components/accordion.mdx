@@ -1,6 +1,7 @@
 ---
 title: Accordion
-description: Vertically stacked expandable and collapsible content sections for organizing dense information.
+description: A vertical stack of sections that each expand and collapse, for organizing long or dense content.
+contentType: Reference
 ---
 
 <ComponentPreview name="accordion-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/accordion.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 ```
 
 <Step>Copy the source.</Step>
@@ -46,6 +47,8 @@ import {
   AccordionPanel,
 } from "@keystoneui/react/accordion";
 ```
+
+Give each item a unique `value`, and put its trigger inside an `AccordionHeader`:
 
 ```tsx
 <Accordion variant="box">
@@ -98,36 +101,33 @@ Accordion
 
 ### Variants
 
-Different visual styles for the accordion:
+`variant` sets the visual style: `underline` (the default), `box`, `ghost` or `table`.
 
 <ComponentPreview name="accordion-variants" />
 
-
 ### Multiple
 
-Allow multiple sections to be open simultaneously:
+Several sections can be open at the same time.
 
 <ComponentPreview name="accordion-multiple" />
 
-
 ### Disabled
 
-Disable individual accordion items to prevent expansion:
+A disabled item can't be expanded.
 
 <ComponentPreview name="accordion-disabled" />
 
+### Custom chevron
 
-### Custom Chevron
-
-Replace the default chevron with a custom icon:
+A custom icon replaces the default chevron.
 
 <ComponentPreview name="accordion-custom-chevron" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
-## API Reference
+## API reference
 
 ### Accordion
 

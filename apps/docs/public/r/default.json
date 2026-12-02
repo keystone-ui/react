@@ -65,7 +65,7 @@
       "muted-foreground": "oklch(0.552 0.016 285.938)",
       "accent": "oklch(0.967 0.001 286.375)",
       "accent-foreground": "oklch(0.21 0.006 285.885)",
-      "destructive": "oklch(0.577 0.245 27.325)",
+      "destructive": "oklch(0.54 0.245 27.325)",
       "destructive-foreground": "oklch(0.971 0.013 17.38)",
       "border": "oklch(0.92 0.004 286.32)",
       "border-muted": "oklch(0.92 0.004 286.32 / 0.5)",
@@ -81,6 +81,8 @@
       "warning-foreground": "oklch(0.279 0.077 45.635)",
       "info": "oklch(0.546 0.245 262.881)",
       "info-foreground": "oklch(0.97 0.014 254.604)",
+      "success-text": "oklch(0.527 0.154 150.069)",
+      "warning-text": "oklch(0.536 0.163 48.998)",
       "sidebar": "color-mix(in oklch, var(--background) 97%, var(--foreground))",
       "sidebar-foreground": "var(--foreground)",
       "sidebar-primary": "var(--primary)",
@@ -112,12 +114,12 @@
       "accent": "oklch(0.274 0.006 286.033)",
       "accent-foreground": "oklch(0.985 0 0)",
       "destructive": "oklch(0.704 0.191 22.216)",
-      "destructive-foreground": "oklch(0.971 0.013 17.38)",
+      "destructive-foreground": "oklch(0.258 0.092 26.042)",
       "border": "oklch(1 0 0 / 10%)",
       "border-muted": "oklch(1 0 0 / 5%)",
       "popup-ring": "oklch(1 0 0 / 3%)",
-      "input": "oklch(1 0 0 / 15%)",
-      "input-bg": "oklch(1 0 0 / 5%)",
+      "input": "oklch(1 0 0 / 10%)",
+      "input-bg": "oklch(1 0 0 / 3%)",
       "ring": "oklch(0.92 0.004 286.32)",
       "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
       "radius": "0.625rem",
@@ -127,6 +129,8 @@
       "warning-foreground": "oklch(0.279 0.077 45.635)",
       "info": "oklch(0.707 0.165 254.624)",
       "info-foreground": "oklch(0.282 0.091 267.935)",
+      "success-text": "oklch(0.723 0.19 149.579)",
+      "warning-text": "oklch(0.828 0.189 84.429)",
       "sidebar": "var(--card)",
       "chart-1": "oklch(0.65 0.16 258)",
       "chart-2": "oklch(0.74 0.14 150)",
@@ -155,10 +159,10 @@
     },
     "@layer base": {
       "*": {
-        "@apply": "border-border outline-ring/50"
+        "@apply border-border outline-ring/50": {}
       },
       "body": {
-        "@apply": "bg-background text-foreground"
+        "@apply bg-background text-foreground": {}
       },
       "pre::-webkit-scrollbar": {
         "width": "5px"

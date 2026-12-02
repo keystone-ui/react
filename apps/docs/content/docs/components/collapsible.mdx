@@ -1,6 +1,7 @@
 ---
 title: Collapsible
-description: Single expandable content section that toggles between collapsed and expanded states.
+description: One section of content that a trigger shows and hides.
+contentType: Reference
 ---
 
 <ComponentPreview name="collapsible-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/collapsible.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 ```
 
 <Step>Copy the source.</Step>
@@ -53,22 +54,35 @@ Collapsible
 
 ### Settings
 
-A collapsible settings panel pattern:
+A settings menu whose groups open and close, such as General Settings.
 
 <ComponentPreview name="collapsible-settings" />
 
+### Expandable card with a switch
 
-### File Tree
+A card that opens to show its settings, with a switch on its header that works on its own. Put the switch beside the `CollapsibleTrigger`, never inside it: a control inside the trigger's button breaks the keyboard and screen readers.
 
-A collapsible file tree navigation pattern:
+<ComponentPreview name="collapsible-with-switch" />
+
+### File tree
+
+Nested Collapsibles build a file tree whose folders open and close.
 
 <ComponentPreview name="collapsible-file-tree" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
-## API Reference
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Settings 02](/docs/blocks/settings-02): A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
+
+{/* backlinks:end */}
+## API reference
 
 ### Collapsible
 

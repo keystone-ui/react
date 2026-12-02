@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "timeline-default",
+  "title": "Timeline Default",
+  "description": "Timeline example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/avatar.json",
+    "https://keystoneui.io/r/timeline.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/timeline/default.tsx",
+      "content": "\"use client\";\n\nimport { Avatar, AvatarFallback } from \"@keystoneui/react/avatar\";\nimport {\n  Timeline,\n  TimelineAction,\n  TimelineContent,\n  TimelineItem,\n  TimelineMarker,\n  TimelineTime,\n} from \"@keystoneui/react/timeline\";\n\nconst events = [\n  {\n    action: \"replied to\",\n    at: \"2026-11-14\",\n    id: \"e1\",\n    initials: \"PS\",\n    subject: \"Quarterly check-in\",\n    when: \"2 weeks ago\",\n    who: \"Priya Silva\",\n  },\n  {\n    action: \"messaged Priya about\",\n    at: \"2026-11-13\",\n    id: \"e2\",\n    initials: \"JM\",\n    subject: \"Quarterly check-in\",\n    when: \"2 weeks ago\",\n    who: \"Jane Moore\",\n  },\n  {\n    action: \"sent a $15,120 invoice\",\n    at: \"2026-10-28\",\n    id: \"e3\",\n    initials: \"JM\",\n    subject: \"INV-00013\",\n    when: \"1 month ago\",\n    who: \"Jane Moore\",\n  },\n];\n\nexport default function TimelineDefault() {\n  return (\n    <Timeline aria-label=\"Activity\" className=\"w-full max-w-xl\">\n      {events.map((event) => (\n        <TimelineItem key={event.id}>\n          <TimelineMarker>\n            <Avatar size=\"sm\">\n              <AvatarFallback className=\"text-[10px]\">\n                {event.initials}\n              </AvatarFallback>\n            </Avatar>\n          </TimelineMarker>\n          <TimelineContent>\n            {event.who} <TimelineAction>{event.action}</TimelineAction>{\" \"}\n            <a href=\"#activity\">{event.subject}</a>\n          </TimelineContent>\n          <TimelineTime dateTime={event.at}>{event.when}</TimelineTime>\n        </TimelineItem>\n      ))}\n    </Timeline>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

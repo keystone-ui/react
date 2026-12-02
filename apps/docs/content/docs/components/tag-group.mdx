@@ -1,6 +1,7 @@
 ---
 title: TagGroup
-description: Managed group of tags with add and remove capabilities for multi-value selection.
+description: A group of tags for picking one value or several, with optional remove buttons.
+contentType: Reference
 ---
 
 <ComponentPreview name="tag-group-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/tag-group.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 ```
 
 <Step>Copy the source.</Step>
@@ -41,6 +42,8 @@ pnpm add @keystoneui/react@beta @base-ui/react
 import { TagGroup, TagGroupItem } from "@keystoneui/react/tag-group";
 ```
 
+Wrap the items in a TagGroup, and set `multiple` to let several tags be selected:
+
 ```tsx
 <TagGroup defaultValue={["fitness", "parking"]} multiple>
   <TagGroupItem value="laundry">Laundry</TagGroupItem>
@@ -60,19 +63,17 @@ TagGroup
 
 ## Examples
 
-### Single Selection
+### Single selection
 
-Allow only one tag to be selected at a time:
+Only one tag can be selected at a time.
 
 <ComponentPreview name="tag-group-single-selection" />
 
+### With icons
 
-### With Icons
-
-Display icons alongside tag labels:
+Icons sit beside the tag labels.
 
 <ComponentPreview name="tag-group-with-icons" />
-
 
 ### Removable
 
@@ -82,31 +83,37 @@ The item's `className` lands on the pill, so `justify-*`, `gap-*` and `cursor-*`
 
 <ComponentPreview name="tag-group-removable" />
 
-
 ### Controlled
 
-Control the selected tags externally with state:
+`value` and `onValueChange` keep the selected tags in your own state.
 
 <ComponentPreview name="tag-group-controlled" />
 
+### With avatars
 
-### With Avatars
-
-Tag group with avatar icons:
+Each tag shows an avatar beside its label.
 
 <ComponentPreview name="tag-group-with-avatars" />
 
-
 ### Disabled
 
-Disabled tag group:
+A disabled group disables every tag.
 
 <ComponentPreview name="tag-group-disabled" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/rtl) for what works today.
-## API Reference
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
+
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Settings 02](/docs/blocks/settings-02): A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
+
+{/* backlinks:end */}
+## API reference
 
 ### TagGroup
 

@@ -25,10 +25,10 @@ export default function BadgeStatus() {
             <Icon aria-hidden="true" data-icon="inline-start" />
             {label}
           </Badge>
-          <Badge appearance="soft" variant={variant}>
+          <Badge appearance="solid" variant={variant}>
             {label}
           </Badge>
-          <Badge appearance="soft" variant={variant}>
+          <Badge appearance="solid" variant={variant}>
             <Icon aria-hidden="true" data-icon="inline-start" />
             {label}
           </Badge>

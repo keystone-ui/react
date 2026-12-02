@@ -39,7 +39,7 @@ You define the actual token **values** below. The package owns the runtime CSS; 
   --muted-foreground: oklch(0.552 0.016 285.938);
   --accent: oklch(0.967 0.001 286.375);
   --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.54 0.245 27.325);
   --destructive-foreground: oklch(0.971 0.013 17.38);
   --border: oklch(0.92 0.004 286.32);
   --input: oklch(0.92 0.004 286.32);
@@ -67,9 +67,9 @@ You define the actual token **values** below. The package owns the runtime CSS; 
   --accent: oklch(0.274 0.006 286.033);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.971 0.013 17.38);
+  --destructive-foreground: oklch(0.258 0.092 26.042);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --input: oklch(1 0 0 / 10%);
   --ring: oklch(0.552 0.016 285.938);
 }
 ```
@@ -97,13 +97,13 @@ Keystone UI defines a few extra tokens used by specific components.
 - `--input-bg` — form control background. Transparent in light, `input` at 30% in dark. Use `bg-input-bg`. Do not use `bg-transparent dark:bg-input/30`.
 - `--popup-ring` — subtle ring on popup containers (`border` at 10% opacity). Use `ring-popup-ring`.
 - `--border-muted` — popup separators (lower contrast than `--border`), and Card's filled surface ring.
-- `--success` / `--success-foreground`, `--warning` / `--warning-foreground`, `--info` / `--info-foreground` — status tones. Use `text-success`, `bg-warning` and friends; never raw `emerald`/`amber`, and never a `dark:` override (the tokens re-step for dark themselves). `--warning-foreground` is intentionally dark, because near-white on amber-500 fails WCAG.
+- `--success` / `--success-foreground`, `--warning` / `--warning-foreground`, `--info` / `--info-foreground` — status tones. `--success-text` / `--warning-text` are the same tones as text or an icon on the page (the fills are under AA as text on white in light mode). Use `text-success-text`, `bg-warning` and friends; never raw `emerald`/`amber`, and never a `dark:` override (the tokens re-step for dark themselves). `--warning-foreground` is intentionally dark, because near-white on amber-500 fails WCAG.
 - `--sidebar` + 7 `--sidebar-*` — read by an imported shadcn sidebar. Keystone ships no sidebar in the library (its adapted shadcn sidebar is a registry item, `https://keystoneui.io/r/sidebar.json`, which reads six of them); these are declared as aliases of the theme tokens so the sidebar follows your keystone theme rather than shadcn's neutral palette.
 
 **Where they come from depends on install path:**
 
 - **shadcn registry** (`npx shadcn@latest add https://keystoneui.io/r/default.json`) — the style item carries these tokens, and the installer writes them into your global CSS automatically.
-- **npm package** (`pnpm add @keystoneui/react@beta`) — you must add these tokens manually to your `:root` and `.dark` blocks alongside the shadcn-style tokens above. Skip them and popup components and form controls won't render correctly in dark mode.
+- **npm package** (`pnpm add @keystoneui/react`) — you must add these tokens manually to your `:root` and `.dark` blocks alongside the shadcn-style tokens above. Skip them and popup components and form controls won't render correctly in dark mode.
 
 ## Radius scale
 

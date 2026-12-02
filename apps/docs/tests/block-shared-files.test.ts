@@ -34,6 +34,7 @@ const DEMOS_DIR = join(REPO_ROOT, "apps", "docs", "demos", "blocks");
 const SHARED_BASENAMES = [
   "chart-formatters.ts",
   "chart.tsx",
+  "date-filter.ts",
   "series-legend.tsx",
   "use-reduced-motion.ts",
 ];

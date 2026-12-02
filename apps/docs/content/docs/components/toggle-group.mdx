@@ -1,6 +1,7 @@
 ---
 title: ToggleGroup
-description: Group of toggle buttons where one or multiple options can be selected.
+description: A group of toggle buttons where one option, or several, can be pressed.
+contentType: Reference
 ---
 
 <ComponentPreview name="toggle-group-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/toggle-group.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 ```
 
 <Step>Copy the source.</Step>
@@ -41,6 +42,10 @@ pnpm add @keystoneui/react@beta @base-ui/react
 import { ToggleGroup, ToggleGroupItem } from "@keystoneui/react/toggle-group";
 ```
 
+### ToggleGroup or ButtonGroup
+
+Use ToggleGroup to group buttons that toggle a state. Use [ButtonGroup](/docs/components/button-group) to group buttons that perform an action.
+
 ## Composition
 
 ```text
@@ -48,41 +53,32 @@ ToggleGroup
 └── ToggleGroupItem
 ```
 
-## ButtonGroup vs ToggleGroup
-
-Use the **ButtonGroup** component when you want to group buttons that perform an action.
-Use the **ToggleGroup** component when you want to group buttons that toggle a state.
-
 ## Examples
 
 ### Outline
 
-Outline variant for the toggle group:
+`variant="outline"` adds borders to the items.
 
 <ComponentPreview name="toggle-group-outline" />
 
-
 ### Secondary
 
-Filled background when unpressed (uses `bg-secondary`) and inverts to `bg-foreground` when pressed. Best for segmented-control patterns where unpressed items should still read as part of a control rather than empty space.
+`variant="secondary"` fills unpressed items (`bg-secondary`) and inverts to `bg-foreground` when pressed. Use it for segmented controls, where unpressed items should still read as part of the control rather than empty space.
 
 <ComponentPreview name="toggle-group-secondary" />
 
+### Single selection
 
-### Single Selection
-
-Allow only one item to be selected at a time:
+Only one item can be pressed at a time.
 
 <ComponentPreview name="toggle-group-single" />
 
-
 ### Sizes
 
-The group has no height of its own — it is exactly as tall as its items, so
+The group has no height of its own: it's exactly as tall as its items, so
 `size` can go on the group or on each item.
 
 <ComponentPreview name="toggle-group-sizes" />
-
 
 ### Spacing
 
@@ -90,13 +86,11 @@ Use the `spacing` prop to control the gap between items. When `0` (default), ite
 
 <ComponentPreview name="toggle-group-spacing" />
 
+### Text labels
 
-### Text Labels
-
-Toggle groups work well with text labels for filter-style and segmented controls.
+Text labels suit filter-style and segmented controls.
 
 <ComponentPreview name="toggle-group-text-labels" />
-
 
 ### Vertical
 
@@ -104,55 +98,62 @@ Use `orientation="vertical"` for vertical toggle groups.
 
 <ComponentPreview name="toggle-group-vertical" />
 
-
 ### Custom
 
 Custom-styled toggle items with `spacing`, `className` overrides, and integration with the Field component for form context.
 
 <ComponentPreview name="toggle-group-custom" />
 
+### With a check
+
+`indicator="check"` on a `multiple` group slides a check in before each pressed item's label, for a row whose items each turn something on. Set it once on the group; `indicator="checkbox"` keeps a box in place instead, for a long or wrapping row.
+
+<ComponentPreview name="toggle-group-with-indicator" />
 
 ### Disabled
 
-Disabled toggle group:
+A disabled group disables every item.
 
 <ComponentPreview name="toggle-group-disabled" />
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/rtl) for what works today.
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 
 {/* backlinks:start */}
 
-## Related Blocks
+## Related blocks
 
-- [Betting Panel 01](/docs/blocks/betting-panel-01) — A betting panel with inline ½ / 2× multipliers inside the bet amount field and risk-level toggles.
-- [Betting Panel 03](/docs/blocks/betting-panel-03) — A betting panel with quick-pick preset amounts for rapid bet placement.
-- [Betting Panel 04](/docs/blocks/betting-panel-04) — A stepper-based betting panel with circular +/− controls for bet amount and rows.
-- [Dashboard 01](/docs/blocks/dashboard-01) — An analytics dashboard — KPI row with semantic deltas, a stacked revenue chart with a toggleable legend, a sessions area chart, and a sortable, paginated top-pages table.
-- [Tickets 01](/docs/blocks/tickets-01) — A sortable, filterable tickets table with inline cell editing, a new-ticket modal, and a floating bulk-edit action bar.
+- [Betting Panel 01](/docs/blocks/betting-panel-01): A betting panel with inline ½ / 2× multipliers inside the bet amount field and risk-level toggles.
+- [Betting Panel 03](/docs/blocks/betting-panel-03): A betting panel with quick-pick preset amounts for rapid bet placement.
+- [Betting Panel 04](/docs/blocks/betting-panel-04): A stepper-based betting panel with circular +/− controls for bet amount and rows.
+- [Dashboard 01](/docs/blocks/dashboard-01): An analytics dashboard with a KPI row of semantic deltas, a stacked revenue chart with a toggleable legend, a sessions area chart, and a sortable, paginated top-pages table.
+- [Settings 02](/docs/blocks/settings-02): A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
+- [Tickets 01](/docs/blocks/tickets-01): A sortable, filterable tickets table with inline cell editing, a new-ticket modal, and a floating bulk-edit action bar.
 
 {/* backlinks:end */}
 
-## API Reference
+## API reference
 
 ### ToggleGroup
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "outline" \| "secondary"` | `"default"` | Visual style variant |
-| `size` | `"default" \| "sm" \| "lg"` | `"default"` | Item height — 32 / 40 / 48px, the same scale as [Button](/docs/components/button) |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | Item height: 32, 40 or 48px, the same scale as [Button](/docs/components/button) |
 | `spacing` | `number` | `0` | Gap between items (0 = joined with connected borders) |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Layout direction |
 | `multiple` | `boolean` | `false` | Allow multiple items to be selected |
 | `value` | `string[]` | - | Controlled selected value(s) |
 | `onValueChange` | `(value: string[]) => void` | - | Callback when value changes |
 | `disabled` | `boolean` | `false` | Whether the entire group is disabled |
+| `indicator` | `"check" \| "checkbox"` | - | A check before each pressed item's label, for a `multiple` group |
 
 ### ToggleGroupItem
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string` | - | Unique value for the item |
+| `indicator` | `"check" \| "checkbox"` | - | Overrides the group's `indicator` for this item |
 | `disabled` | `boolean` | `false` | Whether the item is disabled |

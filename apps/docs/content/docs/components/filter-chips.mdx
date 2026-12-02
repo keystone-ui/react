@@ -1,6 +1,7 @@
 ---
 title: FilterChips
-description: Pill-shaped choices that filter one list in place, with at most one selected and an optional result count.
+description: A row of pill-shaped choices that filters one list in place, with at most one selected and an optional result count per chip.
+contentType: Reference
 ---
 
 <ComponentPreview name="filter-chips-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/filter-chips.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 ```
 
 <Step>Copy the source.</Step>
@@ -41,6 +42,8 @@ pnpm add @keystoneui/react@beta @base-ui/react
 import { FilterChip, FilterChips } from "@keystoneui/react/filter-chips";
 ```
 
+Name the row, hold its value in state, and give each chip a value and an optional count:
+
 ```tsx
 <FilterChips aria-label="Topic" value={topic} onValueChange={setTopic}>
   <FilterChip value="all" count={6}>All</FilterChip>
@@ -50,16 +53,13 @@ import { FilterChip, FilterChips } from "@keystoneui/react/filter-chips";
 </FilterChips>
 ```
 
-A row of FilterChips narrows one list on the same page. It is a radio group: at most one chip is selected, picking a chip does not navigate anywhere, and the selected chip cannot be switched off by clicking it again. Give the row a name with `aria-label` or `aria-labelledby`; a row without one logs a warning in development.
+A row of FilterChips narrows one list on the same page. It's a radio group: at most one chip is selected, picking a chip doesn't navigate anywhere, and clicking the selected chip again doesn't switch it off. Give the row a name with `aria-label` or `aria-labelledby`; a row without one logs a warning in development.
 
-### What it is not
+To keep the choice in the URL or load results from a server, follow [Keep a filter in the URL](/docs/guides/keep-a-filter-in-the-url).
 
-- **Not the `filter-pills` kit.** Filter pills are per-dimension triggers (`Status: All`) that open a menu or popover; the block's operator chips (`OperatorFilterChip`, `Amount: > 100`) are the same idea with an operator. FilterChips is one row of values for one dimension, all visible at once.
-- **Not a multi-select.** One value or none. For several values at once, use [ToggleGroup](/docs/components/toggle-group) or [TagGroup](/docs/components/tag-group) with `multiple`.
-- **Not tabs.** [Tabs](/docs/components/tabs) switch between panels; FilterChips filter the list that is already showing. They often sit together: tabs choose the list, chips filter it.
-- **A chip is not a link or a button.** A chip only selects. Rendering one as an `<a>` or a `<button>`, putting a remove control inside it, or placing the row inside a `role="toolbar"` is not supported.
+### FilterChips and similar components
 
-### Which to use
+FilterChips is one row of values for one dimension, all visible at once. It isn't a multi-select, and it doesn't switch panels. Tabs and chips often sit together: the tabs choose the list and the chips filter it.
 
 | You need | Use |
 | --- | --- |
@@ -70,9 +70,11 @@ A row of FilterChips narrows one list on the same page. It is a radio group: at 
 | A filter per dimension that opens a menu | the `filter-pills` kit, or the `OperatorFilterChip` in [admin-01](/docs/blocks/admin-01) |
 | One non-clearable filter with result counts | **FilterChips** |
 
+The `filter-pills` kit has per-dimension triggers (`Status: All`) that open a menu or popover. The admin-01 block's operator chips (`OperatorFilterChip`, `Amount: > 100`) add an operator to the same idea. For several values at once, use ToggleGroup or TagGroup with `multiple`.
+
 ### Selection
 
-- `value` (controlled, `string | null`) or `defaultValue` (uncontrolled). `null`, no value, or a value no chip has selects nothing, and nothing is reported. Do not switch a row between controlled and uncontrolled.
+- `value` (controlled, `string | null`) or `defaultValue` (uncontrolled). `null`, no value, or a value no chip has selects nothing, and nothing is reported. Don't switch a row between controlled and uncontrolled.
 - `onValueChange(value, details)` fires when the user picks a chip: a click, Space, or an arrow key. Count updates, removing chips and focus moves never fire it. `details` is Base UI's change details; `details.cancel()` keeps the current choice.
 - In controlled mode the `value` you pass always wins: if you ignore a change, the old chip stays selected.
 - Removing the selected chip leaves the value unmatched; the row never picks a new value itself.
@@ -82,87 +84,22 @@ A row of FilterChips narrows one list on the same page. It is a radio group: at 
 
 `count` draws a pill after the label. It must be a non-negative safe integer; anything else (negative, fractional, `NaN`, infinite, unsafe) draws no pill and logs a warning in development.
 
-- **Zero rule.** An unselected chip with `count={0}` is disabled. The selected chip is never disabled by the rule, so a row whose counts all drop to 0 keeps its current choice reachable. `disableEmpty={false}` on the row turns the rule off; `disabled={false}` on a chip does not re-enable it. With nothing selected, a row whose every count is 0 has no Tab stop.
-- **Printing.** By default the pill shows plain digits (`String(count)`), the same on the server and the client. `formatCount` on the row formats every pill, for example `1.2K` or `999+`; make it deterministic (a fixed locale), or server and client text will differ. The zero rule and `data-empty` always read the raw number. Digits are monospaced with tabular numbers, so counts with the same number of digits stay aligned.
-- **Name.** A chip is read as its label, a space, then the printed count: "Typography 3". For other wording pass `aria-label`, and include the count in it. The row adds no live region: announce result updates yourself if they matter.
-- `All` has no special meaning: pass its count like any other chip.
-
-### Server-backed results
-
-Update the selection at once and debounce or cancel the request, not the value setter, so the chosen chip responds immediately. Ignore responses for a value that is no longer selected.
-
-### Filters in the URL
-
-A chip is not a link, so keep the filter in the URL by updating the route in `onValueChange`:
-
-```tsx
-"use client";
-
-import { FilterChip, FilterChips } from "@keystoneui/react/filter-chips";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-
-export function TopicFilter({ counts }: { counts: Record<string, number> }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const topic = params.get("topic") ?? "all";
-
-  return (
-    <FilterChips
-      aria-label="Topic"
-      value={topic}
-      onValueChange={(next) => {
-        const query = new URLSearchParams(params);
-        if (next === "all") {
-          query.delete("topic");
-        } else {
-          query.set("topic", next);
-        }
-        router.replace(`${pathname}?${query}`, { scroll: false });
-      }}
-    >
-      <FilterChip value="all" count={counts.all}>All</FilterChip>
-      <FilterChip value="typography" count={counts.typography}>Typography</FilterChip>
-      <FilterChip value="color" count={counts.color}>Color</FilterChip>
-    </FilterChips>
-  );
-}
-```
-
-### Keyboard and focus
-
-- Tab enters the row on the selected chip, or on the first available chip when nothing is selected or the selected chip is disabled or hidden. Tab never selects.
-- Left/Right and Up/Down move focus and the choice together, skip disabled and hidden chips and wrap at the ends. Ctrl, Alt or Meta with an arrow does nothing. Space picks the focused chip; Enter does nothing; there is no Home or End.
-- The row handles arrow keys itself. `preventDefault()` in your own key handler does not stop them; call `event.preventBaseUIHandler()` to take an arrow key over.
-- A hidden chip (by `hidden`, `display: none`, `visibility: hidden`, `inert` or a media query) keeps its selection but is skipped. The row recomputes its Tab stop when Tab is pressed, so stylesheet and media changes are seen by keyboard users; something that reads `tabindex` between keys, such as a screen reader's virtual cursor, can see it out of date after a stylesheet-only change.
-- A value changed from outside while focus is in the row leaves focus where it is.
-- If the focused chip is removed or hidden, or its element is replaced, focus moves to the chip Tab would enter on, without selecting it. If there is none, focus returns to the document. If focus has already gone elsewhere, the row leaves it there.
-- A focused chip that becomes disabled keeps focus. The next arrow key moves to the nearest available chip in that direction, without wrapping from the disabled chip: at an end, the outward arrow does nothing. Tab still leaves the row.
-- Focusing a chip from code, or from a focus callback, never selects it; only an arrow key selects the chip it moves to.
-- A row nested inside another row's element is a row of its own: its arrow keys never move or select in the outer row.
-- Focusing a chip from code while the row is mounting or hydrating leaves the Tab stop on the entry chip until focus next moves; focus a chip after mount instead.
-
-Chips must be ordinary light-DOM descendants of their row. Portalled chips outside the row and chip hosts inside a shadow root are not supported. Keyboard entry uses the DOM and CSS already committed when the row's document-capture Tab listener runs; changes made later during that same key dispatch are outside that snapshot. In browsers without `Element.checkVisibility()`, the display fallback checks the chip's own display and cannot detect an ancestor hidden only with `display: none`.
+- **Zero rule**: an unselected chip with `count={0}` is disabled. The rule never disables the selected chip, so a row whose counts all drop to 0 keeps its current choice reachable. `disableEmpty={false}` on the row turns the rule off; `disabled={false}` on a chip doesn't re-enable it. With nothing selected, a row whose every count is 0 has no Tab stop.
+- **Printing**: by default the pill shows plain digits (`String(count)`), the same on the server and the client. `formatCount` on the row formats every pill, for example `1.2K` or `999+`. Make it deterministic (a fixed locale), or server and client text will differ. The zero rule and `data-empty` always read the raw number. Digits are monospaced with tabular numbers, so counts with the same number of digits stay aligned.
+- **Name**: a screen reader reads a chip as its label, a space, then the printed count: "Typography 3". For other wording pass `aria-label`, and include the count in it. The row adds no live region, so announce result updates yourself if they matter.
+- **`All`**: it has no special meaning. Pass its count like any other chip.
 
 ### Layout
 
-Chips wrap between each other with an 8px gap; a chip's label never wraps. A label wider than the row overflows it: shorten the label or give the row more room. The focus outline reaches 4px outside a chip, and the row adds no padding of its own, so give a clipping (`overflow`) container at least 4px of padding (`p-1`).
+Chips wrap with an 8px gap between them; a chip's label never wraps. A label wider than the row overflows it, so shorten the label or give the row more room. The focus outline reaches 4px outside a chip, and the row adds no padding of its own, so give a clipping (`overflow`) container at least 4px of padding (`p-1`).
 
-For one line that scrolls sideways instead of wrapping, put the row in a [Reel](/docs/components/reel) with `className="w-max flex-nowrap"` on the row; the Reel brings the selected chip into view.
+For one line that scrolls sideways instead of wrapping, put the row in a [Reel](/docs/components/reel). Inside a Reel the row stays on one line by itself, and the Reel brings the selected chip into view.
 
-Sizes sit one rung below the control tiers on purpose: `sm`, `default` and `lg` are 24, 32 and 40px, and 24, 28 and 32px under the compact density. A chip row is a secondary row of its own, under a toolbar or a tabs list; the tabs list keeps its 40px under compact density, so do not expect a compact chip row to line up with it.
-
-### Looks and motion
-
-A chip's label is medium weight. An unselected chip has the outline button's surface: the input border, the page fill (the input fill in dark mode) and the same hairline shadow, which it keeps when hovered or disabled; the selected chip has no shadow, like the solid button. The count pill is a faint tint of the chip's text colour laid over the chip's fill, so it stays just visible on an idle, hovered or disabled chip, on any surface: a step darker in light mode and a step lighter in dark mode. The selected chip's pill follows the same rule with its own text colour, at a weaker tint, so it does not read as a hard gray patch on the solid fill. A press changes only colour: chips never scale or move. Background, border, text colour and shadow ease together over the base duration with the in-out curve, and the pill recolours in step with its chip; under reduced motion the change is immediate.
-
-### Styling hooks
-
-The contract is `data-slot="filter-chips"`, `data-size` and `data-disabled` on the row; `data-slot="filter-chip"`, `data-selected`, `data-disabled` and `data-empty` on a chip; and `data-slot="filter-chip-count"` on the pill. Base UI also emits its own attributes on a chip (`data-checked`, `data-unchecked` and others); they are not part of this contract, so style the selected chip from `data-selected`. `className` and `render` accept functions of the component's own state. The chip's `group/filter-chip` class is internal, not a supported hook.
+`sm`, `default` and `lg` are 24, 32 and 40px tall, and 24, 28 and 32px under the compact density. That's one rung below the control tiers, as [Control sizing](/docs/concepts/control-sizing#filter-chips-sit-one-rung-below) explains. The tabs list keeps its 40px under compact density, so a compact chip row doesn't line up with it.
 
 ### Inside a Field
 
-Inside a labelled Base UI `Field`, a chip without its own `aria-label` takes the Field's label as its name and loses its own text. Using the row inside a `Field` is not supported; label the row with `aria-label` or `aria-labelledby` instead.
+Inside a labeled Base UI `Field`, a chip without its own `aria-label` takes the Field's label as its name and loses its own text. FilterChips isn't supported inside a `Field`; label the row with `aria-label` or `aria-labelledby` instead.
 
 ## Composition
 
@@ -179,6 +116,12 @@ FilterChips
 `sm`, `default` and `lg` are 24, 32 and 40px tall.
 
 <ComponentPreview name="filter-chips-sizes" />
+
+### Appearance
+
+`soft` is the default. `appearance="solid"` fills the selected chip instead, for a row that has to read from across the page.
+
+<ComponentPreview name="filter-chips-appearance" />
 
 ### Counts
 
@@ -200,17 +143,18 @@ Tabs choose the list and the chips filter it.
 
 ## RTL
 
-The pill sits at the end of the chip, so it moves to the left in right-to-left text. Arrow keys follow the reading direction only inside a `DirectionProvider direction="rtl"`; with `dir="rtl"` alone, ArrowRight still moves to the next chip in DOM order. See [the RTL guide](/docs/rtl).
+The pill sits at the end of the chip, so it moves to the left in right-to-left text. Arrow keys follow the reading direction only inside a `DirectionProvider direction="rtl"`; with `dir="rtl"` alone, ArrowRight still moves to the next chip in DOM order. See [Right-to-left support](/docs/concepts/rtl).
 
 {/* backlinks:start */}
 
-## Related Blocks
+## Related blocks
 
-- [Category Nav 01](/docs/blocks/category-nav-01) — A bar of category links that scrolls sideways in a Reel, with the current page marked and scrolled into view.
+- [Category Nav 01](/docs/blocks/category-nav-01): A bar of category links that scrolls sideways in a Reel, with the current page marked and scrolled into view.
+- [Settings 02](/docs/blocks/settings-02): A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
 
 {/* backlinks:end */}
 
-## API Reference
+## API reference
 
 ### FilterChips
 
@@ -222,13 +166,14 @@ The row. Renders a `<div role="radiogroup">`; the ref (`Ref<HTMLElement>`, since
 | `defaultValue` | `string \| null` | `null` | The initially selected chip's value. Uncontrolled. |
 | `onValueChange` | `(value: string, details: FilterChipsChangeEventDetails) => void` | - | Called when the user picks a chip. `details.cancel()` keeps the current choice. |
 | `disabled` | `boolean` | `false` | Disables every chip; the row leaves the Tab order. |
+| `appearance` | `"soft" \| "solid"` | `"soft"` | How the selected chip stands out: a faint foreground fill, or a solid one. Neither uses the primary color. |
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | The size of every chip: 24, 32 or 40px. |
 | `disableEmpty` | `boolean` | `true` | Disable unselected chips whose count is 0. |
 | `formatCount` | `(count: number) => string` | - | Formats every pill. Must give the same text on server and client. |
-| `className` | `string \| ((state: FilterChipsState) => string \| undefined)` | - | Classes for the row. `state` is `{ disabled, size }`. |
+| `className` | `string \| ((state: FilterChipsState) => string \| undefined)` | - | Classes for the row. `state` is `{ appearance, disabled, size }`. |
 | `render` | `ReactElement \| ((props, state: FilterChipsState) => ReactElement)` | - | A non-interactive element to render instead of the `<div>`. It must forward the props, ref and children. |
 
-Also passes through `id`, `style` (an object), `aria-label`, `aria-labelledby`, `aria-describedby`, `dir`, `title`, `data-*` and DOM event handlers (merged with the row's own).
+The row also passes through `id`, `style` (an object), `aria-label`, `aria-labelledby`, `aria-describedby`, `dir`, `title`, `data-*` and DOM event handlers (merged with the row's own).
 
 ### FilterChip
 
@@ -243,8 +188,45 @@ A chip. Renders a `<span role="radio">` with a hidden radio input beside it; the
 | `className` | `string \| ((state: FilterChipState) => string \| undefined)` | - | Classes for the chip. `state` is `{ selected, disabled, empty, size }`. |
 | `render` | `ReactElement \| ((props, state: FilterChipState) => ReactElement)` | - | A non-interactive element to render instead of the `<span>`. It must forward the props, ref and children; children of the element you pass replace the label and pill, and you then own their visible and accessible text. |
 
-Also passes through `id` (placed on the hidden input, as Base UI does), `style` (an object), `aria-label`, `aria-labelledby`, `aria-describedby`, `title`, `data-*` and DOM event handlers (merged).
+A chip also passes through `id` (placed on the hidden input, as Base UI does), `style` (an object), `aria-label`, `aria-labelledby`, `aria-describedby`, `title`, `data-*` and DOM event handlers (merged).
 
-Form props (`name`, `form`, `required`, `readOnly`, `inputRef`, `nativeButton`) are not part of FilterChips. Neither the row nor a chip takes `tabIndex`: the row owns its one Tab stop.
+Form props (`name`, `form`, `required`, `readOnly`, `inputRef`, `nativeButton`) aren't part of FilterChips. Neither the row nor a chip takes `tabIndex`: the row owns its one Tab stop.
 
 The `render` type is exported as `FilterChipsRenderProp<State>`: `FilterChipsRenderProp<FilterChipsState>` on the row, `FilterChipsRenderProp<FilterChipState>` on a chip.
+
+### Keyboard and focus
+
+- Tab enters the row on the selected chip, or on the first available chip when nothing is selected or the selected chip is disabled or hidden. Tab never selects.
+- Left/Right and Up/Down move focus and the choice together, skip disabled and hidden chips and wrap at the ends. Ctrl, Alt or Meta with an arrow does nothing. Space picks the focused chip; Enter does nothing; there is no Home or End.
+- The row handles arrow keys itself. `preventDefault()` in your own key handler doesn't stop them; call `event.preventBaseUIHandler()` to take an arrow key over.
+- A hidden chip (by `hidden`, `display: none`, `visibility: hidden`, `inert` or a media query) keeps its selection but is skipped. The row recomputes its Tab stop when Tab is pressed, so keyboard users get stylesheet and media changes. Something that reads `tabindex` between keys, such as a screen reader's virtual cursor, can see it out of date after a stylesheet-only change.
+- A value changed from outside while focus is in the row leaves focus where it is.
+- If the focused chip is removed or hidden, or its element is replaced, focus moves to the chip Tab would enter on, without selecting it. If there is none, focus returns to the document. If focus has already gone elsewhere, the row leaves it there.
+- A focused chip that becomes disabled keeps focus. The next arrow key moves to the nearest available chip in that direction, without wrapping from the disabled chip: at an end, the outward arrow does nothing. Tab still leaves the row.
+- Focusing a chip from code, or from a focus callback, never selects it; only an arrow key selects the chip it moves to.
+- A row nested inside another row's element is a row of its own: its arrow keys never move or select in the outer row.
+- Focusing a chip from code while the row is mounting or hydrating leaves the Tab stop on the entry chip until focus next moves, so focus a chip after mount instead.
+
+A chip only selects. Rendering one as an `<a>` or a `<button>`, putting a remove control inside it, or placing the row inside a `role="toolbar"` isn't supported.
+
+Chips must be ordinary light-DOM descendants of their row. Portaled chips outside the row and chip hosts inside a shadow root aren't supported. Keyboard entry uses the DOM and CSS already committed when the row's document-capture Tab listener runs; changes made later during that same key dispatch are outside that snapshot. In browsers without `Element.checkVisibility()`, the display fallback checks the chip's own display and can't detect an ancestor hidden only with `display: none`.
+
+### Looks and motion
+
+- **Label**: medium weight.
+- **Color**: both appearances paint from the foreground, never the primary color. A filter row usually sits under something that already carries the primary color, such as a tab or a primary button, and a second primary pill competes with it.
+- **Soft (default)**: an unselected chip is an edge and muted text on no fill; the selected chip drops the edge for a faint foreground fill with full-strength text.
+- **Solid**: an unselected chip has the outline button's surface, which it keeps when hovered or disabled. The selected chip is filled with the foreground and has no shadow, like the solid button.
+- **Count pill**: a faint tint of the chip's text color laid over the chip's fill, a step darker in light mode and a step lighter in dark mode. It stays visible on an idle, hovered or disabled chip, on any surface.
+- **Press**: changes only color. Chips never scale or move.
+- **Transitions**: background, border, text color and shadow ease together over the base duration with the in-out curve, and the pill recolors in step with its chip. Under reduced motion the change is immediate. See [Motion](/docs/concepts/motion) for the tokens.
+
+### Styling hooks
+
+The contract is:
+
+- the row: `data-slot="filter-chips"`, `data-appearance`, `data-size` and `data-disabled`
+- a chip: `data-slot="filter-chip"`, `data-selected`, `data-disabled` and `data-empty`
+- the pill: `data-slot="filter-chip-count"`
+
+Base UI also emits its own attributes on a chip (`data-checked`, `data-unchecked` and others). They aren't part of this contract, so style the selected chip from `data-selected`. `className` and `render` accept functions of the component's own state. The chip's `group/filter-chip` class is internal, not a supported hook. [Styling hooks](/docs/concepts/styling-hooks) explains the contract.

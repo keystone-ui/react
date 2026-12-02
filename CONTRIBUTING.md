@@ -99,7 +99,9 @@ A file at `apps/docs/demos/my-component/variants.tsx` gets the key `my-component
 
 ### 6. Write MDX documentation
 
-Edit `apps/docs/content/docs/components/my-component.mdx`, following `apps/docs/content/docs/components/_template.mdx`. Keep its section order: frontmatter, `<ComponentPreview name="my-component-default" />`, `## Installation`, `## Usage` (with the import line), `## Composition` for a compound component, `## Examples` with one `###` heading per variant preview, the optional `## RTL`, then `## API Reference`. `pnpm lint:docs` fails the page when `## Installation`, `## Usage` or `## API Reference` is missing, a compound component lacks `## Composition`, or a variant preview sits under its own `##` heading instead of a `###` heading in `## Examples`.
+Edit `apps/docs/content/docs/components/my-component.mdx`, following `apps/docs/content/docs/components/_template.mdx`. Keep its section order: frontmatter, `<ComponentPreview name="my-component-default" />`, `## Installation`, `## Usage` (with the import line), `## Composition` for a compound component, `## Examples` with one `###` heading per variant preview, the optional `## RTL`, then `## API reference`. `pnpm lint:docs` fails the page when `## Installation`, `## Usage` or `## API reference` is missing, a compound component lacks `## Composition`, or a variant preview sits under its own `##` heading instead of a `###` heading in `## Examples`.
+
+Write the prose by `apps/docs/WRITING.md`: one content type per page, sentence-case headings, no banned words or em dashes. `pnpm lint:docs` runs the prose lint (`scripts/lint-docs-prose.mjs`) over every page.
 
 ### 7. LLMs.txt (automatic)
 
@@ -127,14 +129,18 @@ Blocks are full-page or feature-level compositions (sign-in pages, data tables, 
    - If the block installs a page, declare a `registry:page` file with a source `path` and a `target` such as `app/<slug>/page.tsx`.
 4. For each `registry:page` entry, write the page by hand at its `path`, such as `registry/default/blocks/<name>/page.tsx`. The entry's `target` is the install location in the consumer's app. Have the page import and render the installed component.
 5. Run `pnpm sync:blocks` to generate the installable components.
-6. Write `apps/docs/content/docs/blocks/<name>.mdx` using `apps/docs/content/docs/blocks/_block-template.mdx`. Include the install command in a bash fence, `<BlockPreview name="block-<name>" />` and links to the primitives under `## Components Used`.
+6. Write `apps/docs/content/docs/blocks/<name>.mdx` using `apps/docs/content/docs/blocks/_block-template.mdx`. Include the install command in a bash fence, `<BlockPreview name="block-<name>" />` and links to the primitives under `## Components used`.
 7. Run `pnpm gen:static-paths`. In `apps/docs/lib/static-paths.json`, the MDX filename supplies `/docs/blocks/<name>` in `docs`. The demo manifest supplies `block-<name>` in `preview`. The docs entry can exist before the preview key. `<BlockPreview>` embeds `/preview/block-<name>` in an iframe.
-8. Run `pnpm docs:backlinks` to update `## Related Blocks` on the linked component pages.
+8. Run `pnpm docs:backlinks` to update `## Related blocks` on the linked component pages.
 9. Add the block to the Block Selection table in `skills/keystoneui-react/SKILL.md`.
 
 Run `pnpm registry:build` to refresh the installable items in `apps/docs/public/r/`.
 
 See `.claude/skills/contributing/SKILL.md` → "Adding a New Block" for the full per-step checklist and the current category taxonomy.
+
+## Writing guides and concept pages
+
+Pages outside `components/` and `blocks/` follow the [Diátaxis](https://diataxis.fr) types in `apps/docs/WRITING.md`. Start from the matching template in `apps/docs/content/docs/` (`_tutorial-template.mdx`, `_how-to-template.mdx`, `_concept-template.mdx`) and put the page in the folder for its type. Moved pages are not redirected: when you move a page, update every link to its old URL in the same change and run `pnpm gen:static-paths`. `apps/docs/tests/docs-links.test.ts` fails on any link to a docs page that does not exist.
 
 ## Updating an Existing Component
 
@@ -142,8 +148,8 @@ See `.claude/skills/contributing/SKILL.md` → "Adding a New Block" for the full
 
 | Change type | Storybook | Demos | MDX |
 |-------------|-----------|-------|-----|
-| **New prop or variant** | Add/update story | Add demo if user-facing | Update API Reference table |
-| **Prop renamed or removed** | Update stories | Update affected demos | Update API Reference table |
+| **New prop or variant** | Add/update story | Add demo if user-facing | Update API reference table |
+| **Prop renamed or removed** | Update stories | Update affected demos | Update API reference table |
 | **New sub-component** | Add stories | Add demo if no existing demo shows it | Update the page's import block AND the Composition tree |
 | **Visual/styling change** | Auto-reflects | Auto-reflects | No change needed |
 | **Bug fix** | Add regression story | No change needed | No change needed |
@@ -156,7 +162,7 @@ See `.claude/skills/contributing/SKILL.md` → "Adding a New Block" for the full
 3. If the change is user-facing:
    - Update relevant demos in `apps/docs/demos/{name}/`
    - Add a demo for a new feature that no existing demo shows
-   - Update the MDX API Reference table
+   - Update the MDX API reference table
 4. If dependencies changed, update `packages/ui/src/_registry.ts`
 
 ### Checklist for new sub-components
@@ -183,7 +189,7 @@ pnpm add:component <Name>       # Scaffold a new component
 
 ## Release Workflow
 
-The library uses [Changesets](https://github.com/changesets/changesets) in **pre-release mode** to publish beta versions to npm. The package is published as `@keystoneui/react` and consumers install with `pnpm add @keystoneui/react@beta`. Inside Claude Code, the `/release` skill wraps the entire local-side flow (bump → sync → commit → push).
+The library uses [Changesets](https://github.com/changesets/changesets) in **pre-release mode** to publish beta versions to npm. The package is published as `@keystoneui/react` and consumers install with `pnpm add @keystoneui/react`. Inside Claude Code, the `/release` skill wraps the entire local-side flow (bump → sync → commit → push).
 
 ### Two changelogs, one source of truth
 
@@ -215,7 +221,7 @@ flowchart TD
     C --> G{Time to release?}
     G -->|Not yet| H[Keep merging changes;<br/>Unreleased page<br/>stays in sync]
     G -->|Yes| I[Run /release<br/>= pnpm version-packages<br/>+ commit + push]
-    I --> J[CI publishes to npm<br/>@beta tag]
+    I --> J[CI publishes to npm<br/>latest tag]
     H --> A
 ```
 
@@ -239,7 +245,7 @@ Skip the changeset for anything internal to the repo:
 - Test additions or fixes
 - Dev tooling changes
 
-Commits without a changeset push to GitHub but do not trigger an npm publish. The `@beta` tag on npm stays at the previous version until you explicitly release.
+Commits without a changeset push to GitHub but do not trigger an npm publish. The `latest` tag on npm stays at the previous version until you explicitly release.
 
 ### Day-to-day flow
 
@@ -290,20 +296,11 @@ CI runs `.github/workflows/release.yml` on push to `main`. While unconsumed chan
 
 ### Dist-tags: releases need no manual step
 
-`changeset publish` sets only one dist-tag per package, and picks differently for each: `@keystoneui/react` lands on `beta`, while `@keystoneui/mcp` (which has only ever published prereleases) lands on `latest`. It refuses a custom `--tag` in pre mode, and a Trusted Publishing credential can't move tags afterwards (`E403 … This trusted publisher cannot manage dist-tags`).
+Every release publishes to the `latest` dist-tag, for both packages, so `pnpm add @keystoneui/react` and `npx @keystoneui/mcp@latest` install it with no tag to move by hand.
 
-So the docs install from the tag CI does move: every install command says `@keystoneui/react@beta`, and the MCP server runs via `npx @keystoneui/mcp@latest`. `apps/docs/tests/install-dist-tag.test.ts` enforces this while in pre mode — and requires `@beta` to be dropped once you exit it.
+`changeset publish` would choose differently: in pre mode it puts `@keystoneui/react` on `beta` (an old 0.0.0 stub on npm means the package has not published only prereleases) and refuses a custom `--tag`, and a Trusted Publishing credential can't move tags afterwards (`E403 … This trusted publisher cannot manage dist-tags`). So `pnpm release` publishes through `scripts/publish-latest.mjs`, which sets `.changeset/pre.json` aside for the publish only and passes `--tag latest`. The beta version numbers are already written by `changeset version` in the Version Packages PR, so they are unaffected.
 
-Optional: the other tag (react's `latest`, mcp's `beta`) stays on an older version unless you move it. The Release run lists the commands in its job summary; run them with your own npm login:
-
-```bash
-npm dist-tag add @keystoneui/react@<version> latest
-npm dist-tag add @keystoneui/react@<version> beta
-npm dist-tag add @keystoneui/mcp@<version> latest
-npm dist-tag add @keystoneui/mcp@<version> beta
-```
-
-Each command is a no-op when the tag already points there. Verify with `npm view @keystoneui/react dist-tags`.
+`apps/docs/tests/install-dist-tag.test.ts` keeps every install command free of a tag to match. The `beta` dist-tag stopped moving at `1.0.0-beta.20`; nothing installs it any more. Verify the tags with `curl https://registry.npmjs.org/-/package/@keystoneui%2freact/dist-tags` (`npm view` can show a cached tag for a while after a publish).
 
 ### Version progression
 
@@ -328,11 +325,9 @@ pnpm changeset              # create a changeset for the stable release
 pnpm version-packages       # bumps to stable version (e.g. 1.0.0)
 git add . && git commit -m "chore: release stable version"
 git push origin main        # publishes to @latest tag
-# then drop `@beta` from every install command in the docs --
-# apps/docs/tests/install-dist-tag.test.ts fails until you do
 ```
 
-After this, `pnpm add @keystoneui/react` (without `@beta`) installs the stable version.
+After this, `pnpm add @keystoneui/react` installs the stable version.
 
 ## LLMs.txt Endpoints
 

@@ -37,7 +37,7 @@ export default function ReelCustomChips() {
       <Reel>
         <FilterChips
           aria-label="Filter by category"
-          className="mx-auto w-max flex-nowrap gap-1"
+          className="mx-auto gap-1"
           onValueChange={setCategory}
           size="lg"
           value={category}

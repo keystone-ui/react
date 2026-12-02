@@ -73,10 +73,7 @@ export function PaymentDetailDrawer({
                   {paymentTypeLabels[shown.type]} · {shown.playerEmail}
                 </DrawerDescription>
               </div>
-              <Badge
-                appearance="soft"
-                variant={PAYMENT_STATUS_VARIANT[shown.status]}
-              >
+              <Badge variant={PAYMENT_STATUS_VARIANT[shown.status]}>
                 {paymentStatusLabels[shown.status]}
               </Badge>
               <DrawerClose

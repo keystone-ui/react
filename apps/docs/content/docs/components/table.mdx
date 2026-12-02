@@ -1,6 +1,7 @@
 ---
 title: Table
-description: Structured data table with rows, columns, headers, and cells for displaying tabular data.
+description: Shows data in rows and columns, with optional sorting, numeric columns, a sticky header and an empty state.
+contentType: Reference
 ---
 
 <ComponentPreview name="table-default" />
@@ -20,7 +21,7 @@ npx shadcn@latest add https://keystoneui.io/r/table.json
 <Step>Install dependencies.</Step>
 
 ```bash
-pnpm add @keystoneui/react@beta @base-ui/react
+pnpm add @keystoneui/react @base-ui/react
 ```
 
 <Step>Copy the source.</Step>
@@ -47,6 +48,10 @@ import {
   TableHead,
   TableCell,
   TableCaption,
+  TableColumnResizer,
+  TableEmpty,
+  TableSortButton,
+  useTableColumnWidths,
 } from "@keystoneui/react/table";
 ```
 
@@ -58,7 +63,8 @@ Table
 ├── TableHeader
 │   └── TableRow
 │       └── TableHead
-│           └── TableSortButton
+│           ├── TableSortButton
+│           └── TableColumnResizer
 ├── TableBody
 │   ├── TableRow
 │   │   └── TableCell
@@ -70,78 +76,101 @@ Table
 
 ## Examples
 
-### With Badges
+### With badges
 
-Use badges inside table cells for status indicators:
+Badges inside table cells show each row's status.
 
 <ComponentPreview name="table-with-badges" />
 
-
 ### Actions
 
-Add action buttons to table rows:
+Action buttons sit at the end of each row.
 
 <ComponentPreview name="table-actions" />
 
+### Sizes
 
-### Compact
+`size` sets the row height for every row, header and footer included, and each size is a rung of the control ladder: `sm` 32px, `default` 40px, `lg` 48px. The height is a minimum, so a cell that wraps to two lines still grows. Text stays 14px at every size.
 
-A denser table layout for data-heavy views: a 32px header, 6px cell padding and 12px text. Body rows size to their content, so controls inside a compact table should be `icon-xs` or `xs` — a 32px `icon-sm` button makes a 45px row, taller than a default table's text rows.
+Pick the size from the tallest thing a row holds. Text and badges fit every size. An `icon-xs` control fits `sm`. An `icon-sm` control or a 32px avatar fits `default`. `lg` gives the same content more air. Keep cells to one line: put secondary text after the primary value, muted (`Ada Okonkwo · ada@northwind.io`), rather than stacking it underneath, which makes rows grow past their size.
 
 <ComponentPreview name="table-compact" />
 
+### Row height setting
+
+When people choose the row height (Compact, Default, Comfortable), set their choice on the `Table` and `size="default"` on `TableHeader` and `TableFooter`. Only the rows change: the header and the footer keep the 40px rung, and every column keeps the table's inline padding, so labels and totals stay over their cells.
+
+<ComponentPreview name="table-section-sizes" />
+
+### Multi-line cells
+
+Mark a cell `wrap` when a value genuinely needs more than one line, such as a note or an address. The cell wraps and gets vertical padding (4, 8 or 12px at `sm`, `default` and `lg`), so wrapped lines keep clear of the dividers. A `wrap` cell that fits on one line keeps the row at its size.
+
+<ComponentPreview name="table-wrap" />
+
+### Resizable columns
+
+Put a `TableColumnResizer` inside each `TableHead` you want to resize, and hold the widths with `useTableColumnWidths`. Pass each head its width as `style={{ width }}`, set `layout="fixed"` so the browser uses those widths, and give the table the hook's `total` so a wider column scrolls the table instead of squeezing its neighbors.
+
+Drag a column's end edge to resize it, or double-click the edge to reset it. The handle is a focusable separator: Tab reaches it, the arrow keys resize, Home and End jump to the limits, and Enter resets.
+
+<ComponentPreview name="table-resizable" />
+
+To fill the container when the columns add up to less, give the table `minWidth: "100%"` as well and end each row with an empty, `aria-hidden` cell; that last column takes the slack.
+
+The hook keeps widths in React state. To keep them across visits, save `widths` with your other preferences and pass them back as `initial`.
+
+### Grid lines
+
+`dividers="grid"` adds a line between columns as well as under each row, for a dense table where the eye follows a column down, such as a CRM list. The table's outer edge gets no line; that belongs to its container. `variant="card"` ignores it.
+
+<ComponentPreview name="table-grid" />
 
 ### Striped
 
-Alternating row backgrounds for improved readability:
+Alternating row backgrounds make long rows easier to follow.
 
 <ComponentPreview name="table-striped" />
 
-
 ### Card
 
-Wrap the table in a card container for a bordered appearance:
+`variant="card"` gives spaced, rounded rows for a bordered appearance.
 
 <ComponentPreview name="table-card" />
 
-
 ### Footer
 
-Table with a footer row:
+`TableFooter` adds a footer row, such as a total.
 
 <ComponentPreview name="table-footer" />
 
+### Empty state
 
-### Empty State
-
-Table with empty state:
+`TableEmpty` fills the body when there are no rows.
 
 <ComponentPreview name="table-empty-state" />
 
+### Selected rows
 
-### Selected Rows
-
-Table with row selection:
+Rows selected with checkboxes, with a select-all checkbox in the header.
 
 <ComponentPreview name="table-selected-rows" />
 
-
 ### Hoverable
 
-Table with hoverable rows:
+`hoverable` highlights the row under the pointer.
 
 <ComponentPreview name="table-hoverable" />
 
-
 ### With Pagination
 
-Table with pagination:
+A table with a [Pagination](/docs/components/pagination) control below it.
 
 <ComponentPreview name="table-with-pagination" />
 
 ### Sortable
 
-`aria-sort` belongs on the `th` per ARIA, so it stays on `TableHead` while `TableSortButton` is only the affordance. The three-way `sortDirection` is the part hand-rolled sort headers usually get wrong:
+`aria-sort` belongs on the `th` per ARIA, so it stays on `TableHead`, and `TableSortButton` is only the affordance. `sortDirection` has 3 states:
 
 | `sortDirection` | `aria-sort` | Meaning |
 | --- | --- | --- |
@@ -149,13 +178,13 @@ Table with pagination:
 | `null` | `"none"` | Sortable, but not the active column |
 | `"asc"` / `"desc"` | `"ascending"` / `"descending"` | The active column |
 
-Emitting `aria-sort="none"` on a column that cannot be sorted tells a screen-reader user that it can be.
+Omit `sortDirection` on a column that can't be sorted: `aria-sort="none"` would tell a screen reader user that it can be.
 
-The inactive marker stays visible by default — that is what makes three sortable columns distinguishable from the twelve that are not, and a hover-only affordance is invisible to touch entirely. Pass `revealOnHover` for a dense table where every column sorts.
+The inactive marker stays visible by default, so sortable columns stand out from the ones that aren't, including on touch screens, which have no hover. Pass `revealOnHover` for a dense table where every column sorts.
 
 <ComponentPreview name="table-sortable" />
 
-`TableSortButton` is polymorphic, so the same component serves a server-rendered table whose sort state lives in the URL:
+`TableSortButton` is polymorphic. For a server-rendered table whose sort state lives in the URL, render it as a link:
 
 ```tsx
 <TableHead numeric sortDirection={active ? direction : null}>
@@ -168,26 +197,48 @@ The inactive marker stays visible by default — that is what makes three sortab
 </TableHead>
 ```
 
-### Sticky Header
+### Sticky header
 
-The scroll container pins `overflow-y` to `hidden`, deliberately: letting it be promoted to `auto` renders a permanent vertical gutter inside every table on macOS with "Show scrollbars: Always". A scrolling viewport is therefore opt-in through `containerClassName` — and it **needs a height cap**, because `position: sticky` resolves against the nearest scrollport, so without one there is nothing for the header to stick within.
+Set `stickyHeader` and cap the container's height. The scroll container sets `overflow-y` to `hidden`, because `auto` renders a permanent vertical gutter inside every table on macOS with "Show scrollbars: Always". So a scrolling viewport is opt-in through `containerClassName`, and it **needs a height cap**: `position: sticky` resolves against the nearest scrollport, so without one there is nothing for the header to stick within.
 
 ```tsx
-<Table containerClassName="max-h-96 overflow-y-auto">
-  <TableHeader className="sticky top-0 z-[var(--z-sticky)] bg-background print:static">
+<Table stickyHeader containerClassName="max-h-96 overflow-y-auto">
 ```
 
-The background is not optional — a transparent sticky header lets rows scroll through it. Use `bg-background` rather than `bg-card`, since the table may already sit inside a painted `Card`.
+The header paints `--ks-table-surface` so rows don't show through it. A filled `Card` sets that to its own fill, and so do `Modal`, `AlertDialog`, `Drawer` and `Popover`; anywhere else it falls back to `--background`. On another painted surface, set the variable on the surface or the table: `className="[--ks-table-surface:var(--popover)]"`.
 
 <ComponentPreview name="table-sticky-header" />
 
 <Callout type="warn">
-Sticky headers work only in this bounded-height mode. A header that sticks to the *page* scroll is not possible while `Table` owns the horizontal scroll wrapper: `overflow-x: auto` makes the container a scroll container, and the spec forces the other axis away from `visible`, so the header resolves against a box the page does not scroll. Sticky also requires `border-collapse` (the default), so `variant="card"` and a sticky header are mutually exclusive.
+Sticky headers work only in this bounded-height mode. A header can't stick to the *page* scroll while `Table` owns the horizontal scroll wrapper: `overflow-x: auto` makes the container a scroll container, and the spec forces the other axis away from `visible`, so the header resolves against a box the page doesn't scroll.
 </Callout>
 
-### Numeric Columns
+### Pinned columns
 
-`numeric` right-aligns with tabular figures. It uses `text-end` rather than `text-right`, so the column flips with the writing direction — and `tabular-nums` matters as much as the alignment, because proportional digits read ragged even when flush. Where the system rounds each glyph to whole pixels (hinted text, common on Linux), tabular digits can still differ by a pixel, so the digits of a right-aligned column can start a pixel apart; set `text-rendering: geometricPrecision` on the cells if that matters.
+Mark a column's head and cells `pinned` to keep it in view while the table scrolls sideways. A pinned column sticks at the inline start, so it flips with the writing direction. It paints its row's background, through hover and selection, so the scrolled cells never show through, and the last pinned column draws an edge once the table has scrolled.
+
+The first pinned column sits at the start. Each one after it starts where the ones before it end: set `--ks-pin-offset` to their combined width.
+
+```tsx
+<TableHead className="w-40" pinned>Company</TableHead>
+<TableHead pinned style={{ "--ks-pin-offset": "160px" }}>Plan</TableHead>
+```
+
+To pin only on wider screens, keep `pinned` and add `max-md:static` below the breakpoint. On a phone, prefer keeping one narrow column pinned, such as the name capped at `40vw`, over unpinning them all: a row that scrolls away from its name can't be read. The edge appears when the table's own container scrolls; a table inside another scroll area keeps its column lines instead.
+
+<ComponentPreview name="table-pinned-columns" />
+
+### Truncate
+
+Set `layout="fixed"` on the table and give the columns widths, then mark a cell `truncate` to cut its text with an ellipsis instead of widening the table. Pass a `title` when the full value matters.
+
+<ComponentPreview name="table-truncate" />
+
+### Numeric columns
+
+`numeric` right-aligns with tabular figures. It uses `text-end` rather than `text-right`, so the column flips with the writing direction. `tabular-nums` matters as much as the alignment, because proportional digits read ragged even when flush. Where the system rounds each glyph to whole pixels (hinted text, common on Linux), tabular digits can still differ by a pixel, so the digits of a right-aligned column can start a pixel apart. Set `text-rendering: geometricPrecision` on the cells if that matters.
+
+Set `numeric` on both the head and the cells of the column:
 
 ```tsx
 <TableHead numeric>Deploys</TableHead>
@@ -196,33 +247,52 @@ Sticky headers work only in this bounded-height mode. A header that sticks to th
 
 ## RTL
 
-RTL support in Keystone UI is partial: Base UI handles keyboard navigation and popup positioning when you supply a `DirectionProvider`, but the library's own spacing is written with physical utilities and does not mirror. See [the RTL guide](/docs/rtl) for what works today.
-
+Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
 
 {/* backlinks:start */}
 
-## Related Blocks
+## Related blocks
 
-- [Admin 01](/docs/blocks/admin-01) — An admin panel — collapsible sidebar shell, topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
-- [Dashboard 01](/docs/blocks/dashboard-01) — An analytics dashboard — KPI row with semantic deltas, a stacked revenue chart with a toggleable legend, a sessions area chart, and a sortable, paginated top-pages table.
-- [Settings 01](/docs/blocks/settings-01) — An account settings page — a validated profile form that only saves real changes, notification switches, a sessions table with sign-out, and a delete-account confirmation.
-- [Tickets 01](/docs/blocks/tickets-01) — A sortable, filterable tickets table with inline cell editing, a new-ticket modal, and a floating bulk-edit action bar.
-- [Users 01](/docs/blocks/users-01) — The users view from admin-01 on its own — a filterable, sortable users table with row selection, CSV export, loading states and URL-synced filters, and a record view for each user. No sidebar, overview or payments.
+- [Admin 01](/docs/blocks/admin-01): An admin panel with a collapsible sidebar shell, a topbar with breadcrumb, an overview with KPI tiles and a signups chart, and users and payments tables sharing one toolbar design.
+- [Dashboard 01](/docs/blocks/dashboard-01): An analytics dashboard with a KPI row of semantic deltas, a stacked revenue chart with a toggleable legend, a sessions area chart, and a sortable, paginated top-pages table.
+- [Leads 01](/docs/blocks/leads-01): A CRM leads list with saved views, a pipeline summary and a dense leads table that has pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.
+- [Settings 02](/docs/blocks/settings-02): A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for your profile, preferences and notifications and for the workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
+- [Tickets 01](/docs/blocks/tickets-01): A sortable, filterable tickets table with inline cell editing, a new-ticket modal, and a floating bulk-edit action bar.
+- [Users 01](/docs/blocks/users-01): The users view from admin-01 on its own, a filterable, sortable users table with row selection, CSV export, loading states, URL-synced filters and a record view for each user.
 
 {/* backlinks:end */}
 
-## API Reference
+## API reference
 
 ### Table
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `hoverable` | `boolean` | `false` | Rows show a hover highlight |
-| `size` | `"default" \| "sm"` | `"default"` | Density |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Row height for every row, 32, 40 or 48px, unless `TableHeader` or `TableFooter` sets its own. Also sets the inline cell padding. |
+| `stickyHeader` | `boolean` | `false` | Pin the header to the top of a height-capped container |
+| `dividers` | `"rows" \| "grid"` | `"rows"` | `grid` adds lines between columns. Ignored by `variant="card"`. |
+| `layout` | `"auto" \| "fixed"` | `"auto"` | `fixed` sizes columns from the head widths and ignores content |
 | `variant` | `"default" \| "card"` | `"default"` | Spaced, rounded rows |
-| `containerClassName` | `string` | - | Classes for the scroll container. Cap its height and set `overflow-y-auto` for a sticky header. |
+| `containerClassName` | `string` | - | Classes for the scroll container. Cap its height and set `overflow-y-auto` for `stickyHeader`. |
 | `containerProps` | `ComponentProps<"div">` | - | Escape hatch for the scroll container element |
 | `className` | `string` | - | Additional CSS classes |
+
+### TableHeader and TableFooter
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "default" \| "lg"` | the `Table`'s | This section's row height and block padding. Inline padding stays with the `Table`, so columns line up. Use `"default"` on both when the `Table`'s `size` is a row-height setting. |
+| `className` | `string` | - | Additional CSS classes |
+
+### TableRow
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data-selected` | `boolean` | - | Paints the row as selected, pinned cells included. `data-state="selected"` does the same. |
+| `className` | `string` | - | Additional CSS classes |
+
+A row's background is `--ks-row-bg`, which pinned cells paint so the scrolled cells never show through. Set it on a row to recolor the row and its pinned cells together.
 
 ### TableHead
 
@@ -230,6 +300,7 @@ RTL support in Keystone UI is partial: Base UI handles keyboard navigation and p
 | --- | --- | --- | --- |
 | `sortDirection` | `"asc" \| "desc" \| null` | - | Sets `aria-sort`. Omit for a non-sortable column; `null` for sortable but inactive. |
 | `numeric` | `boolean` | `false` | Right-align (`text-end`) with `tabular-nums` |
+| `pinned` | `boolean` | `false` | Keep the column in view while the table scrolls sideways. Offset a second pinned column with `--ks-pin-offset`. |
 | `className` | `string` | - | Additional CSS classes |
 
 ### TableSortButton
@@ -246,11 +317,32 @@ RTL support in Keystone UI is partial: Base UI handles keyboard navigation and p
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `numeric` | `boolean` | `false` | Right-align (`text-end`) with `tabular-nums` |
+| `truncate` | `boolean` | `false` | Cut overflowing text with an ellipsis. Pair with `layout="fixed"`. |
+| `wrap` | `boolean` | `false` | Let the text wrap, with vertical padding so wrapped lines clear the dividers |
+| `pinned` | `boolean` | `false` | Pair with `pinned` on the column's head |
 | `className` | `string` | - | Additional CSS classes |
+
+### TableColumnResizer
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `width` | `number` | *required* | The column's current width in px |
+| `onWidthChange` | `(width: number) => void` | *required* | Called with the new, clamped width while dragging or on arrow keys |
+| `onReset` | `() => void` | - | Called on double-click and Enter |
+| `minWidth` | `number` | `48` | Narrowest width |
+| `maxWidth` | `number` | `960` | Widest width |
+| `step` | `number` | `16` | Pixels per arrow-key press |
+| `aria-label` | `string` | *required* | Names the column, such as "Resize Company column" |
+
+### useTableColumnWidths
+
+`useTableColumnWidths(defaults, { minWidth, maxWidth, initial, storageKey })` returns `{ widths, setWidth, reset, total }`. `setWidth(id, width)` clamps and rounds, `reset(id)` restores one column and `reset()` restores all of them, and `total` is the width to give the `Table`.
+
+Pass `storageKey` to keep the widths across reloads in `localStorage`. Saved widths load after the first render, so a server render uses the defaults and hydration matches. A change is saved once a drag settles, and `reset()` clears the saved entry. Use a key per table, such as `"leads:column-widths"`.
 
 ### TableEmpty
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `colSpan` | `number` | *required* | Columns to span. Cannot be derived — a table with a column-visibility menu changes it at runtime. |
+| `colSpan` | `number` | *required* | Columns to span. It can't be derived, because a table with a column-visibility menu changes it at runtime. |
 | `className` | `string` | - | Classes for the spanning cell |

@@ -1,0 +1,21 @@
+{
+  "title": "Guides",
+  "icon": "Compass",
+  "pages": [
+    "install-from-the-registry",
+    "customize-the-theme",
+    "enable-dark-mode",
+    "fit-the-mobile-viewport",
+    "add-shadcn-components",
+    "set-up-right-to-left",
+    "publish-a-theme",
+    "upgrade-to-1-0",
+    "upload-files",
+    "adapt-admin-01",
+    "page-the-users-table-on-the-server",
+    "keep-content-clear-of-the-bottom-nav",
+    "keep-a-filter-in-the-url",
+    "show-a-countdown-to-a-deadline",
+    "translate-the-built-in-text"
+  ]
+}

@@ -106,7 +106,7 @@ export default function TableSortable() {
         ) : (
           sorted.map((row) => (
             <TableRow key={row.squad}>
-              <TableCell className="font-medium">{row.squad}</TableCell>
+              <TableCell>{row.squad}</TableCell>
               <TableCell numeric>{row.deploys}</TableCell>
               <TableCell numeric>{formatLeadTime(row.leadTime)}</TableCell>
             </TableRow>

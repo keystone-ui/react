@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "countdown",
   "title": "Countdown",
-  "description": "The time left until a deadline, in a compact or a labelled form, ticking on the boundary of the smallest unit it shows.",
+  "description": "Shows the time left until a deadline, in a compact or a labeled form, ticking on the boundary of the smallest unit it shows.",
   "dependencies": [
     "class-variance-authority"
   ],

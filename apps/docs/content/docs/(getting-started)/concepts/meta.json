@@ -1,0 +1,19 @@
+{
+  "title": "Concepts",
+  "icon": "Lightbulb",
+  "pages": [
+    "architecture",
+    "theming",
+    "styles-and-themes",
+    "dark-mode",
+    "keystone-and-shadcn",
+    "control-sizing",
+    "popup-layering",
+    "motion",
+    "accessibility",
+    "styling-hooks",
+    "server-rendering",
+    "rtl",
+    "filter-and-table-patterns"
+  ]
+}

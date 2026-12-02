@@ -59,6 +59,7 @@
     "stat",
     "rolling-number",
     "countdown",
+    "relative-time",
     "avatar",
     "tag",
     "tag-group",
@@ -76,6 +77,11 @@
     "selection-bar",
     "copy-button",
     "code-block",
-    "strings"
+    "strings",
+    "timeline",
+    "emoji-picker",
+    "icon-picker",
+    "color-picker",
+    "sortable-list"
   ]
 }

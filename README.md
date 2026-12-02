@@ -12,7 +12,7 @@ A modern React component library built with [Base UI](https://base-ui.com), [Tai
 
 For full documentation, visit [keystoneui.io](https://keystoneui.io).
 
-## AI for Agents
+## AI agents
 
 Keystone UI is built to be consumed by AI coding assistants as a first-class concern. Every documented surface has a working implementation:
 
@@ -21,7 +21,7 @@ Keystone UI is built to be consumed by AI coding assistants as a first-class con
 - **LLMs.txt endpoints** — three dynamic routes generated from MDX, never stale: `/llms.txt`, `/llms-full.txt`, `/llms-components.txt`.
 - **AGENTS.md** — repo-root file with development conventions; also served at `/agents-md`.
 
-See [`/docs/agents`](https://keystoneui.io/docs/agents) for setup instructions per AI client.
+See the [MCP server guide](https://keystoneui.io/docs/agents/mcp-server) for setup instructions per AI client.
 
 ## Quick Start
 
@@ -66,7 +66,7 @@ pnpm build        # Build all packages and apps via Turborepo
 Install the package:
 
 ```bash
-pnpm add @keystoneui/react@beta
+pnpm add @keystoneui/react
 ```
 
 Import individual components:
@@ -99,7 +99,7 @@ pnpm add:component MyComponent  # Scaffold a new component
 
 ## Release & Changelog
 
-This project uses [Changesets](https://github.com/changesets/changesets) in **pre-release mode** (`@beta` dist-tag). To queue a change for the next release:
+This project uses [Changesets](https://github.com/changesets/changesets) in **pre-release mode**: versions are `1.0.0-beta.N`, published to the `latest` dist-tag. To queue a change for the next release:
 
 ```bash
 pnpm changeset           # interactive — pick package, bump type, write summary

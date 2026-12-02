@@ -513,7 +513,11 @@ describe("FilterChips surface", () => {
         </FilterChip>
       </FilterChips>
     );
-    expect(rootStates.at(-1)).toEqual({ disabled: false, size: "lg" });
+    expect(rootStates.at(-1)).toEqual({
+      appearance: "soft",
+      disabled: false,
+      size: "lg",
+    });
     expect(chipStates.at(-1)).toEqual({
       selected: true,
       disabled: false,
@@ -706,7 +710,11 @@ describe("FilterChips surface", () => {
       empty: true,
       size: "sm",
     });
-    expect(rootStates.at(-1)).toEqual({ disabled: false, size: "sm" });
+    expect(rootStates.at(-1)).toEqual({
+      appearance: "soft",
+      disabled: false,
+      size: "sm",
+    });
   });
 
   test("render element children replace the generated label and count", () => {
@@ -1243,7 +1251,7 @@ describe("FilterChip state styles", () => {
     render(<Row value="All" />);
     expect(tokens(chip("All"))).toEqual([]);
     expect(tokens(chip("Color"))).toEqual(
-      expect.arrayContaining(["hover:bg-accent", "dark:hover:bg-input/50"])
+      expect.arrayContaining(["hover:bg-accent", "hover:text-foreground"])
     );
     expect(tokens(chip("Color")).filter((t) => t.includes("active:"))).toEqual(
       []
@@ -2228,5 +2236,39 @@ describe("FilterChips focus record: a hidden chip that focus leaves for another 
     await flush();
     expect(entryFocus).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(screen.getByTestId("after"));
+  });
+});
+
+const COLOR_CHIP = /^Color/;
+const TYPOGRAPHY_CHIP = /^Typography/;
+
+describe("FilterChips appearance", () => {
+  const chipNamed = (name: RegExp) => screen.getByRole("radio", { name });
+
+  test("soft by default: a faint neutral fill, never primary", () => {
+    render(<Row value="Color" />);
+    const selected = chipNamed(COLOR_CHIP);
+    expect(selected.closest("[data-slot=filter-chips]")).toHaveAttribute(
+      "data-appearance",
+      "soft"
+    );
+    expect(selected.className).toContain("bg-foreground/8");
+    expect(selected.className).not.toContain("bg-primary");
+    // The others step back to muted text.
+    expect(chipNamed(TYPOGRAPHY_CHIP).className).toContain(
+      "text-muted-foreground"
+    );
+  });
+
+  test("solid fills the selected chip with the foreground, never primary", () => {
+    render(<Row appearance="solid" value="Color" />);
+    const selected = chipNamed(COLOR_CHIP);
+    expect(selected.className).toContain("bg-foreground");
+    expect(selected.className).toContain("text-background");
+    expect(selected.className).not.toContain("bg-primary");
+    // Solid keeps the outline button's hover on unselected chips.
+    expect(chipNamed(TYPOGRAPHY_CHIP).className).toContain(
+      "dark:hover:bg-input/50"
+    );
   });
 });

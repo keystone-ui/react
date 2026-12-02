@@ -1,0 +1,272 @@
+---
+title: Theme tokens
+description: The complete default Keystone UI theme as CSS, part by part, with every token value in light and dark mode.
+contentType: Reference
+---
+
+This page is the complete default theme: the CSS the [registry style item](/docs/guides/install-from-the-registry) writes into your `globals.css`, split into its parts. Copy every part, in order, into your main CSS file for a manual setup, and change any value you like. [Theming](/docs/concepts/theming) explains how the parts fit together.
+
+## Imports
+
+The file starts with Tailwind CSS, the library stylesheet and an `@source` directive. Keystone UI components use Tailwind utility classes in their source files, and `@source` tells Tailwind CSS v4 to scan those files so it generates the classes. Without it, component styles are missing.
+
+```css title="globals.css"
+@import "tailwindcss";
+@import "@keystoneui/react/base.css";
+
+@source "../node_modules/@keystoneui/react/src/**/*.{ts,tsx}";
+```
+
+The `@source` path is relative to your CSS file. In a project with a `src/` directory (`src/app/globals.css`), go up two levels: `@source "../../node_modules/@keystoneui/react/src/**/*.{ts,tsx}";`.
+
+## Dark mode variant
+
+The variant makes `dark:` utilities apply inside any `.dark` ancestor:
+
+```css title="globals.css"
+@custom-variant dark (&:is(.dark *));
+```
+
+[Enable dark mode](/docs/guides/enable-dark-mode#keep-printed-pages-light) shows the screen-only form, which keeps printed pages light.
+
+## Tailwind registration
+
+The `@theme inline` block maps each token to a Tailwind color, so `--primary` becomes `bg-primary`, `text-primary` and the rest:
+
+```css title="globals.css"
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-border-muted: var(--border-muted);
+  --color-popup-ring: var(--popup-ring);
+  --color-input: var(--input);
+  --color-input-bg: var(--input-bg);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+```
+
+`--info` and `--info-foreground` are not in this block: `base.css` registers them, with the light values as a fallback. Don't copy that registration into your own `@theme inline`. Declare `--info` in both `:root` and `.dark`, or the info `Alert` and `Toast` keep the light-mode blue in dark mode.
+
+`--success-text` and `--warning-text` are not in this block either. `base.css` registers them as `text-success-text` and `text-warning-text`, and falls back to `--success` and `--warning` when they aren't declared. A theme without them paints success and warning text in the fill color, which measures 3.22:1 and 2.15:1 on white in light mode. Declare both tokens in `:root` and `.dark` to bring that text up to 4.5:1.
+
+## Light values
+
+The `:root` block holds the light mode values and `--radius`:
+
+```css title="globals.css"
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.21 0.006 285.885);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-hover: color-mix(in oklch, var(--secondary) 97%, black);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.54 0.245 27.325);
+  --destructive-foreground: oklch(0.971 0.013 17.38);
+  --border: oklch(0.92 0.004 286.32);
+  --border-muted: oklch(0.92 0.004 286.32 / 0.5);
+  --popup-ring: oklch(0.92 0.004 286.32 / 0.1);
+  --input: oklch(0.92 0.004 286.32);
+  --input-bg: transparent;
+  --ring: oklch(0.21 0.006 285.885);
+  --skeleton-shimmer: oklch(1 0 0 / 0.06);
+  --success: oklch(0.627 0.194 149.214);
+  --success-foreground: oklch(0.266 0.065 152.934);
+  --warning: oklch(0.769 0.188 70.08);
+  --warning-foreground: oklch(0.279 0.077 45.635);
+  --info: oklch(0.546 0.245 262.881);
+  --info-foreground: oklch(0.97 0.014 254.604);
+  --success-text: oklch(0.527 0.154 150.069);
+  --warning-text: oklch(0.536 0.163 48.998);
+  --sidebar: color-mix(in oklch, var(--background) 97%, var(--foreground));
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --chart-1: oklch(0.55 0.16 258);
+  --chart-2: oklch(0.68 0.14 150);
+  --chart-3: oklch(0.56 0.19 25);
+  --chart-4: oklch(0.72 0.17 338);
+  --chart-5: oklch(0.8 0.16 100);
+  --radius: 0.625rem;
+}
+```
+
+## Dark values
+
+The `.dark` block redefines the colors for dark mode. Always define both `:root` and `.dark`, so every pair keeps its contrast in both modes:
+
+```css title="globals.css"
+.dark {
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.92 0.004 286.32);
+  --primary-foreground: oklch(0.21 0.006 285.885);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-hover: color-mix(in oklch, var(--secondary) 97%, white);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.274 0.006 286.033);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.258 0.092 26.042);
+  --border: oklch(1 0 0 / 10%);
+  --border-muted: oklch(1 0 0 / 5%);
+  --popup-ring: oklch(1 0 0 / 3%);
+  --input: oklch(1 0 0 / 10%);
+  --input-bg: oklch(1 0 0 / 3%);
+  --ring: oklch(0.92 0.004 286.32);
+  --skeleton-shimmer: oklch(1 0 0 / 0.1);
+  --success: oklch(0.723 0.19 149.579);
+  --success-foreground: oklch(0.266 0.065 152.934);
+  --warning: oklch(0.828 0.189 84.429);
+  --warning-foreground: oklch(0.279 0.077 45.635);
+  --info: oklch(0.707 0.165 254.624);
+  --info-foreground: oklch(0.282 0.091 267.935);
+  --success-text: oklch(0.723 0.19 149.579);
+  --warning-text: oklch(0.828 0.189 84.429);
+  --sidebar: var(--card);
+  --chart-1: oklch(0.65 0.16 258);
+  --chart-2: oklch(0.74 0.14 150);
+  --chart-3: oklch(0.66 0.18 25);
+  --chart-4: oklch(0.78 0.16 338);
+  --chart-5: oklch(0.9 0.16 100);
+}
+```
+
+## Print values
+
+The style item also writes a `@media print` block that moves the light tokens toward ink: pure black on white, and a `--muted-foreground` dark enough for a laser printer. [Dark mode](/docs/concepts/dark-mode#why-dark-tokens-are-screen-only) explains why print gets light tokens.
+
+```css title="globals.css"
+@media print {
+  :root {
+    --background: #ffffff;
+    --foreground: #000000;
+    --card: #ffffff;
+    --card-foreground: #000000;
+    --popover: #ffffff;
+    --popover-foreground: #000000;
+    --muted: #f4f4f5;
+    --muted-foreground: #3f3f46;
+    --border: #d4d4d8;
+    --border-muted: #e4e4e7;
+    --input: #d4d4d8;
+  }
+}
+```
+
+## Base layer
+
+The base layer sets the default border and outline colors, the page colors and a thin scrollbar on code blocks:
+
+```css title="globals.css"
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  pre::-webkit-scrollbar {
+    width: 5px;
+  }
+  pre::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  pre::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 5px;
+  }
+  pre {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+}
+```
+
+<Callout type="warn">
+  Keep the `* { @apply border-border outline-ring/50; }` rule in `@layer base`.
+  Several components, such as Drawer, Kbd and Table rows, draw a border without
+  naming a color and rely on it. `@keystoneui/react/base.css` does not ship it
+  (the default registry style at `/r/default.json` does), so without it those
+  borders take the text color.
+</Callout>
+
+## Sidebar tokens
+
+shadcn defines 8 `--sidebar-*` tokens for its sidebar, and the theme declares all 8 in the [light values](#light-values) as **aliases** of your theme tokens, such as `--sidebar-foreground: var(--foreground)`. Because they're aliases rather than literals, the sidebar follows whichever theme is active: pick `slate` and the sidebar goes slate too. Only `--sidebar` has a dark override (`var(--card)`), since its formula differs rather than its inputs. The [shadcn sidebar reference](/docs/reference/shadcn-sidebar#tokens) lists the 6 the sidebar item reads.
+
+## Chart tokens
+
+`--chart-1` to `--chart-5` are 5 categorical slots for chart series, the same hues in every theme. They're separated by lightness rather than hue alone, so they stay distinct under color-vision deficiency.
+
+## Fonts
+
+Keystone UI reads the base font family from `--font-sans`. Load the font and set the variable in your theme, as [Customize the theme](/docs/guides/customize-the-theme#set-the-font) shows. The [theme builder](/theme-builder) previews these fonts:
+
+| Font | next/font import | CSS variable |
+| --- | --- | --- |
+| Inter | `Inter` | `--font-inter` |
+| Geist | `Geist` | `--font-geist` |
+| DM Sans | `DM_Sans` | `--font-dm-sans` |
+| Figtree | `Figtree` | `--font-figtree` |
+| Public Sans | `Public_Sans` | `--font-public-sans` |
+| JetBrains Mono | `JetBrains_Mono` | `--font-jetbrains-mono` |
+
+## Related
+
+- [Colors](/docs/reference/colors): what each token is for
+- [base.css reference](/docs/reference/base-css): the tokens the library owns
+- [Customize the theme](/docs/guides/customize-the-theme)
