@@ -100,6 +100,31 @@ jobs:
       - name: Registry install smoke
         run: pnpm smoke:install
 
+  # The registry install smoke above stubs package managers and writes its
+  # own clsx + tailwind-merge lib/utils.ts. This one installs into the project
+  # a consumer actually gets from `shadcn init` (Vite, Base UI base), whose
+  # lib/utils.ts is `export { cn } from "cn"`, with real dependency installs,
+  # and typechecks it with the template's own strict tsconfig. It needs
+  # network (the template from GitHub, the style from ui.shadcn.com, npm) and
+  # nothing from the workspace install: the script only reads the committed
+  # apps/docs/public/r, which the lint job keeps in step with its sources.
+  shadcn-fresh-install:
+    name: Fresh shadcn project install
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          check-latest: true
+
+      - name: Install into a fresh shadcn project
+        run: node scripts/smoke-shadcn-install.mjs
+
   docs-e2e:
     name: Docs Layout (Playwright)
     runs-on: ubuntu-latest
