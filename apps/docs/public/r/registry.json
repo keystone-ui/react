@@ -1810,6 +1810,42 @@
       ]
     },
     {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "A card that previews what a link points to, such as a person's profile or a page, when the link is hovered or focused.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/hover-card.tsx",
+          "target": "@ui/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "trace",
+      "type": "registry:ui",
+      "title": "Trace",
+      "description": "The steps an agent takes while it works, such as tool calls, searches, file edits, subagents and sources, as rows that expand, link out or open a panel.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/collapsible.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/trace.tsx",
+          "target": "@ui/trace.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "signin-01",
       "type": "registry:block",
       "title": "Sign in 01",
@@ -7178,6 +7214,52 @@
       ]
     },
     {
+      "name": "hover-card-default",
+      "type": "registry:example",
+      "title": "Hover Card Default",
+      "description": "Hover Card example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/hover-card.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/hover-card/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "hover-card-delay",
+      "type": "registry:example",
+      "title": "Hover Card Delay",
+      "description": "Hover Card example: Delay.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/hover-card.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/hover-card/delay.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "hover-card-link-preview",
+      "type": "registry:example",
+      "title": "Hover Card Link Preview",
+      "description": "Hover Card example: Link Preview.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/hover-card.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/hover-card/link-preview.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "icon-picker-default",
       "type": "registry:example",
       "title": "Icon Picker Default",
@@ -11271,6 +11353,70 @@
       "files": [
         {
           "path": "apps/docs/demos/tooltip/with-kbd.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "trace-default",
+      "type": "registry:example",
+      "title": "Trace Default",
+      "description": "Trace example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/trace.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/trace/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "trace-drawer",
+      "type": "registry:example",
+      "title": "Trace Drawer",
+      "description": "Trace example: Drawer.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/drawer.json",
+        "https://keystoneui.io/r/trace.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/trace/drawer.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "trace-nested",
+      "type": "registry:example",
+      "title": "Trace Nested",
+      "description": "Trace example: Nested.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/trace.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/trace/nested.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "trace-tool-call",
+      "type": "registry:example",
+      "title": "Trace Tool Call",
+      "description": "Trace example: Tool Call.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/trace.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/trace/tool-call.tsx",
           "type": "registry:example"
         }
       ]

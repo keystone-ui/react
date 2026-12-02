@@ -1313,6 +1313,21 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("form-with-validation", m.default),
     }))
   ),
+  "hover-card-default": dynamic(() =>
+    import("./hover-card/default").then((m) => ({
+      default: hydrated("hover-card-default", m.default),
+    }))
+  ),
+  "hover-card-delay": dynamic(() =>
+    import("./hover-card/delay").then((m) => ({
+      default: hydrated("hover-card-delay", m.default),
+    }))
+  ),
+  "hover-card-link-preview": dynamic(() =>
+    import("./hover-card/link-preview").then((m) => ({
+      default: hydrated("hover-card-link-preview", m.default),
+    }))
+  ),
   "icon-picker-default": dynamic(() =>
     import("./icon-picker/default").then((m) => ({
       default: hydrated("icon-picker-default", m.default),
@@ -2631,6 +2646,26 @@ const loaders: Record<string, ComponentType> = {
   "tooltip-with-kbd": dynamic(() =>
     import("./tooltip/with-kbd").then((m) => ({
       default: hydrated("tooltip-with-kbd", m.default),
+    }))
+  ),
+  "trace-default": dynamic(() =>
+    import("./trace/default").then((m) => ({
+      default: hydrated("trace-default", m.default),
+    }))
+  ),
+  "trace-drawer": dynamic(() =>
+    import("./trace/drawer").then((m) => ({
+      default: hydrated("trace-drawer", m.default),
+    }))
+  ),
+  "trace-nested": dynamic(() =>
+    import("./trace/nested").then((m) => ({
+      default: hydrated("trace-nested", m.default),
+    }))
+  ),
+  "trace-tool-call": dynamic(() =>
+    import("./trace/tool-call").then((m) => ({
+      default: hydrated("trace-tool-call", m.default),
     }))
   ),
   "tutorial-settings-card": dynamic(() =>

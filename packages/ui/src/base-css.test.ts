@@ -216,6 +216,7 @@ const OVERLAY_MARKED = /\[data-slot="modal-overlay"\]\[data-command\]/;
 const INSTANT_SLOTS = [
   "dropdown-menu-content",
   "dropdown-menu-sub-content",
+  "hover-card-content",
   "popover-content",
   "tooltip-content",
 ];

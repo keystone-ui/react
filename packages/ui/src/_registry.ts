@@ -479,4 +479,17 @@ export const ui: RegistryItem[] = [
     ],
     files: [{ path: "ui/sortable-list.tsx", type: "registry:ui" }],
   },
+  {
+    name: "hover-card",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react"],
+    files: [{ path: "ui/hover-card.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "trace",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["collapsible"],
+    files: [{ path: "ui/trace.tsx", type: "registry:ui" }],
+  },
 ];

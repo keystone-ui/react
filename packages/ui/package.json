@@ -100,7 +100,9 @@
     "./emoji-picker": "./src/emoji-picker.tsx",
     "./icon-picker": "./src/icon-picker.tsx",
     "./color-picker": "./src/color-picker.tsx",
-    "./sortable-list": "./src/sortable-list.tsx"
+    "./sortable-list": "./src/sortable-list.tsx",
+    "./hover-card": "./src/hover-card.tsx",
+    "./trace": "./src/trace.tsx"
   },
   "scripts": {
     "build": "tsup",
@@ -432,6 +434,14 @@
       "./sortable-list": {
         "types": "./dist/sortable-list.d.ts",
         "default": "./dist/sortable-list.js"
+      },
+      "./hover-card": {
+        "types": "./dist/hover-card.d.ts",
+        "default": "./dist/hover-card.js"
+      },
+      "./trace": {
+        "types": "./dist/trace.d.ts",
+        "default": "./dist/trace.js"
       }
     }
   },
