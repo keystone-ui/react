@@ -47,13 +47,14 @@ function Message({ align = "start", className, ...props }: MessageProps) {
 
 /**
  * Holds an `Avatar` (or an icon) at the bottom of the turn. With a
- * `MessageFooter` present it lifts to the last bubble rather than the footer.
+ * `MessageFooter` present it lifts to the last bubble rather than the footer:
+ * by the footer's fixed 24px row plus the column's 6px gap.
  */
 function MessageAvatar({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex w-fit min-w-8 shrink-0 items-center justify-center self-end overflow-hidden rounded-full group-has-data-[slot=message-footer]/message:-translate-y-6",
+        "flex w-fit min-w-8 shrink-0 items-center justify-center self-end overflow-hidden rounded-full group-has-data-[slot=message-footer]/message:-translate-y-7.5",
         className
       )}
       data-slot="message-avatar"
@@ -90,13 +91,17 @@ function MessageHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-/** Delivery state, the time or message actions below the bubbles. */
+/**
+ * Delivery state, the time or message actions below the bubbles. One row of a
+ * fixed 24px (the `xs` rung, so `size="icon-xs"` actions fit) so the avatar
+ * can line up with the last bubble whatever the footer holds.
+ */
 function MessageFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
         MESSAGE_META,
-        "group-data-[align=end]/message:justify-end",
+        "h-6 shrink-0 group-data-[align=end]/message:justify-end",
         className
       )}
       data-slot="message-footer"

@@ -119,7 +119,7 @@ export const WithFooter: Story = {
     const bubble = canvasElement.querySelector('[data-slot="bubble-content"]');
     const avatarBottom = avatar?.getBoundingClientRect().bottom ?? 0;
     const bubbleBottom = bubble?.getBoundingClientRect().bottom ?? 0;
-    await expect(Math.abs(avatarBottom - bubbleBottom)).toBeLessThan(8);
+    await expect(Math.abs(avatarBottom - bubbleBottom)).toBeLessThan(1);
   },
 };
 
@@ -148,4 +148,16 @@ export const Group: Story = {
       </Message>
     </MessageGroup>
   ),
+  play: async ({ canvasElement }) => {
+    // A text-only footer is shorter than a row of icon buttons; the avatar
+    // must still line up with the last bubble, not drift by the difference.
+    const avatar = canvasElement.querySelector('[data-slot="message-avatar"]');
+    const bubbles = canvasElement.querySelectorAll(
+      '[data-slot="bubble-content"]'
+    );
+    const last = bubbles.item(bubbles.length - 1);
+    const avatarBottom = avatar?.getBoundingClientRect().bottom ?? 0;
+    const bubbleBottom = last?.getBoundingClientRect().bottom ?? 0;
+    await expect(Math.abs(avatarBottom - bubbleBottom)).toBeLessThan(1);
+  },
 };
