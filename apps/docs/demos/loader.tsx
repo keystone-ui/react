@@ -363,6 +363,26 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("breadcrumb-with-dropdown", m.default),
     }))
   ),
+  "bubble-default": dynamic(() =>
+    import("./bubble/default").then((m) => ({
+      default: hydrated("bubble-default", m.default),
+    }))
+  ),
+  "bubble-pressable": dynamic(() =>
+    import("./bubble/pressable").then((m) => ({
+      default: hydrated("bubble-pressable", m.default),
+    }))
+  ),
+  "bubble-reactions": dynamic(() =>
+    import("./bubble/reactions").then((m) => ({
+      default: hydrated("bubble-reactions", m.default),
+    }))
+  ),
+  "bubble-variants": dynamic(() =>
+    import("./bubble/variants").then((m) => ({
+      default: hydrated("bubble-variants", m.default),
+    }))
+  ),
   "button-as-link": dynamic(() =>
     import("./button/as-link").then((m) => ({
       default: hydrated("button-as-link", m.default),
@@ -1646,6 +1666,21 @@ const loaders: Record<string, ComponentType> = {
   "label-with-description": dynamic(() =>
     import("./label/with-description").then((m) => ({
       default: hydrated("label-with-description", m.default),
+    }))
+  ),
+  "message-default": dynamic(() =>
+    import("./message/default").then((m) => ({
+      default: hydrated("message-default", m.default),
+    }))
+  ),
+  "message-group": dynamic(() =>
+    import("./message/group").then((m) => ({
+      default: hydrated("message-group", m.default),
+    }))
+  ),
+  "message-with-footer": dynamic(() =>
+    import("./message/with-footer").then((m) => ({
+      default: hydrated("message-with-footer", m.default),
     }))
   ),
   "modal-confirmation": dynamic(() =>

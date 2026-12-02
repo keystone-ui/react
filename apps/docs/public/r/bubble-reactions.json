@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bubble-reactions",
+  "title": "Bubble Reactions",
+  "description": "Bubble example: Reactions.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/bubble.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/bubble/reactions.tsx",
+      "content": "\"use client\";\n\nimport {\n  Bubble,\n  BubbleContent,\n  BubbleReactions,\n} from \"@keystoneui/react/bubble\";\n\nexport default function BubbleReactionsDemo() {\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-8 pb-4\">\n      <Bubble>\n        <BubbleContent>The refund went through, thank you!</BubbleContent>\n        <BubbleReactions role=\"group\" aria-label=\"Reactions: thumbs up 2, heart 1\">\n          <span aria-hidden=\"true\">👍 2</span>\n          <span aria-hidden=\"true\">❤️</span>\n        </BubbleReactions>\n      </Bubble>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

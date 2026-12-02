@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bubble-default",
+  "title": "Bubble Default",
+  "description": "Bubble example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/bubble.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/bubble/default.tsx",
+      "content": "\"use client\";\n\nimport { Bubble, BubbleContent } from \"@keystoneui/react/bubble\";\n\nexport default function BubbleDefault() {\n  return (\n    <Bubble>\n      <BubbleContent>Your refund of €49.00 is on its way.</BubbleContent>\n    </Bubble>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

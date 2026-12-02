@@ -479,4 +479,16 @@ export const ui: RegistryItem[] = [
     ],
     files: [{ path: "ui/sortable-list.tsx", type: "registry:ui" }],
   },
+  {
+    name: "message",
+    type: "registry:ui",
+    dependencies: [],
+    files: [{ path: "ui/message.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "bubble",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    files: [{ path: "ui/bubble.tsx", type: "registry:ui" }],
+  },
 ];

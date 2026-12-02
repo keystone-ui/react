@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message-default",
+  "title": "Message Default",
+  "description": "Message example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/avatar.json",
+    "https://keystoneui.io/r/bubble.json",
+    "https://keystoneui.io/r/message.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/message/default.tsx",
+      "content": "\"use client\";\n\nimport { Avatar, AvatarFallback } from \"@keystoneui/react/avatar\";\nimport { Bubble, BubbleContent } from \"@keystoneui/react/bubble\";\nimport {\n  Message,\n  MessageAvatar,\n  MessageContent,\n  MessageHeader,\n} from \"@keystoneui/react/message\";\n\nexport default function MessageDefault() {\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-6\">\n      <Message>\n        <MessageAvatar>\n          <Avatar>\n            <AvatarFallback>AG</AvatarFallback>\n          </Avatar>\n        </MessageAvatar>\n        <MessageContent>\n          <MessageHeader>Support agent</MessageHeader>\n          <Bubble>\n            <BubbleContent>\n              I found order 4821. The card was charged twice on 30 November,\n              so I can refund the second payment of €49.00.\n            </BubbleContent>\n          </Bubble>\n        </MessageContent>\n      </Message>\n      <Message align=\"end\">\n        <MessageContent>\n          <Bubble variant=\"default\">\n            <BubbleContent>Yes please, refund it.</BubbleContent>\n          </Bubble>\n        </MessageContent>\n      </Message>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

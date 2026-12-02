@@ -1,0 +1,92 @@
+---
+title: Message
+description: One turn in a conversation, with an avatar, the sender's name, the message bubbles and a footer for actions.
+contentType: Reference
+---
+
+<ComponentPreview name="message-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/message.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @base-ui/react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="message-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import {
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+  MessageGroup,
+  MessageHeader,
+} from "@keystoneui/react/message";
+import { Bubble, BubbleContent } from "@keystoneui/react/bubble";
+```
+
+`Message` lays out one turn and holds no text of its own: put the words in a [Bubble](/docs/components/bubble). Set `align="end"` on the current user's messages. The row mirrors, so the avatar and the bubbles sit on the end side.
+
+## Composition
+
+```text
+MessageGroup
+└── Message
+    ├── MessageAvatar
+    └── MessageContent
+        ├── MessageHeader
+        ├── Bubble
+        └── MessageFooter
+```
+
+## Examples
+
+### With footer
+
+`MessageFooter` holds the time, delivery state or actions under the bubbles. With a footer present, the avatar lines up with the last bubble instead of the footer:
+
+<ComponentPreview name="message-with-footer" />
+
+### Group
+
+Consecutive messages from one sender go in a `BubbleGroup` inside one `Message`, and runs of messages go in a `MessageGroup`:
+
+<ComponentPreview name="message-group" />
+
+## API reference
+
+### Message
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `align` | `"start" \| "end"` | `"start"` | The side the message sits on. `end` is for the current user's own messages |
+| `className` | `string` | - | Additional CSS classes |
+
+### MessageGroup, MessageAvatar, MessageContent, MessageHeader, MessageFooter
+
+Each renders a `div` and takes its props and `className`.

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bubble-pressable",
+  "title": "Bubble Pressable",
+  "description": "Bubble example: Pressable.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/bubble.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/bubble/pressable.tsx",
+      "content": "\"use client\";\n\nimport { Bubble, BubbleContent } from \"@keystoneui/react/bubble\";\nimport { RotateCcw } from \"lucide-react\";\n\nexport default function BubblePressable() {\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-3\">\n      <Bubble align=\"end\" variant=\"destructive\">\n        <BubbleContent render={<button type=\"button\" />}>\n          <span className=\"flex items-center gap-1.5\">\n            <RotateCcw aria-hidden=\"true\" className=\"size-3.5\" />\n            Not sent. Press to retry.\n          </span>\n        </BubbleContent>\n      </Bubble>\n      <Bubble variant=\"outline\">\n        <BubbleContent render={<a href=\"#order-4821\" />}>\n          Open order 4821\n        </BubbleContent>\n      </Bubble>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}
