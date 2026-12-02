@@ -89,6 +89,8 @@
     "./table-pagination": "./src/table-pagination.tsx",
     "./copy-button": "./src/copy-button.tsx",
     "./code-block": "./src/code-block.tsx",
+    "./code-highlight": "./src/code-highlight.tsx",
+    "./use-highlighted-code": "./src/use-highlighted-code.tsx",
     "./file-upload": "./src/file-upload.tsx",
     "./filter-chips": "./src/filter-chips.tsx",
     "./reel": "./src/reel.tsx",
@@ -118,6 +120,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "jsdom": "^30.1.2",
+    "shiki": "^4.5.0",
     "tsup": "^8.5.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.0.5"
@@ -385,6 +388,14 @@
         "types": "./dist/code-block.d.ts",
         "default": "./dist/code-block.js"
       },
+      "./code-highlight": {
+        "types": "./dist/code-highlight.d.ts",
+        "default": "./dist/code-highlight.js"
+      },
+      "./use-highlighted-code": {
+        "types": "./dist/use-highlighted-code.d.ts",
+        "default": "./dist/use-highlighted-code.js"
+      },
       "./file-upload": {
         "types": "./dist/file-upload.d.ts",
         "default": "./dist/file-upload.js"
@@ -437,6 +448,12 @@
   },
   "peerDependencies": {
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "shiki": "^4.5.0"
+  },
+  "peerDependenciesMeta": {
+    "shiki": {
+      "optional": true
+    }
   }
 }

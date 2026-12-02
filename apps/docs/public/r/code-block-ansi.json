@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-block-ansi",
+  "title": "Code Block Ansi",
+  "description": "Code Block example: Ansi.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/code-block.json",
+    "https://keystoneui.io/r/code-highlight.json",
+    "https://keystoneui.io/r/use-highlighted-code.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/code-block/ansi.tsx",
+      "content": "\"use client\";\n\nimport {\n  CodeBlock,\n  CodeBlockActions,\n  CodeBlockContent,\n  CodeBlockCopyButton,\n  CodeBlockHeader,\n  CodeBlockTitle,\n} from \"@keystoneui/react/code-block\";\nimport { stripAnsi } from \"@keystoneui/react/code-highlight\";\nimport { useHighlightedCode } from \"@keystoneui/react/use-highlighted-code\";\nimport { TerminalIcon } from \"lucide-react\";\n\nconst output = `$ pnpm test\n\\u001b[32m✓\\u001b[39m src/format.test.ts \\u001b[2m(4 tests)\\u001b[22m\n\\u001b[32m✓\\u001b[39m src/parse.test.ts \\u001b[2m(7 tests)\\u001b[22m\n\\u001b[31m✗\\u001b[39m src/stream.test.ts \\u001b[2m(3 tests | 1 failed)\\u001b[22m\n\n\\u001b[31mAssertionError: expected 'hello' to be 'hello world'\\u001b[39m\n\nTests  \\u001b[31m1 failed\\u001b[39m | \\u001b[32m13 passed\\u001b[39m (14)`;\n\n/** The \"ansi\" language renders terminal colour codes; copying strips them. */\nexport default function CodeBlockAnsi() {\n  const lines = useHighlightedCode(output, \"ansi\");\n\n  return (\n    <CodeBlock\n      className=\"w-full max-w-lg\"\n      code={stripAnsi(output)}\n      size=\"sm\"\n      wrap\n    >\n      <CodeBlockHeader>\n        <CodeBlockTitle>\n          <TerminalIcon aria-hidden=\"true\" />\n          Terminal\n        </CodeBlockTitle>\n        <CodeBlockActions>\n          <CodeBlockCopyButton />\n        </CodeBlockActions>\n      </CodeBlockHeader>\n      <CodeBlockContent lines={lines} />\n    </CodeBlock>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

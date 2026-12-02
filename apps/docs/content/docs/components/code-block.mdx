@@ -1,6 +1,6 @@
 ---
 title: Code Block
-description: Shows code, terminal output, logs and diffs, with an optional header and copy button.
+description: Shows code, terminal output, logs and diffs, with an optional header, footer, copy button and syntax highlighting.
 contentType: Reference
 ---
 
@@ -36,6 +36,16 @@ pnpm add @keystoneui/react lucide-react
 
 </CodeBlockTabs>
 
+Syntax highlighting is a separate install, so a block that only shows plain output stays free of dependencies. It needs [Shiki](https://shiki.style):
+
+```bash
+# From the registry
+npx shadcn@latest add https://keystoneui.io/r/use-highlighted-code.json
+
+# Or with the npm package, where Shiki is an optional peer dependency
+pnpm add shiki
+```
+
 ## Usage
 
 ```tsx
@@ -44,20 +54,24 @@ import {
   CodeBlockActions,
   CodeBlockContent,
   CodeBlockCopyButton,
+  CodeBlockFooter,
   CodeBlockHeader,
+  CodeBlockLine,
   CodeBlockTitle,
 } from "@keystoneui/react/code-block";
 ```
 
 Pass the source to `CodeBlock` as `code` and render it with `CodeBlockContent`.
-`CodeBlockHeader` is optional; `CodeBlockCopyButton` copies `code` itself, so it
-never picks up line numbers or diff markers.
+`CodeBlockHeader` and `CodeBlockFooter` are optional. `CodeBlockCopyButton`
+copies `code` itself, so it never picks up line numbers or diff markers.
 
 ### Accessibility
 
-`CodeBlockContent` is a scroll container, so it's focusable (`tabIndex={0}`)
-and keyboard users can scroll long lines with the arrow keys. The copy button is
-labeled "Copy code"; pass `aria-label` to name what it copies.
+- `CodeBlockContent` is a scroll container, so it's focusable (`tabIndex={0}`) and keyboard users can scroll long lines with the arrow keys.
+- `CodeBlockContent` always sets `dir="ltr"`, so code reads left to right on a right-to-left page. The header and footer follow the page direction.
+- Line numbers and the `+` and `−` diff markers are generated content, so a selection never copies them. The markers keep a diff readable without color.
+- The copy button is labeled "Copy code". Pass `aria-label` to name what it copies.
+- Give a Show more button `aria-expanded`, and point its `aria-controls` at the `id` of `CodeBlockContent`.
 
 ## Composition
 
@@ -67,8 +81,15 @@ CodeBlock
 │   ├── CodeBlockTitle
 │   └── CodeBlockActions
 │       └── CodeBlockCopyButton
-└── CodeBlockContent
+├── CodeBlockContent
+│   └── CodeBlockLine (optional, when you build the lines)
+└── CodeBlockFooter
 ```
+
+`CodeBlockContent` renders `code` line by line. Pass it `lines` to replace each
+line's text with highlighted nodes, or pass `CodeBlockLine` children to build
+the lines yourself. `highlightLines` and `diff` apply to the lines rendered from
+`code`; a `CodeBlockLine` takes its own `variant`.
 
 **Invalid nesting**: every part must sit inside `CodeBlock`, which holds the
 code. Rendered on its own, `CodeBlockContent` throws
@@ -79,9 +100,15 @@ code. Rendered on its own, `CodeBlockContent` throws
 ### Line numbers and highlighted lines
 
 Line numbers are a CSS counter, so selecting and copying the code skips them.
-`highlightLines` takes 1-based line numbers.
 
 <ComponentPreview name="code-block-line-numbers" />
+
+### Start line
+
+Set `startLine` to number a snippet from the middle of a file. `highlightLines`
+uses the same numbers, and the gutter widens to fit the widest one.
+
+<ComponentPreview name="code-block-start-line" />
 
 ### Diff
 
@@ -90,6 +117,14 @@ the `--success` and `--destructive` tokens.
 
 <ComponentPreview name="code-block-diff" />
 
+### Build the lines
+
+Render each line as a `CodeBlockLine` with `variant="added"`, `"removed"` or
+`"highlighted"`. Added and removed lines draw a `+` or `−` marker that a
+selection does not copy.
+
+<ComponentPreview name="code-block-lines" />
+
 ### Terminal output
 
 `size="sm"` and `wrap` suit tool output and logs, where long lines should wrap
@@ -97,18 +132,84 @@ rather than scroll.
 
 <ComponentPreview name="code-block-terminal" />
 
+### Destructive
+
+Use `variant="destructive"` for a failed tool call or an error. The border,
+surface, header and text take the `--destructive` token.
+
+<ComponentPreview name="code-block-destructive" />
+
+### Show more
+
+Cap the content while it's collapsed and put the toggle in `CodeBlockFooter`.
+The `ks-scroll-fade` utility fades the cut edge.
+
+<ComponentPreview name="code-block-show-more" />
+
 ### Syntax highlighting
 
-`CodeBlock` ships no highlighter. Render your highlighter's output as
-`CodeBlockContent`'s children; the frame, header and copy button keep working,
-and the copy button still copies the plain `code`.
+`useHighlightedCode` highlights with Shiki and returns one React node per line.
+Pass them to `CodeBlockContent` as `lines`; line numbers, `highlightLines` and
+the copy button keep working on the plain `code`.
+
+<ComponentPreview name="code-block-highlighting" />
 
 ```tsx
-<CodeBlock code={source}>
-  <CodeBlockContent>
-    <span dangerouslySetInnerHTML={{ __html: highlighted }} />
-  </CodeBlockContent>
-</CodeBlock>
+import { useHighlightedCode } from "@keystoneui/react/use-highlighted-code";
+
+const lines = useHighlightedCode(code, "tsx");
+
+<CodeBlock code={code} lineNumbers>
+  <CodeBlockContent lines={lines} />
+</CodeBlock>;
+```
+
+Shiki runs its JavaScript regex engine, so there is no WASM to load, and each
+grammar loads the first time a block uses it. The languages are `bash`, `css`,
+`diff`, `html`, `javascript`, `json`, `jsx`, `markdown`, `python`, `sql`, `tsx`,
+`typescript` and `yaml`, with the aliases `js`, `ts`, `sh`, `shell`, `zsh`,
+`md`, `py` and `yml`. Any other language renders as plain text.
+
+The colors come from your theme's tokens, so they follow light and dark mode:
+keywords paint `--destructive`, strings `--success-text`, functions a mix of
+`--info` and `--destructive`, constants `--info`, parameters `--warning-text`
+and comments `--muted-foreground`. Override any slot with its CSS variable,
+such as `--ks-code-token-keyword` or `--ks-code-ansi-red`.
+
+### Terminal colors
+
+Pass `"ansi"` as the language to render the color codes in terminal output.
+Strip them from `code` with `stripAnsi` so the copy button copies plain text.
+ANSI colors do not carry from one line to the next.
+
+<ComponentPreview name="code-block-ansi" />
+
+### Streaming
+
+While code streams in, `useHighlightedCode` tokenizes only the lines that are
+new since the last render, starting from the grammar state where the last one
+ended. Lines already shown keep the same nodes, so React skips them.
+
+<ComponentPreview name="code-block-streaming" />
+
+### Server rendering
+
+`highlightCode` is async and runs in a Server Component, which keeps Shiki out
+of the client bundle. It returns `null` for a language it does not know.
+
+```tsx
+import { CodeBlock, CodeBlockContent } from "@keystoneui/react/code-block";
+import { highlightCode } from "@keystoneui/react/code-highlight";
+
+export async function ServerCode({ code }: { code: string }) {
+  const lines = (await highlightCode(code, "tsx")) ?? undefined;
+
+  return (
+    <CodeBlock code={code} lineNumbers>
+      <CodeBlockContent lines={lines} />
+    </CodeBlock>
+  );
+}
 ```
 
 ## API reference
@@ -117,24 +218,48 @@ and the copy button still copies the plain `code`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `code` | `string` | — | The source shown and copied. |
+| `code` | `string` | - | The source shown and copied. |
 | `lineNumbers` | `boolean` | `false` | Number each line. |
-| `highlightLines` | `number[]` | — | 1-based lines to highlight. |
+| `startLine` | `number` | `1` | The number of the first line. |
+| `highlightLines` | `number[]` | - | Line numbers to highlight, counted from `startLine`. |
 | `diff` | `boolean` | `false` | Read a leading `+` / `-` as an added / removed line. |
 | `wrap` | `boolean` | `false` | Wrap long lines instead of scrolling. |
+| `variant` | `"default" \| "destructive"` | `"default"` | The tone of the block. |
 | `size` | `"default" \| "sm"` | `"default"` | Text size and padding. |
 
 ### CodeBlockContent
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | — | Highlighted markup to render instead of the plain lines. |
+| `lines` | `ReactNode[]` | - | What to render for each line of `code`, such as the output of `useHighlightedCode`. A missing entry falls back to the plain line. |
+| `children` | `ReactNode` | - | `CodeBlockLine` elements or other markup to render instead of the lines of `code`. |
+
+### CodeBlockLine
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "added" \| "removed" \| "highlighted"` | `"default"` | Tints the line. `added` and `removed` also draw a `+` or `−` marker. |
+| `children` | `ReactNode` | - | The line's text or highlighted tokens. An empty line keeps its height. |
 
 ### CodeBlockCopyButton
 
 Accepts every [Copy Button](/docs/components/copy-button) prop except `value`,
 which comes from `CodeBlock`. Defaults to `size="icon-xs"` and the label "Copy code".
 
-### CodeBlockHeader, CodeBlockTitle, CodeBlockActions
+### CodeBlockHeader, CodeBlockTitle, CodeBlockActions, CodeBlockFooter
 
 Accept the props of a `div`.
+
+### useHighlightedCode
+
+`useHighlightedCode(code: string, language: string): ReactNode[]`, from
+`@keystoneui/react/use-highlighted-code`. Returns one node per line. Until Shiki
+and the grammar load, and for a language it does not know, it returns the plain
+lines.
+
+### highlightCode
+
+`highlightCode(code: string, language: string): Promise<ReactNode[] | null>`,
+from `@keystoneui/react/code-highlight`. The same module exports
+`loadHighlighter` for a synchronous highlighter once a grammar has loaded,
+`stripAnsi`, and `highlightLanguages`.

@@ -1592,7 +1592,7 @@
       "name": "code-block",
       "type": "registry:ui",
       "title": "Code Block",
-      "description": "Shows code, terminal output, logs and diffs, with an optional header and copy button.",
+      "description": "Shows code, terminal output, logs and diffs, with an optional header, footer, copy button and syntax highlighting.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -1603,6 +1603,38 @@
         {
           "path": "packages/ui/src/code-block.tsx",
           "target": "@ui/code-block.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-highlight",
+      "type": "registry:ui",
+      "title": "Code Highlight",
+      "description": "Shiki syntax highlighting for Code Block, coloured from the theme tokens: highlightCode for Server Components, plus ANSI terminal colours. Documented on the Code Block page.",
+      "dependencies": [
+        "shiki"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/code-highlight.tsx",
+          "target": "@ui/code-highlight.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "use-highlighted-code",
+      "type": "registry:ui",
+      "title": "Use Highlighted Code",
+      "description": "Client hook that highlights Code Block lines with Shiki and re-tokenizes only the new lines while code streams. Documented on the Code Block page.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-highlight.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/use-highlighted-code.tsx",
+          "target": "@ui/use-highlighted-code.tsx",
           "type": "registry:ui"
         }
       ]
@@ -5178,6 +5210,23 @@
       ]
     },
     {
+      "name": "code-block-ansi",
+      "type": "registry:example",
+      "title": "Code Block Ansi",
+      "description": "Code Block example: Ansi.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/code-highlight.json",
+        "https://keystoneui.io/r/use-highlighted-code.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/ansi.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "code-block-default",
       "type": "registry:example",
       "title": "Code Block Default",
@@ -5188,6 +5237,21 @@
       "files": [
         {
           "path": "apps/docs/demos/code-block/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "code-block-destructive",
+      "type": "registry:example",
+      "title": "Code Block Destructive",
+      "description": "Code Block example: Destructive.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/destructive.tsx",
           "type": "registry:example"
         }
       ]
@@ -5208,6 +5272,22 @@
       ]
     },
     {
+      "name": "code-block-highlighting",
+      "type": "registry:example",
+      "title": "Code Block Highlighting",
+      "description": "Code Block example: Highlighting.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/use-highlighted-code.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/highlighting.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "code-block-line-numbers",
       "type": "registry:example",
       "title": "Code Block Line Numbers",
@@ -5218,6 +5298,69 @@
       "files": [
         {
           "path": "apps/docs/demos/code-block/line-numbers.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "code-block-lines",
+      "type": "registry:example",
+      "title": "Code Block Lines",
+      "description": "Code Block example: Lines.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/lines.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "code-block-show-more",
+      "type": "registry:example",
+      "title": "Code Block Show More",
+      "description": "Code Block example: Show More.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/show-more.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "code-block-start-line",
+      "type": "registry:example",
+      "title": "Code Block Start Line",
+      "description": "Code Block example: Start Line.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/start-line.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "code-block-streaming",
+      "type": "registry:example",
+      "title": "Code Block Streaming",
+      "description": "Code Block example: Streaming.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/use-highlighted-code.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/streaming.tsx",
           "type": "registry:example"
         }
       ]
