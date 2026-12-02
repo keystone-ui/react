@@ -128,6 +128,31 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("aspect-ratio-wide", m.default),
     }))
   ),
+  "attachment-default": dynamic(() =>
+    import("./attachment/default").then((m) => ({
+      default: hydrated("attachment-default", m.default),
+    }))
+  ),
+  "attachment-image": dynamic(() =>
+    import("./attachment/image").then((m) => ({
+      default: hydrated("attachment-image", m.default),
+    }))
+  ),
+  "attachment-in-message": dynamic(() =>
+    import("./attachment/in-message").then((m) => ({
+      default: hydrated("attachment-in-message", m.default),
+    }))
+  ),
+  "attachment-sizes": dynamic(() =>
+    import("./attachment/sizes").then((m) => ({
+      default: hydrated("attachment-sizes", m.default),
+    }))
+  ),
+  "attachment-states": dynamic(() =>
+    import("./attachment/states").then((m) => ({
+      default: hydrated("attachment-states", m.default),
+    }))
+  ),
   "avatar-badge-with-icon": dynamic(() =>
     import("./avatar/badge-with-icon").then((m) => ({
       default: hydrated("avatar-badge-with-icon", m.default),
@@ -1668,6 +1693,26 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("label-with-description", m.default),
     }))
   ),
+  "marker-default": dynamic(() =>
+    import("./marker/default").then((m) => ({
+      default: hydrated("marker-default", m.default),
+    }))
+  ),
+  "marker-status": dynamic(() =>
+    import("./marker/status").then((m) => ({
+      default: hydrated("marker-status", m.default),
+    }))
+  ),
+  "marker-variants": dynamic(() =>
+    import("./marker/variants").then((m) => ({
+      default: hydrated("marker-variants", m.default),
+    }))
+  ),
+  "marker-with-icon": dynamic(() =>
+    import("./marker/with-icon").then((m) => ({
+      default: hydrated("marker-with-icon", m.default),
+    }))
+  ),
   "message-default": dynamic(() =>
     import("./message/default").then((m) => ({
       default: hydrated("message-default", m.default),
@@ -1836,6 +1881,31 @@ const loaders: Record<string, ComponentType> = {
   "progress-with-label": dynamic(() =>
     import("./progress/with-label").then((m) => ({
       default: hydrated("progress-with-label", m.default),
+    }))
+  ),
+  "prompt-input-attachments": dynamic(() =>
+    import("./prompt-input/attachments").then((m) => ({
+      default: hydrated("prompt-input-attachments", m.default),
+    }))
+  ),
+  "prompt-input-conversation": dynamic(() =>
+    import("./prompt-input/conversation").then((m) => ({
+      default: hydrated("prompt-input-conversation", m.default),
+    }))
+  ),
+  "prompt-input-default": dynamic(() =>
+    import("./prompt-input/default").then((m) => ({
+      default: hydrated("prompt-input-default", m.default),
+    }))
+  ),
+  "prompt-input-streaming": dynamic(() =>
+    import("./prompt-input/streaming").then((m) => ({
+      default: hydrated("prompt-input-streaming", m.default),
+    }))
+  ),
+  "prompt-input-tools": dynamic(() =>
+    import("./prompt-input/tools").then((m) => ({
+      default: hydrated("prompt-input-tools", m.default),
     }))
   ),
   "radio-group-choice-card": dynamic(() =>
@@ -2206,6 +2276,21 @@ const loaders: Record<string, ComponentType> = {
   "strings-default": dynamic(() =>
     import("./strings/default").then((m) => ({
       default: hydrated("strings-default", m.default),
+    }))
+  ),
+  "suggestions-default": dynamic(() =>
+    import("./suggestions/default").then((m) => ({
+      default: hydrated("suggestions-default", m.default),
+    }))
+  ),
+  "suggestions-with-icons": dynamic(() =>
+    import("./suggestions/with-icons").then((m) => ({
+      default: hydrated("suggestions-with-icons", m.default),
+    }))
+  ),
+  "suggestions-with-prompt-input": dynamic(() =>
+    import("./suggestions/with-prompt-input").then((m) => ({
+      default: hydrated("suggestions-with-prompt-input", m.default),
     }))
   ),
   "switch-choice-card": dynamic(() =>

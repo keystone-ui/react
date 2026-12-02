@@ -84,6 +84,10 @@
     "color-picker",
     "sortable-list",
     "message",
-    "bubble"
+    "bubble",
+    "marker",
+    "attachment",
+    "prompt-input",
+    "suggestions"
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prompt-input-attachments",
+  "title": "Prompt Input Attachments",
+  "description": "Prompt Input example: Attachments.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/prompt-input.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/prompt-input/attachments.tsx",
+      "content": "\"use client\";\n\nimport {\n  PromptInput,\n  PromptInputAttachButton,\n  PromptInputAttachments,\n  PromptInputSubmit,\n  PromptInputTextarea,\n  PromptInputToolbar,\n  PromptInputTools,\n} from \"@keystoneui/react/prompt-input\";\nimport { useState } from \"react\";\n\nfunction sampleFiles() {\n  return [\n    new File([new Uint8Array(218_000)], \"invoice-4821.pdf\", {\n      type: \"application/pdf\",\n    }),\n    new File([new Uint8Array(18_400)], \"orders.csv\", { type: \"text/csv\" }),\n  ];\n}\n\nexport default function PromptInputAttachmentsDemo() {\n  const [files, setFiles] = useState<File[]>(sampleFiles);\n  return (\n    <PromptInput\n      accept=\"image/*,.pdf,.csv\"\n      className=\"max-w-lg\"\n      files={files}\n      maxFiles={4}\n      onFilesChange={setFiles}\n      onSubmit={() => undefined}\n    >\n      <PromptInputAttachments />\n      <PromptInputTextarea placeholder=\"Describe the problem\" />\n      <PromptInputToolbar>\n        <PromptInputTools>\n          <PromptInputAttachButton />\n          <span className=\"text-muted-foreground text-xs\">\n            {files.length} of 4 files\n          </span>\n        </PromptInputTools>\n        <PromptInputSubmit />\n      </PromptInputToolbar>\n    </PromptInput>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prompt-input-conversation",
+  "title": "Prompt Input Conversation",
+  "description": "Prompt Input example: Conversation.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/bubble.json",
+    "https://keystoneui.io/r/marker.json",
+    "https://keystoneui.io/r/message.json",
+    "https://keystoneui.io/r/prompt-input.json",
+    "https://keystoneui.io/r/suggestions.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/prompt-input/conversation.tsx",
+      "content": "\"use client\";\n\nimport { Bubble, BubbleContent } from \"@keystoneui/react/bubble\";\nimport { Marker, MarkerContent } from \"@keystoneui/react/marker\";\nimport { Message, MessageContent } from \"@keystoneui/react/message\";\nimport {\n  PromptInput,\n  PromptInputAttachButton,\n  PromptInputAttachments,\n  type PromptInputStatus,\n  PromptInputSubmit,\n  PromptInputTextarea,\n  PromptInputToolbar,\n  PromptInputTools,\n} from \"@keystoneui/react/prompt-input\";\nimport { Suggestion, Suggestions } from \"@keystoneui/react/suggestions\";\nimport { useEffect, useRef, useState } from \"react\";\n\ninterface Turn {\n  from: \"me\" | \"agent\";\n  id: number;\n  text: string;\n}\n\nconst suggestions = [\n  \"Where is my order?\",\n  \"I was charged twice\",\n  \"Change my delivery address\",\n  \"Talk to a person\",\n];\n\nexport default function PromptInputConversation() {\n  const [turns, setTurns] = useState<Turn[]>([\n    {\n      from: \"agent\",\n      id: 0,\n      text: \"Hi, I'm the support agent. How can I help?\",\n    },\n  ]);\n  const [status, setStatus] = useState<PromptInputStatus>(\"ready\");\n  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);\n\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  function send(text: string) {\n    setTurns((all) => [...all, { from: \"me\", id: all.length, text }]);\n    setStatus(\"streaming\");\n    timer.current = setTimeout(() => {\n      setTurns((all) => [\n        ...all,\n        {\n          from: \"agent\",\n          id: all.length,\n          text: \"Thanks. I'm looking into that for you now.\",\n        },\n      ]);\n      setStatus(\"ready\");\n    }, 1500);\n  }\n\n  return (\n    <div className=\"flex w-full max-w-lg flex-col gap-4\">\n      <Marker variant=\"separator\">\n        <MarkerContent>Today</MarkerContent>\n      </Marker>\n      {turns.map((turn) => (\n        <Message align={turn.from === \"me\" ? \"end\" : \"start\"} key={turn.id}>\n          <MessageContent>\n            <Bubble variant={turn.from === \"me\" ? \"default\" : \"muted\"}>\n              <BubbleContent>{turn.text}</BubbleContent>\n            </Bubble>\n          </MessageContent>\n        </Message>\n      ))}\n      {status === \"streaming\" && (\n        <Marker role=\"status\">\n          <MarkerContent className=\"ks-shimmer\">Thinking</MarkerContent>\n        </Marker>\n      )}\n      <Suggestions onSelect={(text) => status === \"ready\" && send(text)}>\n        {suggestions.map((text) => (\n          <Suggestion key={text} suggestion={text} />\n        ))}\n      </Suggestions>\n      <PromptInput\n        onStop={() => {\n          clearTimeout(timer.current);\n          setStatus(\"ready\");\n        }}\n        onSubmit={({ text }) => send(text || \"Sent a file\")}\n        status={status}\n      >\n        <PromptInputAttachments />\n        <PromptInputTextarea />\n        <PromptInputToolbar>\n          <PromptInputTools>\n            <PromptInputAttachButton />\n          </PromptInputTools>\n          <PromptInputSubmit />\n        </PromptInputToolbar>\n      </PromptInput>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

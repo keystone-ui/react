@@ -1,7 +1,7 @@
 ---
 date: "2026-12-02"
 description: "What's coming in the next release"
-excerpt: "1 change queued for the next release."
+excerpt: "2 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -10,3 +10,12 @@ excerpt: "1 change queued for the next release."
 
 - `Message` lays out one turn: an avatar beside a column of header, bubbles and footer. `align="end"` mirrors it for the current user's own messages, and `MessageGroup` spaces a run of turns.
 - `Bubble` is the surface the words go on, in six tones: `default`, `muted`, `secondary`, `outline`, `ghost` and `destructive`. `BubbleContent` can render as a button or a link to make the whole bubble pressable, and `BubbleReactions` pins emoji reactions to its edge.
+
+---
+
+### ### New `PromptInput`, `Attachment`, `Marker` and `Suggestions` components for chat screens.
+
+- `PromptInput` is the field a person messages an agent from: attachment chips above a textarea that grows up to a cap, and a toolbar below it. Enter sends and Shift+Enter adds a line, and the Enter that confirms an IME composition never sends. While `status` is `submitted` or `streaming`, the send button becomes a stop button that calls `onStop`. `onSubmit` receives `{ text, files }`; text and files work controlled or uncontrolled, and pasting a file attaches it.
+- `Attachment` shows a file as a chip or a card, with a type icon or an image thumbnail, its size, upload progress, an error state and a remove button named after the file. `formatFileSize` formats a byte count.
+- `Marker` is a note between messages, such as a day divider ("Today"), an event ("Handed to a person") or a live status, with an optional icon.
+- `Suggestions` is a row of suggested prompts that scrolls sideways in a `Reel`. Pressing one calls `onSelect` with its text.
