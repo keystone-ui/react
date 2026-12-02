@@ -82,6 +82,7 @@
     "emoji-picker",
     "icon-picker",
     "color-picker",
-    "sortable-list"
+    "sortable-list",
+    "questionnaire"
   ]
 }

@@ -1,0 +1,253 @@
+---
+title: Questionnaire
+description: A multi-step form that asks one question at a time, with single choice, multiple choice, free text and skippable questions.
+contentType: Reference
+---
+
+<ComponentPreview name="questionnaire-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/questionnaire.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @shadcn/react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="questionnaire-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import {
+  Questionnaire,
+  QuestionnaireActions,
+  QuestionnaireChoice,
+  QuestionnaireChoices,
+  QuestionnaireError,
+  QuestionnaireInput,
+  QuestionnaireItem,
+  QuestionnaireNext,
+  QuestionnairePrevious,
+  QuestionnaireProgress,
+  QuestionnaireSkip,
+  QuestionnaireSubmit,
+  QuestionnaireTitle,
+} from "@keystoneui/react/questionnaire";
+```
+
+Define the items once, pass them to `Questionnaire` and render one `QuestionnaireItem` per entry. The root renders a native `<form>`, so read the answers with `FormData` in `onSubmit`.
+
+```tsx
+const items = [
+  { name: "scope", required: true, choices: [{ value: "bug" }, { value: "feature" }] },
+  { name: "notes" },
+] as const;
+
+<Questionnaire
+  items={items}
+  onSubmit={(event) => {
+    event.preventDefault();
+    const answers = new FormData(event.currentTarget);
+    // answers.get("scope"), answers.getAll(...) for a multiple item
+  }}
+>
+  <QuestionnaireProgress />
+  <QuestionnaireItem name="scope" required>
+    <QuestionnaireTitle>What should the agent work on?</QuestionnaireTitle>
+    <QuestionnaireChoices>
+      <QuestionnaireChoice value="bug">A bug</QuestionnaireChoice>
+      <QuestionnaireChoice value="feature">A feature</QuestionnaireChoice>
+    </QuestionnaireChoices>
+    <QuestionnaireError />
+  </QuestionnaireItem>
+  <QuestionnaireItem name="notes">
+    <QuestionnaireTitle>Anything else?</QuestionnaireTitle>
+    <QuestionnaireInput aria-label="Notes" />
+  </QuestionnaireItem>
+  <QuestionnaireActions>
+    <QuestionnairePrevious />
+    <QuestionnaireSkip />
+    <QuestionnaireNext />
+    <QuestionnaireSubmit />
+  </QuestionnaireActions>
+</Questionnaire>
+```
+
+## Composition
+
+```text
+Questionnaire
+├── QuestionnaireProgress
+├── QuestionnaireItem
+│   ├── QuestionnaireTitle
+│   ├── QuestionnaireDescription
+│   ├── QuestionnaireChoices
+│   │   ├── QuestionnaireChoice
+│   │   │   └── QuestionnaireChoiceDescription
+│   │   └── QuestionnaireInput
+│   └── QuestionnaireError
+└── QuestionnaireActions
+    ├── QuestionnairePrevious
+    ├── QuestionnaireSkip
+    ├── QuestionnaireNext
+    └── QuestionnaireSubmit
+```
+
+Questionnaire owns the order of the items, the active item, the answers, validation, progress and navigation. The page, card, chat or dialog around it owns saving, sending and closing.
+
+The preview at the top of this page is an agent asking clarifying questions in a chat: one required choice with a free-text option, an optional multiple choice and an optional text answer. `size="sm"` puts every control on the 32px rung, and `shortcuts="letters"` lets people answer with <kbd>A</kbd>, <kbd>B</kbd> and <kbd>C</kbd>.
+
+## Examples
+
+### Card
+
+Onboarding inside a `Card`, with the progress in the card's header and the actions in its footer.
+
+<ComponentPreview name="questionnaire-card" />
+
+### Conditional items
+
+Set `disabled` on an item that does not apply to an earlier answer, both on the `QuestionnaireItem` and in `items`. A disabled item leaves the progress count and the form data.
+
+<ComponentPreview name="questionnaire-conditional" />
+
+### Validation
+
+Run rules that span answers in `onSubmit`. Control the active item with `item` and `onItemChange`, return to the failing item, and pass `invalid` and a message to show the error there.
+
+<ComponentPreview name="questionnaire-validation" />
+
+### Resume
+
+Reopen saved answers with `defaultItem` and `defaultChecked` or `defaultValue`. A `type="reset"` button returns to that saved state.
+
+<ComponentPreview name="questionnaire-resume" />
+
+## Behavior
+
+- **One item at a time**: inactive items and actions get `hidden` and `inert`. `QuestionnairePrevious` hides on the first item, `QuestionnaireSkip` on a required item, `QuestionnaireNext` on the last item and `QuestionnaireSubmit` everywhere else.
+- **Validation**: Continue and Submit check the active item. An unanswered required item shows its `QuestionnaireError` and moves focus to an answer. Submit checks every item and returns to the first one that fails.
+- **Skip**: `QuestionnaireSkip` records an optional item as skipped and moves on. Skipping the last item submits the form.
+- **Keyboard**: <kbd>Enter</kbd> on a chosen answer or a filled text answer confirms the item. <kbd>Ctrl</kbd> or <kbd>Cmd</kbd> plus <kbd>Enter</kbd> confirms from anywhere in the item. <kbd>ArrowUp</kbd> and <kbd>ArrowDown</kbd> move between answers. With `shortcuts`, a letter or number key picks an answer, and the key shows in a `Kbd` on each choice.
+- **Focus**: moving to an item focuses that item. A choice draws the outline focus ring, like `Checkbox` and `RadioGroupItem`; the text answer draws the ring of `Input`.
+- **Server rendering**: pass `items` so the server HTML already has the active item, the progress and the right actions. Without `items`, they appear after hydration. A `defaultChecked` choice is checked after hydration.
+- **Free text**: `QuestionnaireInput` is a single-line `Input`. The headless package has no multi-line text answer.
+
+## API reference
+
+The behavior comes from [`@shadcn/react`](https://ui.shadcn.com/docs/react/questionnaire). Every part also accepts the props of the element it renders and a `render` prop to swap that element.
+
+### Questionnaire
+
+Renders a `<form>`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `readonly { name: string; required?: boolean; disabled?: boolean; choices?: { value: string; disabled?: boolean }[] }[]` | - | The item definitions, in order. Needed for server rendering and shortcuts. |
+| `defaultItem` | `string` | first item | The item that is active first. |
+| `item` | `string` | - | The active item, controlled. |
+| `onItemChange` | `(item: string) => void` | - | Called when the active item changes. |
+| `shortcuts` | `"letters" \| "numbers"` | - | Assigns a key to each answer. |
+| `size` | `"sm" \| "default"` | `"default"` | Height tier for the buttons, the input and the choice rows. |
+| `onSubmit` | `(event: FormEvent<HTMLFormElement>) => void` | - | Called after every item is valid. Call `event.preventDefault()` to handle the answers yourself. |
+| `onReset` | `(event: FormEvent<HTMLFormElement>) => void` | - | Called on a form reset, before the answers and the active item return to their defaults. |
+
+### QuestionnaireProgress
+
+Renders a `progressbar` whose text defaults to "Question 1 of 3". The `render` function receives `{ current, total, first, last }`.
+
+### QuestionnaireItem
+
+Renders a `<fieldset>`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | - | Required. The form field name of the answers. |
+| `required` | `boolean` | `false` | Blocks Continue until the item has an answer, and hides Skip. |
+| `multiple` | `boolean` | `false` | Renders checkboxes instead of radios. |
+| `disabled` | `boolean` | `false` | Removes the item from the flow and from the form data. |
+| `invalid` | `boolean` | `false` | Shows the item's error, such as one from your own validation. |
+| `onStatusChange` | `(status: "unanswered" \| "answered" \| "skipped") => void` | - | Called when the item's status changes. |
+
+### QuestionnaireTitle
+
+Renders the item's `<legend>`.
+
+### QuestionnaireDescription
+
+Renders a `<p>` that describes the item.
+
+### QuestionnaireChoices
+
+Renders a `<div>` that stacks the choices and the text answer.
+
+### QuestionnaireChoice
+
+Renders a `<label>` row with a native radio or checkbox inside.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | - | Required. The answer's value in the form data. |
+| `defaultChecked` | `boolean` | `false` | Checks the answer initially. |
+| `checked` | `boolean` | - | Checks the answer, controlled. |
+| `onChange` | `ChangeEventHandler<HTMLInputElement>` | - | Called when the answer is checked or unchecked. |
+| `disabled` | `boolean` | `false` | Disables the answer. |
+
+### QuestionnaireChoiceDescription
+
+Renders a muted `<span>` under a choice's label.
+
+### QuestionnaireInput
+
+Renders a Keystone `Input` for a free-text answer. Give it an accessible name with `aria-label` or `aria-labelledby`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `type` | `"text" \| "email" \| "number" \| "url" \| ...` | `"text"` | The input type. |
+| `defaultValue` | `string` | - | The initial answer. |
+| `value` | `string` | - | The answer, controlled. |
+
+### QuestionnaireError
+
+Renders a `<p role="alert">` while the item is invalid. Defaults to "Choose an answer to continue." on a required item.
+
+### QuestionnaireActions
+
+Renders a `<div>` that lays out the actions: Back at the start, the others at the end with the primary action last.
+
+### QuestionnairePrevious, QuestionnaireSkip, QuestionnaireNext, QuestionnaireSubmit
+
+Render a `<button>` with the `Button` styles. The labels default to "Back", "Skip", "Continue" and "Submit".
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"xs" \| "sm" \| "default" \| "lg"` | the root's `size` | The button size. |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"`, `"ghost"`, `"default"`, `"default"` | The button variant. |
+
+### Styling hooks
+
+- every part: `data-slot="questionnaire-*"`, such as `questionnaire-item` and `questionnaire-choice`
+- an item: `data-active`, `data-status="unanswered" | "answered" | "skipped"`, `data-invalid`, `data-required`, `data-multiple`
+- a choice: `data-checked`, `data-type="radio" | "checkbox"`, `data-invalid`, `data-disabled`, `data-shortcut`
+- the root: `data-current`, `data-total`, `data-first`, `data-last`, `data-size`
