@@ -140,6 +140,22 @@ function usePlayback(length: number, interval: number): number {
   return reduceMotion ? length : step;
 }
 
+const LINKABLE_PROTOCOLS = new Set(["http:", "https:"]);
+
+/**
+ * A result's URL comes from what the agent found, so it is untrusted: link it
+ * only when it is http or https. React 19 neutralises `javascript:` URLs but
+ * not `data:` or other schemes, which would otherwise render as live links.
+ */
+function linkableHref(url: string) {
+  try {
+    const parsed = new URL(url);
+    return LINKABLE_PROTOCOLS.has(parsed.protocol) ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function StepResultView({ result }: { result: StepResult }) {
   if (result.type === "log") {
     return (
@@ -151,22 +167,36 @@ function StepResultView({ result }: { result: StepResult }) {
   if (result.type === "links") {
     return (
       <Trace>
-        {result.links.map((link) => (
-          <a href={link.href} key={link.href} rel="noreferrer" target="_blank">
-            <TraceLine>
-              <TraceIcon>
-                <Globe />
-              </TraceIcon>
-              <TraceTitle>
-                {link.title}
-                <span className="sr-only"> (opens in a new tab)</span>
-              </TraceTitle>
-              <TraceIcon>
-                <ArrowUpRight className="rtl:-scale-x-100" />
-              </TraceIcon>
-            </TraceLine>
-          </a>
-        ))}
+        {result.links.map((link) => {
+          const href = linkableHref(link.href);
+          if (!href) {
+            // Not a web URL: show what was found, without a link.
+            return (
+              <TraceLine key={link.href}>
+                <TraceIcon>
+                  <Globe />
+                </TraceIcon>
+                <TraceTitle>{link.title}</TraceTitle>
+              </TraceLine>
+            );
+          }
+          return (
+            <a href={href} key={link.href} rel="noreferrer" target="_blank">
+              <TraceLine>
+                <TraceIcon>
+                  <Globe />
+                </TraceIcon>
+                <TraceTitle>
+                  {link.title}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </TraceTitle>
+                <TraceIcon>
+                  <ArrowUpRight className="rtl:-scale-x-100" />
+                </TraceIcon>
+              </TraceLine>
+            </a>
+          );
+        })}
       </Trace>
     );
   }
