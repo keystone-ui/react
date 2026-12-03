@@ -1842,6 +1842,63 @@
       ]
     },
     {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "A card that previews what a link points to, such as a person's profile or a page, when the link is hovered or focused.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/hover-card.tsx",
+          "target": "@ui/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "trace",
+      "type": "registry:ui",
+      "title": "Trace",
+      "description": "The steps an agent takes while it works, such as tool calls, searches, file edits, subagents and sources, as rows that expand, link out or open a panel.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/collapsible.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/trace.tsx",
+          "target": "@ui/trace.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire",
+      "type": "registry:ui",
+      "title": "Questionnaire",
+      "description": "A multi-step form that asks one question at a time, with single choice, multiple choice, free text and skippable questions.",
+      "dependencies": [
+        "@shadcn/react@0.3.1"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/kbd.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/questionnaire.tsx",
+          "target": "@ui/questionnaire.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "message",
       "type": "registry:ui",
       "title": "Message",
@@ -1962,63 +2019,6 @@
         {
           "path": "packages/ui/src/message-scroller.tsx",
           "target": "@ui/message-scroller.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "questionnaire",
-      "type": "registry:ui",
-      "title": "Questionnaire",
-      "description": "A multi-step form that asks one question at a time, with single choice, multiple choice, free text and skippable questions.",
-      "dependencies": [
-        "@shadcn/react@0.3.1"
-      ],
-      "registryDependencies": [
-        "https://keystoneui.io/r/button.json",
-        "https://keystoneui.io/r/input.json",
-        "https://keystoneui.io/r/kbd.json"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/src/questionnaire.tsx",
-          "target": "@ui/questionnaire.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "hover-card",
-      "type": "registry:ui",
-      "title": "Hover Card",
-      "description": "A card that previews what a link points to, such as a person's profile or a page, when the link is hovered or focused.",
-      "dependencies": [
-        "@base-ui/react"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/src/hover-card.tsx",
-          "target": "@ui/hover-card.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "trace",
-      "type": "registry:ui",
-      "title": "Trace",
-      "description": "The steps an agent takes while it works, such as tool calls, searches, file edits, subagents and sources, as rows that expand, link out or open a panel.",
-      "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
-      ],
-      "registryDependencies": [
-        "https://keystoneui.io/r/collapsible.json"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/src/trace.tsx",
-          "target": "@ui/trace.tsx",
           "type": "registry:ui"
         }
       ]

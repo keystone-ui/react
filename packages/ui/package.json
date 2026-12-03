@@ -103,16 +103,16 @@
     "./icon-picker": "./src/icon-picker.tsx",
     "./color-picker": "./src/color-picker.tsx",
     "./sortable-list": "./src/sortable-list.tsx",
+    "./hover-card": "./src/hover-card.tsx",
+    "./trace": "./src/trace.tsx",
+    "./questionnaire": "./src/questionnaire.tsx",
     "./message": "./src/message.tsx",
     "./bubble": "./src/bubble.tsx",
     "./marker": "./src/marker.tsx",
     "./attachment": "./src/attachment.tsx",
     "./prompt-input": "./src/prompt-input.tsx",
     "./suggestions": "./src/suggestions.tsx",
-    "./message-scroller": "./src/message-scroller.tsx",
-    "./questionnaire": "./src/questionnaire.tsx",
-    "./hover-card": "./src/hover-card.tsx",
-    "./trace": "./src/trace.tsx"
+    "./message-scroller": "./src/message-scroller.tsx"
   },
   "scripts": {
     "build": "tsup",
@@ -455,6 +455,18 @@
         "types": "./dist/sortable-list.d.ts",
         "default": "./dist/sortable-list.js"
       },
+      "./hover-card": {
+        "types": "./dist/hover-card.d.ts",
+        "default": "./dist/hover-card.js"
+      },
+      "./trace": {
+        "types": "./dist/trace.d.ts",
+        "default": "./dist/trace.js"
+      },
+      "./questionnaire": {
+        "types": "./dist/questionnaire.d.ts",
+        "default": "./dist/questionnaire.js"
+      },
       "./message": {
         "types": "./dist/message.d.ts",
         "default": "./dist/message.js"
@@ -482,18 +494,6 @@
       "./message-scroller": {
         "types": "./dist/message-scroller.d.ts",
         "default": "./dist/message-scroller.js"
-      },
-      "./questionnaire": {
-        "types": "./dist/questionnaire.d.ts",
-        "default": "./dist/questionnaire.js"
-      },
-      "./hover-card": {
-        "types": "./dist/hover-card.d.ts",
-        "default": "./dist/hover-card.js"
-      },
-      "./trace": {
-        "types": "./dist/trace.d.ts",
-        "default": "./dist/trace.js"
       }
     }
   },
