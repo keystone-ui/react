@@ -536,4 +536,17 @@ export const ui: RegistryItem[] = [
     registryDependencies: ["button", "input", "kbd"],
     files: [{ path: "ui/questionnaire.tsx", type: "registry:ui" }],
   },
+  {
+    name: "hover-card",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react"],
+    files: [{ path: "ui/hover-card.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "trace",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["collapsible"],
+    files: [{ path: "ui/trace.tsx", type: "registry:ui" }],
+  },
 ];

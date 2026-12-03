@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trace-drawer",
+  "title": "Trace Drawer",
+  "description": "Trace example: Drawer.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/button.json",
+    "https://keystoneui.io/r/code-block.json",
+    "https://keystoneui.io/r/drawer.json",
+    "https://keystoneui.io/r/trace.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/trace/drawer.tsx",
+      "content": "\"use client\";\n\nimport { Button } from \"@keystoneui/react/button\";\nimport { CodeBlock, CodeBlockContent } from \"@keystoneui/react/code-block\";\nimport {\n  Drawer,\n  DrawerBody,\n  DrawerClose,\n  DrawerContent,\n  DrawerDescription,\n  DrawerFooter,\n  DrawerHeader,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@keystoneui/react/drawer\";\nimport {\n  Trace,\n  TraceDescription,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@keystoneui/react/trace\";\nimport { ChevronRight, FilePen } from \"lucide-react\";\n\nconst diff = `   \"devDependencies\": {\n-    \"vitest\": \"^4.0.0\"\n+    \"vitest\": \"^4.1.0\"\n   }`;\n\nexport default function TraceDrawer() {\n  return (\n    <Trace className=\"max-w-sm\">\n      <Drawer swipeDirection=\"right\">\n        <DrawerTrigger>\n          <TraceLine>\n            <TraceIcon>\n              <FilePen />\n            </TraceIcon>\n            <TraceTitle>Edited package.json</TraceTitle>\n            <TraceDescription>+1 -1</TraceDescription>\n            <TraceIcon>\n              <ChevronRight className=\"rtl:rotate-180\" />\n            </TraceIcon>\n          </TraceLine>\n        </DrawerTrigger>\n        <DrawerContent>\n          <DrawerHeader>\n            <DrawerTitle>Edited package.json</DrawerTitle>\n            <DrawerDescription>\n              One line changed in devDependencies.\n            </DrawerDescription>\n          </DrawerHeader>\n          <DrawerBody>\n            <CodeBlock code={diff} diff size=\"sm\">\n              <CodeBlockContent />\n            </CodeBlock>\n          </DrawerBody>\n          <DrawerFooter>\n            <DrawerClose render={<Button variant=\"outline\" />}>\n              Close\n            </DrawerClose>\n          </DrawerFooter>\n        </DrawerContent>\n      </Drawer>\n    </Trace>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

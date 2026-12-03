@@ -82,6 +82,8 @@ export default defineConfig((options) => ({
     "src/suggestions.tsx",
     "src/message-scroller.tsx",
     "src/questionnaire.tsx",
+    "src/hover-card.tsx",
+    "src/trace.tsx",
   ],
   format: ["esm"],
   // tsup's dts step needs the TypeScript JS API, which TS 7 doesn't ship, so
