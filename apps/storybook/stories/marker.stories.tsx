@@ -1,9 +1,10 @@
 import { Bubble, BubbleContent } from "@keystoneui/react/bubble";
+import { Button } from "@keystoneui/react/button";
 import { Marker, MarkerContent, MarkerIcon } from "@keystoneui/react/marker";
 import { Message, MessageContent } from "@keystoneui/react/message";
 import { Spinner } from "@keystoneui/react/spinner";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Bot, Search, UserRound } from "lucide-react";
+import { Bot, History, Search, UserRound } from "lucide-react";
 import { expect, within } from "storybook/test";
 
 const meta = {
@@ -72,6 +73,54 @@ export const Variants: Story = {
       </Marker>
     </div>
   ),
+};
+
+/**
+ * Regression: a separator's content could not shrink, so a label wider than
+ * the row pushed the row, and the page, sideways instead of wrapping.
+ */
+export const SeparatorLongContent: Story = {
+  render: () => (
+    <div className="flex w-60 flex-col gap-6">
+      <Marker variant="separator">
+        <MarkerContent>Today</MarkerContent>
+      </Marker>
+      <Marker variant="separator">
+        <MarkerIcon>
+          <History />
+        </MarkerIcon>
+        <MarkerContent className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <span>Checkpoint: Button renamed</span>
+          <Button size="xs" variant="outline">
+            Restore checkpoint
+          </Button>
+        </MarkerContent>
+      </Marker>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [short, long] = canvasElement.querySelectorAll<HTMLElement>(
+      '[data-slot="marker"]'
+    );
+    // Neither row is wider than its box: [short, long] overflow, in px.
+    await expect(
+      [short, long].map((marker) => marker.scrollWidth - marker.clientWidth)
+    ).toEqual([0, 0]);
+
+    // The long content wraps inside its row.
+    const row = long.getBoundingClientRect();
+    const content = long
+      .querySelector('[data-slot="marker-content"]')
+      ?.getBoundingClientRect();
+    await expect(content?.left).toBeGreaterThanOrEqual(row.left - 1);
+    await expect(content?.right).toBeLessThanOrEqual(row.right + 1);
+
+    // Content that fits keeps both rules beside it.
+    const rules = ["::before", "::after"].map((side) =>
+      Number.parseFloat(getComputedStyle(short, side).width)
+    );
+    await expect(Math.min(...rules)).toBeGreaterThan(40);
+  },
 };
 
 export const WithIcon: Story = {
