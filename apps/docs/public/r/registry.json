@@ -1972,7 +1972,7 @@
       "title": "Questionnaire",
       "description": "A multi-step form that asks one question at a time, with single choice, multiple choice, free text and skippable questions.",
       "dependencies": [
-        "@shadcn/react"
+        "@shadcn/react@0.3.1"
       ],
       "registryDependencies": [
         "https://keystoneui.io/r/button.json",
