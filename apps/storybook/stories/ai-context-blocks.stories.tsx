@@ -80,6 +80,48 @@ export const Sources: Story = {
   },
 };
 
+/** Every href inside `root`, on any element, link or not. */
+const allHrefs = (root: ParentNode) =>
+  [...root.querySelectorAll("[href]")].map((element) =>
+    element.getAttribute("href")
+  );
+
+/**
+ * Source URLs come from model output: only an http or https URL becomes a
+ * link. A `data:` or `javascript:` source is listed as text. React rewrites
+ * only `javascript:` hrefs, so every href is checked, not one bad value.
+ */
+export const SourcesUntrustedUrls: Story = {
+  render: () => (
+    <Sources01
+      sources={[
+        {
+          title: "Dialog (modal) pattern",
+          url: "https://docs.example.com/patterns/dialog-modal",
+        },
+        { title: "Injected page", url: "data:text/html,x" },
+        { title: "Script link", url: "javascript:alert(1)" },
+        { url: "data:text/html,y" },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", named("Used 4 sources")));
+    await expect(await canvas.findByText("Injected page")).toBeVisible();
+    await expect(canvas.getByText("Script link")).toBeVisible();
+    // An untitled source with no host shows its URL as text.
+    await expect(canvas.getByText("data:text/html,y")).toBeVisible();
+
+    const links = canvas.getAllByRole("link");
+    await expect(links).toHaveLength(1);
+    await expect(links[0]).toHaveAccessibleName(/^Dialog \(modal\) pattern/);
+    await expect(allHrefs(canvasElement)).toEqual([
+      "https://docs.example.com/patterns/dialog-modal",
+    ]);
+  },
+};
+
 /**
  * A chip sits inside the reply's paragraph as a link to its source.
  * Keyboard focus opens its card, Escape closes it, and Tab moves on to the
@@ -124,6 +166,62 @@ export const InlineCitation: Story = {
     await expect(second).toHaveFocus();
     await waitFor(() => expect(hoverCard()).toBeVisible(), { timeout: 2000 });
     await expect(hoverCard()).toHaveTextContent("Cumulative Layout Shift");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(hoverCard()).toBeNull(), { timeout: 2000 });
+  },
+};
+
+/**
+ * A citation whose URL is not http or https gets no link: its chip is a
+ * button that still opens the card on focus, and the card has no "Open
+ * source" link. The https citation beside it stays a link.
+ */
+export const InlineCitationUntrustedUrls: Story = {
+  render: () => (
+    <InlineCitation01
+      citations={[
+        {
+          snippet: "A page served from a data URL.",
+          title: "Injected page",
+          url: "data:text/html,x",
+        },
+        {
+          snippet: "A script URL.",
+          title: "Script link",
+          url: "javascript:alert(1)",
+        },
+        {
+          snippet: "Scale a local fallback font with size-adjust.",
+          title: "Match fallback font metrics with size-adjust",
+          url: "https://blog.example.org/fallback-font-metrics",
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const links = canvas.getAllByRole("link");
+    await expect(links).toHaveLength(1);
+    await expect(allHrefs(canvasElement)).toEqual([
+      "https://blog.example.org/fallback-font-metrics",
+    ]);
+    const chip = canvas.getByRole("button", named("Source 1: Injected page"));
+    await expect(chip.parentElement?.tagName).toBe("P");
+    await expect(
+      canvas.getByRole("button", named("Source 2: Script link"))
+    ).toBeInTheDocument();
+
+    const user = realUser();
+    if (!user) {
+      // Synthetic focus is not :focus-visible, which Base UI waits for.
+      return;
+    }
+    await tabTo(user, chip);
+    await waitFor(() => expect(hoverCard()).toBeVisible(), { timeout: 2000 });
+    const card = hoverCard() as HTMLElement;
+    await expect(card).toHaveTextContent("Injected page");
+    await expect(within(card).queryByRole("link")).toBeNull();
+    await expect(allHrefs(card)).toEqual([]);
     await user.keyboard("{Escape}");
     await waitFor(() => expect(hoverCard()).toBeNull(), { timeout: 2000 });
   },

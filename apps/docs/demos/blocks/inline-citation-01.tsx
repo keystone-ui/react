@@ -1,10 +1,10 @@
 "use client";
 
 // Adapted from shadcn/ui's AI Elements Inline Citation (MIT). Keystone
-// changes: the chip is the HoverCard's own link to the source rather than a
-// button, so it is phrasing content that can sit inside a <p>, it takes
+// changes: for an http or https source the chip is the HoverCard's own link
+// to it, so it is phrasing content that can sit inside a <p>, it takes
 // keyboard focus, and on a touch screen, where there is no hover, a tap
-// follows the link.
+// follows the link. Any other URL gets no link: the chip is a button.
 
 import { Bubble, BubbleContent } from "@keystoneui/react/bubble";
 import {
@@ -24,12 +24,28 @@ interface CitationSource {
 }
 
 const LEADING_WWW = /^www\./;
+const LINKABLE_PROTOCOLS = new Set(["http:", "https:"]);
 
+/** The host without a leading `www.`, or "" when the URL has none. */
 function domainOf(url: string) {
   try {
     return new URL(url).hostname.replace(LEADING_WWW, "");
   } catch {
-    return url;
+    return "";
+  }
+}
+
+/**
+ * The URL to link to, or null when it is not http or https. Sources come
+ * from model output, and React blocks only `javascript:` URLs: a `data:` or
+ * any other scheme would still render as a clickable link.
+ */
+function linkableHref(url: string) {
+  try {
+    const parsed = new URL(url);
+    return LINKABLE_PROTOCOLS.has(parsed.protocol) ? parsed.href : null;
+  } catch {
+    return null;
   }
 }
 
@@ -37,8 +53,9 @@ function domainOf(url: string) {
  * A numbered source chip inside a sentence of a reply. It is a link to the
  * source, so it can sit inside a `<p>`; resting the pointer on it, or
  * focusing it with the keyboard, opens a card with the source's title, a
- * snippet and a link. Number the chips in the order the sources first
- * appear in the reply.
+ * snippet and a link. A source whose URL is not http or https gets no link:
+ * the chip is a button that opens the same card, without the link. Number
+ * the chips in the order the sources first appear in the reply.
  */
 function InlineCitation({
   index,
@@ -48,6 +65,12 @@ function InlineCitation({
   source: CitationSource;
 }) {
   const domain = domainOf(source.url);
+  const href = linkableHref(source.url);
+  // A link when the URL is safe to follow; otherwise a button, which still
+  // takes the focus that opens the card and is phrasing content too.
+  const triggerProps = href
+    ? { href, rel: "noreferrer", target: "_blank" }
+    : { render: <button type="button" /> };
   return (
     <HoverCard>
       <HoverCardTrigger
@@ -59,47 +82,55 @@ function InlineCitation({
         )}
         closeDelay={150}
         delay={300}
-        href={source.url}
-        rel="noreferrer"
-        target="_blank"
+        {...triggerProps}
       >
         {/* One name for the whole chip: "Source 1: <title> (opens in a
             new tab)". The visible number alone would read as "1". */}
         <span aria-hidden="true">{index}</span>
         <span className="sr-only">
-          Source {index}: {source.title} (opens in a new tab)
+          Source {index}: {source.title}
+          {href ? " (opens in a new tab)" : null}
         </span>
       </HoverCardTrigger>
       <HoverCardContent className="flex w-72 flex-col gap-2">
-        <span className="flex min-w-0 items-center gap-2 text-muted-foreground text-xs">
-          <span
-            aria-hidden="true"
-            className="flex size-4 shrink-0 items-center justify-center rounded-sm bg-muted font-medium text-[0.625rem] uppercase leading-none"
-          >
-            {domain.charAt(0)}
+        {domain ? (
+          <span className="flex min-w-0 items-center gap-2 text-muted-foreground text-xs">
+            <span
+              aria-hidden="true"
+              className="flex size-4 shrink-0 items-center justify-center rounded-sm bg-muted font-medium text-[0.625rem] uppercase leading-none"
+            >
+              {domain.charAt(0)}
+            </span>
+            <span className="truncate">{domain}</span>
           </span>
-          <span className="truncate">{domain}</span>
-        </span>
+        ) : null}
         <span className="font-medium leading-snug">{source.title}</span>
         <span className="line-clamp-3 text-muted-foreground leading-relaxed">
           {source.snippet}
         </span>
-        <a
-          className="inline-flex w-fit cursor-pointer items-center gap-1 rounded-sm font-medium text-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
-          href={source.url}
-          rel="noreferrer"
-          target="_blank"
-        >
-          Open source
-          <ArrowUpRight aria-hidden="true" className="size-3.5" />
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        {href ? (
+          <a
+            className="inline-flex w-fit cursor-pointer items-center gap-1 rounded-sm font-medium text-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+            href={href}
+            rel="noreferrer"
+            target="_blank"
+          >
+            Open source
+            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        ) : null}
       </HoverCardContent>
     </HoverCard>
   );
 }
 
-export default function InlineCitation01() {
+export default function InlineCitation01({
+  citations,
+}: {
+  citations?: [CitationSource, CitationSource, CitationSource];
+}) {
+  // `citations` replaces the three samples, for the untrusted-URL tests.
   const fontDisplay: CitationSource = {
     snippet:
       "Sets how a web font is shown while it loads: block, swap, fallback or optional. Swap paints the fallback font first and replaces it when the web font arrives.",
@@ -118,6 +149,11 @@ export default function InlineCitation01() {
     title: "Match fallback font metrics with size-adjust",
     url: "https://blog.example.org/fallback-font-metrics",
   };
+  const [first, second, third] = citations ?? [
+    fontDisplay,
+    layoutShift,
+    sizeAdjust,
+  ];
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6 p-4 text-sm">
       <Message align="end">
@@ -134,10 +170,10 @@ export default function InlineCitation01() {
           <p>
             The browser paints your text in a fallback font first, then swaps in
             the web font when it arrives.
-            <InlineCitation index={1} source={fontDisplay} /> When the two fonts
-            have different widths, lines break in new places and everything
-            below them moves, which counts as layout shift.
-            <InlineCitation index={2} source={layoutShift} />
+            <InlineCitation index={1} source={first} /> When the two fonts have
+            different widths, lines break in new places and everything below
+            them moves, which counts as layout shift.
+            <InlineCitation index={2} source={second} />
           </p>
           <p>
             Give the fallback the web font's metrics with{" "}
@@ -145,7 +181,7 @@ export default function InlineCitation01() {
               size-adjust
             </code>{" "}
             and the swap stops moving the page.
-            <InlineCitation index={3} source={sizeAdjust} />
+            <InlineCitation index={3} source={third} />
           </p>
         </MessageContent>
       </Message>

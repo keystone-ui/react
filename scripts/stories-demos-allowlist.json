@@ -15,7 +15,7 @@
       "worstCaseFixture": "story feeds realistic worst-case data (80-char unbroken email, four-digit page, counts of 0 and 1) and its play() measures real layout in the browser — overflow, rects inside container and viewport, positioner z-index. A layout regression test, not a docs variant; story-only by design.",
       "originFixture": "Six browser stories measure each popup's computed origin against its trigger in upper, lower and RTL fixtures. They have no corresponding docs demo.",
       "compositionDemo": "demo shows a composition with another component rather than a prop of this one (bubble collapsible: a long Bubble with a Collapsible show-more; message-scroller streaming and load-history: timer-driven and paged conversations whose behaviour the stories test as follows-new-messages and keeps-place-on-prepend). Demo-only by design.",
-      "aiBlockFixture": "Blocks/AiContextBlocks hosts the play() tests of the context and sources AI blocks (sources-01 expand and collapse, inline-citation-01 and context-01 hover cards opened by keyboard focus, checkpoint-01 confirm, cancel and undo, file-tree-01 keyboard, model-selector-01 menus). Blocks have no per-variant demos (the lint skips block- keys), so every story is story-only by design."
+      "aiBlockFixture": "Blocks/AiContextBlocks hosts the play() tests of the context and sources AI blocks (sources-01 expand and collapse, inline-citation-01 and context-01 hover cards opened by keyboard focus, checkpoint-01 confirm, cancel and undo, file-tree-01 keyboard, model-selector-01 menus, and the two *-untrusted-urls stories that link a source only when its URL is http or https). Blocks have no per-variant demos (the lint skips block- keys), so every story is story-only by design."
     }
   },
   "storyOnly": {
@@ -603,8 +603,10 @@
       "context",
       "file-tree",
       "inline-citation",
+      "inline-citation-untrusted-urls",
       "model-selector",
-      "sources"
+      "sources",
+      "sources-untrusted-urls"
     ]
   },
   "demoOnly": {
