@@ -19,6 +19,10 @@
 /* The context and sources AI blocks host their play tests here
    (ai-context-blocks.stories.tsx), so their classes must exist too. */
 @source "../../docs/demos/blocks/{sources,inline-citation,context,checkpoint,file-tree,model-selector}-01.tsx";
+/* chat-01 and agent-01 are blocks too, and their stories test the whole
+   screens, at phone and desktop widths. */
+@source "../../docs/demos/blocks/chat-01/*.tsx";
+@source "../../docs/demos/blocks/agent-01/*.tsx";
 
 @import "@keystoneui/react/base.css";
 

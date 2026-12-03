@@ -134,7 +134,7 @@ drive `list_components({ type: "block", category })` (or `type: "kit"`) and
 | `dashboard` | 1 | |
 | `data` | 3 | `filter-pills`, `npm/filter-pills` |
 | `betting` | 5 | |
-| `ai` | 16 — agent and chat blocks: reasoning, plans, tool calls, sources, context | |
+| `ai` | 18 — agent and chat blocks: full chat and agent screens, reasoning, plans, tool calls, sources, context | |
 
 A block usually carries two: a broad one and a specific one (`authentication` +
 `login`). Add to this taxonomy rather than inventing a synonym — a category with

@@ -253,6 +253,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-admin-01", m.default),
     }))
   ),
+  "block-agent-01": dynamic(() =>
+    import("./blocks/agent-01/index").then((m) => ({
+      default: hydrated("block-agent-01", m.default),
+    }))
+  ),
   "block-bet-slip-01": dynamic(() =>
     import("./blocks/bet-slip-01/index").then((m) => ({
       default: hydrated("block-bet-slip-01", m.default),
@@ -291,6 +296,11 @@ const loaders: Record<string, ComponentType> = {
   "block-chain-of-thought-01": dynamic(() =>
     import("./blocks/chain-of-thought-01").then((m) => ({
       default: hydrated("block-chain-of-thought-01", m.default),
+    }))
+  ),
+  "block-chat-01": dynamic(() =>
+    import("./blocks/chat-01/index").then((m) => ({
+      default: hydrated("block-chat-01", m.default),
     }))
   ),
   "block-checkpoint-01": dynamic(() =>
