@@ -86,6 +86,16 @@ async function atWidth(
   }
 }
 
+/** Opens a finished step and checks its output shows `text`. */
+async function openStep(canvas: Canvas, label: RegExp, text: string) {
+  const trigger = find(canvas, "button", label);
+  await userEvent.click(trigger);
+  await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "true"));
+  const panelId = trigger.getAttribute("aria-controls") ?? "";
+  await waitFor(() => expect(document.getElementById(panelId)).toBeVisible());
+  await expect(document.getElementById(panelId)?.textContent).toContain(text);
+}
+
 function AwaitingApproval() {
   return (
     <div className="h-[640px]">
@@ -306,15 +316,25 @@ export const PhoneWidth: Story = {
       return;
     }
     const canvas = within(canvasElement);
+    const overflowing = () =>
+      Array.from(canvasElement.querySelectorAll<HTMLElement>("*"))
+        .filter((el) => el.getBoundingClientRect().right > 360.5)
+        .map((el) => el.dataset.slot ?? el.tagName);
+
     await atWidth(360, 740, async () => {
-      const overflowing = Array.from(
-        canvasElement.querySelectorAll<HTMLElement>("*")
-      ).filter((el) => el.getBoundingClientRect().right > 360.5);
-      await expect(
-        overflowing.map((el) => el.dataset.slot ?? el.tagName)
-      ).toEqual([]);
+      await expect(overflowing()).toEqual([]);
       await expect(find(canvas, "button", "Approve")).toBeVisible();
       await expect(find(canvas, "button", /Plan 5\/6/)).toBeVisible();
+
+      // Open a command's output and an edit's diff: the code wraps rather
+      // than pushing the screen wider.
+      await openStep(canvas, /Ran pnpm test checkout/, "42 passed (42)");
+      await openStep(
+        canvas,
+        /Edited src\/cart\/price-format\.ts/,
+        "formatterFor(locale, currency)"
+      );
+      await expect(overflowing()).toEqual([]);
     });
 
     await atWidth(1280, 800, async () => {

@@ -1,5 +1,8 @@
 "use client";
 
+// Adapted from shadcn/ui's Reasoning, Tool, Sources and Confirmation recipes
+// (MIT). Keystone links a source only when its URL is http: or https:.
+
 import { Button } from "@keystoneui/react/button";
 import { CodeBlock, CodeBlockContent } from "@keystoneui/react/code-block";
 import {

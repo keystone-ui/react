@@ -1,5 +1,8 @@
 "use client";
 
+// Adapted from shadcn/ui's Plan recipe (MIT). Keystone adds a Progress bar and
+// shows the plan beside the thread instead of inside it.
+
 import { CircleCheckIcon, CircleDashedIcon, CircleDotIcon } from "lucide-react";
 import type {
   AgentPlanStatus,

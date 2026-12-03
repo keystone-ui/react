@@ -1,5 +1,8 @@
 "use client";
 
+// Adapted from shadcn/ui's Plan recipe (MIT). Keystone adds a Progress bar and
+// shows the plan beside the thread instead of inside it.
+
 import { Progress } from "@keystoneui/react/progress";
 import {
   Trace,

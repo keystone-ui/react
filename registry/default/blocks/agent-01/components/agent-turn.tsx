@@ -1,5 +1,8 @@
 "use client";
 
+// Adapted from shadcn/ui's Chat recipe (MIT): an agent turn groups its steps
+// into one Trace above the reply.
+
 import { BotIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { AgentQuestions } from "@/components/agent-questions";

@@ -1,5 +1,9 @@
 "use client";
 
+// Adapted from shadcn/ui's Chat recipe (MIT): the thread shape, your message
+// as the scroll anchor and the reply streaming under it. Keystone replaces the
+// AI SDK with a local timer and adds avatars, files, actions and suggestions.
+
 import { MessageCircleDashedIcon, SquarePenIcon } from "lucide-react";
 import {
   CHAT_ASSISTANT,

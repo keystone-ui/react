@@ -1,5 +1,8 @@
 "use client";
 
+// Adapted from shadcn/ui's Reasoning, Tool, Sources and Confirmation recipes
+// (MIT). Keystone links a source only when its URL is http: or https:.
+
 import {
   ArrowUpRightIcon,
   BanIcon,

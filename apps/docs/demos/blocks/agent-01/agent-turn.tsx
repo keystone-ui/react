@@ -1,5 +1,8 @@
 "use client";
 
+// Adapted from shadcn/ui's Chat recipe (MIT): an agent turn groups its steps
+// into one Trace above the reply.
+
 import { Avatar, AvatarFallback } from "@keystoneui/react/avatar";
 import { Bubble, BubbleContent } from "@keystoneui/react/bubble";
 import { Marker, MarkerContent } from "@keystoneui/react/marker";
