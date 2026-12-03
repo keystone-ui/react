@@ -748,9 +748,19 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("circular-progress-with-label", m.default),
     }))
   ),
+  "code-block-ansi": dynamic(() =>
+    import("./code-block/ansi").then((m) => ({
+      default: hydrated("code-block-ansi", m.default),
+    }))
+  ),
   "code-block-default": dynamic(() =>
     import("./code-block/default").then((m) => ({
       default: hydrated("code-block-default", m.default),
+    }))
+  ),
+  "code-block-destructive": dynamic(() =>
+    import("./code-block/destructive").then((m) => ({
+      default: hydrated("code-block-destructive", m.default),
     }))
   ),
   "code-block-diff": dynamic(() =>
@@ -758,9 +768,34 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("code-block-diff", m.default),
     }))
   ),
+  "code-block-highlighting": dynamic(() =>
+    import("./code-block/highlighting").then((m) => ({
+      default: hydrated("code-block-highlighting", m.default),
+    }))
+  ),
   "code-block-line-numbers": dynamic(() =>
     import("./code-block/line-numbers").then((m) => ({
       default: hydrated("code-block-line-numbers", m.default),
+    }))
+  ),
+  "code-block-lines": dynamic(() =>
+    import("./code-block/lines").then((m) => ({
+      default: hydrated("code-block-lines", m.default),
+    }))
+  ),
+  "code-block-show-more": dynamic(() =>
+    import("./code-block/show-more").then((m) => ({
+      default: hydrated("code-block-show-more", m.default),
+    }))
+  ),
+  "code-block-start-line": dynamic(() =>
+    import("./code-block/start-line").then((m) => ({
+      default: hydrated("code-block-start-line", m.default),
+    }))
+  ),
+  "code-block-streaming": dynamic(() =>
+    import("./code-block/streaming").then((m) => ({
+      default: hydrated("code-block-streaming", m.default),
     }))
   ),
   "code-block-terminal": dynamic(() =>

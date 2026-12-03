@@ -74,7 +74,16 @@ function parseRegistryTs() {
         [])
       : [];
 
-    entries.push({ name, dependencies: deps, registryDependencies: regDeps });
+    // An item with no docs page of its own (a module another page documents)
+    // carries its description in _registry.ts instead.
+    const description = block.match(/description:\s*"([^"]*)"/)?.[1] ?? "";
+
+    entries.push({
+      name,
+      dependencies: deps,
+      registryDependencies: regDeps,
+      description,
+    });
   }
 
   return entries;
@@ -140,7 +149,7 @@ function buildUiItems(entries, metaByName) {
   return entries.map((entry) => {
     const meta = metaByName.get(entry.name) ?? {
       title: toTitleCase(entry.name),
-      description: "",
+      description: entry.description,
     };
 
     const item = {
