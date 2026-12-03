@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "attachment-in-message",
+  "title": "Attachment In Message",
+  "description": "Attachment example: In Message.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/attachment.json",
+    "https://keystoneui.io/r/bubble.json",
+    "https://keystoneui.io/r/message.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/attachment/in-message.tsx",
+      "content": "\"use client\";\n\nimport {\n  Attachment,\n  AttachmentContent,\n  AttachmentDescription,\n  AttachmentFileIcon,\n  AttachmentMedia,\n  AttachmentTitle,\n  AttachmentTrigger,\n} from \"@keystoneui/react/attachment\";\nimport { Bubble, BubbleContent } from \"@keystoneui/react/bubble\";\nimport { Message, MessageContent } from \"@keystoneui/react/message\";\n\nexport default function AttachmentInMessage() {\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-4\">\n      <Message align=\"end\">\n        <MessageContent>\n          <Attachment>\n            <AttachmentMedia>\n              <AttachmentFileIcon file={{ name: \"statement-november.pdf\" }} />\n            </AttachmentMedia>\n            <AttachmentContent>\n              <AttachmentTitle>statement-november.pdf</AttachmentTitle>\n              <AttachmentDescription>PDF · 1.2 MB</AttachmentDescription>\n            </AttachmentContent>\n            <AttachmentTrigger aria-label=\"Open statement-november.pdf\" />\n          </Attachment>\n          <Bubble variant=\"default\">\n            <BubbleContent>I was charged twice, see line 14.</BubbleContent>\n          </Bubble>\n        </MessageContent>\n      </Message>\n      <Message>\n        <MessageContent>\n          <Bubble>\n            <BubbleContent>\n              Thanks. I can see both payments of €49.00 on 30 November.\n            </BubbleContent>\n          </Bubble>\n        </MessageContent>\n      </Message>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

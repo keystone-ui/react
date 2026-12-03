@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prompt-input-streaming",
+  "title": "Prompt Input Streaming",
+  "description": "Prompt Input example: Streaming.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/prompt-input.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/prompt-input/streaming.tsx",
+      "content": "\"use client\";\n\nimport {\n  PromptInput,\n  type PromptInputStatus,\n  PromptInputSubmit,\n  PromptInputTextarea,\n  PromptInputToolbar,\n} from \"@keystoneui/react/prompt-input\";\nimport { useEffect, useRef, useState } from \"react\";\n\nexport default function PromptInputStreaming() {\n  const [status, setStatus] = useState<PromptInputStatus>(\"ready\");\n  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);\n\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  return (\n    <div className=\"flex w-full max-w-lg flex-col gap-3\">\n      <PromptInput\n        onStop={() => {\n          clearTimeout(timer.current);\n          setStatus(\"ready\");\n        }}\n        onSubmit={() => {\n          setStatus(\"streaming\");\n          timer.current = setTimeout(() => setStatus(\"ready\"), 4000);\n        }}\n        status={status}\n      >\n        <PromptInputTextarea placeholder=\"Send a message, then stop the reply\" />\n        <PromptInputToolbar>\n          <PromptInputSubmit />\n        </PromptInputToolbar>\n      </PromptInput>\n      <p aria-live=\"polite\" className=\"text-muted-foreground text-sm\">\n        {status === \"streaming\" ? \"The agent is replying.\" : \"Ready.\"}\n      </p>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

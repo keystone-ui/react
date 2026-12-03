@@ -492,6 +492,37 @@ export const ui: RegistryItem[] = [
     files: [{ path: "ui/bubble.tsx", type: "registry:ui" }],
   },
   {
+    name: "marker",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    files: [{ path: "ui/marker.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "attachment",
+    type: "registry:ui",
+    dependencies: [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react",
+    ],
+    registryDependencies: ["button"],
+    files: [{ path: "ui/attachment.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "prompt-input",
+    type: "registry:ui",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["attachment", "input-group"],
+    files: [{ path: "ui/prompt-input.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "suggestions",
+    type: "registry:ui",
+    dependencies: [],
+    registryDependencies: ["button", "reel"],
+    files: [{ path: "ui/suggestions.tsx", type: "registry:ui" }],
+  },
+  {
     name: "message-scroller",
     type: "registry:ui",
     dependencies: ["@shadcn/react@0.3.1", "lucide-react"],

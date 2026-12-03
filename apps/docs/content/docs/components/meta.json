@@ -85,6 +85,10 @@
     "sortable-list",
     "message",
     "bubble",
+    "marker",
+    "attachment",
+    "prompt-input",
+    "suggestions",
     "message-scroller"
   ]
 }
