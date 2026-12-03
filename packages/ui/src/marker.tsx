@@ -77,12 +77,16 @@ function MarkerIcon({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
-/** The text. Add `ks-shimmer` for a status that is still running. */
+/**
+ * The text. Add `ks-shimmer` for a status that is still running. In a
+ * separator it keeps its natural width while it fits and shrinks to wrap
+ * when it does not, so a long label never pushes the row wider.
+ */
 function MarkerContent({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       className={cn(
-        "wrap-break-word min-w-0 group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "wrap-break-word min-w-0 group-data-[variant=separator]/marker:flex-initial group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className
       )}
       data-slot="marker-content"
