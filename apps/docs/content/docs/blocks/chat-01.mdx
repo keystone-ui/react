@@ -1,0 +1,57 @@
+---
+title: Chat 01
+description: A full chat screen with a thread that follows a streaming reply, messages with avatars, files, reactions and actions, suggested prompts for a new chat, and a prompt with attachments and a stop button.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/chat-01.json
+```
+
+<BlockPreview name="block-chat-01" />
+
+## Features
+
+- **Follows the reply**: the thread is a `MessageScroller` with `autoScroll`. Sending a message scrolls it to the top of the view, and the reply streams in below it. Scroll up while it writes and the thread stays where you are, with a button to jump back to the latest message.
+- **Load earlier messages**: the button at the top of the thread adds the previous day's messages above the ones you are reading and keeps your place.
+- **Messages**: each one has an avatar, a name and a time, the files sent with it as attachments, and a reaction when you liked it. Under an assistant reply sit Copy, Like and, on the last reply, Retry.
+- **Typing and stopping**: a typing indicator shows while the assistant prepares its reply. While the reply streams, the send button becomes a stop button; a stopped reply keeps what it wrote and says it was stopped.
+- **Day dividers**: a `Marker` separates the messages of each day.
+- **New chat**: New chat in the header clears the thread and shows suggested prompts above the prompt. Picking one sends it.
+- **Prompt**: <kbd>Enter</kbd> sends and <kbd>Shift</kbd>+<kbd>Enter</kbd> starts a new line. Attach up to four files with the paperclip or by pasting them into the prompt.
+- **Reduced motion**: with reduced motion on, a reply appears whole instead of word by word.
+- **Phone layout**: the screen fits a 360px-wide phone, and the prompt keeps clear of the home indicator.
+
+The replies are scripted and stream on a local timer, so the block runs with no API key and no network. `useChatThread` in `use-chat-thread.ts` owns the thread: `send`, `stop`, `retry`, `loadEarlier` and `reset`. Replace its timer with your model's stream and keep the same states: `submitted` until the first word arrives, `streaming` while words arrive, and `ready` once the reply ends or you stop it. The sample conversation lives in `chat-thread-data.ts`.
+
+The screen fills its parent's height. Give the parent a height: `h-svh` for a page of its own, or the space your app shell leaves.
+
+## Components used
+
+- [Attachment](/docs/components/attachment)
+- [Avatar](/docs/components/avatar)
+- [Bubble](/docs/components/bubble)
+- [Button](/docs/components/button)
+- [Copy Button](/docs/components/copy-button)
+- [Empty](/docs/components/empty)
+- [Marker](/docs/components/marker)
+- [Message](/docs/components/message)
+- [MessageScroller](/docs/components/message-scroller)
+- [Prompt Input](/docs/components/prompt-input)
+- [Suggestions](/docs/components/suggestions)
+
+## Composition
+
+```text
+ChatScreen
+├── Header (assistant, New chat)
+├── MessageScroller
+│   ├── Load earlier messages
+│   ├── ChatDayMarker
+│   ├── ChatTurn (Message, Bubble, Attachments, MessageFooter)
+│   ├── ChatTypingTurn
+│   └── MessageScrollerButton
+└── Footer
+    ├── Suggestions (new chat only)
+    └── PromptInput
+```

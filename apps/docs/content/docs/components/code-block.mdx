@@ -217,6 +217,7 @@ export async function ServerCode({ code }: { code: string }) {
 
 ## Related blocks
 
+- [Agent 01](/docs/blocks/agent-01): An agent session with the agent's thinking, commands, edits and sources as a trace, an approval request before a risky command, clarifying questions as a questionnaire, and the session's plan with its progress.
 - [Chain of Thought 01](/docs/blocks/chain-of-thought-01): A summary row that expands into the steps the agent took, each a search, a read or a decision with its result nested under it, such as a build log, links or files.
 - [Stack Trace 01](/docs/blocks/stack-trace-01): A failed tool call with its stack trace, with your own frames as rows that open on their source and the framework frames folded away.
 - [Subagent 01](/docs/blocks/subagent-01): A subagent run nested in the agent's Trace, collapsible, with the task, model and tools, the subagent's own tool calls and their output, and what it found.
