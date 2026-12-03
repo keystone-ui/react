@@ -16,6 +16,9 @@
 /* admin-01's sidebar is not a keystone component, but a story measures its
    phone drawer, so its classes must exist here too. */
 @source "../../docs/demos/blocks/admin-01/sidebar.tsx";
+/* The context and sources AI blocks host their play tests here
+   (ai-context-blocks.stories.tsx), so their classes must exist too. */
+@source "../../docs/demos/blocks/{sources,inline-citation,context,checkpoint,file-tree,model-selector}-01.tsx";
 
 @import "@keystoneui/react/base.css";
 

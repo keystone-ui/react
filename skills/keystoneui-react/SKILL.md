@@ -312,6 +312,12 @@ Blocks are full-page or feature-level compositions, not primitives. **If the use
 | Commands an agent runs, with streaming ANSI-colored output and exit codes | `terminal-01` | `ai` |
 | Test run results from an agent (pass/fail counts, suites, failing assertion and line) | `test-results-01` | `ai` |
 | A failed tool call's stack trace (frames, source at the failing line, framework frames folded) | `stack-trace-01` | `ai` |
+| Sources an agent used for a reply ("Used 4 sources", a list of links) | `sources-01` | `ai` |
+| A numbered citation chip inside a sentence of a reply, with a hover card for the source | `inline-citation-01` | `ai` |
+| How much of the context window a conversation has used (ring and percentage in the prompt toolbar) | `context-01` | `ai` |
+| A checkpoint in a conversation you can restore, with a confirm step and Undo | `checkpoint-01` | `ai` |
+| The files an agent changed as a keyboard-navigable folder tree (added, modified, deleted) | `file-tree-01` | `ai` |
+| Model and reasoning-effort menus in a prompt toolbar | `model-selector-01` | `ai` |
 
 Just the filter row from `admin-01` (pills that name their dimension, Add filter, focus-safe removal): install the `filter-pills` kit — `npx shadcn@latest add https://keystoneui.io/r/filter-pills.json`. Just the users view, without the sidebar, overview or payments: `users-01`, which installs the same files as `admin-01`.
 

@@ -1,0 +1,28 @@
+---
+title: Checkpoint 01
+description: A checkpoint marker in a conversation with a Restore checkpoint button that asks first, removes the messages after it and offers Undo.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/checkpoint-01.json
+```
+
+<BlockPreview name="block-checkpoint-01" />
+
+## Features
+
+- A checkpoint is a separator [Marker](/docs/components/marker) after the agent's turn, with the checkpoint's label and a "Restore checkpoint" button. The latest checkpoint has nothing after it to restore, so it shows only its label.
+- Restoring asks first in an [Alert Dialog](/docs/components/alert-dialog) that says how many messages go. Cancel comes before Restore, so Restore is the primary action on the right, and on a phone it stacks on top.
+- Restore keeps the checkpoint's turn and removes every message after it. The marker then reads "Restored to Button renamed" and offers Undo, and the keyboard focus lands on Undo, so it never drops to the page when the Restore button leaves.
+- Undo puts the removed messages back and returns the focus to "Restore checkpoint".
+- Each button is described by the marker's label, so a screen reader announces which checkpoint it restores.
+- The block exports `CheckpointThread`, which holds the turns and the restore state, and `Checkpoint`, the marker alone. Use `Checkpoint` in your own thread: pass `removes` (the number of messages after it), `restored`, `onRestore` and `onUndo`. Restoring in your app also needs to undo the agent's changes after that point; the block only handles the conversation.
+
+## Components used
+
+- [Marker](/docs/components/marker)
+- [Alert Dialog](/docs/components/alert-dialog)
+- [Button](/docs/components/button)
+- [Message](/docs/components/message)
+- [Bubble](/docs/components/bubble)
