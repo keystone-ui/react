@@ -1,0 +1,98 @@
+---
+title: Marker
+description: A note between the messages of a thread, such as a day divider, an event or a live status, with an optional icon.
+contentType: Reference
+---
+
+<ComponentPreview name="marker-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/marker.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @base-ui/react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="marker-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import { Marker, MarkerContent, MarkerIcon } from "@keystoneui/react/marker";
+```
+
+```tsx
+<Marker variant="separator">
+  <MarkerContent>Today</MarkerContent>
+</Marker>
+```
+
+Put markers between the [Message](/docs/components/message) rows of a thread. A marker has no role of its own. Give one whose text changes while the person watches `role="status"`, so screen readers announce the change.
+
+## Composition
+
+```text
+Marker
+├── MarkerIcon
+└── MarkerContent
+```
+
+## Examples
+
+### Variants
+
+`default` is a plain note, `separator` centers the text between two rules for a day divider, and `border` underlines the row:
+
+<ComponentPreview name="marker-variants" />
+
+### With icon
+
+`MarkerIcon` holds a decorative icon before the text. It is hidden from assistive technology:
+
+<ComponentPreview name="marker-with-icon" />
+
+### Status
+
+For a step that is still running, put a [Spinner](/docs/components/spinner) in the icon, add `ks-shimmer` to the text and set `role="status"` on the marker:
+
+<ComponentPreview name="marker-status" />
+
+## API reference
+
+### Marker
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "separator" \| "border"` | `"default"` | How the row is drawn |
+| `render` | `ReactElement \| function` | - | Renders the row as another element, such as an `a` or a `button` |
+| `role` | `string` | - | Pass `"status"` for a marker whose text changes live |
+| `className` | `string` | - | Additional CSS classes |
+
+### MarkerIcon
+
+Renders an `aria-hidden` `span` sized for a 16px icon, and takes its props and `className`.
+
+### MarkerContent
+
+Renders a `span` for the text, and takes its props and `className`.

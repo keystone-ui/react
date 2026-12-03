@@ -1,0 +1,170 @@
+---
+title: Attachment
+description: A file in a chat, as a chip in the prompt or a card in a message, with its type icon or thumbnail, size, upload progress and a remove button.
+contentType: Reference
+---
+
+<ComponentPreview name="attachment-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/attachment.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @base-ui/react lucide-react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="attachment-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import {
+  Attachment,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentFileIcon,
+  AttachmentMedia,
+  AttachmentRemove,
+  AttachmentTitle,
+  formatFileSize,
+} from "@keystoneui/react/attachment";
+```
+
+```tsx
+<Attachment>
+  <AttachmentMedia>
+    <AttachmentFileIcon file={file} />
+  </AttachmentMedia>
+  <AttachmentContent>
+    <AttachmentTitle>{file.name}</AttachmentTitle>
+    <AttachmentDescription>{formatFileSize(file.size)}</AttachmentDescription>
+  </AttachmentContent>
+  <AttachmentRemove name={file.name} onClick={() => remove(file)} />
+</Attachment>
+```
+
+`AttachmentRemove` is named "Remove" followed by `name`, so every remove button in a row has its own accessible name. [Prompt Input](/docs/components/prompt-input) renders these chips for you.
+
+## Composition
+
+```text
+AttachmentGroup
+└── Attachment
+    ├── AttachmentMedia
+    │   └── AttachmentFileIcon | img
+    ├── AttachmentContent
+    │   ├── AttachmentTitle
+    │   ├── AttachmentDescription
+    │   └── AttachmentProgress
+    ├── AttachmentActions
+    │   ├── AttachmentAction
+    │   └── AttachmentRemove
+    └── AttachmentTrigger
+```
+
+## Examples
+
+### States
+
+`state` sets the look: `idle` is dashed, `uploading` and `processing` shimmer the name, and `error` turns the media and description destructive. `AttachmentProgress` shows how much has uploaded:
+
+<ComponentPreview name="attachment-states" />
+
+### Image
+
+Put an `img` in `AttachmentMedia` with `variant="image"` for a thumbnail. `orientation="vertical"` stacks it above the name, and `AttachmentTrigger` makes the whole card open the file:
+
+<ComponentPreview name="attachment-image" />
+
+### Sizes
+
+`size` takes `default`, `sm` or `xs`. Prompt Input uses `sm`:
+
+<ComponentPreview name="attachment-sizes" />
+
+### In a message
+
+Once sent, put the attachment in the sender's [Message](/docs/components/message) next to the [Bubble](/docs/components/bubble):
+
+<ComponentPreview name="attachment-in-message" />
+
+## API reference
+
+### Attachment
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `state` | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | `"done"` | Where the file is in its upload |
+| `size` | `"default" \| "sm" \| "xs"` | `"default"` | The size of the chip |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | `vertical` stacks the media above the text |
+| `className` | `string` | - | Additional CSS classes |
+
+### AttachmentMedia
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"icon" \| "image"` | `"icon"` | `image` crops an `img` to a square and dims it until the upload is done |
+| `className` | `string` | - | Additional CSS classes |
+
+### AttachmentFileIcon
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `file` | `{ name?: string; type?: string }` | - | Picks the icon from the MIME type, then the extension |
+
+### AttachmentProgress
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` | - | Percent uploaded, 0 to 100. Leave it out for an upload of unknown length |
+| `aria-label` | `string` | - | Names the bar, such as "Uploading report.pdf" |
+
+### AttachmentRemove
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | - | The file's name, read into the label `Remove {name}` |
+| `aria-label` | `string` | - | Replaces the label, such as "Cancel upload" |
+| `children` | `ReactNode` | An `X` icon | The icon |
+
+Takes the props of [Button](/docs/components/button), at `size="icon-xs"` and `variant="ghost"`.
+
+### AttachmentAction
+
+An icon [Button](/docs/components/button) at `size="icon-xs"` and `variant="ghost"`. Give it an `aria-label`.
+
+### AttachmentTrigger
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `ReactElement \| function` | - | Renders the overlay as another element, such as an `a` |
+| `aria-label` | `string` | - | Names the action, such as "Open report.pdf" |
+
+### AttachmentContent, AttachmentTitle, AttachmentDescription, AttachmentActions, AttachmentGroup
+
+Each renders an element and takes its props and `className`. `AttachmentGroup` is a row that scrolls sideways and snaps to each attachment.
+
+### formatFileSize
+
+`formatFileSize(bytes, locale?)` returns the size in decimal units, so `1234567` reads "1.2 MB".

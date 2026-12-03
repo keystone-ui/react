@@ -103,6 +103,10 @@
     "./sortable-list": "./src/sortable-list.tsx",
     "./message": "./src/message.tsx",
     "./bubble": "./src/bubble.tsx",
+    "./marker": "./src/marker.tsx",
+    "./attachment": "./src/attachment.tsx",
+    "./prompt-input": "./src/prompt-input.tsx",
+    "./suggestions": "./src/suggestions.tsx",
     "./message-scroller": "./src/message-scroller.tsx"
   },
   "scripts": {
@@ -444,6 +448,22 @@
       "./bubble": {
         "types": "./dist/bubble.d.ts",
         "default": "./dist/bubble.js"
+      },
+      "./marker": {
+        "types": "./dist/marker.d.ts",
+        "default": "./dist/marker.js"
+      },
+      "./attachment": {
+        "types": "./dist/attachment.d.ts",
+        "default": "./dist/attachment.js"
+      },
+      "./prompt-input": {
+        "types": "./dist/prompt-input.d.ts",
+        "default": "./dist/prompt-input.js"
+      },
+      "./suggestions": {
+        "types": "./dist/suggestions.d.ts",
+        "default": "./dist/suggestions.js"
       },
       "./message-scroller": {
         "types": "./dist/message-scroller.d.ts",

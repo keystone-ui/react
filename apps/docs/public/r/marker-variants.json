@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "marker-variants",
+  "title": "Marker Variants",
+  "description": "Marker example: Variants.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/marker.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/marker/variants.tsx",
+      "content": "\"use client\";\n\nimport { Marker, MarkerContent } from \"@keystoneui/react/marker\";\n\nexport default function MarkerVariants() {\n  return (\n    <div className=\"flex w-full max-w-sm flex-col gap-8\">\n      <Marker>\n        <MarkerContent>\n          A default marker for a note in the thread.\n        </MarkerContent>\n      </Marker>\n      <Marker variant=\"separator\">\n        <MarkerContent>Yesterday</MarkerContent>\n      </Marker>\n      <Marker variant=\"border\">\n        <MarkerContent>A border marker closes off a section.</MarkerContent>\n      </Marker>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "suggestions-with-prompt-input",
+  "title": "Suggestions With Prompt Input",
+  "description": "Suggestions example: With Prompt Input.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/prompt-input.json",
+    "https://keystoneui.io/r/suggestions.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/suggestions/with-prompt-input.tsx",
+      "content": "\"use client\";\n\nimport {\n  PromptInput,\n  PromptInputSubmit,\n  PromptInputTextarea,\n  PromptInputToolbar,\n} from \"@keystoneui/react/prompt-input\";\nimport { Suggestion, Suggestions } from \"@keystoneui/react/suggestions\";\nimport { useState } from \"react\";\n\nconst suggestions = [\n  \"Summarise this thread\",\n  \"Draft a reply\",\n  \"Find similar tickets\",\n  \"Translate to Spanish\",\n];\n\nexport default function SuggestionsWithPromptInput() {\n  const [value, setValue] = useState(\"\");\n  return (\n    <div className=\"flex w-full max-w-lg flex-col gap-2\">\n      <Suggestions onSelect={setValue}>\n        {suggestions.map((text) => (\n          <Suggestion key={text} suggestion={text} />\n        ))}\n      </Suggestions>\n      <PromptInput\n        onSubmit={() => undefined}\n        onValueChange={setValue}\n        value={value}\n      >\n        <PromptInputTextarea placeholder=\"Pick a suggestion or type\" />\n        <PromptInputToolbar>\n          <PromptInputSubmit />\n        </PromptInputToolbar>\n      </PromptInput>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

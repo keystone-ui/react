@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "suggestions-default",
+  "title": "Suggestions Default",
+  "description": "Suggestions example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/suggestions.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/suggestions/default.tsx",
+      "content": "\"use client\";\n\nimport { Suggestion, Suggestions } from \"@keystoneui/react/suggestions\";\nimport { useState } from \"react\";\n\nconst suggestions = [\n  \"Where is my order?\",\n  \"I was charged twice\",\n  \"Change my delivery address\",\n  \"Return an item\",\n  \"Talk to a person\",\n];\n\nexport default function SuggestionsDefault() {\n  const [picked, setPicked] = useState<string>();\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-3\">\n      <Suggestions onSelect={setPicked}>\n        {suggestions.map((text) => (\n          <Suggestion key={text} suggestion={text} />\n        ))}\n      </Suggestions>\n      <p aria-live=\"polite\" className=\"text-muted-foreground text-sm\">\n        {picked ? `Picked \"${picked}\"` : \"Pick a suggestion.\"}\n      </p>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

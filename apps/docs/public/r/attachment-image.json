@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "attachment-image",
+  "title": "Attachment Image",
+  "description": "Attachment example: Image.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/attachment.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/attachment/image.tsx",
+      "content": "\"use client\";\n\nimport {\n  Attachment,\n  AttachmentActions,\n  AttachmentContent,\n  AttachmentDescription,\n  AttachmentGroup,\n  AttachmentMedia,\n  AttachmentRemove,\n  AttachmentTitle,\n  AttachmentTrigger,\n} from \"@keystoneui/react/attachment\";\n\nconst images = [\n  {\n    name: \"workspace.jpg\",\n    meta: \"JPG · 820 KB\",\n    src: \"https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=320&h=320&fit=crop\",\n  },\n  {\n    name: \"desk.jpg\",\n    meta: \"JPG · 1.1 MB\",\n    src: \"https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=320&h=320&fit=crop\",\n  },\n  {\n    name: \"office.jpg\",\n    meta: \"JPG · 940 KB\",\n    src: \"https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=320&h=320&fit=crop\",\n  },\n];\n\nexport default function AttachmentImage() {\n  return (\n    <AttachmentGroup className=\"w-full max-w-sm\">\n      {images.map((image) => (\n        <Attachment key={image.name} orientation=\"vertical\">\n          <AttachmentMedia variant=\"image\">\n            <img alt=\"\" height={320} src={image.src} width={320} />\n          </AttachmentMedia>\n          <AttachmentContent>\n            <AttachmentTitle>{image.name}</AttachmentTitle>\n            <AttachmentDescription>{image.meta}</AttachmentDescription>\n          </AttachmentContent>\n          <AttachmentActions>\n            <AttachmentRemove className=\"bg-background/80\" name={image.name} />\n          </AttachmentActions>\n          <AttachmentTrigger\n            aria-label={`Open ${image.name}`}\n            render={<a href={image.src} rel=\"noreferrer\" target=\"_blank\" />}\n          />\n        </Attachment>\n      ))}\n    </AttachmentGroup>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

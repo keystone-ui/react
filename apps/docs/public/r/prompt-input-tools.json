@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prompt-input-tools",
+  "title": "Prompt Input Tools",
+  "description": "Prompt Input example: Tools.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/kbd.json",
+    "https://keystoneui.io/r/prompt-input.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/prompt-input/tools.tsx",
+      "content": "\"use client\";\n\nimport { Kbd } from \"@keystoneui/react/kbd\";\nimport {\n  PromptInput,\n  PromptInputAttachButton,\n  PromptInputButton,\n  PromptInputSubmit,\n  PromptInputTextarea,\n  PromptInputToolbar,\n  PromptInputTools,\n} from \"@keystoneui/react/prompt-input\";\nimport { Globe, Mic } from \"lucide-react\";\nimport { useState } from \"react\";\n\nexport default function PromptInputToolsDemo() {\n  const [search, setSearch] = useState(false);\n  return (\n    <PromptInput className=\"max-w-lg\" onSubmit={() => undefined}>\n      <PromptInputTextarea placeholder=\"Ask anything\" />\n      <PromptInputToolbar>\n        <PromptInputTools>\n          <PromptInputAttachButton />\n          <PromptInputButton\n            aria-pressed={search}\n            onClick={() => setSearch((on) => !on)}\n            variant={search ? \"secondary\" : \"ghost\"}\n          >\n            <Globe />\n            Search\n          </PromptInputButton>\n          <PromptInputButton aria-label=\"Dictate\" size=\"icon-sm\">\n            <Mic />\n          </PromptInputButton>\n        </PromptInputTools>\n        <span className=\"ms-auto hidden items-center gap-1 text-muted-foreground text-xs sm:flex\">\n          <Kbd>Shift</Kbd>\n          <Kbd>Enter</Kbd>\n          new line\n        </span>\n        <PromptInputSubmit className=\"ms-2\" />\n      </PromptInputToolbar>\n    </PromptInput>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}
