@@ -1842,6 +1842,63 @@
       ]
     },
     {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "A card that previews what a link points to, such as a person's profile or a page, when the link is hovered or focused.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/hover-card.tsx",
+          "target": "@ui/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "trace",
+      "type": "registry:ui",
+      "title": "Trace",
+      "description": "The steps an agent takes while it works, such as tool calls, searches, file edits, subagents and sources, as rows that expand, link out or open a panel.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/collapsible.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/trace.tsx",
+          "target": "@ui/trace.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire",
+      "type": "registry:ui",
+      "title": "Questionnaire",
+      "description": "A multi-step form that asks one question at a time, with single choice, multiple choice, free text and skippable questions.",
+      "dependencies": [
+        "@shadcn/react@0.3.1"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/kbd.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/questionnaire.tsx",
+          "target": "@ui/questionnaire.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "message",
       "type": "registry:ui",
       "title": "Message",
@@ -1962,63 +2019,6 @@
         {
           "path": "packages/ui/src/message-scroller.tsx",
           "target": "@ui/message-scroller.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "questionnaire",
-      "type": "registry:ui",
-      "title": "Questionnaire",
-      "description": "A multi-step form that asks one question at a time, with single choice, multiple choice, free text and skippable questions.",
-      "dependencies": [
-        "@shadcn/react@0.3.1"
-      ],
-      "registryDependencies": [
-        "https://keystoneui.io/r/button.json",
-        "https://keystoneui.io/r/input.json",
-        "https://keystoneui.io/r/kbd.json"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/src/questionnaire.tsx",
-          "target": "@ui/questionnaire.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "hover-card",
-      "type": "registry:ui",
-      "title": "Hover Card",
-      "description": "A card that previews what a link points to, such as a person's profile or a page, when the link is hovered or focused.",
-      "dependencies": [
-        "@base-ui/react"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/src/hover-card.tsx",
-          "target": "@ui/hover-card.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "trace",
-      "type": "registry:ui",
-      "title": "Trace",
-      "description": "The steps an agent takes while it works, such as tool calls, searches, file edits, subagents and sources, as rows that expand, link out or open a panel.",
-      "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
-      ],
-      "registryDependencies": [
-        "https://keystoneui.io/r/collapsible.json"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/src/trace.tsx",
-          "target": "@ui/trace.tsx",
           "type": "registry:ui"
         }
       ]
@@ -3752,6 +3752,155 @@
       "files": [
         {
           "path": "registry/default/blocks/stack-trace-01/components/stack-trace.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "reasoning-01",
+      "type": "registry:block",
+      "title": "Reasoning 01",
+      "description": "The agent's thinking as it streams, in a Trace row that shimmers and stays open while the model thinks, then closes to \"Thought for 12s\" when it is done.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/reasoning-01/components/reasoning.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "chain-of-thought-01",
+      "type": "registry:block",
+      "title": "Chain of Thought 01",
+      "description": "A summary row that expands into the steps the agent took, each a search, a read or a decision with its result nested under it: a build log, links or files.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/chain-of-thought-01/components/chain-of-thought.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "plan-01",
+      "type": "registry:block",
+      "title": "Plan 01",
+      "description": "The steps the agent plans to take and how far it has got: a count and a progress bar on the plan, the current step running and the rest pending.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/progress.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/plan-01/components/agent-plan.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "task-01",
+      "type": "registry:block",
+      "title": "Task 01",
+      "description": "The steps the agent takes as it takes them, grouped into tasks that open while they run, with the files each task touched and a diff stat for every edit.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/task-01/components/agent-task.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "queue-01",
+      "type": "registry:block",
+      "title": "Queue 01",
+      "description": "The agent's todo list in two sections with counts, to do and completed, with the todo in progress marked and todos that open to a description.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/queue-01/components/agent-queue.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "subagent-01",
+      "type": "registry:block",
+      "title": "Subagent 01",
+      "description": "A subagent run nested in the agent's Trace, collapsible: the task, model and tools, the subagent's own tool calls with their output, and what it found.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/subagent-01/components/subagent.tsx",
           "type": "registry:component"
         }
       ],

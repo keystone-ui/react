@@ -497,6 +497,26 @@ export const ui: RegistryItem[] = [
     files: [{ path: "ui/sortable-list.tsx", type: "registry:ui" }],
   },
   {
+    name: "hover-card",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react"],
+    files: [{ path: "ui/hover-card.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "trace",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["collapsible"],
+    files: [{ path: "ui/trace.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "questionnaire",
+    type: "registry:ui",
+    dependencies: ["@shadcn/react@0.3.1"],
+    registryDependencies: ["button", "input", "kbd"],
+    files: [{ path: "ui/questionnaire.tsx", type: "registry:ui" }],
+  },
+  {
     name: "message",
     type: "registry:ui",
     dependencies: [],
@@ -545,25 +565,5 @@ export const ui: RegistryItem[] = [
     dependencies: ["@shadcn/react@0.3.1", "lucide-react"],
     registryDependencies: ["button"],
     files: [{ path: "ui/message-scroller.tsx", type: "registry:ui" }],
-  },
-  {
-    name: "questionnaire",
-    type: "registry:ui",
-    dependencies: ["@shadcn/react@0.3.1"],
-    registryDependencies: ["button", "input", "kbd"],
-    files: [{ path: "ui/questionnaire.tsx", type: "registry:ui" }],
-  },
-  {
-    name: "hover-card",
-    type: "registry:ui",
-    dependencies: ["@base-ui/react"],
-    files: [{ path: "ui/hover-card.tsx", type: "registry:ui" }],
-  },
-  {
-    name: "trace",
-    type: "registry:ui",
-    dependencies: ["@base-ui/react", "lucide-react"],
-    registryDependencies: ["collapsible"],
-    files: [{ path: "ui/trace.tsx", type: "registry:ui" }],
   },
 ];

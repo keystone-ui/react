@@ -38,6 +38,12 @@
     "tool-01",
     "terminal-01",
     "test-results-01",
-    "stack-trace-01"
+    "stack-trace-01",
+    "reasoning-01",
+    "chain-of-thought-01",
+    "plan-01",
+    "task-01",
+    "queue-01",
+    "subagent-01"
   ]
 }
