@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hover-card-link-preview",
+  "title": "Hover Card Link Preview",
+  "description": "Hover Card example: Link Preview.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/hover-card.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/hover-card/link-preview.tsx",
+      "content": "\"use client\";\n\nimport {\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@keystoneui/react/hover-card\";\nimport { Globe } from \"lucide-react\";\n\nexport default function HoverCardLinkPreview() {\n  return (\n    <p className=\"max-w-sm text-muted-foreground text-sm leading-relaxed\">\n      Pin your installs in CI by following the{\" \"}\n      <HoverCard>\n        <HoverCardTrigger\n          className=\"cursor-pointer font-medium text-foreground underline underline-offset-4\"\n          href=\"https://pnpm.io/continuous-integration\"\n          rel=\"noreferrer\"\n          target=\"_blank\"\n        >\n          continuous integration guide\n          <span className=\"sr-only\"> (opens in a new tab)</span>\n        </HoverCardTrigger>\n        <HoverCardContent align=\"start\" className=\"w-80 p-0\">\n          <div className=\"flex flex-col gap-1.5 p-4\">\n            <p className=\"flex items-center gap-1.5 text-muted-foreground text-xs\">\n              <Globe aria-hidden=\"true\" className=\"size-3.5\" />\n              pnpm.io\n            </p>\n            <p className=\"font-medium text-sm\">Continuous integration</p>\n            <p className=\"text-muted-foreground text-sm\">\n              Cache the store between runs and install with a frozen lockfile,\n              so CI fails when package.json and the lockfile disagree.\n            </p>\n          </div>\n        </HoverCardContent>\n      </HoverCard>\n      .\n    </p>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

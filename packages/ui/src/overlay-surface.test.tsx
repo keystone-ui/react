@@ -27,6 +27,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "./dropdown-menu";
+import { HoverCard, HoverCardContent } from "./hover-card";
 import { Modal, ModalContent, ModalTitle } from "./modal";
 import { Popover, PopoverContent } from "./popover";
 
@@ -78,6 +79,16 @@ const SURFACES = [
     ),
     ring: true,
     slot: "popover-content",
+  },
+  {
+    name: "HoverCard",
+    node: (
+      <HoverCard open>
+        <HoverCardContent>Body</HoverCardContent>
+      </HoverCard>
+    ),
+    ring: true,
+    slot: "hover-card-content",
   },
   {
     name: "DropdownMenu",

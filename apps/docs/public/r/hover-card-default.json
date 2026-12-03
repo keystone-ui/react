@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hover-card-default",
+  "title": "Hover Card Default",
+  "description": "Hover Card example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/avatar.json",
+    "https://keystoneui.io/r/hover-card.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/hover-card/default.tsx",
+      "content": "\"use client\";\n\nimport { Avatar, AvatarFallback } from \"@keystoneui/react/avatar\";\nimport {\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@keystoneui/react/hover-card\";\nimport { CalendarDays } from \"lucide-react\";\n\nexport default function HoverCardDefault() {\n  return (\n    <p className=\"text-muted-foreground text-sm\">\n      Reviewed by{\" \"}\n      <HoverCard>\n        <HoverCardTrigger\n          className=\"cursor-pointer font-medium text-foreground underline underline-offset-4\"\n          href=\"#priya-silva\"\n        >\n          @priya\n        </HoverCardTrigger>\n        <HoverCardContent className=\"w-72\">\n          <div className=\"flex gap-3\">\n            <Avatar>\n              <AvatarFallback>PS</AvatarFallback>\n            </Avatar>\n            <div className=\"flex min-w-0 flex-col gap-1\">\n              <p className=\"font-medium text-sm\">Priya Silva</p>\n              <p className=\"text-muted-foreground text-sm\">\n                Design engineer on the payments team.\n              </p>\n              <p className=\"flex items-center gap-1.5 pt-1 text-muted-foreground text-xs\">\n                <CalendarDays aria-hidden=\"true\" className=\"size-3.5\" />\n                Joined March 2024\n              </p>\n            </div>\n          </div>\n        </HoverCardContent>\n      </HoverCard>{\" \"}\n      two hours ago.\n    </p>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}
