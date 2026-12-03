@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bubble-variants",
+  "title": "Bubble Variants",
+  "description": "Bubble example: Variants.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/bubble.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/bubble/variants.tsx",
+      "content": "\"use client\";\n\nimport { Bubble, BubbleContent } from \"@keystoneui/react/bubble\";\n\nexport default function BubbleVariants() {\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-3\">\n      <Bubble align=\"end\" variant=\"default\">\n        <BubbleContent>Default: the current user's messages</BubbleContent>\n      </Bubble>\n      <Bubble variant=\"muted\">\n        <BubbleContent>Muted: replies from people and agents</BubbleContent>\n      </Bubble>\n      <Bubble variant=\"secondary\">\n        <BubbleContent>Secondary: a quieter fill</BubbleContent>\n      </Bubble>\n      <Bubble variant=\"outline\">\n        <BubbleContent>Outline: on a busy or tinted surface</BubbleContent>\n      </Bubble>\n      <Bubble variant=\"destructive\">\n        <BubbleContent>Destructive: the message failed to send</BubbleContent>\n      </Bubble>\n      <Bubble variant=\"ghost\">\n        <BubbleContent>\n          Ghost: no box, full width, for long assistant answers that read like a\n          document.\n        </BubbleContent>\n      </Bubble>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

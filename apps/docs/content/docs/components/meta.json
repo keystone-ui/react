@@ -50,6 +50,7 @@
     "alert-dialog",
     "drawer",
     "popover",
+    "hover-card",
     "dropdown-menu",
     "tooltip",
     "---Data Display---",
@@ -79,9 +80,18 @@
     "code-block",
     "strings",
     "timeline",
+    "trace",
     "emoji-picker",
     "icon-picker",
     "color-picker",
-    "sortable-list"
+    "sortable-list",
+    "questionnaire",
+    "message",
+    "bubble",
+    "marker",
+    "attachment",
+    "prompt-input",
+    "suggestions",
+    "message-scroller"
   ]
 }

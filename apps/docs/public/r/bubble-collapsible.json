@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bubble-collapsible",
+  "title": "Bubble Collapsible",
+  "description": "Bubble example: Collapsible.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/bubble.json",
+    "https://keystoneui.io/r/button.json",
+    "https://keystoneui.io/r/collapsible.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/bubble/collapsible.tsx",
+      "content": "\"use client\";\n\nimport { Bubble, BubbleContent } from \"@keystoneui/react/bubble\";\nimport { Button } from \"@keystoneui/react/button\";\nimport { Collapsible, CollapsibleTrigger } from \"@keystoneui/react/collapsible\";\nimport { ChevronDown } from \"lucide-react\";\nimport { useState } from \"react\";\n\nconst TEXT =\n  \"The accessibility review found two focus states that were too subtle in dark mode. The dialog and drawer are fine. The menu needs its hover and focus tokens split, so keyboard focus stays visible when the pointer is not involved. Keep the change in the style file rather than the primitive, so other themes can choose their own focus treatment later.\";\n\nconst PREVIEW_LENGTH = 140;\n\nexport default function BubbleCollapsible() {\n  const [open, setOpen] = useState(false);\n  const long = TEXT.length > PREVIEW_LENGTH;\n\n  return (\n    <Bubble className=\"max-w-sm\">\n      <BubbleContent>\n        <Collapsible onOpenChange={setOpen} open={open}>\n          <p>\n            {open || !long\n              ? TEXT\n              : `${TEXT.slice(0, PREVIEW_LENGTH).trimEnd()}…`}\n          </p>\n          {long ? (\n            <CollapsibleTrigger\n              render={\n                <Button\n                  className=\"-ms-1 mt-1 h-auto gap-1 px-1 text-muted-foreground\"\n                  size=\"xs\"\n                  variant=\"ghost\"\n                />\n              }\n            >\n              {open ? \"Show less\" : \"Show more\"}\n              <ChevronDown\n                aria-hidden=\"true\"\n                className=\"transition-[rotate] duration-(--duration-fast) ease-(--ease-ks-out) [[data-panel-open]>&]:rotate-180\"\n              />\n            </CollapsibleTrigger>\n          ) : null}\n        </Collapsible>\n      </BubbleContent>\n    </Bubble>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

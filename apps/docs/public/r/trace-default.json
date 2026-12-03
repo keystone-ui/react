@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trace-default",
+  "title": "Trace Default",
+  "description": "Trace example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/trace.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/trace/default.tsx",
+      "content": "\"use client\";\n\nimport {\n  Trace,\n  TraceDescription,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@keystoneui/react/trace\";\nimport {\n  CircleAlert,\n  CircleCheck,\n  CircleDashed,\n  LoaderCircle,\n} from \"lucide-react\";\n\nexport default function TraceDefault() {\n  return (\n    <Trace className=\"max-w-sm\">\n      <TraceLine>\n        <TraceIcon className=\"text-(--success-text,var(--success))\">\n          <CircleCheck />\n        </TraceIcon>\n        <TraceTitle>Read package.json</TraceTitle>\n        <TraceDescription>0.4s</TraceDescription>\n      </TraceLine>\n      <TraceLine status=\"error\">\n        <TraceIcon>\n          <CircleAlert />\n        </TraceIcon>\n        <TraceTitle>Failed to run pnpm install --frozen-lockfile</TraceTitle>\n      </TraceLine>\n      <TraceLine status=\"running\">\n        <TraceIcon>\n          <LoaderCircle className=\"animate-spin\" />\n        </TraceIcon>\n        <TraceTitle>Updating pnpm-lock.yaml</TraceTitle>\n      </TraceLine>\n      <TraceLine status=\"pending\">\n        <TraceIcon>\n          <CircleDashed />\n        </TraceIcon>\n        <TraceTitle>Run pnpm test</TraceTitle>\n      </TraceLine>\n    </Trace>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

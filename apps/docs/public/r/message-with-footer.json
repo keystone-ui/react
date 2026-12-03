@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message-with-footer",
+  "title": "Message With Footer",
+  "description": "Message example: With Footer.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/avatar.json",
+    "https://keystoneui.io/r/bubble.json",
+    "https://keystoneui.io/r/button.json",
+    "https://keystoneui.io/r/copy-button.json",
+    "https://keystoneui.io/r/message.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/message/with-footer.tsx",
+      "content": "\"use client\";\n\nimport { Avatar, AvatarFallback } from \"@keystoneui/react/avatar\";\nimport { Bubble, BubbleContent } from \"@keystoneui/react/bubble\";\nimport { Button } from \"@keystoneui/react/button\";\nimport { CopyButton } from \"@keystoneui/react/copy-button\";\nimport {\n  Message,\n  MessageAvatar,\n  MessageContent,\n  MessageFooter,\n  MessageHeader,\n} from \"@keystoneui/react/message\";\nimport { RotateCcw, ThumbsDown, ThumbsUp } from \"lucide-react\";\n\nconst ANSWER =\n  \"Refunds reach the card in 3 to 5 working days. You'll get an email when it's sent.\";\n\nexport default function MessageWithFooter() {\n  return (\n    <Message className=\"max-w-md\">\n      <MessageAvatar>\n        <Avatar>\n          <AvatarFallback>AG</AvatarFallback>\n        </Avatar>\n      </MessageAvatar>\n      <MessageContent>\n        <MessageHeader>\n          Support agent <span className=\"font-normal\">· 09:41</span>\n        </MessageHeader>\n        <Bubble>\n          <BubbleContent>{ANSWER}</BubbleContent>\n        </Bubble>\n        <MessageFooter className=\"gap-0.5 px-1\">\n          <CopyButton\n            aria-label=\"Copy message\"\n            size=\"icon-xs\"\n            value={ANSWER}\n            variant=\"ghost\"\n          />\n          <Button aria-label=\"Good answer\" size=\"icon-xs\" variant=\"ghost\">\n            <ThumbsUp />\n          </Button>\n          <Button aria-label=\"Bad answer\" size=\"icon-xs\" variant=\"ghost\">\n            <ThumbsDown />\n          </Button>\n          <Button aria-label=\"Regenerate\" size=\"icon-xs\" variant=\"ghost\">\n            <RotateCcw />\n          </Button>\n        </MessageFooter>\n      </MessageContent>\n    </Message>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

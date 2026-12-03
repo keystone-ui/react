@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "marker-with-icon",
+  "title": "Marker With Icon",
+  "description": "Marker example: With Icon.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/marker.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/marker/with-icon.tsx",
+      "content": "\"use client\";\n\nimport { Marker, MarkerContent, MarkerIcon } from \"@keystoneui/react/marker\";\nimport { Bot, Search, UserRound } from \"lucide-react\";\n\nexport default function MarkerWithIcon() {\n  return (\n    <div className=\"flex w-full max-w-sm flex-col gap-8\">\n      <Marker>\n        <MarkerIcon>\n          <Bot />\n        </MarkerIcon>\n        <MarkerContent>Agent joined the conversation</MarkerContent>\n      </Marker>\n      <Marker>\n        <MarkerIcon>\n          <Search />\n        </MarkerIcon>\n        <MarkerContent>Looked up order 4821</MarkerContent>\n      </Marker>\n      <Marker variant=\"separator\">\n        <MarkerIcon>\n          <UserRound />\n        </MarkerIcon>\n        <MarkerContent>Handed to a person</MarkerContent>\n      </Marker>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

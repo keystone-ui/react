@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "suggestions-with-icons",
+  "title": "Suggestions With Icons",
+  "description": "Suggestions example: With Icons.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/suggestions.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/suggestions/with-icons.tsx",
+      "content": "\"use client\";\n\nimport { Suggestion, Suggestions } from \"@keystoneui/react/suggestions\";\nimport { CreditCard, MapPin, Package, UserRound } from \"lucide-react\";\n\nconst suggestions = [\n  { icon: Package, text: \"Track my order\" },\n  { icon: CreditCard, text: \"Refund a payment\" },\n  { icon: MapPin, text: \"Change my address\" },\n  { icon: UserRound, text: \"Talk to a person\" },\n];\n\nexport default function SuggestionsWithIcons() {\n  return (\n    <Suggestions className=\"max-w-md\" onSelect={() => undefined}>\n      {suggestions.map(({ icon: Icon, text }) => (\n        <Suggestion key={text} suggestion={text}>\n          <Icon aria-hidden=\"true\" />\n          {text}\n        </Suggestion>\n      ))}\n    </Suggestions>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

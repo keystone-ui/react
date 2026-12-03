@@ -1,0 +1,111 @@
+---
+title: Hover Card
+description: A card that previews what a link points to, such as a person's profile or a page, when the link is hovered or focused.
+contentType: Reference
+---
+
+<ComponentPreview name="hover-card-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/hover-card.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @base-ui/react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="hover-card-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+Import the parts from the `hover-card` subpath.
+
+```tsx
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@keystoneui/react/hover-card";
+```
+
+## Composition
+
+`HoverCardTrigger` renders a link, so give it an `href`. The card opens when the pointer rests on the link or keyboard focus lands on it, and closes on Escape or when the pointer leaves.
+
+```text
+HoverCard
+├── HoverCardTrigger
+└── HoverCardContent
+```
+
+Touch screens have no hover, so a tap follows the link instead of opening the card. Keep the card supplementary: everything in it must also be on the page the link opens. For content a reader acts on, such as a form or a menu, use a [Popover](/docs/components/popover). For a short label on an icon button, use a [Tooltip](/docs/components/tooltip).
+
+## Examples
+
+### Link preview
+
+Preview the page behind a link inside a sentence. The link still navigates when clicked.
+
+<ComponentPreview name="hover-card-link-preview" />
+
+### Delay
+
+Set `delay` and `closeDelay` on `HoverCardTrigger` to change how long the card waits before it opens and closes.
+
+<ComponentPreview name="hover-card-delay" />
+
+## API reference
+
+### HoverCard
+
+Accepts every prop of Base UI's [Preview Card root](https://base-ui.com/react/components/preview-card).
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `boolean` | - | The controlled open state. |
+| `defaultOpen` | `boolean` | `false` | Whether the card starts open. |
+| `onOpenChange` | `(open: boolean, details) => void` | - | Called when the card opens or closes. |
+
+### HoverCardTrigger
+
+The link that opens the card. Renders an `<a>`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `href` | `string` | - | Where the link goes. Without it the link is not a tab stop. |
+| `delay` | `number` | `600` | Milliseconds the pointer or focus rests on the link before the card opens. |
+| `closeDelay` | `number` | `300` | Milliseconds the card stays open after the pointer leaves. |
+| `render` | `ReactElement \| function` | - | Render the trigger as another element, such as a router link. |
+| `className` | `string` | - | Additional CSS classes. |
+
+### HoverCardContent
+
+The card. It sits on the popover layer, above an open Modal or Drawer.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `side` | `"top" \| "bottom" \| "left" \| "right" \| "inline-start" \| "inline-end"` | `"bottom"` | Side of the trigger the card opens on. |
+| `sideOffset` | `number` | `4` | Distance from the trigger in pixels. |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment against the trigger. |
+| `alignOffset` | `number` | `0` | Offset along the alignment axis in pixels. |
+| `className` | `string` | - | Additional CSS classes. The card is `w-64` with `p-4` by default. |
