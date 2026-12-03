@@ -1,0 +1,124 @@
+"use client";
+
+// Adapted from shadcn/ui's AI Elements Inline Citation (MIT). Keystone
+// changes: for an http or https source the chip is the HoverCard's own link
+// to it, so it is phrasing content that can sit inside a <p>, it takes
+// keyboard focus, and on a touch screen, where there is no hover, a tap
+// follows the link. Any other URL gets no link: the chip is a button.
+
+import { ArrowUpRight } from "lucide-react";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
+import { cn } from "@/lib/utils";
+
+interface CitationSource {
+  /** A sentence or two from the page that supports the claim. */
+  snippet: string;
+  title: string;
+  url: string;
+}
+
+const LEADING_WWW = /^www\./;
+const LINKABLE_PROTOCOLS = new Set(["http:", "https:"]);
+
+/** The host without a leading `www.`, or "" when the URL has none. */
+function domainOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(LEADING_WWW, "");
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * The URL to link to, or null when it is not http or https. Sources come
+ * from model output, and React blocks only `javascript:` URLs: a `data:` or
+ * any other scheme would still render as a clickable link.
+ */
+function linkableHref(url: string) {
+  try {
+    const parsed = new URL(url);
+    return LINKABLE_PROTOCOLS.has(parsed.protocol) ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A numbered source chip inside a sentence of a reply. It is a link to the
+ * source, so it can sit inside a `<p>`; resting the pointer on it, or
+ * focusing it with the keyboard, opens a card with the source's title, a
+ * snippet and a link. A source whose URL is not http or https gets no link:
+ * the chip is a button that opens the same card, without the link. Number
+ * the chips in the order the sources first appear in the reply.
+ */
+export function InlineCitation({
+  index,
+  source,
+}: {
+  index: number;
+  source: CitationSource;
+}) {
+  const domain = domainOf(source.url);
+  const href = linkableHref(source.url);
+  // A link when the URL is safe to follow; otherwise a button, which still
+  // takes the focus that opens the card and is phrasing content too.
+  const triggerProps = href
+    ? { href, rel: "noreferrer", target: "_blank" }
+    : { render: <button type="button" /> };
+  return (
+    <HoverCard>
+      <HoverCardTrigger
+        className={cn(
+          "mx-0.5 inline-flex h-4.5 min-w-4.5 cursor-pointer items-center justify-center rounded-full bg-muted px-1.5 align-middle font-medium text-[0.6875rem] text-muted-foreground tabular-nums leading-none no-underline",
+          "transition-[background-color,color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
+          "hover:bg-accent hover:text-accent-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground",
+          "focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+        )}
+        closeDelay={150}
+        delay={300}
+        {...triggerProps}
+      >
+        {/* One name for the whole chip: "Source 1: <title> (opens in a
+            new tab)". The visible number alone would read as "1". */}
+        <span aria-hidden="true">{index}</span>
+        <span className="sr-only">
+          Source {index}: {source.title}
+          {href ? " (opens in a new tab)" : null}
+        </span>
+      </HoverCardTrigger>
+      <HoverCardContent className="flex w-72 flex-col gap-2">
+        {domain ? (
+          <span className="flex min-w-0 items-center gap-2 text-muted-foreground text-xs">
+            <span
+              aria-hidden="true"
+              className="flex size-4 shrink-0 items-center justify-center rounded-sm bg-muted font-medium text-[0.625rem] uppercase leading-none"
+            >
+              {domain.charAt(0)}
+            </span>
+            <span className="truncate">{domain}</span>
+          </span>
+        ) : null}
+        <span className="font-medium leading-snug">{source.title}</span>
+        <span className="line-clamp-3 text-muted-foreground leading-relaxed">
+          {source.snippet}
+        </span>
+        {href ? (
+          <a
+            className="inline-flex w-fit cursor-pointer items-center gap-1 rounded-sm font-medium text-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+            href={href}
+            rel="noreferrer"
+            target="_blank"
+          >
+            Open source
+            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        ) : null}
+      </HoverCardContent>
+    </HoverCard>
+  );
+}

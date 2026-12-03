@@ -293,9 +293,24 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-category-nav-01", m.default),
     }))
   ),
+  "block-chain-of-thought-01": dynamic(() =>
+    import("./blocks/chain-of-thought-01").then((m) => ({
+      default: hydrated("block-chain-of-thought-01", m.default),
+    }))
+  ),
   "block-chat-01": dynamic(() =>
     import("./blocks/chat-01/index").then((m) => ({
       default: hydrated("block-chat-01", m.default),
+    }))
+  ),
+  "block-checkpoint-01": dynamic(() =>
+    import("./blocks/checkpoint-01").then((m) => ({
+      default: hydrated("block-checkpoint-01", m.default),
+    }))
+  ),
+  "block-context-01": dynamic(() =>
+    import("./blocks/context-01").then((m) => ({
+      default: hydrated("block-context-01", m.default),
     }))
   ),
   "block-dashboard-01": dynamic(() =>
@@ -303,14 +318,44 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-dashboard-01", m.default),
     }))
   ),
+  "block-file-tree-01": dynamic(() =>
+    import("./blocks/file-tree-01").then((m) => ({
+      default: hydrated("block-file-tree-01", m.default),
+    }))
+  ),
+  "block-inline-citation-01": dynamic(() =>
+    import("./blocks/inline-citation-01").then((m) => ({
+      default: hydrated("block-inline-citation-01", m.default),
+    }))
+  ),
   "block-leads-01": dynamic(() =>
     import("./blocks/leads-01/index").then((m) => ({
       default: hydrated("block-leads-01", m.default),
     }))
   ),
+  "block-model-selector-01": dynamic(() =>
+    import("./blocks/model-selector-01").then((m) => ({
+      default: hydrated("block-model-selector-01", m.default),
+    }))
+  ),
+  "block-plan-01": dynamic(() =>
+    import("./blocks/plan-01").then((m) => ({
+      default: hydrated("block-plan-01", m.default),
+    }))
+  ),
   "block-profile-dropdown-01": dynamic(() =>
     import("./blocks/profile-dropdown-01").then((m) => ({
       default: hydrated("block-profile-dropdown-01", m.default),
+    }))
+  ),
+  "block-queue-01": dynamic(() =>
+    import("./blocks/queue-01").then((m) => ({
+      default: hydrated("block-queue-01", m.default),
+    }))
+  ),
+  "block-reasoning-01": dynamic(() =>
+    import("./blocks/reasoning-01").then((m) => ({
+      default: hydrated("block-reasoning-01", m.default),
     }))
   ),
   "block-settings-02": dynamic(() =>
@@ -363,9 +408,44 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-signup-05", m.default),
     }))
   ),
+  "block-sources-01": dynamic(() =>
+    import("./blocks/sources-01").then((m) => ({
+      default: hydrated("block-sources-01", m.default),
+    }))
+  ),
+  "block-stack-trace-01": dynamic(() =>
+    import("./blocks/stack-trace-01").then((m) => ({
+      default: hydrated("block-stack-trace-01", m.default),
+    }))
+  ),
+  "block-subagent-01": dynamic(() =>
+    import("./blocks/subagent-01").then((m) => ({
+      default: hydrated("block-subagent-01", m.default),
+    }))
+  ),
+  "block-task-01": dynamic(() =>
+    import("./blocks/task-01").then((m) => ({
+      default: hydrated("block-task-01", m.default),
+    }))
+  ),
+  "block-terminal-01": dynamic(() =>
+    import("./blocks/terminal-01").then((m) => ({
+      default: hydrated("block-terminal-01", m.default),
+    }))
+  ),
+  "block-test-results-01": dynamic(() =>
+    import("./blocks/test-results-01").then((m) => ({
+      default: hydrated("block-test-results-01", m.default),
+    }))
+  ),
   "block-tickets-01": dynamic(() =>
     import("./blocks/tickets-01/index").then((m) => ({
       default: hydrated("block-tickets-01", m.default),
+    }))
+  ),
+  "block-tool-01": dynamic(() =>
+    import("./blocks/tool-01").then((m) => ({
+      default: hydrated("block-tool-01", m.default),
     }))
   ),
   "block-users-01": dynamic(() =>

@@ -42,11 +42,6 @@ Blocks are whole screens and features, such as a sign-in page, a CRM table or a 
 - [Users 01](/docs/blocks/users-01): The users view from admin-01 on its own, a filterable, sortable users table with row selection, CSV export, loading states, URL-synced filters and a record view for each user.
 - [Settings 02](/docs/blocks/settings-02): A multi-page settings area with grouped page nav, a search that finds any setting and jumps to its row, and pages for profile, preferences, notifications, workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps and API keys.
 
-## AI
-
-- [Chat 01](/docs/blocks/chat-01): A full chat screen with a thread that follows a streaming reply, messages with files, reactions and actions, suggested prompts for a new chat, and a prompt with attachments and a stop button.
-- [Agent 01](/docs/blocks/agent-01): An agent session with its thinking, commands and sources as a trace, an approval request before a risky command, clarifying questions, and the plan with its progress.
-
 ## Betting
 
 - [Betting Panel 01](/docs/blocks/betting-panel-01): A betting panel with inline ½ / 2× multipliers inside the bet amount field and risk-level toggles.
@@ -54,3 +49,24 @@ Blocks are whole screens and features, such as a sign-in page, a CRM table or a 
 - [Betting Panel 03](/docs/blocks/betting-panel-03): A betting panel with preset amounts you pick with one tap.
 - [Betting Panel 04](/docs/blocks/betting-panel-04): A stepper-based betting panel with circular +/− controls for bet amount and rows.
 - [Bet Slip 01](/docs/blocks/bet-slip-01): A sportsbook bet slip with singles and accumulator modes, live odds changes that must be accepted, and a responsible-gambling daily limit.
+
+## AI
+
+- [Chat 01](/docs/blocks/chat-01): A full chat screen with a thread that follows a streaming reply, messages with files, reactions and actions, suggested prompts for a new chat, and a prompt with attachments and a stop button.
+- [Agent 01](/docs/blocks/agent-01): An agent session with its thinking, commands and sources as a trace, an approval request before a risky command, clarifying questions, and the plan with its progress.
+- [Reasoning 01](/docs/blocks/reasoning-01): The agent's thinking as it streams, in a Trace row that shimmers and stays open while the model thinks, then closes to "Thought for 12s" when it is done.
+- [Chain of Thought 01](/docs/blocks/chain-of-thought-01): A summary row that expands into the steps the agent took, each a search, a read or a decision with its result nested under it.
+- [Plan 01](/docs/blocks/plan-01): The steps the agent plans to take and how far it has got, with a count and a progress bar, the current step running and the rest pending.
+- [Task 01](/docs/blocks/task-01): The steps the agent takes as it takes them, grouped into tasks, with the files each task touched and a diff stat for every edit.
+- [Queue 01](/docs/blocks/queue-01): The agent's todo list in two sections with counts, to do and completed, with the todo in progress marked.
+- [Subagent 01](/docs/blocks/subagent-01): A subagent run nested in the agent's Trace, with its task, model, tools, its own tool calls and their output, and what it found.
+- [Tool 01](/docs/blocks/tool-01): An agent's tool calls in a chat turn, from input to output, with a call that ran, one that failed, and one that waits for approval before it runs.
+- [Terminal 01](/docs/blocks/terminal-01): Commands an agent runs, with ANSI-colored output streaming into each expanding row, and a command that exits with an error.
+- [Test Results 01](/docs/blocks/test-results-01): A test run an agent started, with pass and fail counts, suites that expand, and each failure open on its assertion and the failing line of the test.
+- [Stack Trace 01](/docs/blocks/stack-trace-01): A failed tool call with its stack trace, with your own frames as rows that open on their source and the framework frames folded away.
+- [Sources 01](/docs/blocks/sources-01): The links an agent used for a reply, collapsed to a count such as "Used 4 sources" and opening into a list of links with a favicon placeholder, title and domain.
+- [Inline Citation 01](/docs/blocks/inline-citation-01): A numbered source chip inside a sentence of a reply. It links to the source and, on hover or keyboard focus, opens a hover card with the source's title, a snippet and a link.
+- [Context 01](/docs/blocks/context-01): How much of the model's context window a conversation has used: a ring and a percentage in the prompt toolbar that open a hover card with a progress bar, used and total tokens, and an input, output and cached breakdown.
+- [Checkpoint 01](/docs/blocks/checkpoint-01): A checkpoint marker in a conversation with a Restore checkpoint button that asks first, removes the messages after it and offers Undo.
+- [File Tree 01](/docs/blocks/file-tree-01): The files an agent changed as a folder tree you can move through with the arrow keys, with collapsible folders and each file marked added, modified or deleted in words as well as color.
+- [Model Selector 01](/docs/blocks/model-selector-01): A prompt with two toolbar menus, one that picks the model and one that picks how hard it thinks, both sent along with the message.

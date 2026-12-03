@@ -1,0 +1,46 @@
+---
+title: Inline Citation 01
+description: A numbered source chip inside a sentence of a reply. It links to the source and, on hover or keyboard focus, opens a hover card with the source's title, a snippet and a link.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/inline-citation-01.json
+```
+
+<BlockPreview name="block-inline-citation-01" />
+
+## Features
+
+- The chip is the [Hover Card](/docs/components/hover-card)'s own trigger. For an http or https source it is a link (`<a href>`) to the source; for any other URL it is a button (see [Untrusted URLs](#untrusted-urls)). Both are phrasing content, so the chip sits inside a `<p>` and the page still server-renders. A chip built on a `<div>` would break the paragraph and fail hydration.
+- Resting the pointer on a chip opens a card with the source's domain, title, a snippet and a link. Keyboard focus opens the same card, and Escape closes it.
+- On a touch screen there is no hover, so a tap on a linked chip follows the link to the source. Nothing in the card is out of reach: it repeats what the link leads to.
+- The chip shows only its number. A linked chip's accessible name reads "Source 1: Cumulative Layout Shift (opens in a new tab)", so a screen reader announces which source it is without opening the card. A chip without a link drops "(opens in a new tab)".
+- The card waits 300 ms before it opens and 150 ms before it closes, so moving the pointer across a sentence doesn't flash cards. Change `delay` and `closeDelay` on the trigger to tune it.
+- Number the chips in the order the sources first appear in the reply. To list every source after the reply instead, use [Sources 01](/docs/blocks/sources-01).
+
+## Usage
+
+Put `InlineCitation` right after the claim it supports, inside the paragraph.
+
+```tsx
+<p>
+  Swap paints the fallback font first.
+  <InlineCitation
+    index={1}
+    source={{
+      snippet: "Sets how a web font is shown while it loads.",
+      title: "font-display",
+      url: "https://reference.example.net/css/font-display",
+    }}
+  />
+</p>
+```
+
+## Untrusted URLs
+
+The block links a source only when its URL is http or https. Other URLs, such as `data:` or `javascript:`, show as text: the chip becomes a button that still opens the card on hover or focus, and the card has no "Open source" link. Citation URLs usually come from model output, and React blocks only `javascript:` links, so this check is what keeps a `data:` URL from becoming a clickable link.
+
+## Components used
+
+- [Hover Card](/docs/components/hover-card)

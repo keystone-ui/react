@@ -1,0 +1,26 @@
+---
+title: Test Results 01
+description: A test run an agent started, with pass and fail counts, suites that expand, and each failure open on its assertion and the failing line of the test.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/test-results-01.json
+```
+
+<BlockPreview name="block-test-results-01" />
+
+## Features
+
+- **A summary line**: the run is one collapsible row in a [Trace](/docs/components/trace), titled with the counts, such as "Ran 8 tests, 6 passed, 1 failed, 1 skipped", and the duration beside it. A run with a failure turns destructive and starts open.
+- **Suites**: each test file is a row of its own with its counts. The suites with a failure start open on their tests; the others stay closed.
+- **Tests**: each test says whether it passed, failed or was skipped in its title, so the result never rests on the icon's color alone.
+- **Failures**: a failed test opens on the assertion, then the test's source in a [Code Block](/docs/components/code-block) with line numbers from the file, the failing line highlighted and TypeScript syntax highlighting.
+- **Replay**: the preview loads with the run finished, in a [Message](/docs/components/message) under a [Bubble](/docs/components/bubble) from the person. **Replay** shows the run in progress first. With reduced motion, it shows the finished run at once.
+
+The installed `TestResults` component renders a fixed run. To connect your test tool, return the suites from it, such as from Vitest's JSON reporter, and map the tool part's states as in [Tool 01](/docs/blocks/tool-01#states).
+
+## Components used
+
+- [Trace](/docs/components/trace)
+- [Code Block](/docs/components/code-block)
