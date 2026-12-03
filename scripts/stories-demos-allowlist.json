@@ -14,7 +14,8 @@
       "spacedStoryTitle": "date-picker: the story title Components/Date Picker kebabs to \"date picker\" (spaces are kept), so its stories never pair with demos/date-picker and both sides are allowlisted. The demos port the stories Default, Range, DateOfBirth, WithInput and WithTime; quick-picks takes the preset approach of date-input/natural-language (no chrono-node in the docs app) and form is the Basic story with a FieldError.",
       "worstCaseFixture": "story feeds realistic worst-case data (80-char unbroken email, four-digit page, counts of 0 and 1) and its play() measures real layout in the browser — overflow, rects inside container and viewport, positioner z-index. A layout regression test, not a docs variant; story-only by design.",
       "originFixture": "Six browser stories measure each popup's computed origin against its trigger in upper, lower and RTL fixtures. They have no corresponding docs demo.",
-      "compositionDemo": "demo shows a composition with another component rather than a prop of this one (bubble collapsible: a long Bubble with a Collapsible show-more; message-scroller streaming and load-history: timer-driven and paged conversations whose behaviour the stories test as follows-new-messages and keeps-place-on-prepend). Demo-only by design."
+      "compositionDemo": "demo shows a composition with another component rather than a prop of this one (bubble collapsible: a long Bubble with a Collapsible show-more; message-scroller streaming and load-history: timer-driven and paged conversations whose behaviour the stories test as follows-new-messages and keeps-place-on-prepend). Demo-only by design.",
+      "aiBlockFixture": "Blocks/AiContextBlocks hosts the play() tests of the context and sources AI blocks (sources-01 expand and collapse, inline-citation-01 and context-01 hover cards opened by keyboard focus, checkpoint-01 confirm, cancel and undo, file-tree-01 keyboard, model-selector-01 menus). Blocks have no per-variant demos (the lint skips block- keys), so every story is story-only by design."
     }
   },
   "storyOnly": {
@@ -596,6 +597,14 @@
       "follows-new-messages",
       "keeps-place-on-prepend",
       "load-earlier"
+    ],
+    "ai-context-blocks": [
+      "checkpoint",
+      "context",
+      "file-tree",
+      "inline-citation",
+      "model-selector",
+      "sources"
     ]
   },
   "demoOnly": {

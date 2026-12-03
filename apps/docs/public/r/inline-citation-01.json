@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "inline-citation-01",
+  "title": "Inline Citation 01",
+  "description": "A numbered source chip inside a sentence of a reply. It links to the source and, on hover or keyboard focus, opens a hover card with the source's title, a snippet and a link.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://keystoneui.io/r/hover-card.json"
+  ],
+  "files": [
+    {
+      "path": "registry/default/blocks/inline-citation-01/components/inline-citation.tsx",
+      "content": "\"use client\";\n\n// Adapted from shadcn/ui's AI Elements Inline Citation (MIT). Keystone\n// changes: the chip is the HoverCard's own link to the source rather than a\n// button, so it is phrasing content that can sit inside a <p>, it takes\n// keyboard focus, and on a touch screen, where there is no hover, a tap\n// follows the link.\n\nimport { ArrowUpRight } from \"lucide-react\";\nimport {\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@/components/ui/hover-card\";\nimport { cn } from \"@/lib/utils\";\n\ninterface CitationSource {\n  /** A sentence or two from the page that supports the claim. */\n  snippet: string;\n  title: string;\n  url: string;\n}\n\nconst LEADING_WWW = /^www\\./;\n\nfunction domainOf(url: string) {\n  try {\n    return new URL(url).hostname.replace(LEADING_WWW, \"\");\n  } catch {\n    return url;\n  }\n}\n\n/**\n * A numbered source chip inside a sentence of a reply. It is a link to the\n * source, so it can sit inside a `<p>`; resting the pointer on it, or\n * focusing it with the keyboard, opens a card with the source's title, a\n * snippet and a link. Number the chips in the order the sources first\n * appear in the reply.\n */\nexport function InlineCitation({\n  index,\n  source,\n}: {\n  index: number;\n  source: CitationSource;\n}) {\n  const domain = domainOf(source.url);\n  return (\n    <HoverCard>\n      <HoverCardTrigger\n        className={cn(\n          \"mx-0.5 inline-flex h-4.5 min-w-4.5 cursor-pointer items-center justify-center rounded-full bg-muted px-1.5 align-middle font-medium text-[0.6875rem] text-muted-foreground tabular-nums leading-none no-underline\",\n          \"transition-[background-color,color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))\",\n          \"hover:bg-accent hover:text-accent-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground\",\n          \"focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2\"\n        )}\n        closeDelay={150}\n        delay={300}\n        href={source.url}\n        rel=\"noreferrer\"\n        target=\"_blank\"\n      >\n        {/* One name for the whole chip: \"Source 1: <title> (opens in a\n            new tab)\". The visible number alone would read as \"1\". */}\n        <span aria-hidden=\"true\">{index}</span>\n        <span className=\"sr-only\">\n          Source {index}: {source.title} (opens in a new tab)\n        </span>\n      </HoverCardTrigger>\n      <HoverCardContent className=\"flex w-72 flex-col gap-2\">\n        <span className=\"flex min-w-0 items-center gap-2 text-muted-foreground text-xs\">\n          <span\n            aria-hidden=\"true\"\n            className=\"flex size-4 shrink-0 items-center justify-center rounded-sm bg-muted font-medium text-[0.625rem] uppercase leading-none\"\n          >\n            {domain.charAt(0)}\n          </span>\n          <span className=\"truncate\">{domain}</span>\n        </span>\n        <span className=\"font-medium leading-snug\">{source.title}</span>\n        <span className=\"line-clamp-3 text-muted-foreground leading-relaxed\">\n          {source.snippet}\n        </span>\n        <a\n          className=\"inline-flex w-fit cursor-pointer items-center gap-1 rounded-sm font-medium text-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2\"\n          href={source.url}\n          rel=\"noreferrer\"\n          target=\"_blank\"\n        >\n          Open source\n          <ArrowUpRight aria-hidden=\"true\" className=\"size-3.5\" />\n          <span className=\"sr-only\"> (opens in a new tab)</span>\n        </a>\n      </HoverCardContent>\n    </HoverCard>\n  );\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "categories": [
+    "ai"
+  ],
+  "type": "registry:block"
+}

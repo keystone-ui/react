@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sources-01",
+  "title": "Sources 01",
+  "description": "The links an agent used for a reply, collapsed to a count such as \"Used 4 sources\" and opening into a list of links with a favicon placeholder, title and domain.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://keystoneui.io/r/trace.json"
+  ],
+  "files": [
+    {
+      "path": "registry/default/blocks/sources-01/components/sources.tsx",
+      "content": "\"use client\";\n\n// Adapted from shadcn/ui's AI Elements Sources (MIT), rebuilt on Keystone's\n// Trace: the count collapses the list, each source is a real link that\n// opens in a new tab, and a lettered placeholder stands in for the favicon.\n\nimport { ArrowUpRight, Globe } from \"lucide-react\";\nimport {\n  Trace,\n  TraceCollapsible,\n  TraceCollapsibleContent,\n  TraceCollapsibleTrigger,\n  TraceDescription,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@/components/ui/trace\";\n\ninterface Source {\n  /** The page's title. Without one, the line shows the domain. */\n  title?: string;\n  url: string;\n}\n\nconst LEADING_WWW = /^www\\./;\n\n/** The host without a leading `www.`, shown after the title. */\nfunction domainOf(url: string) {\n  try {\n    return new URL(url).hostname.replace(LEADING_WWW, \"\");\n  } catch {\n    return url;\n  }\n}\n\n/** One line per page: an agent often cites the same page more than once. */\nfunction uniqueByUrl(sources: Source[]) {\n  const seen = new Set<string>();\n  return sources.filter((source) => {\n    if (seen.has(source.url)) {\n      return false;\n    }\n    seen.add(source.url);\n    return true;\n  });\n}\n\n/**\n * The links the agent used for a reply. One line says how many there are,\n * \"Used 4 sources\", and opens into a link for each page: a placeholder in\n * place of its favicon, its title and its domain. Swap the placeholder for\n * an `<img>` if you store favicons.\n */\nexport function Sources({\n  defaultOpen = false,\n  sources,\n}: {\n  defaultOpen?: boolean;\n  sources: Source[];\n}) {\n  const unique = uniqueByUrl(sources);\n  if (unique.length === 0) {\n    return null;\n  }\n  return (\n    <Trace>\n      <TraceCollapsible defaultOpen={defaultOpen}>\n        <TraceCollapsibleTrigger>\n          <TraceLine>\n            <TraceIcon>\n              <Globe />\n            </TraceIcon>\n            <TraceTitle>\n              Used {unique.length} {unique.length === 1 ? \"source\" : \"sources\"}\n            </TraceTitle>\n          </TraceLine>\n        </TraceCollapsibleTrigger>\n        <TraceCollapsibleContent>\n          <Trace>\n            {unique.map((source) => {\n              const domain = domainOf(source.url);\n              return (\n                <a\n                  href={source.url}\n                  key={source.url}\n                  rel=\"noreferrer\"\n                  target=\"_blank\"\n                >\n                  <TraceLine>\n                    <TraceIcon>\n                      <span\n                        className=\"flex size-4 items-center justify-center rounded-sm bg-muted font-medium text-[0.625rem] text-muted-foreground uppercase leading-none\"\n                        data-slot=\"source-favicon\"\n                      >\n                        {domain.charAt(0)}\n                      </span>\n                    </TraceIcon>\n                    <TraceTitle>{source.title ?? domain}</TraceTitle>\n                    {source.title ? (\n                      <TraceDescription>{domain}</TraceDescription>\n                    ) : null}\n                    <TraceIcon>\n                      <ArrowUpRight />\n                    </TraceIcon>\n                    <span className=\"sr-only\"> (opens in a new tab)</span>\n                  </TraceLine>\n                </a>\n              );\n            })}\n          </Trace>\n        </TraceCollapsibleContent>\n      </TraceCollapsible>\n    </Trace>\n  );\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "categories": [
+    "ai"
+  ],
+  "type": "registry:block"
+}

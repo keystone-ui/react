@@ -288,14 +288,39 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-category-nav-01", m.default),
     }))
   ),
+  "block-checkpoint-01": dynamic(() =>
+    import("./blocks/checkpoint-01").then((m) => ({
+      default: hydrated("block-checkpoint-01", m.default),
+    }))
+  ),
+  "block-context-01": dynamic(() =>
+    import("./blocks/context-01").then((m) => ({
+      default: hydrated("block-context-01", m.default),
+    }))
+  ),
   "block-dashboard-01": dynamic(() =>
     import("./blocks/dashboard-01/index").then((m) => ({
       default: hydrated("block-dashboard-01", m.default),
     }))
   ),
+  "block-file-tree-01": dynamic(() =>
+    import("./blocks/file-tree-01").then((m) => ({
+      default: hydrated("block-file-tree-01", m.default),
+    }))
+  ),
+  "block-inline-citation-01": dynamic(() =>
+    import("./blocks/inline-citation-01").then((m) => ({
+      default: hydrated("block-inline-citation-01", m.default),
+    }))
+  ),
   "block-leads-01": dynamic(() =>
     import("./blocks/leads-01/index").then((m) => ({
       default: hydrated("block-leads-01", m.default),
+    }))
+  ),
+  "block-model-selector-01": dynamic(() =>
+    import("./blocks/model-selector-01").then((m) => ({
+      default: hydrated("block-model-selector-01", m.default),
     }))
   ),
   "block-profile-dropdown-01": dynamic(() =>
@@ -351,6 +376,11 @@ const loaders: Record<string, ComponentType> = {
   "block-signup-05": dynamic(() =>
     import("./blocks/signup-05").then((m) => ({
       default: hydrated("block-signup-05", m.default),
+    }))
+  ),
+  "block-sources-01": dynamic(() =>
+    import("./blocks/sources-01").then((m) => ({
+      default: hydrated("block-sources-01", m.default),
     }))
   ),
   "block-tickets-01": dynamic(() =>
