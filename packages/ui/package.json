@@ -101,6 +101,7 @@
     "./icon-picker": "./src/icon-picker.tsx",
     "./color-picker": "./src/color-picker.tsx",
     "./sortable-list": "./src/sortable-list.tsx",
+    "./questionnaire": "./src/questionnaire.tsx",
     "./message": "./src/message.tsx",
     "./bubble": "./src/bubble.tsx",
     "./marker": "./src/marker.tsx",
@@ -440,6 +441,10 @@
       "./sortable-list": {
         "types": "./dist/sortable-list.d.ts",
         "default": "./dist/sortable-list.js"
+      },
+      "./questionnaire": {
+        "types": "./dist/questionnaire.d.ts",
+        "default": "./dist/questionnaire.js"
       },
       "./message": {
         "types": "./dist/message.d.ts",
