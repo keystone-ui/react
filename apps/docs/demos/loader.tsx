@@ -1983,6 +1983,31 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("prompt-input-tools", m.default),
     }))
   ),
+  "questionnaire-card": dynamic(() =>
+    import("./questionnaire/card").then((m) => ({
+      default: hydrated("questionnaire-card", m.default),
+    }))
+  ),
+  "questionnaire-conditional": dynamic(() =>
+    import("./questionnaire/conditional").then((m) => ({
+      default: hydrated("questionnaire-conditional", m.default),
+    }))
+  ),
+  "questionnaire-default": dynamic(() =>
+    import("./questionnaire/default").then((m) => ({
+      default: hydrated("questionnaire-default", m.default),
+    }))
+  ),
+  "questionnaire-resume": dynamic(() =>
+    import("./questionnaire/resume").then((m) => ({
+      default: hydrated("questionnaire-resume", m.default),
+    }))
+  ),
+  "questionnaire-validation": dynamic(() =>
+    import("./questionnaire/validation").then((m) => ({
+      default: hydrated("questionnaire-validation", m.default),
+    }))
+  ),
   "radio-group-choice-card": dynamic(() =>
     import("./radio-group/choice-card").then((m) => ({
       default: hydrated("radio-group-choice-card", m.default),
