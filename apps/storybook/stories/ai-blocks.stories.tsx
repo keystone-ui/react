@@ -120,10 +120,8 @@ export const ToolDenyWithKeyboard: Story = {
     await expect(canvas.getByRole("status")).toHaveTextContent(
       "Denied. rm -rf .next did not run."
     );
-    await waitFor(() =>
-      expect(focused()).toHaveTextContent("Denied rm -rf .next")
-    );
-    await expect(focused()?.dataset.slot).toBe("trace-line");
+    await waitFor(() => expect(focused()?.dataset.slot).toBe("trace-line"));
+    await expect(focused()).toHaveTextContent("Denied rm -rf .next");
     await expect(
       canvas.getByText(
         "Okay, I left .next in place. The build keeps failing until that cache is cleared."
@@ -154,9 +152,10 @@ export const ToolApproveWithSpace: Story = {
     await expect(canvas.getByRole("status")).toHaveTextContent(
       "Approved. Running rm -rf .next."
     );
-    await waitFor(() =>
-      expect(focused()).toHaveTextContent("Running rm -rf .next")
-    );
+    // Check the slot first: the body holds the same text, so the text alone
+    // would pass with focus dropped on the body.
+    await waitFor(() => expect(focused()?.dataset.slot).toBe("trace-line"));
+    await expect(focused()).toHaveTextContent("Running rm -rf .next");
   },
 };
 
