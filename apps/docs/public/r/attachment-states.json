@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "attachment-states",
+  "title": "Attachment States",
+  "description": "Attachment example: States.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/attachment.json",
+    "https://keystoneui.io/r/spinner.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/attachment/states.tsx",
+      "content": "\"use client\";\n\nimport {\n  Attachment,\n  AttachmentAction,\n  AttachmentActions,\n  AttachmentContent,\n  AttachmentDescription,\n  AttachmentMedia,\n  AttachmentProgress,\n  AttachmentRemove,\n  AttachmentTitle,\n} from \"@keystoneui/react/attachment\";\nimport { Spinner } from \"@keystoneui/react/spinner\";\nimport {\n  CircleCheck,\n  Clock,\n  FileText,\n  FileWarning,\n  RefreshCw,\n} from \"lucide-react\";\n\nexport default function AttachmentStates() {\n  return (\n    <div className=\"flex w-full max-w-sm flex-col gap-2\">\n      <Attachment className=\"w-full\" state=\"idle\">\n        <AttachmentMedia>\n          <Clock />\n        </AttachmentMedia>\n        <AttachmentContent>\n          <AttachmentTitle>receipt.jpg</AttachmentTitle>\n          <AttachmentDescription>Ready to upload</AttachmentDescription>\n        </AttachmentContent>\n        <AttachmentRemove name=\"receipt.jpg\" />\n      </Attachment>\n      <Attachment className=\"w-full\" state=\"uploading\">\n        <AttachmentMedia>\n          <Spinner />\n        </AttachmentMedia>\n        <AttachmentContent>\n          <AttachmentTitle>statement-november.pdf</AttachmentTitle>\n          <AttachmentProgress\n            aria-label=\"Uploading statement-november.pdf\"\n            value={64}\n          />\n        </AttachmentContent>\n        <AttachmentRemove aria-label=\"Cancel upload\" />\n      </Attachment>\n      <Attachment className=\"w-full\" state=\"processing\">\n        <AttachmentMedia>\n          <FileText />\n        </AttachmentMedia>\n        <AttachmentContent>\n          <AttachmentTitle>contract.docx</AttachmentTitle>\n          <AttachmentDescription>Reading the document</AttachmentDescription>\n        </AttachmentContent>\n        <AttachmentRemove name=\"contract.docx\" />\n      </Attachment>\n      <Attachment className=\"w-full\" state=\"error\">\n        <AttachmentMedia>\n          <FileWarning />\n        </AttachmentMedia>\n        <AttachmentContent>\n          <AttachmentTitle>bank-export.xlsx</AttachmentTitle>\n          <AttachmentDescription>\n            Upload failed. Try again.\n          </AttachmentDescription>\n        </AttachmentContent>\n        <AttachmentActions>\n          <AttachmentAction aria-label=\"Retry bank-export.xlsx\">\n            <RefreshCw />\n          </AttachmentAction>\n          <AttachmentRemove name=\"bank-export.xlsx\" />\n        </AttachmentActions>\n      </Attachment>\n      <Attachment className=\"w-full\" state=\"done\">\n        <AttachmentMedia>\n          <CircleCheck />\n        </AttachmentMedia>\n        <AttachmentContent>\n          <AttachmentTitle>id-front.png</AttachmentTitle>\n          <AttachmentDescription>Uploaded · 1.8 MB</AttachmentDescription>\n        </AttachmentContent>\n        <AttachmentRemove name=\"id-front.png\" />\n      </Attachment>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

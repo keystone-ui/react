@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message-scroller-default",
+  "title": "Message Scroller Default",
+  "description": "Message Scroller example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/bubble.json",
+    "https://keystoneui.io/r/message.json",
+    "https://keystoneui.io/r/message-scroller.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/message-scroller/default.tsx",
+      "content": "\"use client\";\n\nimport { Bubble, BubbleContent } from \"@keystoneui/react/bubble\";\nimport { Message, MessageContent } from \"@keystoneui/react/message\";\nimport {\n  MessageScroller,\n  MessageScrollerButton,\n  MessageScrollerContent,\n  MessageScrollerItem,\n  MessageScrollerProvider,\n  MessageScrollerViewport,\n} from \"@keystoneui/react/message-scroller\";\n\nconst THREAD = [\n  { id: \"1\", from: \"them\", text: \"Morning! Did the invoice go out?\" },\n  { id: \"2\", from: \"me\", text: \"Not yet, I'm waiting on the final hours.\" },\n  { id: \"3\", from: \"them\", text: \"Ah right, Priya logged hers last night.\" },\n  { id: \"4\", from: \"me\", text: \"Great, then it's only Sam's left.\" },\n  { id: \"5\", from: \"them\", text: \"Sam's out until Thursday.\" },\n  { id: \"6\", from: \"me\", text: \"Then I'll send it with an estimate for now.\" },\n  { id: \"7\", from: \"them\", text: \"Works for me. Put a note on it.\" },\n  { id: \"8\", from: \"me\", text: \"Done. It says the hours may change.\" },\n  { id: \"9\", from: \"them\", text: \"Perfect. Send it to the finance inbox.\" },\n  { id: \"10\", from: \"me\", text: \"Sent. You're copied in.\" },\n] as const;\n\nexport default function MessageScrollerDefault() {\n  return (\n    <MessageScrollerProvider>\n      <MessageScroller className=\"h-80 w-full max-w-sm rounded-xl border\">\n        <MessageScrollerViewport>\n          <MessageScrollerContent className=\"p-4\">\n            {THREAD.map((message) => (\n              <MessageScrollerItem key={message.id} messageId={message.id}>\n                <Message align={message.from === \"me\" ? \"end\" : \"start\"}>\n                  <MessageContent>\n                    <Bubble\n                      variant={message.from === \"me\" ? \"default\" : \"muted\"}\n                    >\n                      <BubbleContent>{message.text}</BubbleContent>\n                    </Bubble>\n                  </MessageContent>\n                </Message>\n              </MessageScrollerItem>\n            ))}\n          </MessageScrollerContent>\n        </MessageScrollerViewport>\n        <MessageScrollerButton />\n      </MessageScroller>\n    </MessageScrollerProvider>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

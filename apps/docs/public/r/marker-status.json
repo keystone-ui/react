@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "marker-status",
+  "title": "Marker Status",
+  "description": "Marker example: Status.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/marker.json",
+    "https://keystoneui.io/r/spinner.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/marker/status.tsx",
+      "content": "\"use client\";\n\nimport { Marker, MarkerContent, MarkerIcon } from \"@keystoneui/react/marker\";\nimport { Spinner } from \"@keystoneui/react/spinner\";\n\nexport default function MarkerStatus() {\n  return (\n    <div className=\"flex w-full max-w-sm flex-col gap-8\">\n      <Marker role=\"status\">\n        <MarkerIcon>\n          <Spinner />\n        </MarkerIcon>\n        <MarkerContent className=\"ks-shimmer\">Thinking</MarkerContent>\n      </Marker>\n      <Marker role=\"status\" variant=\"separator\">\n        <MarkerContent className=\"ks-shimmer\">\n          Waiting for a person\n        </MarkerContent>\n      </Marker>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -1,10 +1,39 @@
 ---
-date: "2026-12-02"
+date: "2026-12-03"
 description: "What's coming in the next release"
-excerpt: "1 change queued for the next release."
+excerpt: "4 changes queued for the next release."
 ---
 
 ## Minor changes
+
+### New `Message`, `Bubble` and `MessageScroller` components for chat screens.
+
+- `Message` lays out one turn: an avatar beside a column of header, bubbles and footer. `align="end"` mirrors it for the current user's own messages, and `MessageGroup` spaces a run of turns.
+- `Bubble` is the surface the words go on, in six tones: `default`, `muted`, `secondary`, `outline`, `ghost` and `destructive`. `BubbleContent` can render as a button or a link to make the whole bubble pressable, and `BubbleReactions` pins emoji reactions to its edge.
+- `MessageScroller` is the scrolling log of a conversation. It opens at the latest message, follows a streaming reply with `autoScroll` until the reader scrolls up, keeps the reader's place when older messages are prepended, and shows a jump-to-latest button. Its scroll behaviour comes from `@shadcn/react` (MIT), pinned to 0.3.1, which `@keystoneui/react` now depends on.
+- `MessageTyping` says someone is writing, as shimmering text or with `MessageTypingDots`.
+- `MessageFooter` is now a fixed 24px row, so the avatar lines up with the last bubble whatever the footer holds.
+
+---
+
+### New `PromptInput`, `Attachment`, `Marker` and `Suggestions` components for chat screens.
+
+- `PromptInput` is the field a person messages an agent from: attachment chips above a textarea that grows up to a cap, and a toolbar below it. Enter sends and Shift+Enter adds a line, and the Enter that confirms an IME composition never sends. While `status` is `submitted` or `streaming`, the send button becomes a stop button that calls `onStop`. `onSubmit` receives `{ text, files }`; text and files work controlled or uncontrolled, and pasting a file attaches it.
+- `Attachment` shows a file as a chip or a card, with a type icon or an image thumbnail, its size, upload progress, an error state and a remove button named after the file. `formatFileSize` formats a byte count.
+- `Marker` is a note between messages, such as a day divider ("Today"), an event ("Handed to a person") or a live status, with an optional icon.
+- `Suggestions` is a row of suggested prompts that scrolls sideways in a `Reel`. Pressing one calls `onSelect` with its text.
+
+---
+
+### New `Questionnaire` component for asking one question at a time.
+
+- New `Questionnaire` component (`@keystoneui/react/questionnaire`): a multi-step form that asks one question at a time, for an agent's clarifying questions in a chat or an onboarding flow. Items can be single choice, multiple choice or free text, required or skippable, and can be disabled when an earlier answer makes them irrelevant.
+- The root is a native `<form>`, so answers are read with `FormData` in `onSubmit`. Continue and Submit validate the active item, and an `invalid` item shows your own error message.
+- Keyboard: Enter confirms an answer, letter or number shortcuts pick one (shown in a `Kbd`), and the arrow keys move between answers.
+- `size="sm"` puts the buttons, the text input and the choice rows on the 32px rung for dense screens. Pass `items` to server-render the active question, the progress and the actions.
+- Adds `@shadcn/react` (pinned to 0.3.1) as a dependency, which provides the headless behavior.
+
+---
 
 ### New `HoverCard` and `Trace` components
 
