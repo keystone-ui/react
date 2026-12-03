@@ -155,6 +155,8 @@ export default async function trees({ createElement: h }) {
   const p = await import("./dist/pagination.js");
   const { Spinner } = await import("./dist/spinner.js");
   const { Button } = await import("./dist/button.js");
+  const { highlightCode } = await import("./dist/code-highlight.js");
+  const highlighted = await highlightCode("const a = 1;", "ts");
   const wrap = (...children) =>
     h(p.Pagination, null, h(p.PaginationContent, null,
       ...children.map((child, i) => h(p.PaginationItem, { key: i }, child))));
@@ -173,10 +175,12 @@ export default async function trees({ createElement: h }) {
     noHrefPrevious: wrap(h(p.PaginationPrevious, { disabled: true })),
     noHrefActive: wrap(h(p.PaginationLink, { isActive: true }, "3")),
     clientEntry: h(Button, null, "Save"),
+    highlighted: h("code", null, ...highlighted),
   };
 }
 `;
 
+const SHIKI_IMPORT = /(?:from|import)\s*\(?\s*"shiki[/"]/;
 const HREF_TREES = ["spinner", "hrefPage"] as const;
 const NO_HREF_TREES = ["noHrefLink", "noHrefPrevious", "noHrefActive"] as const;
 const CLIENT_ID = /"(file:[^"]+)"/g;
@@ -276,12 +280,37 @@ describe("the npm build", () => {
     }
     expect(found).toEqual([]);
   });
+
+  it("keeps Shiki out of every entry but the highlighter's", () => {
+    const entries = readdirSync(outDir).filter(
+      (file) => file.endsWith(".js") && !file.startsWith("chunk-")
+    );
+    const importers: string[] = [];
+    for (const entry of entries) {
+      const reaches = reachable(outDir, entry).some((file) =>
+        SHIKI_IMPORT.test(readFileSync(join(outDir, file), "utf-8"))
+      );
+      if (reaches) {
+        importers.push(entry);
+      }
+    }
+    // `code-block.js` in particular stays dependency-free.
+    expect(importers.sort()).toEqual([
+      "code-highlight.js",
+      "use-highlighted-code.js",
+    ]);
+  });
 });
 
 describe("rendering the npm build from a Server Component", () => {
   it("renders every tree", () => {
     expect(renderStderr).toBe("");
-    for (const name of [...HREF_TREES, ...NO_HREF_TREES, "clientEntry"]) {
+    for (const name of [
+      ...HREF_TREES,
+      ...NO_HREF_TREES,
+      "clientEntry",
+      "highlighted",
+    ]) {
       expect(results[name]?.error, name).toBeUndefined();
       expect(results[name]?.payload, name).toBeTruthy();
     }
@@ -317,6 +346,13 @@ describe("rendering the npm build from a Server Component", () => {
         expect(id, name).toMatch(DEPENDENCY);
       }
     }
+  });
+
+  it("highlights code in a Server Component, with no client reference", () => {
+    const payload = results.highlighted?.payload ?? "";
+    expect(payload).toContain("--ks-code-token-keyword");
+    expect(payload).toContain("const");
+    expect(clientModules(payload)).toEqual([]);
   });
 
   it("would name a built file if one were the boundary", () => {
