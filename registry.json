@@ -1810,6 +1810,27 @@
       ]
     },
     {
+      "name": "questionnaire",
+      "type": "registry:ui",
+      "title": "Questionnaire",
+      "description": "A multi-step form that asks one question at a time, with single choice, multiple choice, free text and skippable questions.",
+      "dependencies": [
+        "@shadcn/react@0.3.1"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/kbd.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/questionnaire.tsx",
+          "target": "@ui/questionnaire.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "message",
       "type": "registry:ui",
       "title": "Message",
@@ -9251,6 +9272,84 @@
       "files": [
         {
           "path": "apps/docs/demos/prompt-input/tools.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire-card",
+      "type": "registry:example",
+      "title": "Questionnaire Card",
+      "description": "Questionnaire example: Card.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/card.json",
+        "https://keystoneui.io/r/questionnaire.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/questionnaire/card.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire-conditional",
+      "type": "registry:example",
+      "title": "Questionnaire Conditional",
+      "description": "Questionnaire example: Conditional.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/questionnaire.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/questionnaire/conditional.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire-default",
+      "type": "registry:example",
+      "title": "Questionnaire Default",
+      "description": "Questionnaire example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/questionnaire.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/questionnaire/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire-resume",
+      "type": "registry:example",
+      "title": "Questionnaire Resume",
+      "description": "Questionnaire example: Resume.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/questionnaire.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/questionnaire/resume.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire-validation",
+      "type": "registry:example",
+      "title": "Questionnaire Validation",
+      "description": "Questionnaire example: Validation.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/questionnaire.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/questionnaire/validation.tsx",
           "type": "registry:example"
         }
       ]

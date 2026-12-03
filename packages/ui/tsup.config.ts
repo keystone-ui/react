@@ -74,6 +74,7 @@ export default defineConfig((options) => ({
     "src/icon-picker.tsx",
     "src/color-picker.tsx",
     "src/sortable-list.tsx",
+    "src/questionnaire.tsx",
     "src/message.tsx",
     "src/bubble.tsx",
     "src/marker.tsx",
