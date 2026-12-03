@@ -45,6 +45,7 @@ type Story = StoryObj<typeof meta>;
 /** The custom browser commands registered in vitest.config.ts. */
 interface RealCommands {
   emulateReducedMotion: (reduce: boolean) => Promise<void>;
+  pointerMoveOffscreen: () => Promise<void>;
 }
 
 /** Vitest's browser commands; absent when Storybook itself runs the play. */
@@ -192,7 +193,12 @@ export const ToolCall: Story = {
     // destructive.
     const foreground = colorOf("text-foreground");
     const destructive = colorOf("text-destructive");
-    await expect(getComputedStyle(lineIn(ran)).color).not.toBe(foreground);
+    // The real mouse stays where the last story left it, which can be over
+    // this row; park it outside the viewport before checking the rest state.
+    await realCommands()?.pointerMoveOffscreen();
+    await waitFor(() =>
+      expect(getComputedStyle(lineIn(ran)).color).not.toBe(foreground)
+    );
     await user.hover(ran);
     await waitFor(() =>
       expect(getComputedStyle(lineIn(ran)).color).toBe(foreground)
@@ -243,7 +249,10 @@ export const Nested: Story = {
     }
     // A link wrapping a line is a row: hover lifts its line to the foreground.
     const foreground = colorOf("text-foreground");
-    await expect(getComputedStyle(lineIn(first)).color).not.toBe(foreground);
+    await realCommands()?.pointerMoveOffscreen();
+    await waitFor(() =>
+      expect(getComputedStyle(lineIn(first)).color).not.toBe(foreground)
+    );
     await user.hover(first);
     await waitFor(() =>
       expect(getComputedStyle(lineIn(first)).color).toBe(foreground)
