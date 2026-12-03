@@ -529,4 +529,11 @@ export const ui: RegistryItem[] = [
     registryDependencies: ["button"],
     files: [{ path: "ui/message-scroller.tsx", type: "registry:ui" }],
   },
+  {
+    name: "questionnaire",
+    type: "registry:ui",
+    dependencies: ["@shadcn/react"],
+    registryDependencies: ["button", "input", "kbd"],
+    files: [{ path: "ui/questionnaire.tsx", type: "registry:ui" }],
+  },
 ];

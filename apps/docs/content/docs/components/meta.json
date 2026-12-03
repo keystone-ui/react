@@ -89,6 +89,7 @@
     "attachment",
     "prompt-input",
     "suggestions",
-    "message-scroller"
+    "message-scroller",
+    "questionnaire"
   ]
 }
