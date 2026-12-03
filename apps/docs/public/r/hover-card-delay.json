@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hover-card-delay",
+  "title": "Hover Card Delay",
+  "description": "Hover Card example: Delay.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/hover-card.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/hover-card/delay.tsx",
+      "content": "\"use client\";\n\nimport {\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@keystoneui/react/hover-card\";\n\nexport default function HoverCardDelay() {\n  return (\n    <div className=\"flex gap-6 text-sm\">\n      <HoverCard>\n        <HoverCardTrigger\n          className=\"cursor-pointer font-medium underline underline-offset-4\"\n          href=\"#default-delay\"\n        >\n          Default delay\n        </HoverCardTrigger>\n        <HoverCardContent>\n          Opens after 600ms, closes after 300ms.\n        </HoverCardContent>\n      </HoverCard>\n      <HoverCard>\n        <HoverCardTrigger\n          className=\"cursor-pointer font-medium underline underline-offset-4\"\n          closeDelay={100}\n          delay={200}\n          href=\"#short-delay\"\n        >\n          Short delay\n        </HoverCardTrigger>\n        <HoverCardContent>\n          Opens after 200ms, closes after 100ms.\n        </HoverCardContent>\n      </HoverCard>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

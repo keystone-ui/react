@@ -1,7 +1,7 @@
 ---
 date: "2026-12-03"
 description: "What's coming in the next release"
-excerpt: "3 changes queued for the next release."
+excerpt: "4 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -32,3 +32,10 @@ excerpt: "3 changes queued for the next release."
 - Keyboard: Enter confirms an answer, letter or number shortcuts pick one (shown in a `Kbd`), and the arrow keys move between answers.
 - `size="sm"` puts the buttons, the text input and the choice rows on the 32px rung for dense screens. Pass `items` to server-render the active question, the progress and the actions.
 - Adds `@shadcn/react` (pinned to 0.3.1) as a dependency, which provides the headless behavior.
+
+---
+
+### New `HoverCard` and `Trace` components
+
+- `HoverCard` (`@keystoneui/react/hover-card`) previews what a link points to, such as a profile or a page, when the link is hovered or focused by keyboard. It opens after 600ms and closes 300ms after the pointer leaves; set `delay` and `closeDelay` on `HoverCardTrigger` to change that. The card paints the popover surface and sits on the popover layer, above an open Modal or Drawer.
+- `Trace` (`@keystoneui/react/trace`) shows the steps an agent takes while it works: tool calls, searches, file edits, subagents and sources. `TraceLine` takes `status="running" | "error" | "pending"`; a running title shimmers (frozen under reduced motion), a failed row turns destructive, and a pending row fades. `TraceCollapsible`, `TraceCollapsibleTrigger` and `TraceCollapsibleContent` make a row expand, and a link or a Modal, Drawer or Popover trigger wrapped around a line makes it a row too.

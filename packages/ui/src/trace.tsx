@@ -1,0 +1,249 @@
+"use client";
+
+// Adapted from shadcn/ui's trace (MIT). Keystone changes: hover is gated
+// through the `hover:` variant (never a `:hover` inside an arbitrary
+// selector), focus uses the outline pattern, sides are logical, the running
+// shimmer is `ks-shimmer` (frozen by reduced motion through the duration
+// tokens), and the collapsible parts sit on Keystone's Collapsible.
+
+import { ChevronRight } from "lucide-react";
+import type * as React from "react";
+
+import {
+  Collapsible,
+  CollapsibleContent,
+  type CollapsibleContentProps,
+  type CollapsibleProps,
+  CollapsibleTrigger,
+  type CollapsibleTriggerProps,
+} from "./collapsible";
+import { cn, mergeClassName } from "./utils";
+
+// =============================================================================
+// Trace (Root)
+// =============================================================================
+export interface TraceProps extends React.ComponentProps<"div"> {}
+
+/**
+ * A list of rows. Any element that directly wraps a `TraceLine` (a link, or a
+ * Modal, Drawer or Popover trigger) is styled as a row: it shrinks to the
+ * line, takes the focus outline, and lifts the line to the foreground on
+ * hover.
+ */
+function Trace({ className, ...props }: TraceProps) {
+  return (
+    <div
+      className={cn(
+        "flex w-full min-w-0 flex-col gap-2",
+        "*:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:cursor-pointer *:has-[>[data-slot=trace-line]]:rounded-md *:has-[>[data-slot=trace-line]]:text-start",
+        "*:has-[>[data-slot=trace-line]]:focus-visible:outline-2 *:has-[>[data-slot=trace-line]]:focus-visible:outline-ring/50 *:has-[>[data-slot=trace-line]]:focus-visible:outline-offset-2",
+        "*:has-[>[data-slot=trace-line]]:hover:*:data-[slot=trace-line]:not-data-[status=error]:text-foreground",
+        className
+      )}
+      data-slot="trace"
+      {...props}
+    />
+  );
+}
+
+// =============================================================================
+// TraceLine
+// =============================================================================
+export type TraceStatus = "running" | "error" | "pending";
+
+export interface TraceLineProps extends React.ComponentProps<"span"> {
+  /**
+   * The state of the work the line reports. Leave it unset for work that is
+   * done.
+   */
+  status?: TraceStatus;
+}
+
+function TraceLine({ className, status, ...props }: TraceLineProps) {
+  return (
+    <span
+      className={cn(
+        "flex w-fit min-w-0 max-w-full items-center gap-2 text-muted-foreground text-sm",
+        "transition-[color,opacity] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
+        "in-[a,button]:cursor-pointer",
+        "data-[status=error]:text-destructive data-[status=pending]:opacity-60",
+        "data-[status=running]:*:data-[slot=trace-title]:ks-shimmer",
+        className
+      )}
+      data-slot="trace-line"
+      data-status={status}
+      {...props}
+    />
+  );
+}
+
+// =============================================================================
+// TraceIcon
+// =============================================================================
+export interface TraceIconProps extends React.ComponentProps<"span"> {}
+
+/**
+ * A decorative icon slot. Before the title it names the action; after the
+ * title it is an indicator (a chevron, an external-link arrow).
+ */
+function TraceIcon({ className, ...props }: TraceIconProps) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex size-4 shrink-0 items-center justify-center [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [[data-slot=trace-title]~&]:-ms-1",
+        className
+      )}
+      data-slot="trace-icon"
+      {...props}
+    />
+  );
+}
+
+// =============================================================================
+// TraceTitle
+// =============================================================================
+export interface TraceTitleProps extends React.ComponentProps<"span"> {}
+
+/** One sentence on one line. It truncates, and shimmers while running. */
+function TraceTitle({ className, ...props }: TraceTitleProps) {
+  return (
+    <span
+      className={cn("min-w-0 truncate", className)}
+      data-slot="trace-title"
+      {...props}
+    />
+  );
+}
+
+// =============================================================================
+// TraceDescription
+// =============================================================================
+export interface TraceDescriptionProps extends React.ComponentProps<"span"> {}
+
+/** Secondary text after the title: a count, a duration, a diff stat. */
+function TraceDescription({ className, ...props }: TraceDescriptionProps) {
+  return (
+    <span
+      className={cn(
+        "shrink-0 in-data-[status=error]:text-destructive text-muted-foreground tabular-nums",
+        className
+      )}
+      data-slot="trace-description"
+      {...props}
+    />
+  );
+}
+
+// =============================================================================
+// TraceCollapsible
+// =============================================================================
+type TraceCollapsibleOpenProps =
+  | { open?: undefined }
+  | {
+      open: boolean;
+      onOpenChange: NonNullable<CollapsibleProps["onOpenChange"]>;
+    };
+
+export type TraceCollapsibleProps = Omit<CollapsibleProps, "open"> &
+  TraceCollapsibleOpenProps;
+
+/**
+ * A row that expands. A controlled `open` must come with `onOpenChange`, so
+ * the reader's click is never swallowed.
+ */
+function TraceCollapsible({ className, ...props }: TraceCollapsibleProps) {
+  return (
+    <Collapsible
+      className={mergeClassName("flex w-full min-w-0 flex-col", className)}
+      data-slot="trace-collapsible"
+      {...props}
+    />
+  );
+}
+
+// =============================================================================
+// TraceCollapsibleTrigger
+// =============================================================================
+export interface TraceCollapsibleTriggerProps extends CollapsibleTriggerProps {}
+
+function TraceCollapsibleTrigger({
+  className,
+  children,
+  ...props
+}: TraceCollapsibleTriggerProps) {
+  return (
+    <CollapsibleTrigger
+      className={mergeClassName(
+        cn(
+          "group/trace-trigger flex w-fit min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-md text-start text-muted-foreground",
+          "transition-[color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
+          "focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
+          "hover:not-has-data-[status=error]:text-foreground hover:*:data-[slot=trace-line]:not-data-[status=error]:text-foreground",
+          "has-data-[status=error]:text-destructive"
+        ),
+        className
+      )}
+      data-slot="trace-collapsible-trigger"
+      {...props}
+    >
+      {children}
+      <TraceIcon data-slot="trace-collapsible-chevron">
+        <ChevronRight className="transition-[rotate] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) group-data-[panel-open]/trace-trigger:rotate-90 rtl:not-group-data-[panel-open]/trace-trigger:rotate-180" />
+      </TraceIcon>
+    </CollapsibleTrigger>
+  );
+}
+
+// =============================================================================
+// TraceCollapsibleContent
+// =============================================================================
+export interface TraceCollapsibleContentProps
+  extends Omit<CollapsibleContentProps, "className"> {
+  /** Classes for the inner detail column (the one with the guide line). */
+  className?: string;
+}
+
+/**
+ * The detail of a row that expands. It stays mounted while closed (hidden
+ * from the page and assistive tech), so nested rows keep their open state.
+ */
+function TraceCollapsibleContent({
+  className,
+  children,
+  keepMounted = true,
+  ...props
+}: TraceCollapsibleContentProps) {
+  return (
+    <CollapsibleContent
+      className="min-w-0"
+      data-slot="trace-collapsible-content"
+      keepMounted={keepMounted}
+      {...props}
+    >
+      <div
+        className={cn(
+          "wrap-break-word ms-[calc(--spacing(2)-1px)] mt-2 mb-1 min-w-0 border-s ps-4 pe-1 text-muted-foreground text-sm leading-relaxed",
+          className
+        )}
+        data-slot="trace-collapsible-content-inner"
+      >
+        {children}
+      </div>
+    </CollapsibleContent>
+  );
+}
+
+// =============================================================================
+// Exports
+// =============================================================================
+export {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+};

@@ -37,6 +37,7 @@ const KNOWN_SLOTS = [
   "combobox-content",
   "dropdown-menu-content",
   "dropdown-menu-sub-content",
+  "hover-card-content",
   "popover-content",
   "select-content",
   "tooltip-content",
@@ -341,7 +342,7 @@ import { Dialog } from "@base-ui/react/dialog";
 `;
 
 describe("popup transform origin", () => {
-  it("finds the six positioned popups it guards", () => {
+  it("finds the seven positioned popups it guards", () => {
     expect(popups.map(({ slot }) => slot)).toEqual(
       expect.arrayContaining(KNOWN_SLOTS)
     );

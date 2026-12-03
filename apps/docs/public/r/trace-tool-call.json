@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trace-tool-call",
+  "title": "Trace Tool Call",
+  "description": "Trace example: Tool Call.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/code-block.json",
+    "https://keystoneui.io/r/trace.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/trace/tool-call.tsx",
+      "content": "\"use client\";\n\nimport { CodeBlock, CodeBlockContent } from \"@keystoneui/react/code-block\";\nimport {\n  Trace,\n  TraceCollapsible,\n  TraceCollapsibleContent,\n  TraceCollapsibleTrigger,\n  TraceDescription,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@keystoneui/react/trace\";\nimport { Terminal } from \"lucide-react\";\n\nconst output = `$ pnpm --version\n10.18.0\n$ node --version\nv24.18.0`;\n\nconst failure = `ERR_PNPM_OUTDATED_LOCKFILE  Cannot install with \"frozen-lockfile\"\nbecause pnpm-lock.yaml is not up to date with package.json`;\n\nexport default function TraceToolCall() {\n  return (\n    <Trace className=\"max-w-md\">\n      <TraceCollapsible defaultOpen>\n        <TraceCollapsibleTrigger>\n          <TraceLine>\n            <TraceIcon>\n              <Terminal />\n            </TraceIcon>\n            <TraceTitle>Ran pnpm --version and node --version</TraceTitle>\n            <TraceDescription>1.2s</TraceDescription>\n          </TraceLine>\n        </TraceCollapsibleTrigger>\n        <TraceCollapsibleContent>\n          <CodeBlock code={output} size=\"sm\" wrap>\n            <CodeBlockContent className=\"max-h-64\" />\n          </CodeBlock>\n        </TraceCollapsibleContent>\n      </TraceCollapsible>\n      <TraceCollapsible>\n        <TraceCollapsibleTrigger>\n          <TraceLine status=\"error\">\n            <TraceIcon>\n              <Terminal />\n            </TraceIcon>\n            <TraceTitle>\n              Failed to run pnpm install --frozen-lockfile\n            </TraceTitle>\n          </TraceLine>\n        </TraceCollapsibleTrigger>\n        <TraceCollapsibleContent>\n          <CodeBlock code={failure} size=\"sm\" wrap>\n            <CodeBlockContent className=\"max-h-64\" />\n          </CodeBlock>\n        </TraceCollapsibleContent>\n      </TraceCollapsible>\n    </Trace>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}
