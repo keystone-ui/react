@@ -147,7 +147,12 @@ function packageDir(name) {
         return root;
       }
     } catch {
-      // try the next workspace
+      // `exports` may have no root entry either (`@shadcn/react` serves only
+      // subpaths), so fall back to the workspace's own link below
+    }
+    const linked = join(dirname(from), "node_modules", name);
+    if (existsSync(join(linked, "package.json"))) {
+      return linked;
     }
   }
   return null;

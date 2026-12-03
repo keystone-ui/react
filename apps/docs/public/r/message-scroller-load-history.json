@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message-scroller-load-history",
+  "title": "Message Scroller Load History",
+  "description": "Message Scroller example: Load History.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/bubble.json",
+    "https://keystoneui.io/r/button.json",
+    "https://keystoneui.io/r/message.json",
+    "https://keystoneui.io/r/message-scroller.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/message-scroller/load-history.tsx",
+      "content": "\"use client\";\n\nimport { Bubble, BubbleContent } from \"@keystoneui/react/bubble\";\nimport { Button } from \"@keystoneui/react/button\";\nimport { Message, MessageContent } from \"@keystoneui/react/message\";\nimport {\n  MessageScroller,\n  MessageScrollerButton,\n  MessageScrollerContent,\n  MessageScrollerItem,\n  MessageScrollerProvider,\n  MessageScrollerViewport,\n} from \"@keystoneui/react/message-scroller\";\nimport { useState } from \"react\";\n\ninterface Line {\n  id: number;\n  mine: boolean;\n  text: string;\n}\n\nfunction page(from: number, count: number): Line[] {\n  return Array.from({ length: count }, (_, index) => {\n    const id = from + index;\n    return {\n      id,\n      mine: id % 3 === 0,\n      text: `Message ${id}: ${id % 2 === 0 ? \"a short one\" : \"a slightly longer line so the bubbles vary in height\"}.`,\n    };\n  });\n}\n\nconst OLDEST = 1;\n\nexport default function MessageScrollerLoadHistory() {\n  const [lines, setLines] = useState(() => page(31, 10));\n  const first = lines[0]?.id ?? OLDEST;\n\n  function loadEarlier() {\n    const from = Math.max(OLDEST, first - 10);\n    setLines((current) => [...page(from, first - from), ...current]);\n  }\n\n  return (\n    <MessageScrollerProvider>\n      <MessageScroller className=\"h-80 w-full max-w-sm rounded-xl border\">\n        <MessageScrollerViewport aria-label=\"Team chat\">\n          {/* Outside the content, so prepended messages become its first\n              children and the scroller keeps the reader's place. */}\n          <div className=\"flex justify-center px-4 pt-4\">\n            {first > OLDEST ? (\n              <Button onClick={loadEarlier} size=\"xs\" variant=\"ghost\">\n                Load earlier messages\n              </Button>\n            ) : (\n              <p className=\"text-muted-foreground text-xs\">\n                Start of the conversation\n              </p>\n            )}\n          </div>\n          <MessageScrollerContent className=\"h-auto min-h-0 p-4\">\n            {lines.map((line) => (\n              <MessageScrollerItem key={line.id} messageId={String(line.id)}>\n                <Message align={line.mine ? \"end\" : \"start\"}>\n                  <MessageContent>\n                    <Bubble variant={line.mine ? \"default\" : \"muted\"}>\n                      <BubbleContent>{line.text}</BubbleContent>\n                    </Bubble>\n                  </MessageContent>\n                </Message>\n              </MessageScrollerItem>\n            ))}\n          </MessageScrollerContent>\n        </MessageScrollerViewport>\n        <MessageScrollerButton />\n      </MessageScroller>\n    </MessageScrollerProvider>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -82,6 +82,9 @@
     "emoji-picker",
     "icon-picker",
     "color-picker",
-    "sortable-list"
+    "sortable-list",
+    "message",
+    "bubble",
+    "message-scroller"
   ]
 }

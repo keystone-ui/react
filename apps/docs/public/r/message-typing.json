@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message-typing",
+  "title": "Message Typing",
+  "description": "Message example: Typing.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/avatar.json",
+    "https://keystoneui.io/r/bubble.json",
+    "https://keystoneui.io/r/message.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/message/typing.tsx",
+      "content": "\"use client\";\n\nimport { Avatar, AvatarFallback } from \"@keystoneui/react/avatar\";\nimport { Bubble, BubbleContent } from \"@keystoneui/react/bubble\";\nimport {\n  Message,\n  MessageAvatar,\n  MessageContent,\n  MessageTyping,\n  MessageTypingDots,\n} from \"@keystoneui/react/message\";\n\nexport default function MessageTypingDemo() {\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-4\">\n      <Message align=\"end\">\n        <MessageContent>\n          <Bubble variant=\"default\">\n            <BubbleContent>Can you check the deploy?</BubbleContent>\n          </Bubble>\n        </MessageContent>\n      </Message>\n      <Message>\n        <MessageAvatar>\n          <Avatar size=\"sm\">\n            <AvatarFallback>OL</AvatarFallback>\n          </Avatar>\n        </MessageAvatar>\n        <MessageContent>\n          <MessageTyping aria-label=\"Oliver is typing\" shimmer={false}>\n            <MessageTypingDots />\n          </MessageTyping>\n        </MessageContent>\n      </Message>\n      <MessageTyping className=\"ps-10\">\n        <b>Oliver</b> is typing…\n      </MessageTyping>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

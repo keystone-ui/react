@@ -1,0 +1,166 @@
+"use client";
+
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { cva, type VariantProps } from "class-variance-authority";
+import type * as React from "react";
+import { cn } from "./utils";
+
+/*
+ * The surface a chat message is written on. `Bubble` sets the tone and side;
+ * `BubbleContent` is the painted box, and can render as a button or link when
+ * the whole bubble is pressable (a suggestion, a retry). Several bubbles from
+ * one sender go in a `BubbleGroup`.
+ *
+ * Adapted from shadcn/ui's Bubble (MIT).
+ */
+
+/** Consecutive bubbles from one sender. */
+function BubbleGroup({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("flex min-w-0 flex-col gap-1", className)}
+      data-slot="bubble-group"
+      {...props}
+    />
+  );
+}
+
+const bubbleVariants = cva(
+  "group/bubble relative flex w-fit min-w-0 max-w-[80%] flex-col gap-1 data-[variant=ghost]:max-w-full data-[align=end]:self-end group-data-[align=end]/message:self-end",
+  {
+    variants: {
+      variant: {
+        default:
+          "*:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/90",
+        secondary:
+          "*:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-secondary-hover",
+        muted:
+          "*:data-[slot=bubble-content]:bg-muted *:data-[slot=bubble-content]:text-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-accent",
+        outline:
+          "*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-background [&>[data-slot=bubble-content]:is(button,a):hover]:bg-accent",
+        ghost:
+          "*:data-[slot=bubble-content]:rounded-none *:data-[slot=bubble-content]:border-0 *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0",
+        destructive:
+          "*:data-[slot=bubble-content]:bg-destructive/10 *:data-[slot=bubble-content]:text-destructive [&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/15",
+      },
+    },
+    defaultVariants: {
+      variant: "muted",
+    },
+  }
+);
+
+type BubbleVariant = NonNullable<
+  VariantProps<typeof bubbleVariants>["variant"]
+>;
+
+interface BubbleProps
+  extends React.ComponentProps<"div">,
+    VariantProps<typeof bubbleVariants> {
+  /**
+   * Which side the bubble sits on. Inside a `Message`, the message's own
+   * `align` already places it.
+   * @default "start"
+   */
+  align?: "start" | "end";
+}
+
+function Bubble({
+  align = "start",
+  className,
+  variant = "muted",
+  ...props
+}: BubbleProps) {
+  return (
+    <div
+      className={cn(bubbleVariants({ variant }), className)}
+      data-align={align}
+      data-slot="bubble"
+      data-variant={variant}
+      {...props}
+    />
+  );
+}
+
+type BubbleContentProps = useRender.ComponentProps<"div">;
+
+/**
+ * The painted box. Pass `render={<button type="button" />}` or
+ * `render={<a href="…" />}` to make the whole bubble pressable; it then gets
+ * the outline focus ring and a hover tone.
+ */
+function BubbleContent({ className, render, ...props }: BubbleContentProps) {
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      {
+        className: cn(
+          "wrap-break-word w-fit min-w-0 max-w-full overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed group-data-[align=end]/bubble:self-end [a,button]:cursor-pointer [a,button]:text-start [a,button]:transition-[background-color,color] [a,button]:duration-(--duration-fast,125ms) [a,button]:ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) [a,button]:focus-visible:outline-2 [a,button]:focus-visible:outline-ring/50 [a,button]:focus-visible:outline-offset-2",
+          className
+        ),
+      },
+      props
+    ),
+    render,
+    state: {
+      slot: "bubble-content",
+    },
+  });
+}
+
+const bubbleReactionsVariants = cva(
+  "absolute z-1 flex w-fit shrink-0 items-center justify-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-sm ring-3 ring-background has-[button]:p-0",
+  {
+    variants: {
+      side: {
+        top: "top-0 -translate-y-3/4",
+        bottom: "bottom-0 translate-y-3/4",
+      },
+      align: {
+        start: "start-3",
+        end: "end-3",
+      },
+    },
+    defaultVariants: {
+      side: "bottom",
+      align: "end",
+    },
+  }
+);
+
+interface BubbleReactionsProps extends React.ComponentProps<"div"> {
+  /** @default "end" */
+  align?: "start" | "end";
+  /** @default "bottom" */
+  side?: "top" | "bottom";
+}
+
+/**
+ * Emoji reactions pinned to a bubble's edge, ringed in `--background`. Inside
+ * a filled card, pass `className="ring-card"` so the ring matches the surface.
+ */
+function BubbleReactions({
+  align = "end",
+  className,
+  side = "bottom",
+  ...props
+}: BubbleReactionsProps) {
+  return (
+    <div
+      className={cn(bubbleReactionsVariants({ side, align }), className)}
+      data-align={align}
+      data-side={side}
+      data-slot="bubble-reactions"
+      {...props}
+    />
+  );
+}
+
+export type {
+  BubbleContentProps,
+  BubbleProps,
+  BubbleReactionsProps,
+  BubbleVariant,
+};
+export { Bubble, BubbleContent, BubbleGroup, BubbleReactions, bubbleVariants };

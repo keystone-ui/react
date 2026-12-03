@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message-group",
+  "title": "Message Group",
+  "description": "Message example: Group.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/avatar.json",
+    "https://keystoneui.io/r/bubble.json",
+    "https://keystoneui.io/r/message.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/message/group.tsx",
+      "content": "\"use client\";\n\nimport { Avatar, AvatarFallback } from \"@keystoneui/react/avatar\";\nimport { Bubble, BubbleContent, BubbleGroup } from \"@keystoneui/react/bubble\";\nimport {\n  Message,\n  MessageAvatar,\n  MessageContent,\n  MessageFooter,\n  MessageGroup,\n} from \"@keystoneui/react/message\";\n\nexport default function MessageGroupDemo() {\n  return (\n    <MessageGroup className=\"w-full max-w-md\">\n      <Message align=\"end\">\n        <MessageAvatar>\n          <Avatar size=\"sm\">\n            <AvatarFallback>MK</AvatarFallback>\n          </Avatar>\n        </MessageAvatar>\n        <MessageContent>\n          <BubbleGroup>\n            <Bubble variant=\"default\">\n              <BubbleContent>\n                Hi, I was charged twice for one order.\n              </BubbleContent>\n            </Bubble>\n            <Bubble variant=\"default\">\n              <BubbleContent>It's order 4821, from last Sunday.</BubbleContent>\n            </Bubble>\n          </BubbleGroup>\n          <MessageFooter>Read 09:40</MessageFooter>\n        </MessageContent>\n      </Message>\n    </MessageGroup>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}
