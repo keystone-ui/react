@@ -47,13 +47,14 @@ function Message({ align = "start", className, ...props }: MessageProps) {
 
 /**
  * Holds an `Avatar` (or an icon) at the bottom of the turn. With a
- * `MessageFooter` present it lifts to the last bubble rather than the footer.
+ * `MessageFooter` present it lifts to the last bubble rather than the footer:
+ * by the footer's fixed 24px row plus the column's 6px gap.
  */
 function MessageAvatar({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex w-fit min-w-8 shrink-0 items-center justify-center self-end overflow-hidden rounded-full group-has-data-[slot=message-footer]/message:-translate-y-6",
+        "flex w-fit min-w-8 shrink-0 items-center justify-center self-end overflow-hidden rounded-full group-has-data-[slot=message-footer]/message:-translate-y-7.5",
         className
       )}
       data-slot="message-avatar"
@@ -90,13 +91,17 @@ function MessageHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-/** Delivery state, the time or message actions below the bubbles. */
+/**
+ * Delivery state, the time or message actions below the bubbles. One row of a
+ * fixed 24px (the `xs` rung, so `size="icon-xs"` actions fit) so the avatar
+ * can line up with the last bubble whatever the footer holds.
+ */
 function MessageFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
         MESSAGE_META,
-        "group-data-[align=end]/message:justify-end",
+        "h-6 shrink-0 group-data-[align=end]/message:justify-end",
         className
       )}
       data-slot="message-footer"
@@ -105,7 +110,69 @@ function MessageFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-export type { MessageAlign, MessageProps };
+interface MessageTypingProps extends React.ComponentProps<"div"> {
+  /**
+   * Sweep a shimmer across the text while it shows. Stops under reduced
+   * motion.
+   * @default true
+   */
+  shimmer?: boolean;
+}
+
+/**
+ * Says someone is writing: "Oliver is typing…", or `MessageTypingDots` in
+ * place of a bubble. A polite `status`, so the words are announced; with dots
+ * only, give it an `aria-label`. Mount it while they type and remove it when
+ * their message arrives.
+ */
+function MessageTyping({
+  className,
+  shimmer = true,
+  ...props
+}: MessageTypingProps) {
+  return (
+    <div
+      className={cn(
+        "flex min-h-6 w-fit min-w-0 max-w-full items-center gap-1 text-muted-foreground text-xs [&_b,&_strong]:font-medium",
+        shimmer && "ks-shimmer",
+        className
+      )}
+      data-slot="message-typing"
+      role="status"
+      {...props}
+    />
+  );
+}
+
+/** Three pulsing dots in a bubble-shaped box; decorative. */
+function MessageTypingDots({
+  className,
+  ...props
+}: React.ComponentProps<"span">) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-flex h-8 items-center gap-1 rounded-xl bg-muted px-3",
+        className
+      )}
+      data-slot="message-typing-dots"
+      {...props}
+    >
+      {[0, 1, 2].map((dot) => (
+        <span
+          className="size-1.5 animate-pulse rounded-full bg-muted-foreground"
+          key={dot}
+          style={{
+            animationDelay: `calc(var(--duration-slow, 250ms) * ${dot})`,
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+export type { MessageAlign, MessageProps, MessageTypingProps };
 export {
   Message,
   MessageAvatar,
@@ -113,4 +180,6 @@ export {
   MessageFooter,
   MessageGroup,
   MessageHeader,
+  MessageTyping,
+  MessageTypingDots,
 };

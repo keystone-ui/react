@@ -80,6 +80,7 @@ export default defineConfig((options) => ({
     "src/attachment.tsx",
     "src/prompt-input.tsx",
     "src/suggestions.tsx",
+    "src/message-scroller.tsx",
   ],
   format: ["esm"],
   // tsup's dts step needs the TypeScript JS API, which TS 7 doesn't ship, so

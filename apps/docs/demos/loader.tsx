@@ -388,6 +388,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("breadcrumb-with-dropdown", m.default),
     }))
   ),
+  "bubble-collapsible": dynamic(() =>
+    import("./bubble/collapsible").then((m) => ({
+      default: hydrated("bubble-collapsible", m.default),
+    }))
+  ),
   "bubble-default": dynamic(() =>
     import("./bubble/default").then((m) => ({
       default: hydrated("bubble-default", m.default),
@@ -1721,6 +1726,26 @@ const loaders: Record<string, ComponentType> = {
   "message-group": dynamic(() =>
     import("./message/group").then((m) => ({
       default: hydrated("message-group", m.default),
+    }))
+  ),
+  "message-scroller-default": dynamic(() =>
+    import("./message-scroller/default").then((m) => ({
+      default: hydrated("message-scroller-default", m.default),
+    }))
+  ),
+  "message-scroller-load-history": dynamic(() =>
+    import("./message-scroller/load-history").then((m) => ({
+      default: hydrated("message-scroller-load-history", m.default),
+    }))
+  ),
+  "message-scroller-streaming": dynamic(() =>
+    import("./message-scroller/streaming").then((m) => ({
+      default: hydrated("message-scroller-streaming", m.default),
+    }))
+  ),
+  "message-typing": dynamic(() =>
+    import("./message/typing").then((m) => ({
+      default: hydrated("message-typing", m.default),
     }))
   ),
   "message-with-footer": dynamic(() =>

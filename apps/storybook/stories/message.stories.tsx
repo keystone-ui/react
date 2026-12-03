@@ -9,6 +9,8 @@ import {
   MessageFooter,
   MessageGroup,
   MessageHeader,
+  MessageTyping,
+  MessageTypingDots,
 } from "@keystoneui/react/message";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
@@ -119,7 +121,7 @@ export const WithFooter: Story = {
     const bubble = canvasElement.querySelector('[data-slot="bubble-content"]');
     const avatarBottom = avatar?.getBoundingClientRect().bottom ?? 0;
     const bubbleBottom = bubble?.getBoundingClientRect().bottom ?? 0;
-    await expect(Math.abs(avatarBottom - bubbleBottom)).toBeLessThan(8);
+    await expect(Math.abs(avatarBottom - bubbleBottom)).toBeLessThan(1);
   },
 };
 
@@ -148,4 +150,50 @@ export const Group: Story = {
       </Message>
     </MessageGroup>
   ),
+  play: async ({ canvasElement }) => {
+    // A text-only footer is shorter than a row of icon buttons; the avatar
+    // must still line up with the last bubble, not drift by the difference.
+    const avatar = canvasElement.querySelector('[data-slot="message-avatar"]');
+    const bubbles = canvasElement.querySelectorAll(
+      '[data-slot="bubble-content"]'
+    );
+    const last = bubbles.item(bubbles.length - 1);
+    const avatarBottom = avatar?.getBoundingClientRect().bottom ?? 0;
+    const bubbleBottom = last?.getBoundingClientRect().bottom ?? 0;
+    await expect(Math.abs(avatarBottom - bubbleBottom)).toBeLessThan(1);
+  },
+};
+
+export const Typing: Story = {
+  render: () => (
+    <div className="flex w-full max-w-md flex-col gap-4">
+      <Message>
+        <MessageAvatar>
+          <Avatar size="sm">
+            <AvatarFallback>OL</AvatarFallback>
+          </Avatar>
+        </MessageAvatar>
+        <MessageContent>
+          <MessageTyping aria-label="Oliver is typing" shimmer={false}>
+            <MessageTypingDots />
+          </MessageTyping>
+        </MessageContent>
+      </Message>
+      <MessageTyping>
+        <b>Oliver</b> is typing…
+      </MessageTyping>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [dots, text] = canvas.getAllByRole("status");
+    // Dots alone are named by aria-label; the dots themselves stay silent.
+    await expect(dots).toHaveAccessibleName("Oliver is typing");
+    await expect(
+      dots.querySelector('[data-slot="message-typing-dots"]')
+    ).toHaveAttribute("aria-hidden", "true");
+    await expect(dots).not.toHaveClass("ks-shimmer");
+    await expect(text).toHaveTextContent("Oliver is typing…");
+    await expect(text).toHaveClass("ks-shimmer");
+  },
 };

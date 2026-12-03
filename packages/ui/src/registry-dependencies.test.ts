@@ -42,6 +42,9 @@ function importedPackages(file: string) {
   return [...found].sort();
 }
 
+/** The `@0.3.1` in `@shadcn/react@0.3.1`; the leading scope `@` is kept. */
+const VERSION_SUFFIX = /(?<=.)@[^/]*$/;
+
 describe("registry dependencies", () => {
   const components = ui.filter((item) =>
     existsSync(join(SRC, `${item.name}.tsx`))
@@ -55,9 +58,11 @@ describe("registry dependencies", () => {
     "%s lists every package it imports",
     (name, item) => {
       const imported = importedPackages(join(SRC, `${name}.tsx`));
-      const missing = imported.filter(
-        (pkg) => !(item.dependencies ?? []).includes(pkg)
+      // A dependency may pin a version (`@shadcn/react@0.3.1`); compare names.
+      const declared = (item.dependencies ?? []).map((dep) =>
+        dep.replace(VERSION_SUFFIX, "")
       );
+      const missing = imported.filter((pkg) => !declared.includes(pkg));
       expect(missing).toEqual([]);
     }
   );

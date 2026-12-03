@@ -84,6 +84,18 @@ Pass `render={<button type="button" />}` or `render={<a href="…" />}` to `Bubb
 
 <ComponentPreview name="bubble-reactions" />
 
+### Show more
+
+Compose a long bubble with a [Collapsible](/docs/components/collapsible) to show a preview and let the reader expand it:
+
+<ComponentPreview name="bubble-collapsible" />
+
+## Accessibility
+
+- Name a reactions row, for example `role="group" aria-label="Reactions: thumbs up, 2"`, so the emoji are read as reactions rather than loose characters.
+- A pressable bubble renders a real `button` or `a` through `render`, so it is focusable and gets a focus ring. Don't put another button inside it.
+- Variants change color only. Pair `destructive` with words that say what went wrong, such as "Not delivered".
+
 ## API reference
 
 ### Bubble

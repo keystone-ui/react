@@ -88,6 +88,7 @@
     "marker",
     "attachment",
     "prompt-input",
-    "suggestions"
+    "suggestions",
+    "message-scroller"
   ]
 }

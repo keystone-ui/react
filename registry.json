@@ -1915,6 +1915,26 @@
       ]
     },
     {
+      "name": "message-scroller",
+      "type": "registry:ui",
+      "title": "Message Scroller",
+      "description": "The scrolling log of a conversation. It opens at the latest message, follows a streaming reply, keeps the reader's place when history loads and offers a jump to the latest message.",
+      "dependencies": [
+        "@shadcn/react@0.3.1",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/message-scroller.tsx",
+          "target": "@ui/message-scroller.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "signin-01",
       "type": "registry:block",
       "title": "Sign in 01",
@@ -4306,6 +4326,23 @@
       "files": [
         {
           "path": "apps/docs/demos/breadcrumb/with-dropdown.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "bubble-collapsible",
+      "type": "registry:example",
+      "title": "Bubble Collapsible",
+      "description": "Bubble example: Collapsible.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/collapsible.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/bubble/collapsible.tsx",
           "type": "registry:example"
         }
       ]
@@ -8558,6 +8595,23 @@
       ]
     },
     {
+      "name": "message-typing",
+      "type": "registry:example",
+      "title": "Message Typing",
+      "description": "Message example: Typing.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/message/typing.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "message-with-footer",
       "type": "registry:example",
       "title": "Message With Footer",
@@ -8572,6 +8626,59 @@
       "files": [
         {
           "path": "apps/docs/demos/message/with-footer.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller-default",
+      "type": "registry:example",
+      "title": "Message Scroller Default",
+      "description": "Message Scroller example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/message-scroller.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/message-scroller/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller-load-history",
+      "type": "registry:example",
+      "title": "Message Scroller Load History",
+      "description": "Message Scroller example: Load History.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/message-scroller.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/message-scroller/load-history.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller-streaming",
+      "type": "registry:example",
+      "title": "Message Scroller Streaming",
+      "description": "Message Scroller example: Streaming.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/message-scroller.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/message-scroller/streaming.tsx",
           "type": "registry:example"
         }
       ]
