@@ -1,0 +1,40 @@
+---
+title: Queue 01
+description: The agent's todo list in two sections with counts, to do and completed, with the todo in progress marked and todos that open to a description.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/queue-01.json
+```
+
+<BlockPreview name="block-queue-01" />
+
+## Features
+
+- **Two sections with counts**: "3 to do" and "2 completed". A todo moves from one to the other when the agent finishes it.
+- **Status by icon**: an empty circle for a todo that is waiting, a dotted circle for the one in progress, and a check for a completed one. The todo in progress shimmers only while the agent works, so it stops when the agent stops.
+- **Descriptions on demand**: a todo with a description is a row that opens to show it. A todo without one stays a plain row.
+- **Sections stay put**: both sections stay mounted when one is empty, so the row the reader has focused never disappears.
+- **Reduced motion**: a local timer works through the list. When the reader prefers reduced motion, the block shows the final state at once.
+
+## Wire it to your agent
+
+The file exports `AgentQueue`, the list, and `AgentQueueTurn`, a request and reply that plays on a timer. Agents write their todos with a tool that sends the whole list each time, so render the latest call's list, with a `status` of `"pending"`, `"in_progress"` or `"completed"` for each todo:
+
+```tsx
+<AgentQueue running={streaming} todos={todos} />
+```
+
+Then delete `AgentQueueTurn` and `usePlayback`.
+
+## Accessibility
+
+- Each section and each todo with a description is a button with `aria-expanded`, so Enter and Space open and close it.
+- One polite `role="status"` names the todo the agent starts and how many are done, then says when the list is complete, so a screen reader hears each todo once.
+
+## Components used
+
+- [Trace](/docs/components/trace)
+- [Message](/docs/components/message)
+- [Bubble](/docs/components/bubble)

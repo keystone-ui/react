@@ -14,11 +14,21 @@
       "spacedStoryTitle": "date-picker: the story title Components/Date Picker kebabs to \"date picker\" (spaces are kept), so its stories never pair with demos/date-picker and both sides are allowlisted. The demos port the stories Default, Range, DateOfBirth, WithInput and WithTime; quick-picks takes the preset approach of date-input/natural-language (no chrono-node in the docs app) and form is the Basic story with a FieldError.",
       "worstCaseFixture": "story feeds realistic worst-case data (80-char unbroken email, four-digit page, counts of 0 and 1) and its play() measures real layout in the browser — overflow, rects inside container and viewport, positioner z-index. A layout regression test, not a docs variant; story-only by design.",
       "originFixture": "Six browser stories measure each popup's computed origin against its trigger in upper, lower and RTL fixtures. They have no corresponding docs demo.",
+      "aiBlockFixture": "agent-planning: one story per AI block (reasoning-01, chain-of-thought-01, plan-01, task-01, queue-01, subagent-01) drives the block's timer-driven run in Chromium: its running state and one polite status, expand and collapse by keyboard, and the final state under real reduced motion; reduced-motion-on-mount mounts every block with the preference already on. Blocks have no component demos, so story-only by design.",
       "compositionDemo": "demo shows a composition with another component rather than a prop of this one (bubble collapsible: a long Bubble with a Collapsible show-more; message-scroller streaming and load-history: timer-driven and paged conversations whose behaviour the stories test as follows-new-messages and keeps-place-on-prepend). Demo-only by design."
     }
   },
   "storyOnly": {
     "admin-sidebar": ["phone-drawer-width-left", "phone-drawer-width-right"],
+    "agent-planning": [
+      "reasoning",
+      "chain-of-thought",
+      "plan",
+      "task",
+      "queue",
+      "subagent",
+      "reduced-motion-on-mount"
+    ],
     "accordion": [
       "box-variant",
       "ghost-variant",
