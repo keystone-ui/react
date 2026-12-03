@@ -83,6 +83,13 @@
     "icon-picker",
     "color-picker",
     "sortable-list",
-    "questionnaire"
+    "questionnaire",
+    "message",
+    "bubble",
+    "marker",
+    "attachment",
+    "prompt-input",
+    "suggestions",
+    "message-scroller"
   ]
 }

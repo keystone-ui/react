@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prompt-input-default",
+  "title": "Prompt Input Default",
+  "description": "Prompt Input example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/prompt-input.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/prompt-input/default.tsx",
+      "content": "\"use client\";\n\nimport {\n  PromptInput,\n  PromptInputAttachButton,\n  PromptInputAttachments,\n  PromptInputSubmit,\n  PromptInputTextarea,\n  PromptInputToolbar,\n  PromptInputTools,\n} from \"@keystoneui/react/prompt-input\";\nimport { useState } from \"react\";\n\nexport default function PromptInputDefault() {\n  const [sent, setSent] = useState<string>();\n  return (\n    <div className=\"flex w-full max-w-lg flex-col gap-3\">\n      <PromptInput\n        onSubmit={({ text, files }) =>\n          setSent(\n            `Sent \"${text}\"${files.length > 0 ? ` with ${files.length} file(s)` : \"\"}`\n          )\n        }\n      >\n        <PromptInputAttachments />\n        <PromptInputTextarea placeholder=\"Ask about an order\" />\n        <PromptInputToolbar>\n          <PromptInputTools>\n            <PromptInputAttachButton />\n          </PromptInputTools>\n          <PromptInputSubmit />\n        </PromptInputToolbar>\n      </PromptInput>\n      <p aria-live=\"polite\" className=\"text-muted-foreground text-sm\">\n        {sent ?? \"Enter sends, Shift+Enter adds a line.\"}\n      </p>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -311,9 +311,9 @@ Install a block: `npx shadcn@latest add https://keystoneui.io/r/<name>.json`. Or
 
 ## Component List
 
-71 components, all importable from `@keystoneui/react/{kebab-case-name}`:
+78 components, all importable from `@keystoneui/react/{kebab-case-name}`:
 
-`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `color-picker`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `questionnaire`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `sortable-list`, `spinner`, `stat`, `stepper`, `strings`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`.
+`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `attachment`, `avatar`, `badge`, `breadcrumb`, `bubble`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `color-picker`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `marker`, `message`, `message-scroller`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `prompt-input`, `questionnaire`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `sortable-list`, `spinner`, `stat`, `stepper`, `strings`, `suggestions`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`.
 
 ## Workflow
 

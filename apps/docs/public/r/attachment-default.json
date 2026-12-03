@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "attachment-default",
+  "title": "Attachment Default",
+  "description": "Attachment example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/attachment.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/attachment/default.tsx",
+      "content": "\"use client\";\n\nimport {\n  Attachment,\n  AttachmentContent,\n  AttachmentDescription,\n  AttachmentFileIcon,\n  AttachmentMedia,\n  AttachmentRemove,\n  AttachmentTitle,\n} from \"@keystoneui/react/attachment\";\n\nexport default function AttachmentDefault() {\n  return (\n    <Attachment className=\"w-full max-w-xs\">\n      <AttachmentMedia>\n        <AttachmentFileIcon file={{ name: \"invoice-4821.pdf\" }} />\n      </AttachmentMedia>\n      <AttachmentContent>\n        <AttachmentTitle>invoice-4821.pdf</AttachmentTitle>\n        <AttachmentDescription>PDF · 218 KB</AttachmentDescription>\n      </AttachmentContent>\n      <AttachmentRemove name=\"invoice-4821.pdf\" />\n    </Attachment>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

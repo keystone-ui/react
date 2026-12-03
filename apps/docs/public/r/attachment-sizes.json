@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "attachment-sizes",
+  "title": "Attachment Sizes",
+  "description": "Attachment example: Sizes.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/attachment.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/attachment/sizes.tsx",
+      "content": "\"use client\";\n\nimport {\n  Attachment,\n  AttachmentContent,\n  AttachmentFileIcon,\n  AttachmentMedia,\n  AttachmentRemove,\n  AttachmentTitle,\n} from \"@keystoneui/react/attachment\";\n\nconst sizes = [\"default\", \"sm\", \"xs\"] as const;\n\nexport default function AttachmentSizes() {\n  return (\n    <div className=\"flex flex-col items-start gap-3\">\n      {sizes.map((size) => (\n        <Attachment key={size} size={size}>\n          <AttachmentMedia>\n            <AttachmentFileIcon file={{ name: \"orders.csv\" }} />\n          </AttachmentMedia>\n          <AttachmentContent>\n            <AttachmentTitle>orders.csv</AttachmentTitle>\n          </AttachmentContent>\n          <AttachmentRemove name=\"orders.csv\" />\n        </Attachment>\n      ))}\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

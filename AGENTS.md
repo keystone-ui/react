@@ -132,6 +132,8 @@ For full conventions, see `.cursor/rules/design-tokens.mdc`.
 - A list people reorder (pipeline stages, sidebar pages) is a `SortableList` with a `SortableHandle` on each `SortableItem`; never hand-roll drag or arrow-key moves. Pass `getItemLabel` so moves are announced by name.
 - The color of a label, tag or status is a `ColorPicker`, usually in a `Popover` opened from the color dot it changes; never a native `<input type="color">`.
 - A row of toggles that each turn something on (sources an agent can read, channels to notify) is `Toggle` with `indicator="check"`, or `indicator="checkbox"` for a long or wrapping row; in a `multiple` `ToggleGroup`, set `indicator` once on the group.
+- A turn in a conversation is a `Message` holding one or more `Bubble`s, with `align="end"` on the current user's own; never hand-roll a chat bubble. The conversation scrolls in a `MessageScroller` (a `MessageScrollerItem` with a stable `messageId` per turn, `autoScroll` while replies stream); never hand-roll stick-to-bottom or jump-to-latest. Someone writing is a `MessageTyping`.
+- The field a person messages an agent from is a `PromptInput`, never a hand-wired `InputGroupTextarea` with its own Enter handler (it misses the IME Enter); a day divider or event in the thread is a `Marker`, a file is an `Attachment`, and suggested prompts above the field are `Suggestions`.
 - A select inside a table row is `SelectTrigger variant="ghost"`, so the row reads as data, not a form; everywhere else keep the default trigger.
 
 ## Icon Library
