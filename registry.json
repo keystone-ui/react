@@ -3660,6 +3660,106 @@
       ]
     },
     {
+      "name": "tool-01",
+      "type": "registry:block",
+      "title": "Tool 01",
+      "description": "An agent's tool calls in a chat turn, from input to output, with a call that ran, one that failed, and one that waits for approval before it runs.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/item.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-highlighted-code.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/tool-01/components/tool-calls.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "terminal-01",
+      "type": "registry:block",
+      "title": "Terminal 01",
+      "description": "Commands an agent runs, with ANSI-colored output streaming into each expanding row, and a command that exits with an error.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/code-highlight.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-highlighted-code.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/terminal-01/components/terminal-commands.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "test-results-01",
+      "type": "registry:block",
+      "title": "Test Results 01",
+      "description": "A test run an agent started, with pass and fail counts, suites that expand, and each failure open on its assertion and the failing line of the test.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-highlighted-code.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/test-results-01/components/test-results.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "stack-trace-01",
+      "type": "registry:block",
+      "title": "Stack Trace 01",
+      "description": "A failed tool call with its stack trace, with your own frames as rows that open on their source and the framework frames folded away.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/copy-button.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-highlighted-code.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/stack-trace-01/components/stack-trace.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "use-media-query",
       "type": "registry:hook",
       "title": "useMediaQuery",

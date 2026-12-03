@@ -302,6 +302,10 @@ Blocks are full-page or feature-level compositions, not primitives. **If the use
 | Users table with filters, selection and a user record page, without an app shell | `users-01` | `data`, `admin` |
 | Betting panel / wager UI | `betting-panel-01`, `betting-panel-02`, `betting-panel-03`, `betting-panel-04` | `betting` |
 | Sportsbook bet slip (singles/accumulator, odds changes, deposit limits) | `bet-slip-01` | `betting` |
+| Agent tool calls in a chat (running, done, failed, approve or deny before a command runs) | `tool-01` | `ai` |
+| Commands an agent runs, with streaming ANSI-colored output and exit codes | `terminal-01` | `ai` |
+| Test run results from an agent (pass/fail counts, suites, failing assertion and line) | `test-results-01` | `ai` |
+| A failed tool call's stack trace (frames, source at the failing line, framework frames folded) | `stack-trace-01` | `ai` |
 
 Just the filter row from `admin-01` (pills that name their dimension, Add filter, focus-safe removal): install the `filter-pills` kit — `npx shadcn@latest add https://keystoneui.io/r/filter-pills.json`. Just the users view, without the sidebar, overview or payments: `users-01`, which installs the same files as `admin-01`.
 
