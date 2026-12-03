@@ -393,6 +393,23 @@ export const ui: RegistryItem[] = [
     files: [{ path: "ui/code-block.tsx", type: "registry:ui" }],
   },
   {
+    name: "code-highlight",
+    type: "registry:ui",
+    description:
+      "Shiki syntax highlighting for Code Block, coloured from the theme tokens: highlightCode for Server Components, plus ANSI terminal colours. Documented on the Code Block page.",
+    dependencies: ["shiki"],
+    files: [{ path: "ui/code-highlight.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "use-highlighted-code",
+    type: "registry:ui",
+    description:
+      "Client hook that highlights Code Block lines with Shiki and re-tokenizes only the new lines while code streams. Documented on the Code Block page.",
+    dependencies: [],
+    registryDependencies: ["code-highlight"],
+    files: [{ path: "ui/use-highlighted-code.tsx", type: "registry:ui" }],
+  },
+  {
     name: "file-upload",
     type: "registry:ui",
     dependencies: [

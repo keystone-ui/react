@@ -17,6 +17,8 @@ export default defineConfig((options) => ({
     "src/card.tsx",
     "src/checkbox.tsx",
     "src/code-block.tsx",
+    "src/code-highlight.tsx",
+    "src/use-highlighted-code.tsx",
     "src/collapsible.tsx",
     "src/combobox.tsx",
     "src/command.tsx",

@@ -7,7 +7,9 @@ import {
   CodeBlockActions,
   CodeBlockContent,
   CodeBlockCopyButton,
+  CodeBlockFooter,
   CodeBlockHeader,
+  CodeBlockLine,
   CodeBlockTitle,
 } from "./code-block";
 
@@ -140,5 +142,171 @@ describe("CodeBlock", () => {
     expect(() => render(<CodeBlockContent />)).toThrow(
       "CodeBlockContent must be used within <CodeBlock>."
     );
+  });
+
+  it("reads left to right and stays a tab stop on any page", () => {
+    const { container } = render(
+      <div dir="rtl">
+        <CodeBlock code={SOURCE}>
+          <CodeBlockContent />
+        </CodeBlock>
+      </div>
+    );
+    const pre = container.querySelector("pre");
+    expect(pre).toHaveAttribute("dir", "ltr");
+    expect(pre).toHaveAttribute("tabindex", "0");
+  });
+
+  it("numbers from startLine, highlights by that number and widens the gutter", () => {
+    const { container } = render(
+      <CodeBlock
+        code={"a\nb\nc"}
+        highlightLines={[99]}
+        lineNumbers
+        startLine={98}
+      >
+        <CodeBlockContent />
+      </CodeBlock>
+    );
+    const pre = container.querySelector("pre") as HTMLElement;
+    expect(pre.style.counterReset).toBe("code-line 97");
+    // 98 to 100: three digits.
+    expect(pre.style.getPropertyValue("--code-block-gutter")).toBe("3ch");
+    expect(lines(container).map((l) => l.dataset.line)).toEqual([
+      "98",
+      "99",
+      "100",
+    ]);
+    expect(lines(container)[1].dataset.highlighted).toBe("true");
+  });
+
+  it("leaves the counter to its class when lines start at 1", () => {
+    const { container } = render(
+      <CodeBlock code={SOURCE} lineNumbers>
+        <CodeBlockContent />
+      </CodeBlock>
+    );
+    const pre = container.querySelector("pre") as HTMLElement;
+    expect(pre.style.counterReset).toBe("");
+    expect(pre.style.getPropertyValue("--code-block-gutter")).toBe("2ch");
+  });
+
+  it("tints the destructive variant with tokens", () => {
+    const { container } = render(
+      <CodeBlock code="Error: ENOENT" variant="destructive">
+        <CodeBlockHeader>
+          <CodeBlockTitle>Tool failed</CodeBlockTitle>
+        </CodeBlockHeader>
+        <CodeBlockContent />
+      </CodeBlock>
+    );
+    const root = container.querySelector("[data-slot='code-block']");
+    expect(root).toHaveAttribute("data-variant", "destructive");
+    expect(root).toHaveClass("border-destructive/30", "text-destructive");
+    expect(root).not.toHaveClass("bg-muted/40");
+  });
+
+  it("defaults the variant, keeping the original surface", () => {
+    const { container } = render(
+      <CodeBlock code="x">
+        <CodeBlockContent />
+      </CodeBlock>
+    );
+    const root = container.querySelector("[data-slot='code-block']");
+    expect(root).toHaveAttribute("data-variant", "default");
+    expect(root).toHaveClass("bg-muted/40", "border-border");
+  });
+
+  it("renders a footer below the content", () => {
+    render(
+      <CodeBlock code="x">
+        <CodeBlockContent />
+        <CodeBlockFooter>
+          <button type="button">Show more</button>
+        </CodeBlockFooter>
+      </CodeBlock>
+    );
+    const footer = screen.getByRole("button", { name: "Show more" })
+      .parentElement as HTMLElement;
+    expect(footer).toHaveAttribute("data-slot", "code-block-footer");
+    expect(footer.previousElementSibling?.tagName).toBe("PRE");
+  });
+
+  describe("CodeBlockLine", () => {
+    function build(variant?: "added" | "removed" | "highlighted") {
+      return render(
+        <CodeBlock code="ignored" lineNumbers>
+          <CodeBlockContent>
+            <CodeBlockLine variant={variant}>const a = 1;</CodeBlockLine>
+            <CodeBlockLine />
+          </CodeBlockContent>
+        </CodeBlock>
+      );
+    }
+
+    it("takes the variant's tint and a marker the text does not hold", () => {
+      const added = build("added").container.querySelector<HTMLElement>(
+        "[data-slot='code-block-line']"
+      ) as HTMLElement;
+      expect(added).toHaveAttribute("data-variant", "added");
+      expect(added).toHaveClass("bg-success/10");
+      expect(added.className).toContain("after:content-['+']");
+      // Neither the number nor the marker is text, so neither is copied.
+      expect(added.textContent).toBe("const a = 1;");
+      expect(added.className).toContain("counter(code-line)");
+    });
+
+    it("marks a removed line with a minus sign and highlights on request", () => {
+      const removed = build("removed").container.querySelector(
+        "[data-slot='code-block-line']"
+      );
+      expect(removed).toHaveClass("bg-destructive/10");
+      expect(removed?.className).toContain("after:content-['−']");
+
+      const highlighted = build("highlighted").container.querySelector(
+        "[data-slot='code-block-line']"
+      );
+      expect(highlighted).toHaveClass("bg-accent");
+      expect(highlighted?.className).not.toContain("after:content");
+    });
+
+    it("keeps an empty line's height", () => {
+      const rendered = build().container.querySelectorAll(
+        "[data-slot='code-block-line']"
+      );
+      expect(rendered[1].textContent).toBe("\u00a0");
+    });
+
+    it("sizes the gutter for the lines it is given", () => {
+      const { container } = render(
+        <CodeBlock code="" lineNumbers startLine={9}>
+          <CodeBlockContent>
+            <CodeBlockLine>a</CodeBlockLine>
+            <CodeBlockLine>b</CodeBlockLine>
+          </CodeBlockContent>
+        </CodeBlock>
+      );
+      const pre = container.querySelector("pre") as HTMLElement;
+      expect(pre.style.getPropertyValue("--code-block-gutter")).toBe("2ch");
+      expect(pre.style.counterReset).toBe("code-line 8");
+    });
+
+    it("throws a clear error outside CodeBlock", () => {
+      expect(() => render(<CodeBlockLine>x</CodeBlockLine>)).toThrow(
+        "CodeBlockLine must be used within <CodeBlock>."
+      );
+    });
+  });
+
+  it("renders `lines` in place of each line's text", () => {
+    const { container } = render(
+      <CodeBlock code={"a\nb"} diff>
+        <CodeBlockContent lines={[<em key="a">A</em>]} />
+      </CodeBlock>
+    );
+    const rendered = lines(container);
+    expect(rendered[0].querySelector("em")).toHaveTextContent("A");
+    // A missing entry falls back to the plain line.
+    expect(rendered[1]).toHaveTextContent("b");
   });
 });

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-block-streaming",
+  "title": "Code Block Streaming",
+  "description": "Code Block example: Streaming.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/button.json",
+    "https://keystoneui.io/r/code-block.json",
+    "https://keystoneui.io/r/use-highlighted-code.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/code-block/streaming.tsx",
+      "content": "\"use client\";\n\nimport { Button } from \"@keystoneui/react/button\";\nimport {\n  CodeBlock,\n  CodeBlockActions,\n  CodeBlockContent,\n  CodeBlockCopyButton,\n  CodeBlockHeader,\n  CodeBlockTitle,\n} from \"@keystoneui/react/code-block\";\nimport { useHighlightedCode } from \"@keystoneui/react/use-highlighted-code\";\nimport { RotateCcwIcon } from \"lucide-react\";\nimport { useEffect, useState } from \"react\";\n\nconst code = `export function useDebounce<T>(value: T, delay = 300) {\n  const [debounced, setDebounced] = useState(value);\n\n  useEffect(() => {\n    const timeout = setTimeout(() => setDebounced(value), delay);\n    return () => clearTimeout(timeout);\n  }, [value, delay]);\n\n  return debounced;\n}`;\n\n/** Code arriving from a model: each render tokenizes only the new lines. */\nexport default function CodeBlockStreaming() {\n  const [length, setLength] = useState(0);\n  const streaming = length < code.length;\n\n  useEffect(() => {\n    if (!streaming) {\n      return;\n    }\n    const timeout = setTimeout(() => setLength(length + 3), 16);\n    return () => clearTimeout(timeout);\n  }, [length, streaming]);\n\n  const partial = code.slice(0, length);\n  const lines = useHighlightedCode(partial, \"ts\");\n\n  return (\n    <div className=\"flex w-full max-w-lg flex-col items-start gap-3\">\n      <CodeBlock className=\"w-full\" code={partial} lineNumbers>\n        <CodeBlockHeader>\n          <CodeBlockTitle>hooks/use-debounce.ts</CodeBlockTitle>\n          <CodeBlockActions>\n            <CodeBlockCopyButton disabled={streaming} />\n          </CodeBlockActions>\n        </CodeBlockHeader>\n        <CodeBlockContent lines={lines} />\n      </CodeBlock>\n      <Button\n        disabled={streaming}\n        onClick={() => setLength(0)}\n        size=\"sm\"\n        variant=\"outline\"\n      >\n        <RotateCcwIcon aria-hidden=\"true\" />\n        Replay\n      </Button>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

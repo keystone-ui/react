@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-block-start-line",
+  "title": "Code Block Start Line",
+  "description": "Code Block example: Start Line.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/code-block.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/code-block/start-line.tsx",
+      "content": "\"use client\";\n\nimport {\n  CodeBlock,\n  CodeBlockContent,\n  CodeBlockHeader,\n  CodeBlockTitle,\n} from \"@keystoneui/react/code-block\";\n\nconst excerpt = `  const result = streamText({\n    model,\n    messages,\n  });\n\n  return result.toUIMessageStreamResponse();`;\n\n/** Number a snippet from the middle of a file; the gutter widens for 100. */\nexport default function CodeBlockStartLine() {\n  return (\n    <CodeBlock\n      className=\"w-full max-w-lg\"\n      code={excerpt}\n      highlightLines={[100]}\n      lineNumbers\n      startLine={96}\n    >\n      <CodeBlockHeader>\n        <CodeBlockTitle>app/api/chat/route.ts</CodeBlockTitle>\n      </CodeBlockHeader>\n      <CodeBlockContent />\n    </CodeBlock>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

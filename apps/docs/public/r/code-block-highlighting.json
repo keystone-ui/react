@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-block-highlighting",
+  "title": "Code Block Highlighting",
+  "description": "Code Block example: Highlighting.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/code-block.json",
+    "https://keystoneui.io/r/use-highlighted-code.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/code-block/highlighting.tsx",
+      "content": "\"use client\";\n\nimport {\n  CodeBlock,\n  CodeBlockActions,\n  CodeBlockContent,\n  CodeBlockCopyButton,\n  CodeBlockHeader,\n  CodeBlockTitle,\n} from \"@keystoneui/react/code-block\";\nimport { useHighlightedCode } from \"@keystoneui/react/use-highlighted-code\";\n\nconst code = `import { Button } from \"@/components/ui/button\";\n\nexport function SaveButton({ pending }: { pending: boolean }) {\n  // Keep the label while the request runs.\n  return <Button loading={pending}>Save changes</Button>;\n}`;\n\n/** Shiki colours, drawn from the theme's tokens in light and dark. */\nexport default function CodeBlockHighlighting() {\n  const lines = useHighlightedCode(code, \"tsx\");\n\n  return (\n    <CodeBlock\n      className=\"w-full max-w-lg\"\n      code={code}\n      highlightLines={[4, 5]}\n      lineNumbers\n    >\n      <CodeBlockHeader>\n        <CodeBlockTitle>save-button.tsx</CodeBlockTitle>\n        <CodeBlockActions>\n          <CodeBlockCopyButton />\n        </CodeBlockActions>\n      </CodeBlockHeader>\n      <CodeBlockContent lines={lines} />\n    </CodeBlock>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

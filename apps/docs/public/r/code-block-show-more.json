@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-block-show-more",
+  "title": "Code Block Show More",
+  "description": "Code Block example: Show More.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/button.json",
+    "https://keystoneui.io/r/code-block.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/code-block/show-more.tsx",
+      "content": "\"use client\";\n\nimport { Button } from \"@keystoneui/react/button\";\nimport {\n  CodeBlock,\n  CodeBlockActions,\n  CodeBlockContent,\n  CodeBlockCopyButton,\n  CodeBlockFooter,\n  CodeBlockHeader,\n  CodeBlockTitle,\n} from \"@keystoneui/react/code-block\";\nimport { ChevronDownIcon } from \"lucide-react\";\nimport { useId, useState } from \"react\";\n\nconst code = `\"use client\";\n\nimport { useChat } from \"@ai-sdk/react\";\nimport { useState } from \"react\";\n\nimport { Button } from \"@/components/ui/button\";\nimport { Input } from \"@/components/ui/input\";\n\nexport function Chat() {\n  const [input, setInput] = useState(\"\");\n  const { messages, sendMessage, status } = useChat();\n\n  return (\n    <div className=\"flex flex-col gap-4\">\n      {messages.map((message) => (\n        <p key={message.id}>{message.text}</p>\n      ))}\n      <form\n        onSubmit={(event) => {\n          event.preventDefault();\n          sendMessage({ text: input });\n          setInput(\"\");\n        }}\n      >\n        <Input onChange={(event) => setInput(event.target.value)} value={input} />\n        <Button disabled={status !== \"ready\"}>Send</Button>\n      </form>\n    </div>\n  );\n}`;\n\n/** Cap the height while collapsed, fade the cut edge, and toggle from the footer. */\nexport default function CodeBlockShowMore() {\n  const [expanded, setExpanded] = useState(false);\n  const id = useId();\n\n  return (\n    <CodeBlock className=\"w-full max-w-lg\" code={code} lineNumbers>\n      <CodeBlockHeader>\n        <CodeBlockTitle>components/chat.tsx</CodeBlockTitle>\n        <CodeBlockActions>\n          <CodeBlockCopyButton />\n        </CodeBlockActions>\n      </CodeBlockHeader>\n      <CodeBlockContent\n        className={\n          expanded ? undefined : \"ks-scroll-fade max-h-64 overflow-y-hidden\"\n        }\n        id={id}\n      />\n      <CodeBlockFooter className=\"justify-center\">\n        <Button\n          aria-controls={id}\n          aria-expanded={expanded}\n          onClick={() => setExpanded(!expanded)}\n          size=\"xs\"\n          variant=\"ghost\"\n        >\n          <ChevronDownIcon\n            aria-hidden=\"true\"\n            className=\"in-aria-expanded:rotate-180 transition-[rotate] duration-(--duration-base) ease-(--ease-ks-out)\"\n          />\n          {expanded ? \"Show less\" : \"Show more\"}\n        </Button>\n      </CodeBlockFooter>\n    </CodeBlock>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}
