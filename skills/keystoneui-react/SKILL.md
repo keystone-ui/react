@@ -302,6 +302,16 @@ Blocks are full-page or feature-level compositions, not primitives. **If the use
 | Users table with filters, selection and a user record page, without an app shell | `users-01` | `data`, `admin` |
 | Betting panel / wager UI | `betting-panel-01`, `betting-panel-02`, `betting-panel-03`, `betting-panel-04` | `betting` |
 | Sportsbook bet slip (singles/accumulator, odds changes, deposit limits) | `bet-slip-01` | `betting` |
+| Agent reasoning / "Thinking" that streams, then folds to "Thought for 12s" | `reasoning-01` | `ai` |
+| Agent research steps under one summary ("Researched in 4 steps") with nested results | `chain-of-thought-01` | `ai` |
+| Agent plan with progress ("2 of 5 done"), the current step running | `plan-01` | `ai` |
+| Agent tasks whose steps appear as it takes them, with files touched and diff stats | `task-01` | `ai` |
+| Agent todo list split into to do and completed, with counts | `queue-01` | `ai` |
+| Subagent run nested in the agent's trace, with its own tool calls and result | `subagent-01` | `ai` |
+| Agent tool calls in a chat (running, done, failed, approve or deny before a command runs) | `tool-01` | `ai` |
+| Commands an agent runs, with streaming ANSI-colored output and exit codes | `terminal-01` | `ai` |
+| Test run results from an agent (pass/fail counts, suites, failing assertion and line) | `test-results-01` | `ai` |
+| A failed tool call's stack trace (frames, source at the failing line, framework frames folded) | `stack-trace-01` | `ai` |
 | Sources an agent used for a reply ("Used 4 sources", a list of links) | `sources-01` | `ai` |
 | A numbered citation chip inside a sentence of a reply, with a hover card for the source | `inline-citation-01` | `ai` |
 | How much of the context window a conversation has used (ring and percentage in the prompt toolbar) | `context-01` | `ai` |

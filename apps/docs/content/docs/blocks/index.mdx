@@ -52,6 +52,16 @@ Blocks are whole screens and features, such as a sign-in page, a CRM table or a 
 
 ## AI
 
+- [Reasoning 01](/docs/blocks/reasoning-01): The agent's thinking as it streams, in a Trace row that shimmers and stays open while the model thinks, then closes to "Thought for 12s" when it is done.
+- [Chain of Thought 01](/docs/blocks/chain-of-thought-01): A summary row that expands into the steps the agent took, each a search, a read or a decision with its result nested under it.
+- [Plan 01](/docs/blocks/plan-01): The steps the agent plans to take and how far it has got, with a count and a progress bar, the current step running and the rest pending.
+- [Task 01](/docs/blocks/task-01): The steps the agent takes as it takes them, grouped into tasks, with the files each task touched and a diff stat for every edit.
+- [Queue 01](/docs/blocks/queue-01): The agent's todo list in two sections with counts, to do and completed, with the todo in progress marked.
+- [Subagent 01](/docs/blocks/subagent-01): A subagent run nested in the agent's Trace, with its task, model, tools, its own tool calls and their output, and what it found.
+- [Tool 01](/docs/blocks/tool-01): An agent's tool calls in a chat turn, from input to output, with a call that ran, one that failed, and one that waits for approval before it runs.
+- [Terminal 01](/docs/blocks/terminal-01): Commands an agent runs, with ANSI-colored output streaming into each expanding row, and a command that exits with an error.
+- [Test Results 01](/docs/blocks/test-results-01): A test run an agent started, with pass and fail counts, suites that expand, and each failure open on its assertion and the failing line of the test.
+- [Stack Trace 01](/docs/blocks/stack-trace-01): A failed tool call with its stack trace, with your own frames as rows that open on their source and the framework frames folded away.
 - [Sources 01](/docs/blocks/sources-01): The links an agent used for a reply, collapsed to a count such as "Used 4 sources" and opening into a list of links with a favicon placeholder, title and domain.
 - [Inline Citation 01](/docs/blocks/inline-citation-01): A numbered source chip inside a sentence of a reply. It links to the source and, on hover or keyboard focus, opens a hover card with the source's title, a snippet and a link.
 - [Context 01](/docs/blocks/context-01): How much of the model's context window a conversation has used: a ring and a percentage in the prompt toolbar that open a hover card with a progress bar, used and total tokens, and an input, output and cached breakdown.
