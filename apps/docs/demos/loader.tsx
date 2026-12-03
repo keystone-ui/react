@@ -373,6 +373,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-signup-05", m.default),
     }))
   ),
+  "block-stack-trace-01": dynamic(() =>
+    import("./blocks/stack-trace-01").then((m) => ({
+      default: hydrated("block-stack-trace-01", m.default),
+    }))
+  ),
   "block-subagent-01": dynamic(() =>
     import("./blocks/subagent-01").then((m) => ({
       default: hydrated("block-subagent-01", m.default),
@@ -383,9 +388,24 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-task-01", m.default),
     }))
   ),
+  "block-terminal-01": dynamic(() =>
+    import("./blocks/terminal-01").then((m) => ({
+      default: hydrated("block-terminal-01", m.default),
+    }))
+  ),
+  "block-test-results-01": dynamic(() =>
+    import("./blocks/test-results-01").then((m) => ({
+      default: hydrated("block-test-results-01", m.default),
+    }))
+  ),
   "block-tickets-01": dynamic(() =>
     import("./blocks/tickets-01/index").then((m) => ({
       default: hydrated("block-tickets-01", m.default),
+    }))
+  ),
+  "block-tool-01": dynamic(() =>
+    import("./blocks/tool-01").then((m) => ({
+      default: hydrated("block-tool-01", m.default),
     }))
   ),
   "block-users-01": dynamic(() =>

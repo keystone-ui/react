@@ -1,0 +1,29 @@
+---
+title: Stack Trace 01
+description: A failed tool call with its stack trace, with your own frames as rows that open on their source and the framework frames folded away.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/stack-trace-01.json
+```
+
+<BlockPreview name="block-stack-trace-01" />
+
+## Features
+
+- **The failed call**: the call is a destructive row in a [Trace](/docs/components/trace), titled with the command and the error's name. It starts open. The title truncates, so the full error message leads the detail, with a button that copies the whole stack.
+- **Your frames first**: each frame in your own code is a row with its function and its `file:line:column`. The frame that threw comes first, reads "Threw in seedUsers", turns destructive and starts open. The frames that called it read "Called from main".
+- **Source at the line**: a frame opens on its source in a [Code Block](/docs/components/code-block), with line numbers from the file and the frame's line highlighted.
+- **Framework frames folded**: frames from `node_modules` and the Node.js runtime fold into one row, such as "4 framework frames", so the frames you can fix come first.
+- **Replay**: the preview loads with the run finished, in a [Message](/docs/components/message) under a [Bubble](/docs/components/bubble) from the person. **Replay** plays it from the first call. With reduced motion, it shows the finished run at once.
+
+## Send the stack
+
+When a tool throws, its part is `output-error`. By default `errorText` is only the error message, with no frames. Return `error.stack` from `onError` in `toUIMessageStreamResponse` to send them, and only in development, since a stack shows your server's file paths. The block's `parseFrame` reads the V8 frame format, `at name (file:line:column)`.
+
+## Components used
+
+- [Trace](/docs/components/trace)
+- [Code Block](/docs/components/code-block)
+- [Copy Button](/docs/components/copy-button)
