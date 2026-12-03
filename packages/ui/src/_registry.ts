@@ -549,7 +549,7 @@ export const ui: RegistryItem[] = [
   {
     name: "questionnaire",
     type: "registry:ui",
-    dependencies: ["@shadcn/react"],
+    dependencies: ["@shadcn/react@0.3.1"],
     registryDependencies: ["button", "input", "kbd"],
     files: [{ path: "ui/questionnaire.tsx", type: "registry:ui" }],
   },
