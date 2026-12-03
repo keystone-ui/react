@@ -1,0 +1,33 @@
+---
+title: Model Selector 01
+description: A prompt with two toolbar menus, one that picks the model and one that picks how hard it thinks, both sent along with the message.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/model-selector-01.json
+```
+
+<BlockPreview name="block-model-selector-01" />
+
+## Features
+
+- Two [Dropdown Menu](/docs/components/dropdown-menu)s in the [Prompt Input](/docs/components/prompt-input) toolbar, each a ghost `PromptInputButton` on the toolbar's 32 px rung. One picks the model the agent runs; the other picks how hard it thinks before it answers.
+- Each menu is a radio group, so a screen reader announces the current choice, and picking an item closes the menu. Each item has a few words on when to pick it.
+- The model trigger shows the model's name and is announced as "Model: Standard". The effort trigger reads "Medium effort".
+- Models come in labeled groups, here the cloud models and one that runs on the device, split by a separator.
+- `onSubmit` receives the message's text and files with the `model` id and the `effort` (`"low"`, `"medium"` or `"high"`). Send them with the message to your route and map them to a model and its provider options there.
+- The model names are neutral examples. Pass your own in `groups`, and set the starting choices with `defaultModel` and `defaultEffort`.
+
+## Usage
+
+```tsx
+<ModelSelectorPrompt
+  onSubmit={({ effort, model, text }) => sendMessage({ text }, { body: { effort, model } })}
+/>
+```
+
+## Components used
+
+- [Prompt Input](/docs/components/prompt-input)
+- [Dropdown Menu](/docs/components/dropdown-menu)

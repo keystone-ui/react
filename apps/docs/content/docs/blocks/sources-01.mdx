@@ -1,0 +1,41 @@
+---
+title: Sources 01
+description: The links an agent used for a reply, collapsed to a count such as "Used 4 sources" and opening into a list of links with a favicon placeholder, title and domain.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/sources-01.json
+```
+
+<BlockPreview name="block-sources-01" />
+
+## Features
+
+- One line under the reply says how many pages the agent read, "Used 4 sources", and opens into the list. It starts closed; pass `defaultOpen` to start it open.
+- A source with an http or https URL is a real link (`<a href>`) that opens in a new tab, with screen reader text that says so. The arrow and the favicon placeholder are decorative, so the link is announced by its title and domain.
+- One line per page: an agent often cites the same page twice, so `Sources` drops repeated URLs before it counts them.
+- A source without a `title` shows its domain instead. The domain drops a leading `www.`.
+- The favicon is a placeholder, the domain's first letter on a muted square, so the block makes no network request. Swap it for an `<img>` if you store favicons.
+- Built on [Trace](/docs/components/trace), so the list sits beside the agent's other steps (tool calls, searches, file edits) with the same row style, hover and focus outline. The preview places it under a reply in a [Message](/docs/components/message).
+
+## Usage
+
+Pass the pages the reply cites. With the AI SDK, these are the message's `source-url` parts.
+
+```tsx
+<Sources
+  sources={[
+    { title: "Dialog (modal) pattern", url: "https://docs.example.com/patterns/dialog-modal" },
+    { url: "https://www.example.com/a11y/focus-trap-checklist" },
+  ]}
+/>
+```
+
+## Untrusted URLs
+
+The block links a source only when its URL is http or https. Other URLs, such as `data:` or `javascript:`, show as text: the title, or the URL itself when there is no title, with no link. Source URLs usually come from model output, and React blocks only `javascript:` links, so this check is what keeps a `data:` URL from becoming a clickable link.
+
+## Components used
+
+- [Trace](/docs/components/trace)

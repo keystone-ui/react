@@ -1,0 +1,36 @@
+---
+title: File Tree 01
+description: The files an agent changed as a folder tree you can move through with the arrow keys, with collapsible folders and each file marked added, modified or deleted in words as well as color.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/file-tree-01.json
+```
+
+<BlockPreview name="block-file-tree-01" />
+
+## Features
+
+- Each file says how it changed, "added", "modified" or "deleted", in words, so the change never rests on color alone. The words paint the status text tokens (`--success-text`, `--warning-text`, `--destructive`), and a deleted file's name is struck through. The header counts each kind.
+- Folders open and close on a [Collapsible](/docs/components/collapsible), with the height transition and a rotating chevron. They all start open.
+- The tree follows the WAI-ARIA tree view pattern and is one tab stop. The keys are listed below.
+- A screen reader hears each row's level and position (`aria-level`, `aria-posinset`, `aria-setsize`), whether a folder is open, and which file is selected. Each folder owns the group of its children and is named by its own label only.
+- When a folder closes over the row that had the focus, the tab stop moves to that folder, so tabbing back into the tree always lands on a visible row.
+- Pass `files` as nested folders and files, and `onSelect` to open a file's diff when someone picks it.
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| Down arrow, Up arrow | Moves to the next or previous visible row |
+| Right arrow | Opens a closed folder. On an open folder, moves to its first child |
+| Left arrow | Closes an open folder. On anything else, moves to its folder |
+| Home, End | Moves to the first or last visible row |
+| Enter, Space | Selects a file, or opens and closes a folder |
+
+Right and Left swap on a right-to-left page.
+
+## Components used
+
+- [Collapsible](/docs/components/collapsible)
