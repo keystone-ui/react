@@ -31,6 +31,7 @@ interface BlockEntry {
 
 const CATEGORY_LABELS: Record<string, string> = {
   admin: "Admin",
+  ai: "AI",
   authentication: "Authentication",
   betting: "Betting",
   dashboard: "Dashboard",

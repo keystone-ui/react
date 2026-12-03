@@ -1,0 +1,43 @@
+---
+title: Reasoning 01
+description: The agent's thinking as it streams, in a Trace row that shimmers and stays open while the model thinks, then closes to "Thought for 12s" when it is done.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/reasoning-01.json
+```
+
+<BlockPreview name="block-reasoning-01" />
+
+## Features
+
+- **Streams, then folds away**: the row reads "Thinking" and its title shimmers while the model thinks. The thinking streams in underneath, a word at a time. When the model is done, the row closes to "Thought for 12s" and the answer appears.
+- **The reader's choice wins**: the row opens while the model thinks and closes when it is done, unless the reader opened or closed it. Pass `open={open ?? running}` with `onOpenChange={setOpen}`, as in [Trace](/docs/components/trace).
+- **Nothing to open too early**: until the first words arrive, the row is a plain line, not a button.
+- **Duration from your server**: the model does not report how long it thought. Time it on your server, send it with the message, and pass it as `seconds`.
+- **Reduced motion**: a local timer plays the reply. When the reader prefers reduced motion, the block shows the final state at once.
+
+## Wire it to your agent
+
+The file exports `Reasoning`, one row for one reasoning part, and `ReasoningTurn`, a question and reply that plays on a timer. Render a `Reasoning` for each reasoning part of a message, inside one `Trace`, and drive it from your stream:
+
+```tsx
+<Trace>
+  <Reasoning running={streaming} seconds={seconds} text={part.text} />
+</Trace>
+```
+
+Then delete `ReasoningTurn` and `usePlayback`.
+
+## Accessibility
+
+- The row's trigger is a button with `aria-expanded`, so Enter and Space open and close it.
+- One polite `role="status"` says "Thinking" when the model starts and "Thought for 12 seconds" when it is done. The streamed words sit outside it, so a screen reader is not read every word.
+- The title says "12 seconds" to assistive tech and shows "12s" on screen.
+
+## Components used
+
+- [Trace](/docs/components/trace)
+- [Message](/docs/components/message)
+- [Bubble](/docs/components/bubble)

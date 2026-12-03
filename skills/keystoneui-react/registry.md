@@ -134,6 +134,7 @@ drive `list_components({ type: "block", category })` (or `type: "kit"`) and
 | `dashboard` | 1 | |
 | `data` | 3 | `filter-pills`, `npm/filter-pills` |
 | `betting` | 5 | |
+| `ai` | 6 (`reasoning-01`, `chain-of-thought-01`, `plan-01`, `task-01`, `queue-01`, `subagent-01`) | |
 
 A block usually carries two: a broad one and a specific one (`authentication` +
 `login`). Add to this taxonomy rather than inventing a synonym — a category with
