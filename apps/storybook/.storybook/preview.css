@@ -16,6 +16,10 @@
 /* admin-01's sidebar is not a keystone component, but a story measures its
    phone drawer, so its classes must exist here too. */
 @source "../../docs/demos/blocks/admin-01/sidebar.tsx";
+/* chat-01 and agent-01 are blocks too, and their stories test the whole
+   screens, at phone and desktop widths. */
+@source "../../docs/demos/blocks/chat-01/*.tsx";
+@source "../../docs/demos/blocks/agent-01/*.tsx";
 
 @import "@keystoneui/react/base.css";
 

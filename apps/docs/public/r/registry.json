@@ -3660,6 +3660,122 @@
       ]
     },
     {
+      "name": "chat-01",
+      "type": "registry:block",
+      "title": "Chat 01",
+      "description": "A full chat screen: a thread that follows a streaming reply and keeps your place when earlier messages load, messages with avatars, times, files, reactions and copy, like and retry actions, a typing indicator, day dividers, suggested prompts for a new chat, and a prompt with attachments and a stop button.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/attachment.json",
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/copy-button.json",
+        "https://keystoneui.io/r/empty.json",
+        "https://keystoneui.io/r/marker.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/message-scroller.json",
+        "https://keystoneui.io/r/prompt-input.json",
+        "https://keystoneui.io/r/suggestions.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/chat-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/chat/page.tsx"
+        },
+        {
+          "path": "registry/default/blocks/chat-01/components/chat-screen.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/chat-01/components/chat-turn.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/chat-01/components/chat-thread-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/chat-01/components/use-chat-thread.ts",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "agent-01",
+      "type": "registry:block",
+      "title": "Agent 01",
+      "description": "An agent session: turns that show the agent's thinking, commands, edits and sources as a trace with code output, an approval request before a risky command, clarifying questions as a questionnaire, the session's plan with progress beside the thread, and a prompt that can stop the agent.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/drawer.json",
+        "https://keystoneui.io/r/item.json",
+        "https://keystoneui.io/r/marker.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/message-scroller.json",
+        "https://keystoneui.io/r/progress.json",
+        "https://keystoneui.io/r/prompt-input.json",
+        "https://keystoneui.io/r/questionnaire.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/agent-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/agent/page.tsx"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-session.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-turn.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-steps.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-questions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-plan.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-session-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-session-script.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/use-agent-session.ts",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "use-media-query",
       "type": "registry:hook",
       "title": "useMediaQuery",
