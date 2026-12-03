@@ -3,8 +3,9 @@
 // Adapted from shadcn/ui's Queue (MIT), an AI Elements recipe built on Trace.
 // Keystone changes: no AI SDK and no network. A local timer works through the
 // list and shows the final state at once under reduced motion, both sections
-// stay mounted so a focused row never disappears, and one polite status
-// announces each todo as the agent starts it.
+// stay mounted even when empty, focus follows a todo the agent moves to the
+// other section, and one polite status announces each todo as the agent
+// starts it.
 
 import {
   Circle,
@@ -14,7 +15,13 @@ import {
   ListTodo,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  type FocusEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Message, MessageContent } from "@/components/ui/message";
 import {
@@ -93,24 +100,32 @@ function TodoRow({ running, todo }: { running: boolean; todo: Todo }) {
     icon = <CircleDot />;
   }
 
-  const line = (
-    <TraceLine
-      // The todo in progress shimmers only while the agent works, so it stops
-      // when the agent stops.
-      status={running && todo.status === "in_progress" ? "running" : undefined}
-    >
+  // The todo in progress shimmers only while the agent works, so it stops
+  // when the agent stops.
+  const status =
+    running && todo.status === "in_progress" ? "running" : undefined;
+  const label = (
+    <>
       <TraceIcon>{icon}</TraceIcon>
       <TraceTitle>{todo.title}</TraceTitle>
-    </TraceLine>
+    </>
   );
 
+  // Each row's root carries its todo's id, so the list can find the row's
+  // trigger again after the todo moves to the other section.
   if (!todo.description) {
-    return line;
+    return (
+      <TraceLine data-todo-id={todo.id} status={status}>
+        {label}
+      </TraceLine>
+    );
   }
 
   return (
-    <TraceCollapsible>
-      <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
+    <TraceCollapsible data-todo-id={todo.id}>
+      <TraceCollapsibleTrigger>
+        <TraceLine status={status}>{label}</TraceLine>
+      </TraceCollapsibleTrigger>
       <TraceCollapsibleContent>{todo.description}</TraceCollapsibleContent>
     </TraceCollapsible>
   );
@@ -160,18 +175,86 @@ export interface AgentQueueProps {
   todos: Todo[];
 }
 
+/** The todo whose trigger has focus, and the trigger itself. */
+interface FocusedTodo {
+  completed: boolean;
+  id: string;
+  trigger: Element;
+}
+
+const TRIGGER = '[data-slot="trace-collapsible-trigger"]';
+
 /**
  * The agent's todo list in two sections, what is left and what is done, each
  * with its count. A todo moves from one to the other when the agent finishes
- * it. Both sections stay mounted, even when one is empty, so a row the reader
- * has focused never disappears under them.
+ * it. Both sections stay mounted, even when one is empty, so their triggers
+ * and counts stay where they are. A todo that moves remounts in its new
+ * section, so if its trigger had focus, the list moves focus to the same
+ * todo's trigger there.
  */
 export function AgentQueue({ running, todos }: AgentQueueProps) {
   const left = todos.filter((todo) => todo.status !== "completed");
   const completed = todos.filter((todo) => todo.status === "completed");
+  const listRef = useRef<HTMLDivElement>(null);
+  const focused = useRef<FocusedTodo | null>(null);
+
+  const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const row = event.target.closest<HTMLElement>("[data-todo-id]");
+    const todo = todos.find((item) => item.id === row?.dataset.todoId);
+    focused.current =
+      todo && event.target.matches(TRIGGER)
+        ? {
+            completed: todo.status === "completed",
+            id: todo.id,
+            trigger: event.target,
+          }
+        : null;
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const trigger = event.target;
+    // A trigger that is still on the page lost focus because the reader moved
+    // it, so that focus is theirs and the list leaves it alone. One removed
+    // with its row is the case to follow. Checked after the commit, so a
+    // browser that blurs a node while removing it counts as removed.
+    queueMicrotask(() => {
+      if (trigger.isConnected && focused.current?.trigger === trigger) {
+        focused.current = null;
+      }
+    });
+  };
+
+  // The focused todo changed section, so its row remounted and focus fell to
+  // the body with the old trigger. Put it on the todo's new trigger, unless
+  // focus is already somewhere else.
+  useLayoutEffect(() => {
+    const last = focused.current;
+    if (!last) {
+      return;
+    }
+    const todo = todos.find((item) => item.id === last.id);
+    if (!todo) {
+      focused.current = null;
+      return;
+    }
+    if ((todo.status === "completed") === last.completed) {
+      return;
+    }
+    focused.current = null;
+    const active = document.activeElement;
+    if (active && active !== document.body) {
+      return;
+    }
+    // Focusing the new trigger runs handleFocus, which tracks it again.
+    listRef.current
+      ?.querySelector<HTMLElement>(
+        `[data-todo-id="${CSS.escape(todo.id)}"] ${TRIGGER}`
+      )
+      ?.focus();
+  }, [todos]);
 
   return (
-    <Trace>
+    <Trace onBlur={handleBlur} onFocus={handleFocus} ref={listRef}>
       <QueueSection
         empty="Nothing left to do."
         icon={ListTodo}

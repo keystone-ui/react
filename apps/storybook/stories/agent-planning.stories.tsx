@@ -379,6 +379,54 @@ export const Queue: Story = {
   },
 };
 
+/** A todo's trigger, found by the todo's id rather than its text. */
+const todoTrigger = (root: HTMLElement, id: string) =>
+  root.querySelector<HTMLElement>(
+    `[data-todo-id="${id}"] [data-slot="trace-collapsible-trigger"]`
+  );
+
+/**
+ * A todo the agent finishes remounts in the completed section. Focus on its
+ * trigger follows it there, so a keyboard or screen-reader user stays on the
+ * same todo instead of landing on the page. Focus the reader took off a row
+ * stays off it when that todo moves.
+ */
+export const QueueKeepsFocus: Story = {
+  render: () => <Queue01 />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = canvas.getByRole("status");
+    const completed = panelOf(canvas.getByRole("button", named("0 completed")));
+
+    const guide = todoTrigger(canvasElement, "guide");
+    await expect(guide).toBeInstanceOf(HTMLElement);
+    await expect(completed).not.toContainElement(guide);
+    guide?.focus();
+    await expect(guide).toHaveFocus();
+
+    await waitFor(() => expect(status).toHaveTextContent(/1 of 5 done$/), {
+      timeout: 3000,
+    });
+    const moved = todoTrigger(canvasElement, "guide");
+    await expect(guide?.isConnected).toBe(false);
+    await expect(completed).toContainElement(moved);
+    await expect(moved).toHaveFocus();
+
+    const focusRing = todoTrigger(canvasElement, "focus-ring");
+    focusRing?.focus();
+    await expect(focusRing).toHaveFocus();
+    focusRing?.blur();
+    await expect(document.body).toHaveFocus();
+    await waitFor(() => expect(status).toHaveTextContent(/3 of 5 done$/), {
+      timeout: 4000,
+    });
+    await expect(completed).toContainElement(
+      todoTrigger(canvasElement, "focus-ring")
+    );
+    await expect(document.body).toHaveFocus();
+  },
+};
+
 /**
  * The agent's own step runs first; the subagent row appears next, open and
  * running, with its task. In the final state the row reads "Ran the research

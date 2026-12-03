@@ -15,8 +15,7 @@ npx shadcn@latest add https://keystoneui.io/r/queue-01.json
 - **Two sections with counts**: "3 to do" and "2 completed". A todo moves from one to the other when the agent finishes it.
 - **Status by icon**: an empty circle for a todo that is waiting, a dotted circle for the one in progress, and a check for a completed one. The todo in progress shimmers only while the agent works, so it stops when the agent stops.
 - **Descriptions on demand**: a todo with a description is a row that opens to show it. A todo without one stays a plain row.
-- **Sections stay put**: both sections stay mounted when one is empty, so the row the reader has focused never disappears.
-- **Reduced motion**: a local timer works through the list. When the reader prefers reduced motion, the block shows the final state at once.
+- **Sections stay put**: both sections stay mounted when one is empty, so their counts and triggers stay where they are.- **Reduced motion**: a local timer works through the list. When the reader prefers reduced motion, the block shows the final state at once.
 
 ## Wire it to your agent
 
@@ -31,6 +30,7 @@ Then delete `AgentQueueTurn` and `usePlayback`.
 ## Accessibility
 
 - Each section and each todo with a description is a button with `aria-expanded`, so Enter and Space open and close it.
+- A todo the agent finishes moves to the completed section. If the reader had focused it, focus moves with it to the same todo in its new section. Focus anywhere else stays where it is.
 - One polite `role="status"` names the todo the agent starts and how many are done, then says when the list is complete, so a screen reader hears each todo once.
 
 ## Components used
