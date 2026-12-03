@@ -183,6 +183,7 @@ interface FocusedTodo {
 }
 
 const TRIGGER = '[data-slot="trace-collapsible-trigger"]';
+const SECTION = '[data-slot="trace-collapsible"]';
 
 /**
  * The agent's todo list in two sections, what is left and what is done, each
@@ -190,7 +191,8 @@ const TRIGGER = '[data-slot="trace-collapsible-trigger"]';
  * it. Both sections stay mounted, even when one is empty, so their triggers
  * and counts stay where they are. A todo that moves remounts in its new
  * section, so if its trigger had focus, the list moves focus to the same
- * todo's trigger there.
+ * todo's trigger there, or to the section's own trigger when the reader has
+ * collapsed that section.
  */
 export function AgentQueue({ running, todos }: AgentQueueProps) {
   const left = todos.filter((todo) => todo.status !== "completed");
@@ -246,11 +248,19 @@ export function AgentQueue({ running, todos }: AgentQueueProps) {
       return;
     }
     // Focusing the new trigger runs handleFocus, which tracks it again.
-    listRef.current
-      ?.querySelector<HTMLElement>(
-        `[data-todo-id="${CSS.escape(todo.id)}"] ${TRIGGER}`
-      )
-      ?.focus();
+    const row = listRef.current?.querySelector<HTMLElement>(
+      `[data-todo-id="${CSS.escape(todo.id)}"]`
+    );
+    const trigger = row?.querySelector<HTMLElement>(TRIGGER);
+    trigger?.focus();
+    if (row && document.activeElement !== trigger) {
+      // The reader collapsed the todo's new section, so its trigger is hidden
+      // and cannot take focus. Focus that section's trigger instead.
+      row.parentElement
+        ?.closest(SECTION)
+        ?.querySelector<HTMLElement>(`:scope > ${TRIGGER}`)
+        ?.focus();
+    }
   }, [todos]);
 
   return (

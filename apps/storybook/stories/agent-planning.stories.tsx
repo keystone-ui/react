@@ -389,14 +389,17 @@ const todoTrigger = (root: HTMLElement, id: string) =>
  * A todo the agent finishes remounts in the completed section. Focus on its
  * trigger follows it there, so a keyboard or screen-reader user stays on the
  * same todo instead of landing on the page. Focus the reader took off a row
- * stays off it when that todo moves.
+ * stays off it when that todo moves. When the reader has collapsed the
+ * completed section, the moved todo's trigger is hidden, so focus goes to the
+ * section's trigger.
  */
 export const QueueKeepsFocus: Story = {
   render: () => <Queue01 />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const status = canvas.getByRole("status");
-    const completed = panelOf(canvas.getByRole("button", named("0 completed")));
+    const section = canvas.getByRole("button", named("0 completed"));
+    const completed = panelOf(section);
 
     const guide = todoTrigger(canvasElement, "guide");
     await expect(guide).toBeInstanceOf(HTMLElement);
@@ -424,6 +427,22 @@ export const QueueKeepsFocus: Story = {
       todoTrigger(canvasElement, "focus-ring")
     );
     await expect(document.body).toHaveFocus();
+
+    await userEvent.click(section);
+    await waitFor(() =>
+      expect(section).toHaveAttribute("aria-expanded", "false")
+    );
+    const tests = todoTrigger(canvasElement, "combobox-tests");
+    tests?.focus();
+    await expect(tests).toHaveFocus();
+    await waitFor(
+      () => expect(status).toHaveTextContent("All 5 todos completed"),
+      { timeout: 4000 }
+    );
+    await expect(completed).toContainElement(
+      todoTrigger(canvasElement, "combobox-tests")
+    );
+    await expect(section).toHaveFocus();
   },
 };
 

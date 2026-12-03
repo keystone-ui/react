@@ -30,7 +30,7 @@ Then delete `AgentQueueTurn` and `usePlayback`.
 ## Accessibility
 
 - Each section and each todo with a description is a button with `aria-expanded`, so Enter and Space open and close it.
-- A todo the agent finishes moves to the completed section. If the reader had focused it, focus moves with it to the same todo in its new section. Focus anywhere else stays where it is.
+- A todo the agent finishes moves to the completed section. If the reader had focused it, focus moves with it to the same todo in its new section. If the reader has collapsed that section, focus goes to the section's trigger. Focus anywhere else stays where it is.
 - One polite `role="status"` names the todo the agent starts and how many are done, then says when the list is complete, so a screen reader hears each todo once.
 
 ## Components used
