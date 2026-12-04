@@ -10,6 +10,7 @@ import {
   Children,
   type ComponentPropsWithRef,
   cloneElement,
+  Fragment,
   isValidElement,
   type ReactElement,
   type ReactNode,
@@ -27,11 +28,39 @@ import {
 } from "./input-group";
 import { cn, mergeClassName, POPUP_ITEM_HEIGHT } from "./utils";
 
+/** The text a node shows, for a `title`: icons and other elements add none. */
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(textOf).join("");
+  }
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return textOf(node.props.children);
+  }
+  return "";
+}
+
+const titleOf = (node: ReactNode) =>
+  textOf(node).replace(/\s+/g, " ").trim() || undefined;
+
+interface LabelSpanProps {
+  "aria-hidden"?: boolean | "true" | "false";
+  children?: ReactNode;
+  className?: string;
+  "data-slot"?: string;
+  title?: string;
+}
+
 /**
  * Wraps bare text children in a span that can ellipsize. A flex row cannot
  * ellipsize its own text — it sits in an anonymous flex item — and a
  * fixed-height row has nowhere to wrap it to. Adjacent strings and numbers
- * (`{count} items`) share one span; elements pass through untouched.
+ * (`{count} items`) share one span. A plain `<span>` label beside an icon
+ * (no `data-slot`, not `aria-hidden`) can ellipsize too, without growing,
+ * and a fragment's children are treated as the row's own. Each label carries
+ * its text as a `title`, so a cut one stays readable.
  */
 function wrapText(children: ReactNode, className: string): ReactNode {
   const out: ReactNode[] = [];
@@ -39,7 +68,11 @@ function wrapText(children: ReactNode, className: string): ReactNode {
   const flush = () => {
     if (text) {
       out.push(
-        <span className={className} key={`text-${out.length}`}>
+        <span
+          className={className}
+          key={`text-${out.length}`}
+          title={titleOf(text)}
+        >
           {text}
         </span>
       );
@@ -49,13 +82,39 @@ function wrapText(children: ReactNode, className: string): ReactNode {
   for (const child of Children.toArray(children)) {
     if (typeof child === "string" || typeof child === "number") {
       text += child;
-    } else {
-      flush();
-      out.push(child);
+      continue;
     }
+    flush();
+    out.push(wrapElement(child, className));
   }
   flush();
   return out;
+}
+
+/** A fragment's children and a plain `<span>` label; anything else as is. */
+function wrapElement(child: ReactNode, className: string): ReactNode {
+  if (!isValidElement<LabelSpanProps>(child)) {
+    return child;
+  }
+  if (child.type === Fragment) {
+    return (
+      <Fragment key={child.key}>
+        {wrapText(child.props.children, className)}
+      </Fragment>
+    );
+  }
+  if (child.type !== "span") {
+    return child;
+  }
+  const { "aria-hidden": hidden, "data-slot": slot, title } = child.props;
+  const label = titleOf(child.props.children);
+  if (slot || hidden === true || hidden === "true" || !label) {
+    return child;
+  }
+  return cloneElement(child, {
+    className: cn("min-w-0 truncate", child.props.className),
+    title: title ?? label,
+  });
 }
 
 // =============================================================================
@@ -249,9 +308,12 @@ function ComboboxContent({
           className={mergeClassName(
             cn(
               "bg-popover text-popover-foreground ring-popup-ring",
-              "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) min-w-[calc(var(--anchor-width)+--spacing(7))] max-w-(--available-width)",
+              // A min-width beats a max-width, so each minimum is capped at
+              // the available width itself: a field as wide as a phone
+              // screen would otherwise push its list past the screen edge.
+              "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) min-w-[min(calc(var(--anchor-width)+--spacing(7)),var(--available-width))] max-w-(--available-width)",
               "origin-(--transform-origin) overflow-hidden rounded-lg shadow-lg ring-1",
-              "data-[chips=true]:min-w-(--anchor-width)",
+              "data-[chips=true]:min-w-[min(var(--anchor-width),var(--available-width))]",
               "*:data-[slot=input-group]:!border-0 *:data-[slot=input-group]:!shadow-none *:data-[slot=input-group]:!ring-0 *:data-[slot=input-group]:rounded-none *:data-[slot=input-group]:bg-transparent"
             ),
             className

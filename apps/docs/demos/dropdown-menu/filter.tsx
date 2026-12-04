@@ -28,11 +28,17 @@ export default function DropdownMenuFilter() {
       {/* The trigger names the dimension, muted, then the value — "Status:
           Failed", never a bare "Failed" beside another bare value. Unset, the
           value is muted too, so a filter doing something stands out. */}
-      <DropdownMenuTrigger render={<Button size="sm" variant="outline" />}>
+      <DropdownMenuTrigger
+        // A long or translated value ellipsizes inside the trigger, which
+        // stops at its container; the open menu shows it in full.
+        render={<Button className="max-w-full" size="sm" variant="outline" />}
+      >
         <span className="font-normal text-muted-foreground">Status:</span>
         <span
           className={
-            status === "all" ? "font-normal text-muted-foreground" : undefined
+            status === "all"
+              ? "min-w-0 truncate font-normal text-muted-foreground"
+              : "min-w-0 truncate"
           }
         >
           {current?.label}

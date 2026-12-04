@@ -42,7 +42,10 @@ export default function ComboboxPopup() {
             className="w-64 justify-between font-normal focus-visible:border-ring focus-visible:outline-0 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
             variant="outline"
           >
-            <ComboboxValue placeholder="Select a country" />
+            {/* The label gives way to the chevron: a long name ellipsizes. */}
+            <span className="min-w-0 truncate">
+              <ComboboxValue placeholder="Select a country" />
+            </span>
           </Button>
         }
       />
