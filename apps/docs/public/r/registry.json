@@ -833,6 +833,244 @@
       }
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-dm-sans",
+      "type": "registry:font",
+      "title": "DM Sans",
+      "description": "DM Sans as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/dm-sans.",
+      "font": {
+        "family": "'DM Sans Variable', sans-serif",
+        "provider": "google",
+        "import": "DM_Sans",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/dm-sans"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-figtree",
+      "type": "registry:font",
+      "title": "Figtree",
+      "description": "Figtree as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/figtree.",
+      "font": {
+        "family": "'Figtree Variable', sans-serif",
+        "provider": "google",
+        "import": "Figtree",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/figtree"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-geist",
+      "type": "registry:font",
+      "title": "Geist",
+      "description": "Geist as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/geist.",
+      "font": {
+        "family": "'Geist Variable', sans-serif",
+        "provider": "google",
+        "import": "Geist",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/geist"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-dm-sans",
+      "type": "registry:font",
+      "title": "DM Sans (heading)",
+      "description": "DM Sans as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/dm-sans.",
+      "font": {
+        "family": "'DM Sans Variable', sans-serif",
+        "provider": "google",
+        "import": "DM_Sans",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/dm-sans"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-figtree",
+      "type": "registry:font",
+      "title": "Figtree (heading)",
+      "description": "Figtree as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/figtree.",
+      "font": {
+        "family": "'Figtree Variable', sans-serif",
+        "provider": "google",
+        "import": "Figtree",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/figtree"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-geist",
+      "type": "registry:font",
+      "title": "Geist (heading)",
+      "description": "Geist as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/geist.",
+      "font": {
+        "family": "'Geist Variable', sans-serif",
+        "provider": "google",
+        "import": "Geist",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/geist"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-inter",
+      "type": "registry:font",
+      "title": "Inter (heading)",
+      "description": "Inter as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/inter.",
+      "font": {
+        "family": "'Inter Variable', sans-serif",
+        "provider": "google",
+        "import": "Inter",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/inter"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-jetbrains-mono",
+      "type": "registry:font",
+      "title": "JetBrains Mono (heading)",
+      "description": "JetBrains Mono as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/jetbrains-mono.",
+      "font": {
+        "family": "'JetBrains Mono Variable', monospace",
+        "provider": "google",
+        "import": "JetBrains_Mono",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/jetbrains-mono"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-public-sans",
+      "type": "registry:font",
+      "title": "Public Sans (heading)",
+      "description": "Public Sans as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/public-sans.",
+      "font": {
+        "family": "'Public Sans Variable', sans-serif",
+        "provider": "google",
+        "import": "Public_Sans",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/public-sans"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-source-serif",
+      "type": "registry:font",
+      "title": "Source Serif 4 (heading)",
+      "description": "Source Serif 4 as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/source-serif-4.",
+      "font": {
+        "family": "'Source Serif 4 Variable', serif",
+        "provider": "google",
+        "import": "Source_Serif_4",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/source-serif-4"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-inter",
+      "type": "registry:font",
+      "title": "Inter",
+      "description": "Inter as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/inter.",
+      "font": {
+        "family": "'Inter Variable', sans-serif",
+        "provider": "google",
+        "import": "Inter",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/inter"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-jetbrains-mono",
+      "type": "registry:font",
+      "title": "JetBrains Mono",
+      "description": "JetBrains Mono as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/jetbrains-mono.",
+      "font": {
+        "family": "'JetBrains Mono Variable', monospace",
+        "provider": "google",
+        "import": "JetBrains_Mono",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/jetbrains-mono"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-public-sans",
+      "type": "registry:font",
+      "title": "Public Sans",
+      "description": "Public Sans as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/public-sans.",
+      "font": {
+        "family": "'Public Sans Variable', sans-serif",
+        "provider": "google",
+        "import": "Public_Sans",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/public-sans"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-source-serif",
+      "type": "registry:font",
+      "title": "Source Serif 4",
+      "description": "Source Serif 4 as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/source-serif-4.",
+      "font": {
+        "family": "'Source Serif 4 Variable', serif",
+        "provider": "google",
+        "import": "Source_Serif_4",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/source-serif-4"
+      }
+    },
+    {
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",

@@ -57,6 +57,11 @@ export type FontId = (typeof fontIds)[number];
 
 export interface FontConfig {
   cdnUrl: string;
+  /**
+   * The Fontsource package the font's registry items install outside
+   * Next.js. Fontsource registers the family as `<label> Variable`.
+   */
+  fontsource: `@fontsource-variable/${string}`;
   /** The CSS generic family the stack falls back to. */
   generic: "monospace" | "sans-serif" | "serif";
   id: FontId;
@@ -69,6 +74,7 @@ export interface FontConfig {
 export const fonts: FontConfig[] = [
   {
     id: "inter",
+    fontsource: "@fontsource-variable/inter",
     generic: "sans-serif",
     label: "Inter",
     nextFontImport: "Inter",
@@ -78,6 +84,7 @@ export const fonts: FontConfig[] = [
   },
   {
     id: "geist",
+    fontsource: "@fontsource-variable/geist",
     generic: "sans-serif",
     label: "Geist",
     nextFontImport: "Geist",
@@ -87,6 +94,7 @@ export const fonts: FontConfig[] = [
   },
   {
     id: "dm-sans",
+    fontsource: "@fontsource-variable/dm-sans",
     generic: "sans-serif",
     label: "DM Sans",
     nextFontImport: "DM_Sans",
@@ -96,6 +104,7 @@ export const fonts: FontConfig[] = [
   },
   {
     id: "figtree",
+    fontsource: "@fontsource-variable/figtree",
     generic: "sans-serif",
     label: "Figtree",
     nextFontImport: "Figtree",
@@ -105,6 +114,7 @@ export const fonts: FontConfig[] = [
   },
   {
     id: "public-sans",
+    fontsource: "@fontsource-variable/public-sans",
     generic: "sans-serif",
     label: "Public Sans",
     nextFontImport: "Public_Sans",
@@ -114,6 +124,7 @@ export const fonts: FontConfig[] = [
   },
   {
     id: "jetbrains-mono",
+    fontsource: "@fontsource-variable/jetbrains-mono",
     generic: "monospace",
     label: "JetBrains Mono",
     nextFontImport: "JetBrains_Mono",
@@ -125,6 +136,7 @@ export const fonts: FontConfig[] = [
     // An editorial, print-first face — shadcn's Sera style covers the same
     // ground with a whole style; here it is one font choice.
     id: "source-serif",
+    fontsource: "@fontsource-variable/source-serif-4",
     generic: "serif",
     label: "Source Serif 4",
     nextFontImport: "Source_Serif_4",

@@ -13,6 +13,7 @@ import {
   sidebarTokens,
   statusTokens,
 } from "../theme-data";
+import { fontInstallCommand } from "./install-command";
 import type { ThemeSettings } from "./theme-code";
 
 const DEFAULT_RADIUS = "0.625rem";
@@ -110,18 +111,55 @@ export function resolveThemeVars(settings: ThemeSettings) {
   return { darkVars, fontConfig, headingConfig, lightVars };
 }
 
-/** How to load a separate heading font, beside the body font. */
-function headingFontComment(heading: FontConfig): string {
-  return `
- *
- * Heading font: ${heading.label} (--font-heading, read by Card, Modal,
- * Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset h1-h4)
- * - Next.js: load it beside the body font and put both variables on <html>
- *     import { ${heading.nextFontImport} } from "next/font/google";
- *     const heading = ${heading.nextFontImport}({ subsets: ["latin"], variable: "${heading.variable}" });
- *     <html className={\`\${font.variable} \${heading.variable}\`}>
- * - Other: add a second link to your <head>:
- *     <link href="${heading.cdnUrl}" rel="stylesheet">`;
+/** The font variables, which this file leaves to whatever loads the fonts. */
+const FONT_VARS = new Set(["--font-sans", "--font-heading"]);
+
+/**
+ * Where the fonts come from. The file doesn't declare `--font-sans` or
+ * `--font-heading`: a `:root` value would override the variable a font item
+ * or next/font sets on <html>, and outside Next.js it would name a family
+ * Fontsource doesn't register.
+ */
+function fontComment(state: ThemeSettings, body: FontConfig): string {
+  const heading = state.heading === state.font ? null : fontMap[state.heading];
+  const loaded = heading ? [body, heading] : [body];
+  const fontsLine = heading
+    ? `Fonts: ${body.label} (body, --font-sans) and ${heading.label} (headings,
+ * --font-heading, read by Card, Modal, Drawer, AlertDialog, Empty and
+ * Questionnaire titles and ks-typeset h1-h4).`
+    : `Font: ${body.label} (--font-sans).`;
+  const imports = loaded.map((f) => f.nextFontImport).join(", ");
+  const nextConsts = [
+    `const font = ${body.nextFontImport}({ subsets: ["latin"], variable: "--font-sans" });`,
+    ...(heading
+      ? [
+          `const heading = ${heading.nextFontImport}({ subsets: ["latin"], variable: "--font-heading" });`,
+        ]
+      : []),
+  ];
+  const htmlClass = heading
+    ? // biome-ignore lint/suspicious/noTemplateCurlyInString: JSX for the reader to copy
+      "{`${font.variable} ${heading.variable}`}"
+    : "{font.variable}";
+  const links = loaded.map(
+    (f) => ` *     <link href="${f.cdnUrl}" rel="stylesheet">`
+  );
+  const rootVars = [
+    ` *     --font-sans: ${familyStack(body)};`,
+    ...(heading ? [` *     --font-heading: ${familyStack(heading)};`] : []),
+  ];
+
+  return ` * ${fontsLine}
+ * - shadcn CLI: install the font items. Each loads its font, with next/font
+ *   in a Next.js app and Fontsource anywhere else, and sets its variable:
+ *     ${fontInstallCommand(state)}
+ * - Next.js by hand: load each font on its variable and put it on <html>
+ *     import { ${imports} } from "next/font/google";
+${nextConsts.map((line) => ` *     ${line}`).join("\n")}
+ *     <html className=${htmlClass}>
+ * - Other: link the font in your <head> and set the variable in :root
+${links.join("\n")}
+${rootVars.join("\n")}`;
 }
 
 const COMPACT_DENSITY_COMMENT = `
@@ -133,14 +171,12 @@ const COMPACT_DENSITY_COMMENT = `
  * Generate copy-pasteable CSS that users add to their global.css.
  */
 export function generateCssOutput(state: ThemeSettings): string {
-  const { darkVars, fontConfig, headingConfig, lightVars } =
-    resolveThemeVars(state);
-  const notes =
-    (headingConfig ? headingFontComment(headingConfig) : "") +
-    (state.density === "compact" ? COMPACT_DENSITY_COMMENT : "");
+  const { darkVars, fontConfig, lightVars } = resolveThemeVars(state);
+  const notes = state.density === "compact" ? COMPACT_DENSITY_COMMENT : "";
 
   const indent = "  ";
   const lightBlock = Object.entries(lightVars)
+    .filter(([k]) => !FONT_VARS.has(k))
     .map(([k, v]) => `${indent}${k}: ${v};`)
     .join("\n");
 
@@ -152,13 +188,7 @@ export function generateCssOutput(state: ThemeSettings): string {
  * Keystone UI Theme
  * Replace your global.css with this file.
  *
- * Font: ${fontConfig.label}
- * - Next.js: load via next/font/google and apply the CSS variable to <html>
- *     import { ${fontConfig.nextFontImport} } from "next/font/google";
- *     const font = ${fontConfig.nextFontImport}({ subsets: ["latin"], variable: "${fontConfig.variable}" });
- *     <html className={font.variable}>
- * - Other: add to your <head>:
- *     <link href="${fontConfig.cdnUrl}" rel="stylesheet">${notes}
+${fontComment(state, fontConfig)}${notes}
  */
 
 @import "tailwindcss";

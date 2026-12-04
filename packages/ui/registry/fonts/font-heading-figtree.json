@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "font-heading-figtree",
+  "type": "registry:font",
+  "title": "Figtree (heading)",
+  "description": "Figtree as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/figtree.",
+  "font": {
+    "family": "'Figtree Variable', sans-serif",
+    "provider": "google",
+    "import": "Figtree",
+    "variable": "--font-heading",
+    "subsets": ["latin"],
+    "dependency": "@fontsource-variable/figtree"
+  }
+}

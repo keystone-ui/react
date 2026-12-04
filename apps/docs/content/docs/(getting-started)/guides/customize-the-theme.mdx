@@ -20,27 +20,33 @@ The [theme builder](/theme-builder) turns your choices into a short code (base c
 
 <Step>Copy the install command from its **Code** panel and run it.</Step>
 
-The command installs the theme the code describes:
+The command installs the theme the code describes, with its fonts:
 
 ```bash
-npx shadcn@latest add https://keystoneui.io/r/theme/k1_slate_0.55_0.2_262.5_large_inter.json
+npx shadcn@latest add https://keystoneui.io/r/theme/k2_slate_0.55_0.2_262.5_large_inter_source-serif_compact.json
 ```
 
 </Steps>
 
-A theme that leaves headings on the body font and density at its default gets a `k1_` code. Pick a heading font or compact density and the code starts with `k2_` and carries both settings, such as `k2_slate_0.55_0.2_262.5_large_inter_source-serif_compact`. Codes you already shared keep working and keep installing the same theme.
+A theme that leaves headings on the body font and density at its default gets a `k1_` code. Pick a heading font or compact density and the code starts with `k2_` and carries both settings, as the command above shows. Codes you already shared keep working. A `k1_` code installs the same theme it always has, and a `k2_` code now brings its fonts as font items.
+
+A `k2_` theme brings its fonts as [font items](#install-a-font-item): the body font, and the heading font when it differs. shadcn installs them with the theme, so the text renders in the fonts you picked with no further setup. A `k1_` theme sets `--font-sans` to a family name in `:root` and loads no font, as it always has. For a `k1_` code, the builder's command takes the theme's colors and radius and adds the font item beside them:
+
+```bash
+npx shadcn@latest add "https://keystoneui.io/r/theme/k1_slate_0.55_0.2_262.5_large_inter.json?only=theme" https://keystoneui.io/r/font-inter.json
+```
 
 To keep the rest of your setup, add `?only=` to the URL with one or more parts, separated by commas:
 
 | Part | What it installs |
 | --- | --- |
 | `theme` | The colors and radius |
-| `font` | `--font-sans`, and `--font-heading` when the heading font differs from the body font |
+| `font` | The font items for the body font, and for the heading font when it differs. A `k1_` code sets `--font-sans` in `:root` instead |
 | `density` | The `--ks-control-*` heights of a compact theme. A `k1_` code has no density to install |
 
-The theme sets `--font-heading` and the compact heights in `:root` only, and only when you change them in the builder. A theme without them leaves both at the values your CSS already has. The heading font still needs loading, as [Change the heading font](#change-the-heading-font) shows.
+The theme sets the compact heights in `:root` only when you pick compact density, and installs a heading font only when you pick one. A theme without them leaves both as your CSS already has them.
 
-The code is the whole theme, so it's also what to paste into an issue or hand to an agent. `keystoneui theme <code>` prints the decoded settings, this command and a link back into the builder. Its `--only` flag takes the same parts as the URL, such as `--only density`, and prints the partial command.
+The code is the whole theme, so it's also what to paste into an issue or hand to an agent. `keystoneui theme <code>` prints the decoded settings, the command that installs the code's URL as it is and a link back into the builder. For a `k1_` code, that command sets `--font-sans` in `:root` rather than adding the font item. Its `--only` flag takes the same parts as the URL, such as `--only density`, and prints the partial command.
 
 ## Check your theme's contrast
 
@@ -145,6 +151,18 @@ To use a different derivation for one tier, declare your own `@theme inline` **a
 
 Keystone UI reads the base font family from the `--font-sans` CSS variable. Load the font and define the variable in your theme.
 
+### Install a font item
+
+Each font the theme builder offers has a font item that loads it and sets `--font-sans` for you. Install it with the shadcn CLI:
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/font-inter.json
+```
+
+In a Next.js app, the item adds the `next/font/google` import to your root layout and puts the font's variable on `<html>`. In any other app, it installs the font's Fontsource package, such as `@fontsource-variable/inter`, and imports it in your CSS. Either way it sets `--font-sans` in your `@theme inline` block, so delete any `--font-sans` you declared in `:root`, which would override it. The [theme tokens reference](/docs/reference/theme-tokens#fonts) lists every font item.
+
+To load the font yourself instead, follow the steps for your framework.
+
 ### Next.js
 
 `next/font/google` self-hosts the font, so the page makes no external requests.
@@ -203,7 +221,15 @@ The [theme tokens reference](/docs/reference/theme-tokens#fonts) lists the fonts
 
 Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles read their font family from `--font-heading`, and so do the `h1` to `h4` headings inside `ks-typeset`. Keystone UI doesn't set the variable, so until you do, titles and headings keep the font they inherit from the page or their container. shadcn/ui presets set the same variable, so a preset's heading font reaches these titles too.
 
-The [theme builder](/theme-builder) previews a heading font, and its code sets `--font-heading` for you. You still load the font yourself, with the first step below.
+The [theme builder](/theme-builder) previews a heading font, and its code installs the font for you. To add a heading font to a theme you already have, install its heading font item:
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/font-heading-source-serif.json
+```
+
+A heading font item loads the font the way a [font item](#install-a-font-item) does and sets `--font-heading` instead of `--font-sans`.
+
+To load the heading font yourself:
 
 <Steps>
 
