@@ -28,11 +28,12 @@
  *   4. Typecheck again with the template's own tsconfig.app.json (strict,
  *      noUnusedLocals, verbatimModuleSyntax, erasableSyntaxOnly), which is
  *      what the template's `build` script runs.
- *   5. `shadcn add` a theme code with a heading font, served from
- *      scripts/fixtures/theme/ (the route's body, kept equal to it by
- *      apps/docs/tests/smoke-theme-fixture.test.ts), so its font items
- *      resolve against this checkout. Check both Fontsource packages landed
- *      and the CSS imports them, then typecheck and build the app.
+ *   5. `shadcn add` a k2 theme code with a heading font, then a k1 code,
+ *      served from scripts/fixtures/theme/ (the route's bodies, kept equal
+ *      to it by apps/docs/tests/smoke-theme-fixture.test.ts), so their font
+ *      items resolve against this checkout. Check each Fontsource package
+ *      landed, the CSS imports it and declares its variable once, then
+ *      typecheck and build the app.
  *
  * Needs network (GitHub, ui.shadcn.com, npm). The shadcn version is pinned so
  * an upstream release cannot turn an unrelated PR red; bump SHADCN_VERSION
@@ -79,22 +80,39 @@ const REGISTRY_DIR = join(ROOT, "apps/docs/public/r");
 const THEME_FIXTURE_DIR = join(ROOT, "scripts/fixtures/theme");
 
 /**
- * A k2 code whose body font (Inter) and heading font (Source Serif 4) are
- * both new to a fresh project, which `init` sets up with Geist. Its item
- * depends on font-inter and font-heading-source-serif.
+ * The theme codes installed, in order, with the font items each one's item
+ * depends on. Every font is new to a fresh project, which `init` sets up with
+ * Geist, so each install has something to prove.
  */
-const THEME_CODE =
-  "k2_zinc_0.21_0.006_285.885_default_inter_source-serif_default";
-const THEME_FONTS = [
+const THEMES = [
   {
-    item: "font-inter",
-    dependency: "@fontsource-variable/inter",
-    variable: "--font-sans: 'Inter Variable', sans-serif;",
+    // Body Inter, Source Serif 4 headings.
+    code: "k2_zinc_0.21_0.006_285.885_default_inter_source-serif_default",
+    fonts: [
+      {
+        item: "font-inter",
+        dependency: "@fontsource-variable/inter",
+        variable: "--font-sans: 'Inter Variable', sans-serif;",
+      },
+      {
+        item: "font-heading-source-serif",
+        dependency: "@fontsource-variable/source-serif-4",
+        variable: "--font-heading: 'Source Serif 4 Variable', serif;",
+      },
+    ],
   },
   {
-    item: "font-heading-source-serif",
-    dependency: "@fontsource-variable/source-serif-4",
-    variable: "--font-heading: 'Source Serif 4 Variable', serif;",
+    // A k1 code used to set `--font-sans: "Figtree", sans-serif` in `:root`,
+    // a family nothing registers, and load no font. Its item now depends on
+    // font-figtree and sets no font variable to shadow the item's.
+    code: "k1_mauve_0.55_0.2_262.5_small_figtree",
+    fonts: [
+      {
+        item: "font-figtree",
+        dependency: "@fontsource-variable/figtree",
+        variable: "--font-sans: 'Figtree Variable', sans-serif;",
+      },
+    ],
   },
 ];
 
@@ -191,53 +209,67 @@ function dependenciesOf(app) {
   return { ...pkg.dependencies, ...pkg.devDependencies };
 }
 
+/** How many times the CSS declares a variable, `--font-sans:` say. */
+function declarations(css, name) {
+  return css.split(`${name}:`).length - 1;
+}
+
 /**
- * Install THEME_CODE and check its font items did their part: each one's
+ * Install a theme code and check its font items did their part: each one's
  * Fontsource package is a dependency (and was not before), the CSS imports it
- * and sets the item's variable, and the item came from this checkout.
+ * and sets the item's variable, and the item came from this checkout. The
+ * variable must be declared once: a second declaration is a theme value in
+ * `:root`, which wins over the item's `@theme inline` one at runtime.
  */
-async function installTheme(app, port, shadcn) {
+async function installTheme(app, port, shadcn, { code, fonts }) {
   const before = dependenciesOf(app);
-  for (const { dependency } of THEME_FONTS) {
+  for (const { dependency } of fonts) {
     if (before[dependency]) {
       throw new Error(
-        `${dependency} is already in the fresh project, so the theme step would prove nothing: pick fonts init does not add`
+        `${dependency} is already in the project, so the theme step would prove nothing: pick fonts init does not add`
       );
     }
   }
 
   await step(
-    `shadcn add theme ${THEME_CODE}`,
+    `shadcn add theme ${code}`,
     "npx",
     [
       ...shadcn,
       "add",
       "--yes",
       "--overwrite",
-      `http://127.0.0.1:${port}/theme/${THEME_CODE}.json`,
+      `http://127.0.0.1:${port}/theme/${code}.json`,
     ],
     app
   );
 
   const after = dependenciesOf(app);
   const css = readFileSync(join(app, "src/index.css"), "utf-8");
-  const problems = THEME_FONTS.flatMap(({ item, dependency, variable }) => [
-    ...(served.has(`/${item}.json`)
-      ? []
-      : [`${item} was not fetched from the local registry`]),
-    ...(after[dependency] ? [] : [`${dependency} is not a dependency`]),
-    ...(css.includes(`@import "${dependency}";`)
-      ? []
-      : [`src/index.css does not import ${dependency}`]),
-    ...(css.includes(variable)
-      ? []
-      : [`src/index.css does not set ${variable}`]),
-  ]);
+  const problems = fonts.flatMap(({ item, dependency, variable }) => {
+    const name = variable.slice(0, variable.indexOf(":"));
+    const count = declarations(css, name);
+    return [
+      ...(served.has(`/${item}.json`)
+        ? []
+        : [`${item} was not fetched from the local registry`]),
+      ...(after[dependency] ? [] : [`${dependency} is not a dependency`]),
+      ...(css.includes(`@import "${dependency}";`)
+        ? []
+        : [`src/index.css does not import ${dependency}`]),
+      ...(css.includes(variable)
+        ? []
+        : [`src/index.css does not set ${variable}`]),
+      ...(count === 1
+        ? []
+        : [`src/index.css declares ${name} ${count} times, not once`]),
+    ];
+  });
   if (problems.length > 0) {
-    throw new Error(`theme ${THEME_CODE}:\n  - ${problems.join("\n  - ")}`);
+    throw new Error(`theme ${code}:\n  - ${problems.join("\n  - ")}`);
   }
   console.log(
-    `  fonts: ${THEME_FONTS.map(({ dependency }) => `${dependency}@${after[dependency]}`).join(", ")}`
+    `  fonts: ${fonts.map(({ dependency }) => `${dependency}@${after[dependency]}`).join(", ")}`
   );
 }
 
@@ -319,10 +351,13 @@ async function main() {
 
     await step("typecheck with Keystone items", tsc, tscArgs, app);
 
-    await installTheme(app, port, shadcn);
-    await step("typecheck with the theme", tsc, tscArgs, app);
+    for (const theme of THEMES) {
+      // biome-ignore lint/performance/noAwaitInLoops: each install builds on the last
+      await installTheme(app, port, shadcn, theme);
+    }
+    await step("typecheck with the themes", tsc, tscArgs, app);
     await step(
-      "build with the theme",
+      "build with the themes",
       join(app, "node_modules/.bin/vite"),
       ["build"],
       app
@@ -330,7 +365,7 @@ async function main() {
 
     passed = true;
     console.log(
-      `\n✔ ${items.length} item(s) and theme ${THEME_CODE} install, typecheck and build in a fresh shadcn project`
+      `\n✔ ${items.length} item(s) and themes ${THEMES.map(({ code }) => code).join(", ")} install, typecheck and build in a fresh shadcn project`
     );
   } finally {
     server?.close();

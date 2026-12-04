@@ -11,6 +11,7 @@ import {
   compactDensityVars,
   densityIds,
   fontIds,
+  fontMap,
   radiusIds,
 } from "@/app/(home)/theme-builder/constants";
 import {
@@ -18,6 +19,7 @@ import {
   baseColorIds,
   baseColors,
 } from "@/app/(home)/theme-builder/theme-data";
+import { fontsourceFamily } from "@/app/(home)/theme-builder/utils/font-items";
 import {
   decodeThemeCode,
   encodeThemeCode,
@@ -197,7 +199,10 @@ describe("GET /r/theme/[code]", () => {
     expect(item.type).toBe("registry:theme");
     expect(item.cssVars.light.primary).toBe("oklch(0.55 0.2 262.5)");
     expect(item.cssVars.light.radius).toBe("0.875rem");
-    expect(item.cssVars.light["font-sans"]).toContain("Inter");
+    expect(item.registryDependencies).toEqual([
+      "https://keystoneui.io/r/font-inter.json",
+    ]);
+    expect(item.cssVars.light["font-sans"]).toBeUndefined();
     // Registry items name variables without the leading dashes.
     expect(Object.keys(item.cssVars.light).some((k) => k.startsWith("-"))).toBe(
       false
@@ -211,12 +216,15 @@ describe("GET /r/theme/[code]", () => {
     ).json();
     expect(theme.cssVars.light["font-sans"]).toBeUndefined();
     expect(theme.cssVars.light.primary).toBeDefined();
+    expect(theme.registryDependencies).toBeUndefined();
 
     const font = await (
       await call("k1_zinc_0.21_0.006_285.885_default_geist.json?only=font")
     ).json();
-    expect(Object.keys(font.cssVars.light)).toEqual(["font-sans"]);
-    expect(font.cssVars.dark).toEqual({});
+    expect(font.registryDependencies).toEqual([
+      "https://keystoneui.io/r/font-geist.json",
+    ]);
+    expect(font.cssVars).toEqual({ light: {}, dark: {} });
   });
 
   // The route knows a base only through baseColorIds, so a base added there
@@ -397,19 +405,24 @@ describe("k2 codes on /r/theme", () => {
   });
 
   // theme-route-k1.test.ts pins six k1 bodies byte for byte; this states the
-  // rule for every font: a k1 code keeps its family stack and no font item.
+  // rule for every font: a k1 code depends on its body font's item and sets
+  // no font variable, like a k2 code.
   it.each(fontIds)(
-    "keeps a k1 %s code on its family stack, with no font items",
+    "installs a k1 %s code's font as its font item",
     async (font) => {
       const code = encodeThemeCode({ ...DEFAULT, font, heading: font });
       const k1 = await item(`${code}.json`);
-      expect(k1.registryDependencies).toBeUndefined();
-      expect(k1.cssVars.light["font-sans"]).toBeDefined();
+      expect(k1.registryDependencies).toEqual([
+        `https://keystoneui.io/r/font-${font}.json`,
+      ]);
+      for (const mode of ["light", "dark"] as const) {
+        expect(Object.keys(k1.cssVars[mode]).filter(isFont)).toEqual([]);
+      }
     }
   );
 
-  // The one k1 URL whose body changed: before k2, `density` was an unknown
-  // part and fell back to the whole theme. A k1 code has no density to give.
+  // Before k2, `density` was an unknown part and fell back to the whole
+  // theme. A k1 code has no density to give.
   it("serves a k1 code's density part as empty", async () => {
     const k1 = await item(
       "k1_zinc_0.21_0.006_285.885_default_geist.json?only=density"
@@ -438,14 +451,14 @@ describe("compact density", () => {
 });
 
 describe("fonts", () => {
-  it("falls back to the font's own generic family", async () => {
-    const serif = await (
-      await call("k1_stone_0.21_0.006_285.885_default_source-serif.json")
-    ).json();
-    expect(serif.cssVars.light["font-sans"]).toBe('"Source Serif 4", serif');
-    const mono = await (
-      await call("k1_zinc_0.21_0.006_285.885_default_jetbrains-mono.json")
-    ).json();
-    expect(mono.cssVars.light["font-sans"]).toBe('"JetBrains Mono", monospace');
+  // A theme item names no family; the font item does, and falls back to the
+  // font's own generic family.
+  it("falls back to the font's own generic family", () => {
+    expect(fontsourceFamily(fontMap["source-serif"])).toBe(
+      "'Source Serif 4 Variable', serif"
+    );
+    expect(fontsourceFamily(fontMap["jetbrains-mono"])).toBe(
+      "'JetBrains Mono Variable', monospace"
+    );
   });
 });
