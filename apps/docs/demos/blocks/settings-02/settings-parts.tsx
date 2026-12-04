@@ -163,6 +163,13 @@ export function settingsRowId(settingId: string): string {
   return `setting-${settingId}`;
 }
 
+const COUNT = new Intl.NumberFormat("en-GB");
+
+/** A count grouped the way the rest of the settings print numbers: 12,345. */
+export function formatCount(value: number): string {
+  return COUNT.format(value);
+}
+
 export function settingsLabelId(settingId: string): string {
   return `${settingId}-label`;
 }

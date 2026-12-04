@@ -1,4 +1,4 @@
-import { money, STAGE } from "./lead-format";
+import { firstName, money, STAGE } from "./lead-format";
 import type { Lead, LeadStage } from "./mock-leads";
 
 export type ActivityKind =
@@ -73,7 +73,7 @@ const LOST_REASONS = ["went with another vendor", "no budget this year"];
  */
 export function activityFor(lead: Lead): LeadActivity[] {
   const seed = Number(lead.id.replace(/\D/g, "")) || 0;
-  const first = lead.contact.name.split(" ")[0];
+  const first = firstName(lead.contact.name) || "the contact";
   const owner = lead.owner;
   const [opener, follow] = SUBJECTS[seed % SUBJECTS.length];
   const entries: (Omit<LeadActivity, "id" | "iso"> & { at: number })[] = [];

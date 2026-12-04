@@ -26,7 +26,7 @@ import {
   useState,
 } from "react";
 import { GradientAvatar } from "@/components/lead-avatar";
-import { money, STAGE } from "@/components/lead-format";
+import { count as countFormat, money, STAGE } from "@/components/lead-format";
 import { GROUP_FIELDS, type GroupKey } from "@/components/lead-views";
 import type { Lead } from "@/components/mock-leads";
 import { Badge, BadgeDot } from "@/components/ui/badge";
@@ -100,11 +100,11 @@ const TABLE_WIDTH =
 
 type Calculation = (rows: Lead[]) => string;
 
-const count: Calculation = (rows) => `Count ${rows.length}`;
+const count: Calculation = (rows) => `Count ${countFormat.format(rows.length)}`;
 const unique =
   (pick: (lead: Lead) => string): Calculation =>
   (rows) =>
-    `Unique ${new Set(rows.map(pick)).size}`;
+    `Unique ${countFormat.format(new Set(rows.map(pick)).size)}`;
 
 interface Column {
   calculate: Calculation;
@@ -230,9 +230,13 @@ const COLUMNS: Column[] = [
   {
     calculate: unique((lead) => lead.owner),
     cell: (lead) => (
-      <span className="flex items-center gap-2">
+      // The name in a span of its own: a bare text node in a flex row is
+      // clipped mid-glyph, never ellipsized.
+      <span className="flex min-w-0 items-center gap-2">
         <GradientAvatar seed={lead.owner} size="xs" />
-        {lead.owner}
+        <span className="truncate" title={lead.owner}>
+          {lead.owner}
+        </span>
       </span>
     ),
     width: 176,

@@ -70,12 +70,22 @@ function SignupForm({ className, ...props }: React.ComponentProps<"div">) {
                 </FieldDescription>
               </Field>
               <Field>
-                <Button type="submit">Create Account</Button>
+                {/* A label that outgrows its button (200% text on a phone,
+                    a longer translation) wraps instead of being cut off. */}
+                <Button
+                  className="wrap-anywhere h-auto min-h-(--ks-control-md,2.5rem) whitespace-normal px-2 text-center"
+                  type="submit"
+                >
+                  Create Account
+                </Button>
               </Field>
-              <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
+              {/* The separator grows with its text when that wraps. */}
+              <FieldSeparator className="*:data-[slot=field-separator-content]:wrap-anywhere h-auto *:data-[slot=field-separator-content]:bg-card">
                 Or continue with
               </FieldSeparator>
-              <Field className="grid grid-cols-3 gap-4">
+              {/* Three across while each gets 4rem; fewer per row, then one,
+                  when large text leaves less room. */}
+              <Field className="grid grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] gap-4">
                 <Button type="button" variant="outline">
                   <svg
                     aria-hidden="true"

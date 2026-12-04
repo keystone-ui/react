@@ -33,6 +33,7 @@ import { LeadDetail } from "./lead-detail";
 import type { SentEmail } from "./lead-email";
 import { LeadFilterMenu } from "./lead-filter-menu";
 import { type AppliedFilter, isComplete, matches } from "./lead-filters";
+import { count } from "./lead-format";
 import { ViewMenu } from "./lead-view-menu";
 import {
   changesOf,
@@ -92,8 +93,16 @@ function sortRows(rows: Lead[], sort: Sort | null) {
  * The leads list: saved views with counts, the pipeline summary and the
  * table. It fills its parent's height, so put it in a fixed-height frame and
  * the table scrolls inside it with its header and footer docked.
+ *
+ * `leads` defaults to the fixture; in an app, pass the ones you loaded.
  */
-export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
+export function LeadsView({
+  leading,
+  leads: source = leads,
+}: {
+  leading?: ReactNode;
+  leads?: readonly Lead[];
+} = {}) {
   const [view, setView] = useState<ViewKey>("open");
   // Each view as saved for everyone, and the draft of any view changed since:
   // a draft survives switching tabs, as Notion keeps it, until it is saved or
@@ -141,7 +150,7 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
 
   const all = useMemo(
     () =>
-      leads.map((lead) => {
+      source.map((lead) => {
         const stage = stages[lead.id];
         const edit = edits[lead.id];
         let next = stage
@@ -160,7 +169,7 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
         }
         return next;
       }),
-    [stages, edits]
+    [source, stages, edits]
   );
 
   const settings = drafts[view] ?? saved[view];
@@ -263,7 +272,7 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
     const days = won.map((lead) => lead.daysToClose ?? 0);
     return [
       {
-        caption: `${open.length} open leads`,
+        caption: `${count.format(open.length)} open ${open.length === 1 ? "lead" : "leads"}`,
         label: "Open pipeline",
         value: money.format(pipeline),
       },
@@ -273,7 +282,7 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
         value: money.format(weighted),
       },
       {
-        caption: `${won.length} of ${closed} closed`,
+        caption: `${count.format(won.length)} of ${count.format(closed)} closed`,
         label: "Win rate",
         value: `${closed ? Math.round((won.length / closed) * 100) : 0}%`,
       },
@@ -341,7 +350,7 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
             ? all.find((lead) => lead.id === openLead.upsellOf)
             : undefined
         }
-        position={`${at + 1} of ${open.list.length}`}
+        position={`${count.format(at + 1)} of ${count.format(open.list.length)}`}
       />
     );
   }
@@ -395,7 +404,9 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
                 <IconPickerValue value={entry.icon} />
                 {entry.label.trim() || "Untitled"}
                 <span className="text-muted-foreground tabular-nums">
-                  {countOf(entry, drafts[entry.key] ?? saved[entry.key], all)}
+                  {count.format(
+                    countOf(entry, drafts[entry.key] ?? saved[entry.key], all)
+                  )}
                 </span>
               </Button>
             ))}
@@ -517,27 +528,42 @@ export function LeadsView({ leading }: { leading?: ReactNode } = {}) {
       </dl>
 
       <div className="flex min-h-0 flex-1 flex-col">
-        {rows.length === 0 && narrowed ? (
+        {rows.length === 0 ? (
           <Empty className="flex-1">
-            <EmptyHeader>
-              <EmptyTitle>No leads match</EmptyTitle>
-              <EmptyDescription>
-                Nothing in {currentView.label.trim() || "this view"} matches
-                these filters. Clear them, or try another view.
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <Button
-                onClick={() => {
-                  setFilters([]);
-                  setQuery("");
-                }}
-                size="sm"
-                variant="outline"
-              >
-                Clear filters
-              </Button>
-            </EmptyContent>
+            {narrowed ? (
+              <>
+                <EmptyHeader>
+                  <EmptyTitle>No leads match</EmptyTitle>
+                  <EmptyDescription>
+                    Nothing in {currentView.label.trim() || "this view"} matches
+                    these filters. Clear them, or try another view.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button
+                    onClick={() => {
+                      setFilters([]);
+                      setQuery("");
+                    }}
+                    size="sm"
+                    variant="outline"
+                  >
+                    Clear filters
+                  </Button>
+                </EmptyContent>
+              </>
+            ) : (
+              // A view with no leads of its own, such as Won in a new
+              // workspace: said so, rather than a bare header over a row of
+              // footers.
+              <EmptyHeader>
+                <EmptyTitle>No leads yet</EmptyTitle>
+                <EmptyDescription>
+                  Nothing is in {currentView.label.trim() || "this view"} yet.
+                  Leads show here when they are added or move into it.
+                </EmptyDescription>
+              </EmptyHeader>
+            )}
           </Empty>
         ) : (
           <LeadsTable

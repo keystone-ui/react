@@ -230,14 +230,18 @@ export function AuditLogPage({
                           <span className="w-full text-muted-foreground text-xs">
                             {c.field}
                           </span>
-                          <span className="text-muted-foreground line-through">
+                          {/* `wrap-anywhere`: a changed URL or token has
+                              nowhere to break, and the drawer clips. */}
+                          <span className="wrap-anywhere min-w-0 text-muted-foreground line-through">
                             {c.before}
                           </span>
                           <ArrowRightIcon
                             aria-label="changed to"
-                            className="size-3.5 text-muted-foreground"
+                            className="size-3.5 shrink-0 text-muted-foreground"
                           />
-                          <span className="font-medium">{c.after}</span>
+                          <span className="wrap-anywhere min-w-0 font-medium">
+                            {c.after}
+                          </span>
                         </li>
                       ))}
                     </ul>

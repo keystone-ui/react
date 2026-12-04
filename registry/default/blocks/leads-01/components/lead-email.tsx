@@ -26,6 +26,7 @@ import {
 } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { GradientAvatar } from "@/components/lead-avatar";
+import { firstName } from "@/components/lead-format";
 import { CURRENT_USER, type Lead, OWNERS } from "@/components/mock-leads";
 import { Button } from "@/components/ui/button";
 import {
@@ -89,8 +90,6 @@ const MODES: { icon: typeof PopUpIcon; label: string; value: ComposerMode }[] =
     { icon: FullScreenIcon, label: "Full screen", value: "full" },
   ];
 
-const firstName = (name: string) => name.split(" ")[0] ?? name;
-
 /** "Run the product demo" reads as "run the product demo" mid-sentence. */
 const midSentence = (text: string) =>
   text.charAt(0).toLowerCase() + text.slice(1);
@@ -100,8 +99,9 @@ const midSentence = (text: string) =>
  * as the ask, and a sign-off from you. Swap it for a call to your model.
  */
 export function draftEmail(lead: Lead) {
+  const first = firstName(lead.contact.name);
   return [
-    `Hi ${firstName(lead.contact.name)},`,
+    first ? `Hi ${first},` : "Hi,",
     "",
     `Thanks again for your time on ${lead.company}'s evaluation. To keep things moving, I'd like to ${midSentence(lead.nextStep)}.`,
     "",

@@ -219,6 +219,7 @@ export function WebsiteFact({ onChange, website }: WebsiteFactProps) {
         href={`https://${website}`}
         rel="noreferrer"
         target="_blank"
+        title={website}
       >
         {website}
       </a>

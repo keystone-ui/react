@@ -51,6 +51,7 @@ import { Ellipsis as EllipsisIcon, Plus as PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import {
+  formatCount,
   SettingsPageHeader,
   SettingsRow,
   SettingsSection,
@@ -72,7 +73,8 @@ import {
 
 const TYPE_ITEMS = STAGE_TYPES.map((t) => ({ label: t.label, value: t.id }));
 
-const plural = (n: number) => `${n} ${n === 1 ? "record" : "records"}`;
+const plural = (n: number) =>
+  `${formatCount(n)} ${n === 1 ? "record" : "records"}`;
 
 export function StatusesPage({
   description,
@@ -152,7 +154,9 @@ export function StatusesPage({
                   </Badge>
                 )}
               </div>
-              <span className="hidden w-24 text-end text-muted-foreground text-sm tabular-nums sm:block">
+              {/* A floor, not a width: "12,345 records" is wider than the
+                  6rem that lines up the usual counts. */}
+              <span className="hidden min-w-24 whitespace-nowrap text-end text-muted-foreground text-sm tabular-nums sm:block">
                 {plural(stage.count)}
               </span>
               <DropdownMenu>

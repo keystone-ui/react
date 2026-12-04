@@ -103,7 +103,16 @@ export function TopPagesPanel({
               rows.map((row) => (
                 <TableRow key={row.path}>
                   <TableCell className="md:static" pinned>
-                    {row.path}
+                    {/* Capped, or a long slug makes the pinned column wider
+                        than the phone's scroller and the numbers scroll
+                        under it with nowhere to come out. 40% on a phone,
+                        as the users table pins its names; 28rem wider. */}
+                    <span
+                      className="block max-w-[40vw] truncate md:max-w-md"
+                      title={row.path}
+                    >
+                      {row.path}
+                    </span>
                   </TableCell>
                   <TableCell numeric>
                     {formatValue(row.views, "number")}

@@ -15,6 +15,11 @@ import { useState } from "react";
 
 const BALANCE = 1000;
 
+const money = new Intl.NumberFormat("en-US", {
+  currency: "USD",
+  style: "currency",
+});
+
 function getRiskInfo(value: number) {
   if (value < 33) {
     return { label: "Low", color: "text-emerald-500" };
@@ -54,7 +59,7 @@ function BettingPanel({ className, ...props }: React.ComponentProps<"div">) {
                 <span>Balance</span>
               </div>
               <span className="font-semibold text-base">
-                ${BALANCE.toFixed(2)}
+                {money.format(BALANCE)}
               </span>
             </div>
 
@@ -64,7 +69,7 @@ function BettingPanel({ className, ...props }: React.ComponentProps<"div">) {
                   Bet Amount
                 </span>
                 <span className="font-bold text-xl tabular-nums">
-                  ${betAmount.toFixed(2)}
+                  {money.format(betAmount)}
                 </span>
               </div>
               <Slider
@@ -85,7 +90,7 @@ function BettingPanel({ className, ...props }: React.ComponentProps<"div">) {
               </Slider>
               <div className="flex justify-between text-muted-foreground text-xs">
                 <span>$0.01</span>
-                <span>Max: ${BALANCE.toFixed(2)}</span>
+                <span>Max: {money.format(BALANCE)}</span>
               </div>
             </div>
 

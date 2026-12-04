@@ -42,14 +42,21 @@ export function toCsv<Row>(
 }
 
 /**
+ * The file's bytes: UTF-8 behind a byte order mark. Excel reads a CSV without
+ * one in the system's legacy code page, so "Đặng Thị Ngọc Hân" or "王秀英"
+ * would open as mojibake; Sheets and Numbers skip the mark.
+ */
+export function csvBlob(csv: string): Blob {
+  return new Blob(["﻿", csv], { type: "text/csv;charset=utf-8" });
+}
+
+/**
  * Hands the text to the browser as a file. A `Blob` URL and a throwaway `<a>`
  * rather than a `data:` URI, which some browsers cap in length, and revoked
  * straight after so a long session does not hold every export in memory.
  */
 export function downloadCsv(filename: string, csv: string) {
-  const url = URL.createObjectURL(
-    new Blob([csv], { type: "text/csv;charset=utf-8" })
-  );
+  const url = URL.createObjectURL(csvBlob(csv));
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;

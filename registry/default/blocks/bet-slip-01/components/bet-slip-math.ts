@@ -16,9 +16,71 @@ export interface Selection {
 
 export type SlipMode = "accumulator" | "singles";
 
-/** Parse a stake typed by the punter into cents; anything invalid is 0. */
+/** Spaces (a pasted "1 000" or a no-break space) and the currency sign. */
+const STAKE_NOISE = /[\s€]/g;
+/** Digits and separators only, with at least one digit. */
+const STAKE_CHARS = /^[\d.,]*\d[\d.,]*$/;
+/** Thousands in groups of three, one separator throughout: "1,000,000". */
+const GROUPED = /^\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*$/;
+const SEPARATORS = /[.,]/g;
+/** Nothing, or a lone zero, before the separator: "0.105", ".5". */
+const NO_WHOLE_PART = /^0?$/;
+
+/**
+ * Split a stake into its whole part and its decimal digits, or `null` when
+ * the reading depends on the punter's locale.
+ */
+function splitDecimal(text: string): [string, string] | null {
+  const last = Math.max(text.lastIndexOf("."), text.lastIndexOf(","));
+  if (last === -1) {
+    return [text, ""];
+  }
+  const separator = text[last];
+  const whole = text.slice(0, last);
+  const fraction = text.slice(last + 1);
+  // A separator that appears twice groups thousands: "1,000,000".
+  if (whole.includes(separator)) {
+    return [text, ""];
+  }
+  // Both kinds: the last is the decimal one, "1,000.50" or "1.000,50".
+  if (whole.includes(separator === "." ? "," : ".")) {
+    return [whole, fraction];
+  }
+  // Not three digits after it, or nothing before it: only a decimal.
+  if (fraction.length !== 3 || NO_WHOLE_PART.test(whole)) {
+    return [whole, fraction];
+  }
+  // "1,000": a thousand, the way the slip itself prints it.
+  if (separator === ",") {
+    return [text, ""];
+  }
+  // "1.000": one euro in Ireland, a thousand in Germany.
+  return null;
+}
+
+/**
+ * Parse a stake typed by the punter into cents; anything invalid is 0, which
+ * the slip shows as "Enter a stake".
+ *
+ * Read the way the slip prints money (en-IE, "€1,000.00"), so a figure the
+ * slip shows can be typed back: "," groups thousands, "." is the decimal
+ * point. A decimal comma is accepted where it cannot be a thousands
+ * separator ("2,5", "1.000,50"). A stake whose meaning depends on the
+ * punter's locale is refused rather than read as the smaller amount: "1.000"
+ * parses to 0.
+ */
 export function parseStake(input: string): number {
-  const value = Number(input.replace(",", "."));
+  const text = input.replace(STAKE_NOISE, "");
+  const split = STAKE_CHARS.test(text) ? splitDecimal(text) : null;
+  if (!split) {
+    return 0;
+  }
+  const [whole, fraction] = split;
+  const digits = whole.replace(SEPARATORS, "");
+  if (whole !== digits && !GROUPED.test(whole)) {
+    return 0;
+  }
+  const value = Number(`${digits || "0"}.${fraction || "0"}`);
   if (!Number.isFinite(value) || value <= 0) {
     return 0;
   }
@@ -98,6 +160,12 @@ export function formatMoney(cents: number, currency = "EUR"): string {
   }).format(cents / 100);
 }
 
+const ODDS = new Intl.NumberFormat("en-IE", {
+  maximumFractionDigits: 2,
+  minimumFractionDigits: 2,
+});
+
+/** Decimal odds to two places, grouped: a ten-leg accumulator is 59,049.00. */
 export function formatOdds(odds: number): string {
-  return odds.toFixed(2);
+  return ODDS.format(odds);
 }

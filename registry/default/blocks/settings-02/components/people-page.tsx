@@ -4,7 +4,11 @@ import { EllipsisIcon, MailIcon, SearchIcon, UserPlusIcon } from "lucide-react";
 import { Fragment, useState } from "react";
 import { nameInitials } from "@/components/account-model";
 import { DEMO_NOW_MS, type Invite } from "@/components/mock-settings";
-import { SettingsPageHeader, settingsRowId } from "@/components/settings-parts";
+import {
+  formatCount,
+  SettingsPageHeader,
+  settingsRowId,
+} from "@/components/settings-parts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -159,7 +163,7 @@ export function PeoplePage({
           <h2 className="font-medium" id="people-members-title">
             Members{" "}
             <span className="text-muted-foreground tabular-nums">
-              {members.length}
+              {formatCount(members.length)}
             </span>
           </h2>
           <InputGroup className="w-full sm:w-64" size="sm">
@@ -199,8 +203,11 @@ export function PeoplePage({
             <TableBody>
               {shown.length === 0 ? (
                 <TableRow>
+                  {/* Wraps, and anywhere: the query echoed back is whatever
+                      was typed or pasted, and a cell's one line would widen
+                      the table to fit it. */}
                   <TableCell
-                    className="py-6 text-center text-muted-foreground"
+                    className="wrap-anywhere whitespace-normal py-6 text-center text-muted-foreground"
                     colSpan={4}
                   >
                     No one matches “{query.trim()}”.
@@ -216,8 +223,10 @@ export function PeoplePage({
                           {nameInitials(member.name)}
                         </AvatarFallback>
                       </Avatar>
+                      {/* On a phone both lines end in an ellipsis; the
+                          titles carry the full name and address. */}
                       <div className="min-w-0">
-                        <p className="truncate font-medium">
+                        <p className="truncate font-medium" title={member.name}>
                           {member.name}
                           {member.id === currentMemberId ? (
                             <span className="font-normal text-muted-foreground">
@@ -226,7 +235,10 @@ export function PeoplePage({
                             </span>
                           ) : null}
                         </p>
-                        <p className="truncate text-muted-foreground text-xs">
+                        <p
+                          className="truncate text-muted-foreground text-xs"
+                          title={member.email}
+                        >
                           {member.email}
                         </p>
                       </div>
@@ -346,7 +358,7 @@ function InvitesSection({
       <h2 className="font-medium" id="people-invites-title">
         Invitations{" "}
         <span className="text-muted-foreground tabular-nums">
-          {invites.length}
+          {formatCount(invites.length)}
         </span>
       </h2>
       {invites.length === 0 ? (
@@ -365,7 +377,10 @@ function InvitesSection({
                   <MailIcon />
                 </ItemMedia>
                 <ItemContent>
-                  <ItemTitle className="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
+                  <ItemTitle
+                    className="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+                    title={invite.email}
+                  >
                     {invite.email}
                   </ItemTitle>
                   <ItemDescription>

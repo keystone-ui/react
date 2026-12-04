@@ -23,6 +23,11 @@
    screens, at phone and desktop widths. */
 @source "../../docs/demos/blocks/chat-01/*.tsx";
 @source "../../docs/demos/blocks/agent-01/*.tsx";
+/* The app blocks' worst-case stories (stories/worst-case/block-*.stories.tsx)
+   render their parts with worst-case data, so their classes must exist too. */
+@source "../../docs/demos/blocks/{admin-01,dashboard-01,leads-01,tickets-01,settings-02,bet-slip-01}/*.{ts,tsx}";
+@source "../../docs/demos/blocks/{betting-panel-01,betting-panel-02,betting-panel-03,betting-panel-04,bottom-nav-01,category-nav-01,profile-dropdown-01}.tsx";
+@source "../../docs/demos/blocks/{signin-01,signin-02,signin-03,signin-04,signup-01,signup-02,signup-03,signup-04,signup-05}.tsx";
 
 @import "@keystoneui/react/base.css";
 
