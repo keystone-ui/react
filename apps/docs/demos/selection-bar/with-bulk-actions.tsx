@@ -25,6 +25,10 @@ import { useState } from "react";
 
 const TOTAL_ROWS = 20;
 
+// "1,284 tickets selected" and "Select all 5,000" once the table is large.
+const formatCount = new Intl.NumberFormat("en-US").format;
+const plural = new Intl.PluralRules("en-US");
+
 export default function SelectionBarWithBulkActions() {
   const [count, setCount] = useState(1);
   const open = count > 0;
@@ -61,13 +65,14 @@ export default function SelectionBarWithBulkActions() {
         <SelectionBarClose />
         <SelectionBarGroup>
           <SelectionBarLabel>
-            {count} {count === 1 ? "ticket" : "tickets"} selected
+            {formatCount(count)}{" "}
+            {plural.select(count) === "one" ? "ticket" : "tickets"} selected
           </SelectionBarLabel>
           {count > 0 && count < TOTAL_ROWS ? (
             <>
               <SelectionBarBullet />
               <SelectionBarLink onClick={() => setCount(TOTAL_ROWS)}>
-                Select all {TOTAL_ROWS}
+                Select all {formatCount(TOTAL_ROWS)}
               </SelectionBarLink>
             </>
           ) : null}
