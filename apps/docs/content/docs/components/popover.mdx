@@ -86,7 +86,7 @@ Set `align` on `PopoverContent` to place the popover relative to the trigger.
 
 ### With an arrow
 
-Add `PopoverArrow` to point the popover at its trigger.
+Add `PopoverArrow` to point the popover at its trigger. A popover scrolls when its content is taller than the room beside the trigger, but the arrow sits outside the popover's box, where scrolling would clip it. So a popover with an arrow doesn't scroll: keep its content short.
 
 <ComponentPreview name="popover-with-arrow" />
 
@@ -119,4 +119,4 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | Preferred placement side |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment along the side axis |
 | `sideOffset` | `number` | `4` | Offset from the trigger in pixels |
-| `className` | `string` | - | Additional CSS classes |
+| `className` | `string` | - | Additional CSS classes. The popover scrolls when its content is taller than the room beside the trigger. A class that sets `overflow` turns that off, so pair it with your own max height. |

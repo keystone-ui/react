@@ -16,25 +16,32 @@ import { useState } from "react";
 export default function DatePickerWithTime() {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState<Date | undefined>(undefined);
+  const label = date ? format(date, "PPP") : "Select date";
 
   return (
-    <FieldGroup className="max-w-xs flex-row">
-      <Field>
+    // The date keeps 9rem beside the time, or the time wraps under it (a
+    // phone at 200% text). A long date ends in an ellipsis before the
+    // chevron, with the full date as a title. The popover clips and
+    // scrolls its calendar itself, so it takes no overflow class.
+    <FieldGroup className="max-w-xs flex-row flex-wrap">
+      <Field className="min-w-36 flex-1">
         <FieldLabel htmlFor="date-time-picker">Date</FieldLabel>
         <Popover onOpenChange={setOpen} open={open}>
           <PopoverTrigger
             render={
               <Button
-                className="w-36 justify-between font-normal"
+                className="justify-between font-normal"
                 id="date-time-picker"
                 variant="outline"
               >
-                {date ? format(date, "PPP") : "Select date"}
+                <span className="min-w-0 truncate" title={label}>
+                  {label}
+                </span>
                 <ChevronDownIcon className="text-muted-foreground" />
               </Button>
             }
           />
-          <PopoverContent align="start" className="w-auto overflow-hidden p-0">
+          <PopoverContent align="start" className="w-auto p-0">
             <Calendar
               captionLayout="dropdown"
               defaultMonth={date}

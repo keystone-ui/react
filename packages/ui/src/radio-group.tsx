@@ -8,7 +8,9 @@ import { cn, mergeClassName } from "./utils";
 function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
   return (
     <RadioGroupPrimitive
-      className={mergeClassName("grid w-full gap-2", className)}
+      // grid-cols-1 is minmax(0, 1fr): an implicit auto column grew to the
+      // widest option's longest word and took the group past its container.
+      className={mergeClassName("grid w-full grid-cols-1 gap-2", className)}
       data-slot="radio-group"
       {...props}
     />
