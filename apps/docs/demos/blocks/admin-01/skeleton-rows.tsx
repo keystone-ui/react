@@ -12,6 +12,10 @@ import { TableCell, TableRow } from "@keystoneui/react/table";
  * heights. The count is the previous page's, so a refetch does not
  * collapse the table to a single row and spring back.
  *
+ * The bars fill their cell up to a cap instead of having a width of their
+ * own: a fixed-width bar sized the column, so every column jumped when the
+ * data replaced it. The headers' widths decide the columns, loading or not.
+ *
  * Hidden from assistive tech: the table's `aria-busy` is what says "loading".
  * Grey bars announced cell by cell would be noise.
  */
@@ -46,10 +50,10 @@ export function SkeletonRows({
           {column === twoLine ? (
             <div className="flex flex-col">
               <div className="flex h-5 items-center">
-                <Skeleton className="h-3.5 w-28" />
+                <Skeleton className="h-3.5 w-full max-w-28" />
               </div>
               <div className="flex h-4 items-center">
-                <Skeleton className="h-3 w-40" />
+                <Skeleton className="h-3 w-full max-w-40" />
               </div>
             </div>
           ) : (
@@ -68,4 +72,9 @@ export function SkeletonRows({
   ));
 }
 
-const WIDTHS = ["h-3.5 w-24", "h-3.5 w-16", "h-3.5 w-20", "h-3.5 w-12"];
+const WIDTHS = [
+  "h-3.5 w-full max-w-24",
+  "h-3.5 w-full max-w-16",
+  "h-3.5 w-full max-w-20",
+  "h-3.5 w-full max-w-12",
+];

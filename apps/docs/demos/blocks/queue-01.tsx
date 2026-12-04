@@ -76,12 +76,13 @@ const TODO_INTERVAL = 1000;
 
 /**
  * Plays a fixed run one step at a time, from 0 up to `length`, on a local
- * timer. Under reduced motion it returns `length` at once, so the final state
- * renders without a running frame first. Replace it with your agent's stream.
+ * timer, when `play` is set. Otherwise, and under reduced motion, it returns
+ * `length`: the run loads finished, so the server and the first browser
+ * render agree and nothing grows on load. Replace it with your agent's stream.
  */
-function usePlayback(length: number, interval: number): number {
+function usePlayback(length: number, interval: number, play: boolean): number {
   const reduceMotion = useReducedMotion();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(play ? 0 : length);
 
   useEffect(() => {
     if (reduceMotion || step >= length) {
@@ -289,12 +290,12 @@ export function AgentQueue({ running, todos }: AgentQueueProps) {
 }
 
 /**
- * A request and the agent's reply: its todo list, worked through one todo at
- * a time, then the answer. The list plays on a local timer; drive
- * `AgentQueue` from your agent's todo tool instead.
+ * A request and the agent's reply: its todo list, then the answer. It loads
+ * finished; with `animate`, the list is worked through one todo at a time on
+ * a local timer. Drive `AgentQueue` from your agent's todo tool instead.
  */
-function AgentQueueTurn() {
-  const step = usePlayback(TODOS.length, TODO_INTERVAL);
+function AgentQueueTurn({ animate = false }: { animate?: boolean }) {
+  const step = usePlayback(TODOS.length, TODO_INTERVAL, animate);
   const running = step < TODOS.length;
   const todos = TODOS.map((todo, index): Todo => {
     if (index < step) {
@@ -330,26 +331,25 @@ function AgentQueueTurn() {
 }
 
 export default function Queue01() {
-  // Replay remounts the turn, which resets its timer and open state. Under
-  // reduced motion the final state shows at once, so there is nothing to
-  // replay.
-  const reduceMotion = useReducedMotion();
+  // The turn loads finished; Replay remounts it playing, which resets its
+  // timer and open state. Replay sits above the turn, so the reply growing
+  // below never moves it. Under reduced motion the final state shows at once,
+  // so there is nothing to replay: CSS hides it before the first paint, where
+  // removing it after hydration would pull the turn up.
   const [run, setRun] = useState(0);
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-8">
-      <AgentQueueTurn key={run} />
-      {reduceMotion ? null : (
-        <Button
-          className="self-start"
-          onClick={() => setRun((count) => count + 1)}
-          size="sm"
-          variant="outline"
-        >
-          <RotateCcw />
-          Replay
-        </Button>
-      )}
+      <Button
+        className="self-start motion-reduce:hidden"
+        onClick={() => setRun((count) => count + 1)}
+        size="sm"
+        variant="outline"
+      >
+        <RotateCcw />
+        Replay
+      </Button>
+      <AgentQueueTurn animate={run > 0} key={run} />
     </div>
   );
 }

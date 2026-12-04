@@ -78,11 +78,25 @@ interface PaymentColumn {
   cell: (row: Payment) => ReactNode;
   /** Classes for the body cell. */
   className?: string;
+  /**
+   * Classes for the header cell: the column's width. Every column but the
+   * player's declares one, as both `w-*` and `min-w-*` (an overflowing table
+   * shrinks a column to its content without the minimum), wide enough for
+   * the widest value in the data. So the columns stay put when skeleton rows
+   * give way to data, a page or a sort, and the player's column takes the
+   * rest.
+   */
+  headClassName: string;
   id: PaymentColumnId;
   label: string;
   numeric?: boolean;
   /** Present on the columns that sort. */
   sortKey?: PaymentSortKey;
+  /**
+   * The cells give their width up rather than size the column, which then
+   * takes what the others leave, down to its header's minimum.
+   */
+  truncate?: boolean;
 }
 
 /**
@@ -93,9 +107,11 @@ interface PaymentColumn {
 const COLUMNS: readonly PaymentColumn[] = [
   {
     cell: (row) => <span className="truncate">{row.playerEmail}</span>,
+    headClassName: "min-w-46",
     id: "playerEmail",
     label: "Player",
     sortKey: "playerEmail",
+    truncate: true,
   },
   {
     // The raw string rides along, so a test can read the value the sort used
@@ -105,6 +121,7 @@ const COLUMNS: readonly PaymentColumn[] = [
         {formatAmount(row.amount, row.currency)}
       </span>
     ),
+    headClassName: "w-24 min-w-24",
     id: "amount",
     label: "Amount",
     numeric: true,
@@ -112,6 +129,7 @@ const COLUMNS: readonly PaymentColumn[] = [
   },
   {
     cell: (row) => <Badge variant="outline">{row.currency}</Badge>,
+    headClassName: "w-22 min-w-22",
     id: "currency",
     label: "Currency",
   },
@@ -119,6 +137,7 @@ const COLUMNS: readonly PaymentColumn[] = [
     cell: (row) => (
       <Badge variant="outline">{paymentTypeLabels[row.type]}</Badge>
     ),
+    headClassName: "w-23 min-w-23",
     id: "type",
     label: "Type",
   },
@@ -128,6 +147,7 @@ const COLUMNS: readonly PaymentColumn[] = [
         {paymentStatusLabels[row.status]}
       </Badge>
     ),
+    headClassName: "w-27 min-w-27",
     id: "status",
     label: "Status",
     sortKey: "status",
@@ -135,6 +155,7 @@ const COLUMNS: readonly PaymentColumn[] = [
   {
     cell: (row) => row.createdAt,
     className: "text-muted-foreground",
+    headClassName: "w-43 min-w-43",
     id: "createdAt",
     label: "Created",
     sortKey: "createdAt",
@@ -142,6 +163,7 @@ const COLUMNS: readonly PaymentColumn[] = [
   {
     cell: (row) => row.finishedAt ?? "-",
     className: "text-muted-foreground",
+    headClassName: "w-43 min-w-43",
     id: "finishedAt",
     label: "Finished",
     sortKey: "finishedAt",
@@ -195,7 +217,7 @@ export function AdminPaymentsTable({
                     />
                   </TableHead>
                   <TableHead
-                    className={`w-[136px] ${PIN_ON_PHONES} ${AFTER_CHECKBOX}`}
+                    className={`w-[136px] min-w-[136px] ${PIN_ON_PHONES} ${AFTER_CHECKBOX}`}
                     pinned
                   >
                     Payment ID
@@ -203,6 +225,7 @@ export function AdminPaymentsTable({
                   {visible.map((column) =>
                     column.sortKey ? (
                       <SortableHead
+                        className={column.headClassName}
                         columnKey={column.sortKey}
                         defaultDirection={defaultDirection}
                         key={column.id}
@@ -215,15 +238,21 @@ export function AdminPaymentsTable({
                     ) : (
                       // Not sortable, so no `sortDirection` at all — see
                       // `SortableHead`.
-                      <TableHead key={column.id} numeric={column.numeric}>
+                      <TableHead
+                        className={column.headClassName}
+                        key={column.id}
+                        numeric={column.numeric}
+                      >
                         {column.label}
                       </TableHead>
                     )
                   )}
                   {/* No visible label: the column is one icon wide, and
                       "Actions" above it would size the column from the header
-                      rather than from the control. */}
-                  <TableHead className="w-12">
+                      rather than from the control. The width is the row
+                      menu's button plus the cell's padding, so the column
+                      keeps it when an empty result leaves no button. */}
+                  <TableHead className="w-14 min-w-14">
                     <span className="sr-only">Actions</span>
                   </TableHead>
                 </TableRow>
@@ -286,6 +315,7 @@ export function AdminPaymentsTable({
                             data-column={column.id}
                             key={column.id}
                             numeric={column.numeric}
+                            truncate={column.truncate}
                           >
                             {column.cell(row)}
                           </TableCell>
@@ -311,6 +341,7 @@ export function AdminPaymentsTable({
             >
               <TablePaginationInfo className={FOOTER_ONE_LINE.info}>
                 <ResultSummary
+                  loading={loading}
                   noun={["payment", "payments"]}
                   pageIndex={table.pageIndex}
                   pageSize={table.pageSize}

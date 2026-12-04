@@ -52,12 +52,13 @@ const STEP_INTERVAL = 1100;
 
 /**
  * Plays a fixed run one step at a time, from 0 up to `length`, on a local
- * timer. Under reduced motion it returns `length` at once, so the final state
- * renders without a running frame first. Replace it with your agent's stream.
+ * timer, when `play` is set. Otherwise, and under reduced motion, it returns
+ * `length`: the run loads finished, so the server and the first browser
+ * render agree and nothing grows on load. Replace it with your agent's stream.
  */
-function usePlayback(length: number, interval: number): number {
+function usePlayback(length: number, interval: number, play: boolean): number {
   const reduceMotion = useReducedMotion();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(play ? 0 : length);
 
   useEffect(() => {
     if (reduceMotion || step >= length) {
@@ -156,12 +157,12 @@ export function AgentPlan({
 }
 
 /**
- * A request and the agent's reply: its plan, with each step running in turn,
- * then the answer. The plan plays on a local timer; drive `AgentPlan` from
- * your agent's plan updates instead.
+ * A request and the agent's reply: its plan, then the answer. It loads
+ * finished; with `animate`, each step runs in turn on a local timer. Drive
+ * `AgentPlan` from your agent's plan updates instead.
  */
-export function AgentPlanTurn() {
-  const step = usePlayback(STEPS.length, STEP_INTERVAL);
+export function AgentPlanTurn({ animate = false }: { animate?: boolean }) {
+  const step = usePlayback(STEPS.length, STEP_INTERVAL, animate);
   const running = step < STEPS.length;
   const steps = STEPS.map((title, index): PlanStep => {
     if (index < step) {

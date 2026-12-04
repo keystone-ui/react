@@ -397,11 +397,21 @@ export default function TestResults01({
   duration?: string;
   suites?: Suite[];
 } = {}) {
-  // The preview puts the run in a chat turn; Replay plays it again.
+  // The preview puts the run in a chat turn; Replay plays it again. Replay
+  // sits above the turn, so the run growing below never moves it.
   const [run, setRun] = useState(0);
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-6 p-6">
+      <Button
+        className="self-start"
+        onClick={() => setRun(run + 1)}
+        size="sm"
+        variant="outline"
+      >
+        <RotateCcwIcon aria-hidden="true" />
+        Replay
+      </Button>
       <Message align="end">
         <MessageContent>
           <Bubble>
@@ -420,15 +430,6 @@ export default function TestResults01({
           />
         </MessageContent>
       </Message>
-      <Button
-        className="self-start"
-        onClick={() => setRun(run + 1)}
-        size="sm"
-        variant="outline"
-      >
-        <RotateCcwIcon aria-hidden="true" />
-        Replay
-      </Button>
     </div>
   );
 }
