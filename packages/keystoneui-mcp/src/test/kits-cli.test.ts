@@ -181,10 +181,31 @@ describe("keystoneui list and search", () => {
     expect(io.stdout).toContain("1 result found.");
   });
 
+  it("list --type font lists the font items", async () => {
+    stubFetch({
+      [MANIFEST_URL]: {
+        body: manifest([
+          ...ITEMS,
+          { name: "font-inter", type: "registry:font", title: "Inter" },
+          {
+            name: "font-heading-inter",
+            type: "registry:font",
+            title: "Inter (heading)",
+          },
+        ]),
+      },
+    });
+    const io = captureConsole();
+    await runCli(["list", "--type", "font"]);
+    expect(io.stdout).toContain("**Inter** (`font-inter`)");
+    expect(io.stdout).toContain("**Inter (heading)** (`font-heading-inter`)");
+    expect(io.stdout).toContain("Showing 2 of 2 items.");
+  });
+
   it("names the new values when --type is wrong", async () => {
     serve();
     await expect(runCli(["list", "--type", "widget"])).rejects.toThrow(
-      'Invalid --type value "widget". Expected one of: ui, block, example, kit, hook, style, theme, item.'
+      'Invalid --type value "widget". Expected one of: ui, block, example, kit, hook, style, theme, font, item.'
     );
   });
 });
