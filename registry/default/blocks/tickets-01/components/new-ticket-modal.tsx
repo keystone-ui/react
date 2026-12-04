@@ -12,6 +12,7 @@ import {
   type TicketChannel,
   type TicketPriority,
   type TicketStatus,
+  UNASSIGNED,
 } from "@/components/mock-tickets";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,8 +50,6 @@ interface NewTicketModalProps {
   onSubmit: (draft: Omit<Ticket, "id" | "ticketNumber" | "health">) => void;
   open: boolean;
 }
-
-const UNASSIGNED = "__unassigned";
 
 const initialDraft: NewTicketDraft = {
   subject: "",

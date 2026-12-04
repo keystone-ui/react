@@ -51,6 +51,7 @@ import {
   type TicketHealth,
   type TicketPriority,
   type TicketStatus,
+  UNASSIGNED,
 } from "./mock-tickets";
 import { TicketPriorityCell } from "./ticket-priority-cell";
 
@@ -76,8 +77,6 @@ const CATEGORY_OPTIONS: TicketCategory[] = [
 ];
 const CHANNEL_OPTIONS: TicketChannel[] = ["email", "chat", "slack"];
 const HEALTH_OPTIONS: TicketHealth[] = ["on-track", "warning", "breached"];
-
-const UNASSIGNED = "__unassigned";
 
 interface TicketDraft {
   assigneeName: string;
