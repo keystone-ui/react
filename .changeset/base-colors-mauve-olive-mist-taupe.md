@@ -2,7 +2,9 @@
 "@keystoneui/react": minor
 ---
 
-Four more registry themes: Mauve, Olive, Mist and Taupe, ported from shadcn's new base colors. Like the existing themes, each one swaps only the structural grays (backgrounds, borders and text):
+New Mauve, Olive, Mist and Taupe registry themes
+
+Four more registry themes, ported from shadcn's new base colors. Like the existing themes, each one swaps only the structural grays (backgrounds, borders and text):
 
 ```bash
 npx shadcn@latest add https://keystoneui.io/r/themes/mauve.json
