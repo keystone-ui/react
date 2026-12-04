@@ -317,7 +317,7 @@ The other props are `li` props.
 
 ### FileUploadItemName
 
-The name, with the extension kept whole.
+The name, on one line and cut in the middle: the start gives way first, while the last eight characters before the extension and the extension itself stay whole. Two copies such as `IMG_2025…t_edited.HEIC` and `IMG_2025…d_edited.HEIC` still read as two files. The name renders as separate spans, so find it in a test with `getByTitle`, not `getByText`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -348,7 +348,7 @@ Props type: `FileUploadItemProgressProps`.
 
 ### FileUploadItemError
 
-A `p` shown on `status="error"`.
+A `p` shown on `status="error"`. It wraps inside the row, breaking a long file name or request id anywhere.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

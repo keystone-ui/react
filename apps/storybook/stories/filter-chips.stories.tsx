@@ -2139,6 +2139,8 @@ export const Heights: Story = {
 };
 
 const LONG = "An unusually long filter label that keeps going";
+/** The largest count, grouped, as the chip's accessible name reads it. */
+const LARGEST_NAME = "Largest count 9,007,199,254,740,991";
 
 /**
  * Chips wrap with 8px between them on both axes, and every focus outline
@@ -2236,8 +2238,9 @@ export const InReel: Story = {
 };
 
 /**
- * A label wider than its row overflows it: the row wraps between chips,
- * never inside one. Shorten the label or give the row more room.
+ * A label wider than its row is cut with an ellipsis, with the full label as
+ * its title: the row wraps between chips, never inside one, and no chip is
+ * wider than the row. The count keeps its digits.
  */
 export const OversizedLabel: Story = {
   tags: TEST_ONLY,
@@ -2260,11 +2263,24 @@ export const OversizedLabel: Story = {
   play: async ({ canvasElement }) => {
     const box = within(canvasElement).getByTestId("narrow");
     const long = within(box).getByRole("radio", { name: `${LONG} 2` });
-    // No wrapping inside a chip: one line, wider than the container.
+    // No wrapping inside a chip: one line, no wider than the row inside the
+    // container's padding, with the label cut and readable from its title.
     await expect(long.getBoundingClientRect().height).toBe(32);
-    await expect(long.getBoundingClientRect().width).toBeGreaterThan(
-      box.getBoundingClientRect().width
+    const row = box.querySelector('[data-slot="filter-chips"]');
+    await expect(long.getBoundingClientRect().width).toBeLessThanOrEqual(
+      (row?.getBoundingClientRect().width ?? 0) + 0.5
     );
+    const label = long.querySelector<HTMLElement>(
+      '[data-slot="filter-chip-label"]'
+    );
+    await expect(label?.title).toBe(LONG);
+    await expect(label?.scrollWidth).toBeGreaterThan(label?.clientWidth ?? 0);
+    // The largest count keeps every digit, grouped.
+    await expect(
+      within(box).getByRole("radio", {
+        name: LARGEST_NAME,
+      })
+    ).toBeDefined();
   },
 };
 

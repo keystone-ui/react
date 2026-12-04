@@ -7,6 +7,7 @@ import {
   PromptInput,
   PromptInputAttachButton,
   PromptInputAttachments,
+  PromptInputButton,
   type PromptInputProps,
   PromptInputSubmit,
   PromptInputTextarea,
@@ -166,9 +167,9 @@ describe("PromptInput", () => {
       throw new Error("no file input");
     }
     await userEvent.upload(input, [file("a.txt"), file("b.pdf")]);
-    expect(screen.getByText("a.txt")).toBeInTheDocument();
+    expect(screen.getByTitle("a.txt")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Remove a.txt" }));
-    expect(screen.queryByText("a.txt")).toBeNull();
+    expect(screen.queryByTitle("a.txt")).toBeNull();
     expect(textbox()).toHaveFocus();
     // Files alone can be sent.
     await userEvent.click(screen.getByRole("button", { name: "Send" }));
@@ -176,7 +177,7 @@ describe("PromptInput", () => {
       text: "",
       files: [expect.objectContaining({ name: "b.pdf" })],
     });
-    expect(screen.queryByText("b.pdf")).toBeNull();
+    expect(screen.queryByTitle("b.pdf")).toBeNull();
   });
 
   it("caps files at maxFiles and turns the attach button off", async () => {
@@ -196,7 +197,7 @@ describe("PromptInput", () => {
     fireEvent.paste(textbox(), {
       clipboardData: { files: [pasted], getData: () => "" },
     });
-    expect(screen.getByText("shot.png")).toBeInTheDocument();
+    expect(screen.getByTitle("shot.png")).toBeInTheDocument();
   });
 
   it("turns everything off when disabled", () => {
@@ -204,5 +205,76 @@ describe("PromptInput", () => {
     expect(textbox()).toBeDisabled();
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Attach files" })).toBeDisabled();
+  });
+
+  it("falls back to the file icon when an image cannot be shown", () => {
+    const create = vi
+      .spyOn(URL, "createObjectURL")
+      .mockReturnValue("blob:photo");
+    const revoke = vi.spyOn(URL, "revokeObjectURL").mockReturnValue();
+    try {
+      const { container } = render(
+        <Prompt defaultFiles={[file("IMG_0042.HEIC", "image/heic")]} />
+      );
+      const media = container.querySelector(
+        "[data-slot=attachment-media]"
+      ) as HTMLElement;
+      const img = media.querySelector("img");
+      expect(img).toHaveAttribute("src", "blob:photo");
+      fireEvent.error(img as HTMLImageElement);
+      expect(media.querySelector("img")).toBeNull();
+      expect(
+        media.querySelector("[data-slot=attachment-file-icon]")
+      ).toBeInTheDocument();
+    } finally {
+      create.mockRestore();
+      revoke.mockRestore();
+    }
+  });
+
+  it("scrolls a pile of files instead of growing without end", () => {
+    const { container } = render(
+      <Prompt defaultFiles={[file("a.txt"), file("b.txt")]} />
+    );
+    expect(
+      container.querySelector("[data-slot=prompt-input-attachments]")
+    ).toHaveClass("max-h-36", "overflow-y-auto");
+  });
+});
+
+describe("PromptInputButton", () => {
+  it("puts its label in a span that can be cut, with the label as its title", () => {
+    render(
+      <PromptInput>
+        <PromptInputToolbar>
+          <PromptInputTools>
+            <PromptInputButton>
+              <svg data-testid="icon" />
+              Claude Sonnet 4.5
+            </PromptInputButton>
+          </PromptInputTools>
+        </PromptInputToolbar>
+      </PromptInput>
+    );
+    const button = screen.getByRole("button", { name: "Claude Sonnet 4.5" });
+    expect(button).toHaveClass("min-w-0", "shrink");
+    const label = screen.getByText("Claude Sonnet 4.5");
+    expect(label.tagName).toBe("SPAN");
+    expect(label).toHaveClass("truncate");
+    expect(label).toHaveAttribute("title", "Claude Sonnet 4.5");
+    // The icon stays a direct child, so a consumer's class still lands on it.
+    expect(screen.getByTestId("icon").parentElement).toBe(button);
+  });
+
+  it("leaves an icon-only tool alone", () => {
+    render(
+      <PromptInput>
+        <PromptInputButton aria-label="Dictate" size="icon-sm">
+          <svg data-testid="icon" />
+        </PromptInputButton>
+      </PromptInput>
+    );
+    const button = screen.getByRole("button", { name: "Dictate" });
+    expect(button.querySelector("span")).toBeNull();
   });
 });

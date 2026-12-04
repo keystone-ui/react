@@ -694,8 +694,13 @@ function Tabs({
 // =============================================================================
 // TabsList
 // =============================================================================
+// A horizontal list is as wide as its tabs: no cap, because a list wrapped in
+// your own Reel must stay wider than the Reel to scroll. More tabs than fit
+// take `scrollable`. A vertical list takes at most half the row, so a long
+// label cannot squeeze the panel; its triggers wrap their labels (see
+// TabsTrigger).
 const tabsListVariants = cva(
-  "group/tabs-list relative inline-flex w-fit items-center justify-center rounded-lg p-1 text-muted-foreground data-[shape=pill]:rounded-full data-[variant=line]:rounded-none group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
+  "group/tabs-list relative inline-flex w-fit items-center justify-center rounded-lg p-1 text-muted-foreground data-[shape=pill]:rounded-full data-[variant=line]:rounded-none group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:max-w-1/2 group-data-[orientation=vertical]/tabs:flex-col",
   {
     variants: {
       variant: {
@@ -848,6 +853,12 @@ function ScrollableTabsList({
 // =============================================================================
 export interface TabsTriggerProps extends TabsPrimitive.Tab.Props {}
 
+/**
+ * A tab. Its children render as they are, so a text label stays the tab's
+ * own text and name. In a vertical list, a label wider than the list (at
+ * most half the row) wraps onto more lines and the tab grows taller than
+ * 32px, so the whole label stays on screen.
+ */
 function TabsTrigger({
   className,
   children,
@@ -867,6 +878,13 @@ function TabsTrigger({
           cn(
             // Base styles
             "group/tabs-trigger relative z-[1] inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-0.5 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+            // In a vertical list capped at half the row, a trigger can be
+            // narrower than its label, which wraps: `wrap-anywhere` lowers the
+            // label's min-content so a long word breaks too, and the trigger
+            // grows from 32px instead of holding a fixed height. (Horizontal
+            // triggers keep min-width auto and one line: their flex-1 equal
+            // shares rely on it.)
+            "group-data-[orientation=vertical]/tabs:wrap-anywhere group-data-[orientation=vertical]/tabs:min-w-0 group-data-[orientation=vertical]/tabs:whitespace-normal group-data-[orientation=vertical]/tabs:text-start",
             // Shape-aware styles
             "group-data-[shape=pill]/tabs-list:rounded-full group-data-[shape=pill]/tabs-list:px-3",
             // Horizontal line tabs: no side padding or side border, so the
@@ -874,7 +892,7 @@ function TabsTrigger({
             // Morphing triggers keep both.
             "group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:not-data-[morphing]:border-x-0 group-data-[orientation=horizontal]/tabs:group-data-[variant=line]/tabs-list:not-data-[morphing]:px-0",
             // Orientation-aware styles
-            "group-data-[orientation=vertical]/tabs:h-8 group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:flex-initial group-data-[orientation=vertical]/tabs:justify-start",
+            "group-data-[orientation=vertical]/tabs:h-auto group-data-[orientation=vertical]/tabs:min-h-8 group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:flex-initial group-data-[orientation=vertical]/tabs:justify-start group-data-[orientation=vertical]/tabs:py-1",
             // Active state (text color only — background/shadow handled by indicator/pill)
             "data-active:text-foreground dark:data-active:text-foreground",
             // Morphing: triggers size to content so the active one can grow to
@@ -1003,10 +1021,15 @@ function TabsIndicator({ className, ...props }: TabsIndicatorProps) {
 // =============================================================================
 export interface TabsContentProps extends TabsPrimitive.Panel.Props {}
 
+// `min-w-0` and `wrap-break-word`: beside a vertical list, a wide table or a
+// long URL in the panel stays inside the Tabs instead of pushing past it.
 function TabsContent({ className, ...props }: TabsContentProps) {
   return (
     <TabsPrimitive.Panel
-      className={mergeClassName("flex-1 text-sm outline-none", className)}
+      className={mergeClassName(
+        "wrap-break-word min-w-0 flex-1 text-sm outline-none",
+        className
+      )}
       data-slot="tabs-content"
       {...props}
     />

@@ -82,7 +82,14 @@ function PaginationContent({
 }: React.ComponentProps<"ul">) {
   return (
     <ul
-      className={cn("flex items-center gap-0.5", className)}
+      // Wraps onto a second row rather than overflow: the nav centres the
+      // list, so a window of four-digit pages wider than the nav reached past
+      // both edges, and nothing scrolls to the start. Rows align the way the
+      // nav aligns the list (`justify-content: inherit`).
+      className={cn(
+        "flex flex-wrap items-center gap-x-0.5 gap-y-1 [justify-content:inherit]",
+        className
+      )}
       data-slot="pagination-content"
       {...props}
     />

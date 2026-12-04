@@ -181,7 +181,7 @@ export const LoadEarlierKeepsPlace: Story = {
 
     await userEvent.click(button(canvas, "Load earlier messages"));
     await waitFor(() =>
-      expect(canvas.getByText("invoice-2026-11.pdf")).toBeInTheDocument()
+      expect(canvas.getByTitle("invoice-2026-11.pdf")).toBeInTheDocument()
     );
     await expect(queryButton(canvas, "Load earlier messages")).toBeNull();
     await waitFor(() =>

@@ -9,7 +9,11 @@ import {
 
 export default function TabsVertical() {
   return (
-    <Tabs className="w-[400px]" defaultValue="overview" orientation="vertical">
+    <Tabs
+      className="w-full max-w-[400px]"
+      defaultValue="overview"
+      orientation="vertical"
+    >
       <TabsList>
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="analytics">Analytics</TabsTrigger>

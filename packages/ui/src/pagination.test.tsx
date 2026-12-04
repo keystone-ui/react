@@ -113,6 +113,20 @@ describe("PaginationContent", () => {
     );
     expect(screen.getByTestId("content")).toHaveClass("custom-class");
   });
+
+  // A centred window of four-digit pages wider than the nav reached past both
+  // edges; the worst-case Pagination story measures the wrapped rows.
+  it("wraps onto rows aligned the way the nav aligns the list", () => {
+    render(
+      <Pagination>
+        <PaginationContent data-testid="content" />
+      </Pagination>
+    );
+    expect(screen.getByTestId("content")).toHaveClass(
+      "flex-wrap",
+      "[justify-content:inherit]"
+    );
+  });
 });
 
 // =============================================================================

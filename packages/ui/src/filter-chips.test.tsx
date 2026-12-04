@@ -919,8 +919,9 @@ describe("FilterChip counts", () => {
   test.each([
     [0, "0"],
     [-0, "0"],
-    [1234, "1234"],
-    [Number.MAX_SAFE_INTEGER, String(Number.MAX_SAFE_INTEGER)],
+    // Grouped, in a fixed locale so server and client print the same.
+    [1234, "1,234"],
+    [Number.MAX_SAFE_INTEGER, "9,007,199,254,740,991"],
   ])("draws %s as %s", (count, text) => {
     render(
       <FilterChips aria-label="Topic" value="a">
@@ -957,6 +958,44 @@ describe("FilterChip counts", () => {
     expect(messages(warnSpy).some((m: string) => m.includes("count"))).toBe(
       true
     );
+  });
+
+  // A label wider than the row spilled out of it with no way to read it.
+  test("puts a text label in a span that cuts with its text as title", () => {
+    render(
+      <FilterChips aria-label="Topic">
+        <FilterChip count={2} value="t">
+          customer-feedback-from-enterprise-onboarding
+        </FilterChip>
+      </FilterChips>
+    );
+    const label = chip("customer-feedback").querySelector(
+      '[data-slot="filter-chip-label"]'
+    );
+    expect(label).toHaveClass("min-w-0", "truncate");
+    expect(label).toHaveAttribute(
+      "title",
+      "customer-feedback-from-enterprise-onboarding"
+    );
+    expect(chip("customer-feedback")).toHaveClass("max-w-full");
+    // The count gives way last: it never shrinks below its digits.
+    expect(pill(chip("customer-feedback"))).toHaveClass("shrink-0");
+  });
+
+  test("leaves an icon beside the label alone", () => {
+    render(
+      <FilterChips aria-label="Format">
+        <FilterChip value="a">
+          <svg aria-hidden data-testid="icon" />
+          Articles
+        </FilterChip>
+      </FilterChips>
+    );
+    const label = chip("Articles").querySelector(
+      '[data-slot="filter-chip-label"]'
+    );
+    expect(label?.textContent).toBe("Articles");
+    expect(screen.getByTestId("icon").parentElement).toBe(chip("Articles"));
   });
 
   test("names a chip by its label, a real space and the count", () => {

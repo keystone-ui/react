@@ -36,6 +36,15 @@ const invoices = [
   { invoice: "INV005", status: "Paid", method: "PayPal", amount: "$550.00" },
 ];
 
+const count = new Intl.NumberFormat("en-US");
+const plural = new Intl.PluralRules("en-US");
+
+/** "1 of 5 rows selected.", "1 of 1 row selected.", "3 of 1,284 rows selected." */
+function selectionLine(selected: number, total: number) {
+  const rows = plural.select(total) === "one" ? "row" : "rows";
+  return `${count.format(selected)} of ${count.format(total)} ${rows} selected.`;
+}
+
 const statusVariant = (status: string) => {
   switch (status) {
     case "Paid":
@@ -77,7 +86,7 @@ export default function TableSelectedRows() {
   return (
     <Table>
       <TableCaption>
-        {selected.size} of {invoices.length} row(s) selected.
+        {selectionLine(selected.size, invoices.length)}
       </TableCaption>
       <TableHeader>
         <TableRow>

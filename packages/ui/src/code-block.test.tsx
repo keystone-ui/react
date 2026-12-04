@@ -230,6 +230,8 @@ describe("CodeBlock", () => {
       .parentElement as HTMLElement;
     expect(footer).toHaveAttribute("data-slot", "code-block-footer");
     expect(footer.previousElementSibling?.tagName).toBe("PRE");
+    // A URL or path in a status wraps instead of spilling out of the row.
+    expect(footer).toHaveClass("wrap-anywhere");
   });
 
   describe("CodeBlockLine", () => {
@@ -295,6 +297,90 @@ describe("CodeBlock", () => {
       expect(() => render(<CodeBlockLine>x</CodeBlockLine>)).toThrow(
         "CodeBlockLine must be used within <CodeBlock>."
       );
+    });
+  });
+
+  describe("CodeBlockTitle", () => {
+    function title(container: HTMLElement) {
+      return container.querySelector(
+        "[data-slot='code-block-title']"
+      ) as HTMLElement;
+    }
+
+    it("gives a label its text as the title", () => {
+      const { container } = render(
+        <CodeBlockTitle>
+          <svg aria-hidden="true" />
+          readFile failed
+        </CodeBlockTitle>
+      );
+      expect(title(container)).toHaveAttribute("title", "readFile failed");
+      // A label is not a path: one run, cut at the end.
+      expect(title(container).querySelectorAll("span")).toHaveLength(0);
+    });
+
+    it("cuts a path in its directories, keeping the file name whole", () => {
+      const { container } = render(
+        <CodeBlockTitle>app/api/chat/route.ts</CodeBlockTitle>
+      );
+      const node = title(container);
+      expect(node).toHaveAttribute("title", "app/api/chat/route.ts");
+      expect(node).toHaveTextContent("app/api/chat/route.ts");
+      const [directory, file] = node.querySelectorAll("span span");
+      expect(directory).toHaveTextContent("app/api/chat/");
+      expect(directory).toHaveClass("min-w-0");
+      expect(file).toHaveTextContent("route.ts");
+      expect(file).toHaveClass("shrink-0");
+      // A Latin path reads directories then file on a right-to-left page.
+      expect(directory.parentElement).toHaveAttribute("dir", "auto");
+    });
+
+    it("keeps a leading icon and joins split text runs", () => {
+      const file = "src/stream.test.ts";
+      const { container } = render(
+        <CodeBlockTitle>
+          <svg aria-hidden="true" data-testid="icon" />
+          {file}:{12}:{5}
+        </CodeBlockTitle>
+      );
+      const node = title(container);
+      expect(node.firstElementChild).toBe(screen.getByTestId("icon"));
+      expect(node).toHaveAttribute("title", "src/stream.test.ts:12:5");
+      expect(node.querySelectorAll("span span")[1]).toHaveTextContent(
+        "stream.test.ts:12:5"
+      );
+    });
+
+    it("splits a Windows path at its last backslash", () => {
+      const { container } = render(
+        <CodeBlockTitle>{"C:\\work\\src\\table.tsx"}</CodeBlockTitle>
+      );
+      expect(
+        title(container).querySelectorAll("span span")[1]
+      ).toHaveTextContent("table.tsx");
+    });
+
+    it("leaves a title alone when it ends in a separator or an element", () => {
+      const { container } = render(
+        <>
+          <CodeBlockTitle>app/api/</CodeBlockTitle>
+          <CodeBlockTitle>
+            app/route.ts <em>new</em>
+          </CodeBlockTitle>
+        </>
+      );
+      for (const node of container.querySelectorAll(
+        "[data-slot='code-block-title']"
+      )) {
+        expect(node.querySelectorAll("span")).toHaveLength(0);
+      }
+    });
+
+    it("prefers a title you pass", () => {
+      const { container } = render(
+        <CodeBlockTitle title="Full path">app/route.ts</CodeBlockTitle>
+      );
+      expect(title(container)).toHaveAttribute("title", "Full path");
     });
   });
 

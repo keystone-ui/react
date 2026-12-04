@@ -38,6 +38,36 @@ import { cn } from "./utils";
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 30, 50] as const;
 
+// The default lines are English, so their numbers and plurals are too, as in
+// RelativeTime: "1,284", never the reader's "1.284" in an English sentence.
+// Pass children to say it in another language.
+const COUNT = new Intl.NumberFormat("en-US");
+const PLURAL = new Intl.PluralRules("en-US");
+const rows = (count: number) =>
+  PLURAL.select(count) === "one" ? "row" : "rows";
+
+/**
+ * The default selection line: "3 of 1,284 rows selected.", or "3 rows
+ * selected." when the total is not known.
+ */
+function selectionText(selectedCount: number, totalCount?: number) {
+  if (totalCount === undefined) {
+    return `${COUNT.format(selectedCount)} ${rows(selectedCount)} selected.`;
+  }
+  return `${COUNT.format(selectedCount)} of ${COUNT.format(totalCount)} ${rows(totalCount)} selected.`;
+}
+
+/**
+ * The default status line, "Page 3 of 1,284". The count is at least 1, so an
+ * empty result reads "Page 1 of 1", and the page is clamped into it, so an
+ * index left over after a filter shrank the list never reads "Page 6 of 3".
+ */
+function statusText(pageIndex: number, pageCount: number) {
+  const count = Math.max(1, pageCount);
+  const page = Math.min(Math.max(0, pageIndex), count - 1) + 1;
+  return `Page ${COUNT.format(page)} of ${COUNT.format(count)}`;
+}
+
 // ---------------------------------------------------------------------------
 // TablePaginationInfo
 // ---------------------------------------------------------------------------
@@ -62,7 +92,7 @@ export const TablePaginationInfo = ({
     // entirely, so it has to announce itself.
     aria-live="polite"
     className={cn(
-      "w-full text-muted-foreground text-sm max-lg:empty:hidden lg:w-auto lg:flex-1",
+      "@2xl/table-pagination:w-auto w-full @2xl/table-pagination:flex-1 text-muted-foreground text-sm @max-2xl/table-pagination:empty:hidden",
       className
     )}
     data-slot="table-pagination-info"
@@ -72,7 +102,7 @@ export const TablePaginationInfo = ({
     {children ??
       (selectedCount === undefined
         ? null
-        : `${selectedCount} of ${totalCount ?? 0} row(s) selected.`)}
+        : selectionText(selectedCount, totalCount))}
   </div>
 );
 
@@ -108,7 +138,10 @@ export const TablePaginationPageSize = ({
 
   return (
     <div
-      className={cn("hidden items-center gap-2 lg:flex", className)}
+      className={cn(
+        "flex @max-2xl/table-pagination:hidden items-center gap-2",
+        className
+      )}
       data-slot="table-pagination-page-size"
       ref={ref}
       {...props}
@@ -175,8 +208,7 @@ export const TablePaginationStatus = ({
     ref={ref}
     {...props}
   >
-    {/* Clamped so an empty result set reads "Page 1 of 1", not "Page 1 of 0". */}
-    {children ?? `Page ${pageIndex + 1} of ${Math.max(1, pageCount)}`}
+    {children ?? statusText(pageIndex, pageCount)}
   </div>
 );
 
@@ -193,7 +225,8 @@ export interface TablePaginationButtonsProps
   /** 0-based. */
   pageIndex: number;
   /**
-   * Render the first/last buttons. They are hidden below `lg` regardless.
+   * Render the first/last buttons. They are hidden regardless while the
+   * `TablePagination` footer is narrower than 42rem.
    * @default true
    */
   showEdgeButtons?: boolean;
@@ -219,7 +252,10 @@ export const TablePaginationButtons = ({
 
   return (
     <div
-      className={cn("ml-auto flex items-center gap-2 lg:ml-0", className)}
+      className={cn(
+        "@2xl/table-pagination:ml-0 ml-auto flex items-center gap-2",
+        className
+      )}
       data-slot="table-pagination-buttons"
       ref={ref}
       {...props}
@@ -227,7 +263,7 @@ export const TablePaginationButtons = ({
       {showEdgeButtons && (
         <Button
           aria-label="Go to first page"
-          className="hidden lg:flex"
+          className="@max-2xl/table-pagination:hidden"
           disabled={!canGoPrev}
           onClick={() => onPageIndexChange?.(0)}
           size="icon-sm"
@@ -257,7 +293,7 @@ export const TablePaginationButtons = ({
       {showEdgeButtons && (
         <Button
           aria-label="Go to last page"
-          className="hidden lg:flex"
+          className="@max-2xl/table-pagination:hidden"
           disabled={!canGoNext}
           onClick={() => onPageIndexChange?.(lastIndex)}
           size="icon-sm"
@@ -288,8 +324,12 @@ export interface TablePaginationControlsProps
  * unnamed structural element among five named parts, and all three blocks in
  * this repo had copied the string verbatim.
  *
- * Full width below `lg`, where the footer wraps and the info slot takes its
- * own row above them, and intrinsic above it so they sit at the end.
+ * The layout follows the footer's own width, not the screen's: the footer is
+ * a size container, so a table in a 280px card on a desktop screen gets the
+ * compact layout. Below 42rem the cluster is full width and the info slot
+ * takes its own row above it; from 42rem it is intrinsic and sits at the end.
+ * Rendered outside `TablePagination` there is no footer width to read: the
+ * cluster stays full width and nothing is hidden.
  */
 export const TablePaginationControls = ({
   className,
@@ -298,7 +338,7 @@ export const TablePaginationControls = ({
 }: TablePaginationControlsProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex w-full items-center gap-6 lg:w-fit lg:gap-8",
+      "flex @2xl/table-pagination:w-fit w-full items-center @2xl/table-pagination:gap-8 gap-6",
       className
     )}
     data-slot="table-pagination-controls"
@@ -353,8 +393,15 @@ export const TablePagination = ({
   ...props
 }: TablePaginationProps & React.RefAttributes<HTMLDivElement>) => (
   <div
+    // A container query, not `lg:`: the footer of a table in a narrow card on
+    // a wide screen has to lay out for the card. The root cannot query its
+    // own width, so it wraps, and the info slot grows (`flex-1`) to push the
+    // controls to the end once both fit on one row. The parts hide below the
+    // width (`@max-2xl`) rather than show above it, so a block's own
+    // `@max-3xl/card:hidden` still hides them: container rules that show
+    // (`@2xl:flex`) are emitted after those that hide and would win.
     className={cn(
-      "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-2 lg:flex-nowrap",
+      "@container/table-pagination flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-2",
       className
     )}
     data-slot="table-pagination"

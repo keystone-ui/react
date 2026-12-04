@@ -14,7 +14,8 @@ const FIRST_RE = /go to first page/i;
 const PREV_RE = /go to previous page/i;
 const NEXT_RE = /go to next page/i;
 const LAST_RE = /go to last page/i;
-const SELECTED_RE = /row\(s\) selected/;
+const SELECTED_RE = /rows? selected/;
+const VIEWPORT_BREAKPOINT_RE = /(^|\s)(max-)?(sm|md|lg|xl|2xl):/;
 
 describe("TablePagination", () => {
   it("renders the default composition", () => {
@@ -27,7 +28,7 @@ describe("TablePagination", () => {
         totalCount={25}
       />
     );
-    expect(screen.getByText("2 of 25 row(s) selected.")).toBeInTheDocument();
+    expect(screen.getByText("2 of 25 rows selected.")).toBeInTheDocument();
     expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: NEXT_RE })).toBeInTheDocument();
   });
@@ -196,6 +197,30 @@ describe("TablePaginationStatus", () => {
     expect(screen.getByText("Page 1 of 1")).toBeInTheDocument();
   });
 
+  // A filter that shrinks the list can leave the caller's index behind.
+  it("clamps a stale page index into the page count", () => {
+    const { rerender } = render(
+      <TablePaginationStatus pageCount={3} pageIndex={5} />
+    );
+    expect(screen.getByText("Page 3 of 3")).toBeInTheDocument();
+    rerender(<TablePaginationStatus pageCount={3} pageIndex={-1} />);
+    expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
+  });
+
+  it("groups thousands the English way in the English line", () => {
+    render(<TablePaginationStatus pageCount={12_840} pageIndex={1283} />);
+    expect(screen.getByText("Page 1,284 of 12,840")).toBeInTheDocument();
+  });
+
+  it("lets children replace the line", () => {
+    render(
+      <TablePaginationStatus pageCount={3} pageIndex={0}>
+        Seite 1 von 3
+      </TablePaginationStatus>
+    );
+    expect(screen.getByText("Seite 1 von 3")).toBeInTheDocument();
+  });
+
   it("uses tabular-nums so the width does not shift while paging", () => {
     render(
       <TablePaginationStatus data-testid="s" pageCount={3} pageIndex={0} />
@@ -207,7 +232,7 @@ describe("TablePaginationStatus", () => {
 describe("TablePaginationInfo", () => {
   it("renders the selected count", () => {
     render(<TablePaginationInfo selectedCount={3} totalCount={40} />);
-    expect(screen.getByText("3 of 40 row(s) selected.")).toBeInTheDocument();
+    expect(screen.getByText("3 of 40 rows selected.")).toBeInTheDocument();
   });
 
   it("announces politely", () => {
@@ -218,6 +243,56 @@ describe("TablePaginationInfo", () => {
   it("renders nothing when selectedCount is omitted", () => {
     render(<TablePaginationInfo data-testid="i" />);
     expect(screen.getByTestId("i")).toBeEmptyDOMElement();
+  });
+
+  it("says row for a total of one", () => {
+    render(<TablePaginationInfo selectedCount={1} totalCount={1} />);
+    expect(screen.getByText("1 of 1 row selected.")).toBeInTheDocument();
+  });
+
+  it("says rows for a total of zero", () => {
+    render(<TablePaginationInfo selectedCount={0} totalCount={0} />);
+    expect(screen.getByText("0 of 0 rows selected.")).toBeInTheDocument();
+  });
+
+  // "3 of 0" read as if nothing could be selected.
+  it("drops the total when it is not known", () => {
+    const { rerender } = render(<TablePaginationInfo selectedCount={3} />);
+    expect(screen.getByText("3 rows selected.")).toBeInTheDocument();
+    rerender(<TablePaginationInfo selectedCount={1} />);
+    expect(screen.getByText("1 row selected.")).toBeInTheDocument();
+  });
+
+  it("groups thousands the English way in the English line", () => {
+    render(<TablePaginationInfo selectedCount={1284} totalCount={12_840} />);
+    expect(
+      screen.getByText("1,284 of 12,840 rows selected.")
+    ).toBeInTheDocument();
+  });
+});
+
+describe("TablePagination layout", () => {
+  // The footer of a table in a 280px card on a wide screen has to lay out for
+  // the card, so the parts query the footer's width, not the viewport's.
+  it("is a size container that its parts query instead of the viewport", () => {
+    render(
+      <TablePagination
+        data-testid="p"
+        pageCount={3}
+        pageIndex={0}
+        pageSize={10}
+        selectedCount={0}
+      />
+    );
+    const root = screen.getByTestId("p");
+    expect(root).toHaveClass("@container/table-pagination");
+    const classes = [...root.querySelectorAll("[class]")].map((el) =>
+      el.getAttribute("class")
+    );
+    expect(classes.join(" ")).not.toMatch(VIEWPORT_BREAKPOINT_RE);
+    expect(
+      root.querySelector('[data-slot="table-pagination-page-size"]')
+    ).toHaveClass("@max-2xl/table-pagination:hidden");
   });
 });
 

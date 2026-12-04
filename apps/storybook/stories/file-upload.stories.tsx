@@ -492,11 +492,16 @@ export const RowLayout: Story = {
       getComputedStyle(slot(failed, "progress-indicator")).backgroundColor
     ).toBe(resolveColor(failed, "var(--destructive)"));
 
-    // A long name truncates; the remove button stays inside the row.
+    // A long name truncates in the middle: the start of the base is cut and
+    // its last characters stay whole. The remove button stays inside the row.
     const long = canvas.getByTestId("long");
     const lp = parts(long);
-    const base = q(slot(long, "file-upload-item-name"), "span");
-    await expect(base.scrollWidth).toBeGreaterThan(base.clientWidth);
+    const [head, tail] = slot(long, "file-upload-item-name").querySelectorAll(
+      ":scope > span > span"
+    );
+    await expect(head.scrollWidth).toBeGreaterThan(head.clientWidth);
+    await expect(tail).toHaveTextContent("-the-row");
+    await expect(tail.scrollWidth).toBeLessThanOrEqual(tail.clientWidth);
     await expect(lp.actions.right).toBeLessThanOrEqual(lp.row.right);
     await expect(
       slot(long, "file-upload-item-remove").getBoundingClientRect().right

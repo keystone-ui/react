@@ -109,6 +109,24 @@ describe("useHighlightedCode", () => {
     expect(tokenized).toEqual(["let x = 1;", "let y = 2;"]);
   });
 
+  it("strips colour codes from terminal output before Shiki loads", async () => {
+    const output = "\u001b[32m✓\u001b[39m src/format.test.ts\n\u001b[31mfail";
+    const { result } = renderHook(() => useHighlightedCode(output, "ansi"));
+    // The first render, which is also the server render.
+    expect(result.current).toEqual(["✓ src/format.test.ts", "fail"]);
+    await waitFor(() => expect(isHighlighted(result.current)).toBe(true));
+    // The name resolves as Shiki's does, whatever its case.
+    const upper = renderHook(() => useHighlightedCode(output, "ANSI"));
+    expect(upper.result.current).toEqual(["✓ src/format.test.ts", "fail"]);
+  });
+
+  it("keeps escape-like text in other languages as written", async () => {
+    const code = "const red = '\u001b[31m';";
+    const { result } = renderHook(() => useHighlightedCode(code, "cobol"));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(result.current).toEqual([code]);
+  });
+
   it("re-highlights when the language changes", async () => {
     const { result, rerender } = renderHook(
       ({ language }) => useHighlightedCode("a: 1", language),

@@ -7,6 +7,7 @@ import type { ComponentRenderFn, HTMLProps } from "@base-ui/react/types";
 import { cva } from "class-variance-authority";
 import type * as React from "react";
 import {
+  Children,
   createContext,
   useCallback,
   useContext,
@@ -164,7 +165,10 @@ const PILL_MOTION = cn(
 // no hover fill at all. A press changes nothing but colour.
 const filterChipVariants = cva(
   cn(
-    "group/filter-chip inline-flex shrink-0 cursor-pointer touch-manipulation select-none items-center gap-1.5 whitespace-nowrap rounded-full border font-medium [-webkit-tap-highlight-color:transparent]",
+    // `max-w-full`: a label wider than the row is cut with an ellipsis and
+    // its full text as a title, instead of spilling out of the row. In a
+    // Reel the row is as wide as its chips, so nothing is cut there.
+    "group/filter-chip inline-flex max-w-full shrink-0 cursor-pointer touch-manipulation select-none items-center gap-1.5 whitespace-nowrap rounded-full border font-medium [-webkit-tap-highlight-color:transparent]",
     CHIP_MOTION,
     "focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
     "disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50",
@@ -245,7 +249,7 @@ const filterChipVariants = cva(
 
 const filterChipCountVariants = cva(
   cn(
-    "inline-flex items-center justify-center rounded-full font-medium font-mono tabular-nums",
+    "inline-flex shrink-0 items-center justify-center rounded-full font-medium font-mono tabular-nums",
     PILL_MOTION
   ),
   {
@@ -298,6 +302,53 @@ const DEV = process.env.NODE_ENV !== "production";
 /** A count the pill can show: a safe, non-negative integer. */
 function isValidCount(count: unknown): count is number {
   return typeof count === "number" && Number.isSafeInteger(count) && count >= 0;
+}
+
+/**
+ * The pill's default text: "1,284", not "1284". A fixed locale, so server
+ * and client print the same; pass `formatCount` for the reader's own.
+ */
+const COUNT = new Intl.NumberFormat("en-US");
+
+const WHITESPACE = /\s+/g;
+
+/**
+ * Puts each run of bare text (adjacent strings and numbers) in a span that
+ * can cut itself with an ellipsis, with the run as its `title`. A chip cannot
+ * ellipsize its own text, which sits in an anonymous flex item. Elements, and
+ * runs of only whitespace, pass through untouched.
+ */
+function ellipsizeText(children: React.ReactNode): React.ReactNode {
+  const out: React.ReactNode[] = [];
+  let text = "";
+  const flush = () => {
+    const title = text.replace(WHITESPACE, " ").trim();
+    if (title) {
+      out.push(
+        <span
+          className="min-w-0 truncate"
+          data-slot="filter-chip-label"
+          key={`text-${out.length}`}
+          title={title}
+        >
+          {text}
+        </span>
+      );
+    } else if (text) {
+      out.push(text);
+    }
+    text = "";
+  };
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+    } else {
+      flush();
+      out.push(child);
+    }
+  }
+  flush();
+  return out;
 }
 
 /**
@@ -1065,7 +1116,7 @@ function FilterChip({
       value={value}
       {...(tabIndex === undefined ? {} : { tabIndex })}
     >
-      {children}
+      {ellipsizeText(children)}
       {hasCount ? (
         <>
           {/* A real space, so the name reads "Typography 3". */}{" "}
@@ -1077,7 +1128,9 @@ function FilterChip({
             })}
             data-slot="filter-chip-count"
           >
-            {context.formatCount ? context.formatCount(count) : String(count)}
+            {context.formatCount
+              ? context.formatCount(count)
+              : COUNT.format(count)}
           </span>
         </>
       ) : null}

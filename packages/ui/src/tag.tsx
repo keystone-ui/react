@@ -17,12 +17,17 @@ import { cn, mergeClassName } from "./utils";
 
 /** Spaces, tabs and line breaks: what CSS collapses. Not `\s`, which has NBSP. */
 const COLLAPSIBLE_WHITESPACE = /^[ \t\n\r\f]+$/;
+const COLLAPSIBLE_RUN = /[ \t\n\r\f]+/g;
 
 /**
  * Wraps bare text children in a span that can ellipsize. A flex row cannot
  * ellipsize its own text — it sits in an anonymous flex item — and a
  * fixed-height row has nowhere to wrap it to. Adjacent strings and numbers
  * (`{count} items`) share one span; elements pass through untouched.
+ *
+ * With `withTitle`, the span carries its text as a `title`, so a label cut
+ * by the ellipsis can still be read in full. Off when the Tag has a `title`
+ * of its own, which the span's would hide.
  *
  * A run of only collapsible whitespace (the `{" "}` JSX puts between an icon
  * and a label) passes through bare: as an anonymous flex item layout ignores
@@ -31,7 +36,8 @@ const COLLAPSIBLE_WHITESPACE = /^[ \t\n\r\f]+$/;
  */
 function wrapText(
   children: React.ReactNode,
-  className: string
+  className: string,
+  withTitle: boolean
 ): React.ReactNode {
   const out: React.ReactNode[] = [];
   let text = "";
@@ -41,7 +47,13 @@ function wrapText(
       text = "";
     } else if (text) {
       out.push(
-        <span className={className} key={`text-${out.length}`}>
+        <span
+          className={className}
+          key={`text-${out.length}`}
+          title={
+            withTitle ? text.replace(COLLAPSIBLE_RUN, " ").trim() : undefined
+          }
+        >
           {text}
         </span>
       );
@@ -197,7 +209,7 @@ function Tag({ className, children, remove, ref, ...props }: TagProps) {
         {...props}
         ref={toggleRef}
       >
-        {wrapText(children, "min-w-0 truncate")}
+        {wrapText(children, "min-w-0 truncate", props.title === undefined)}
       </TogglePrimitive>
     );
   }
@@ -240,7 +252,7 @@ function Tag({ className, children, remove, ref, ...props }: TagProps) {
         </span>
       )}
     >
-      {wrapText(children, "min-w-0 truncate")}
+      {wrapText(children, "min-w-0 truncate", props.title === undefined)}
     </TogglePrimitive>
   );
 }

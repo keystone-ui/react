@@ -138,7 +138,7 @@ function QuestionnaireTitle({ className, ...props }: QuestionnaireTitleProps) {
   return (
     <QuestionnairePrimitive.Title
       className={cn(
-        "font-(family-name:--font-heading,inherit) mb-1 text-pretty p-0 font-semibold text-base text-foreground leading-snug",
+        "font-(family-name:--font-heading,inherit) wrap-anywhere mb-1 text-pretty p-0 font-semibold text-base text-foreground leading-snug",
         "[&:not(:has(~[data-slot=questionnaire-description]))]:mb-4",
         className
       )}
@@ -161,7 +161,10 @@ function QuestionnaireDescription({
 }: QuestionnaireDescriptionProps) {
   return (
     <QuestionnairePrimitive.Description
-      className={cn("text-pretty text-muted-foreground text-sm", className)}
+      className={cn(
+        "wrap-anywhere text-pretty text-muted-foreground text-sm",
+        className
+      )}
       data-slot="questionnaire-description"
       {...props}
     />
@@ -181,7 +184,9 @@ function QuestionnaireChoices({
 }: QuestionnaireChoicesProps) {
   return (
     <QuestionnairePrimitive.Choices
-      className={cn("grid min-w-0 gap-2", className)}
+      // One `minmax(0, 1fr)` track, so a long label wraps in its row instead
+      // of widening every row to its own width.
+      className={cn("grid min-w-0 grid-cols-1 gap-2", className)}
       data-slot="questionnaire-choices"
       {...props}
     />
@@ -205,7 +210,11 @@ function QuestionnaireChoice({
   return (
     <QuestionnairePrimitive.Choice
       className={cn(
-        "group/questionnaire-choice relative flex cursor-pointer select-none items-start gap-3 text-start text-sm",
+        // `wrap-anywhere`: an agent writes the labels, and an identifier, an
+        // email or a German compound has nowhere else to break.
+        // A query container, so a narrow row (200% text on a phone) can drop
+        // the shortcut key and give its room to the label.
+        "group/questionnaire-choice @container/questionnaire-choice wrap-anywhere relative flex cursor-pointer select-none items-start gap-3 text-start text-sm",
         "rounded-lg border border-input bg-input-bg shadow-xs",
         "transition-[background-color,border-color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
         size === "sm"
@@ -280,7 +289,9 @@ function QuestionnaireChoice({
         {children}
       </QuestionnairePrimitive.ChoiceLabel>
       <QuestionnairePrimitive.ChoiceShortcut
-        className="ms-auto shrink-0 font-mono uppercase"
+        // Below 14rem the key would leave the label no room at all; the
+        // shortcut still works, only its hint is hidden.
+        className="ms-auto @max-[14rem]/questionnaire-choice:hidden shrink-0 font-mono uppercase"
         data-slot="questionnaire-choice-shortcut"
         render={<Kbd />}
       />

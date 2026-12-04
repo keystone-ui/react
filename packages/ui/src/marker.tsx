@@ -62,13 +62,17 @@ function Marker({
   });
 }
 
-/** A decorative icon or `Spinner` before the text. Hidden from assistive technology. */
+/**
+ * A decorative icon or `Spinner` before the text. Hidden from assistive
+ * technology. Its box is one line tall and sits at the top of the row, so the
+ * icon stays beside the first line of a label that wraps.
+ */
 function MarkerIcon({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex size-4 shrink-0 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex h-lh w-4 shrink-0 items-center justify-center self-start [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       data-slot="marker-icon"

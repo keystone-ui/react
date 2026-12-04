@@ -81,6 +81,10 @@ import {
 
 `Pagination` is a list of page *links*. A page control with a URL renders `nav > ul > li > a`. One without a URL, paging by `onClick`, renders `li > button` with `type="button"`. The current page carries `aria-current="page"` on either.
 
+### Narrow containers
+
+A page link grows with its label, so pass page numbers formatted the way your app formats numbers, such as "1,284". When the controls are wider than the `Pagination`, `PaginationContent` wraps them onto a second row, aligned the way `Pagination` aligns the list, instead of reaching past both edges. The "Previous" and "Next" text shows from the `sm` breakpoint, on the screen's width, so in a narrow card on a wide screen keep the window of pages short.
+
 ### Pagination or TablePagination
 
 For the footer of a paginated data table, with rows per page, "page N of M" and the four navigation buttons, use [`TablePagination`](/docs/components/table-pagination) instead. A data-table footer is a toolbar with an opaque page index and no per-page URLs.

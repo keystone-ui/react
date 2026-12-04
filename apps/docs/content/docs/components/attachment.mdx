@@ -145,7 +145,7 @@ Once sent, put the attachment in the sender's [Message](/docs/components/message
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `number` | - | Percent uploaded, 0 to 100. Leave it out for an upload of unknown length |
+| `value` | `number` | - | Percent uploaded, 0 to 100. Leave it out for an upload of unknown length. A value that is not a finite number, such as `loaded / total` while `total` is 0, reads the same way |
 | `aria-label` | `string` | - | Names the bar, such as "Uploading report.pdf" |
 
 ### AttachmentRemove
@@ -169,9 +169,28 @@ An icon [Button](/docs/components/button) at `size="icon-xs"` and `variant="ghos
 | `render` | `ReactElement \| function` | - | Renders the overlay as another element, such as an `a` |
 | `aria-label` | `string` | - | Names the action, such as "Open report.pdf" |
 
-### AttachmentContent, AttachmentTitle, AttachmentDescription, AttachmentActions, AttachmentGroup
+### AttachmentTitle
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | - | The file name |
+| `title` | `string` | The text of `children` | The full name, shown on hover when the name is cut. Pass `""` to leave it out |
+
+Renders a `span` and takes its props. A file name passed as a string is cut in the middle: the start gives way first, while the last eight characters before the extension and the extension itself stay whole, so `IMG_2025…t_edited.HEIC` still says what the file is and reads apart from `IMG_2025…d_edited.HEIC`. The name renders as separate spans, so find it in a test with `getByTitle`, not `getByText`.
+
+### AttachmentDescription
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | The text of `children` | The full line, shown on hover when it is cut. Pass `""` to leave it out |
+
+Renders a `span` and takes its props. In the `error` state it wraps, so the reason reads in full.
+
+### AttachmentContent, AttachmentActions, AttachmentGroup
 
 Each renders an element and takes its props and `className`. `AttachmentGroup` is a row that scrolls sideways and snaps to each attachment.
+
+To cap a card's width, keep the container in the cap, as in `className="max-w-[min(16rem,100%)]"`. A bare `max-w-64` replaces the card's own `max-w-full`, so the card can grow past a narrow container at larger text sizes.
 
 ### formatFileSize
 
