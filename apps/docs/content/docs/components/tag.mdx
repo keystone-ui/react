@@ -81,6 +81,8 @@ Pass the remove button as the `remove` prop. Tag then renders it beside the togg
 
 **What counts as given**: `null`, `undefined`, `false` and `""` render a plain Tag, so `remove={canRemove && <TagRemove />}` works. `0` is given, so `remove={count && <TagRemove />}` renders a pill reading "0"; write `count > 0 && …`. A bare `<Tag remove>` is a type error (and a plain Tag at runtime). Any other value renders the pill, even one that renders nothing. A wrapper that forwards the prop should type it `TagProps["remove"]`, since a `ReactNode` may be `true`.
 
+**Long labels**: a Tag is at most as wide as its row. Its text label sits in a span that is cut with an ellipsis, and the span's `title` holds the full label, so a long email or tag can still be read. A `title` you pass on the Tag replaces it.
+
 **Remove button as a child**: a `TagRemove` written as a child, `<Tag>React<TagRemove /></Tag>`, still works as before. It renders the X *inside* the toggle button. That's a button inside a button, which is invalid HTML (React warns about it, and it can break hydration), so use `remove` in new code.
 
 ## Examples

@@ -91,7 +91,7 @@ The item's `className` lands on the pill, so `justify-*`, `gap-*` and `cursor-*`
 
 ### With avatars
 
-Each tag shows an avatar beside its label.
+Each tag shows an avatar beside its label. When an image doesn't load, the fallback shows the first letter of the name, taken as a whole grapheme with `Intl.Segmenter` and in capitals, so "dana" shows "D" and "🦊 Fox" shows "F" instead of half an emoji.
 
 <ComponentPreview name="tag-group-with-avatars" />
 

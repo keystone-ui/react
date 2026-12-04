@@ -136,7 +136,7 @@ describe("Tag without remove (unchanged)", () => {
   it("renders today's single button for no remove, null, undefined and false", () => {
     const plain = renderToString(<Tag value="react">React</Tag>);
     expect(plain).toMatchInlineSnapshot(
-      `"<button type="button" tabindex="0" aria-pressed="false" data-slot="tag" class="inline-flex h-6 min-w-0 max-w-full cursor-pointer touch-manipulation select-none items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full bg-secondary px-2.5 font-medium text-secondary-foreground text-xs transition-colors hover:bg-secondary-hover focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 has-[[data-slot=avatar]]:pl-1 aria-pressed:bg-primary/10 aria-pressed:text-primary dark:aria-pressed:bg-primary/15 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0"><span class="min-w-0 truncate">React</span></button>"`
+      `"<button type="button" tabindex="0" aria-pressed="false" data-slot="tag" class="inline-flex h-6 min-w-0 max-w-full cursor-pointer touch-manipulation select-none items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full bg-secondary px-2.5 font-medium text-secondary-foreground text-xs transition-colors hover:bg-secondary-hover focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 has-[[data-slot=avatar]]:pl-1 aria-pressed:bg-primary/10 aria-pressed:text-primary dark:aria-pressed:bg-primary/15 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0"><span class="min-w-0 truncate" title="React">React</span></button>"`
     );
     // `""` renders nothing as a child, so it is "not given" too.
     for (const remove of [null, undefined, false, ""] as const) {
@@ -170,7 +170,7 @@ describe("Tag without remove (unchanged)", () => {
       </Tag>
     );
     expect(html).toMatchInlineSnapshot(
-      `"<button type="button" tabindex="0" aria-pressed="false" data-slot="tag" class="inline-flex h-6 min-w-0 max-w-full cursor-pointer touch-manipulation select-none items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full bg-secondary px-2.5 font-medium text-secondary-foreground text-xs transition-colors hover:bg-secondary-hover focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 has-[[data-slot=avatar]]:pl-1 aria-pressed:bg-primary/10 aria-pressed:text-primary dark:aria-pressed:bg-primary/15 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0"><span class="min-w-0 truncate">React</span><button aria-label="Remove" class="relative -my-px -ms-0.5 -me-1.5 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-current/60 transition-[color] before:absolute before:-inset-3.5 before:content-[&#x27;&#x27;] hover:text-current focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2" data-slot="tag-remove" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></button>"`
+      `"<button type="button" tabindex="0" aria-pressed="false" data-slot="tag" class="inline-flex h-6 min-w-0 max-w-full cursor-pointer touch-manipulation select-none items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full bg-secondary px-2.5 font-medium text-secondary-foreground text-xs transition-colors hover:bg-secondary-hover focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 has-[[data-slot=avatar]]:pl-1 aria-pressed:bg-primary/10 aria-pressed:text-primary dark:aria-pressed:bg-primary/15 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0"><span class="min-w-0 truncate" title="React">React</span><button aria-label="Remove" class="relative -my-px -ms-0.5 -me-1.5 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-current/60 transition-[color] before:absolute before:-inset-3.5 before:content-[&#x27;&#x27;] hover:text-current focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2" data-slot="tag-remove" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></button>"`
     );
 
     // Behaviour as on the base: a click on the nested X bubbles to the toggle.
@@ -197,8 +197,36 @@ describe("Tag without remove (unchanged)", () => {
       </TagGroup>
     );
     expect(html).toMatchInlineSnapshot(
-      `"<div data-orientation="horizontal" role="group" data-slot="tag-group" class="flex flex-wrap gap-1.5"><button type="button" aria-disabled="false" tabindex="-1" aria-pressed="false" data-slot="tag-group-item" class="inline-flex h-6 min-w-0 max-w-full cursor-pointer touch-manipulation select-none items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full bg-secondary px-2.5 font-medium text-secondary-foreground text-xs transition-colors hover:bg-secondary-hover focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 has-[[data-slot=avatar]]:pl-1 aria-pressed:bg-primary/10 aria-pressed:text-primary dark:aria-pressed:bg-primary/15 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0"><span class="min-w-0 truncate">Alpha</span></button></div>"`
+      `"<div data-orientation="horizontal" role="group" data-slot="tag-group" class="flex flex-wrap gap-1.5"><button type="button" aria-disabled="false" tabindex="-1" aria-pressed="false" data-slot="tag-group-item" class="inline-flex h-6 min-w-0 max-w-full cursor-pointer touch-manipulation select-none items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full bg-secondary px-2.5 font-medium text-secondary-foreground text-xs transition-colors hover:bg-secondary-hover focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 has-[[data-slot=avatar]]:pl-1 aria-pressed:bg-primary/10 aria-pressed:text-primary dark:aria-pressed:bg-primary/15 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0"><span class="min-w-0 truncate" title="Alpha">Alpha</span></button></div>"`
     );
+  });
+});
+
+// A long label (an email in a narrow row) was cut with no way to read it.
+describe("a cut label stays readable", () => {
+  const LONG = "bartholomew.fitzgerald@northwind-industries.example.com";
+
+  it("puts the label's text in the span's title, with or without remove", () => {
+    render(
+      <>
+        <Tag>{LONG}</Tag>
+        <Tag remove={<TagRemove />}>
+          {"Ada "}
+          {"  Lovelace"}
+        </Tag>
+      </>
+    );
+    const titles = [
+      ...document.querySelectorAll('[data-slot="tag"] span[title]'),
+    ].map((span) => span.getAttribute("title"));
+    expect(titles).toEqual([LONG, "Ada Lovelace"]);
+  });
+
+  it("leaves the span untitled when the Tag has a title of its own", () => {
+    render(<Tag title="Primary contact">{LONG}</Tag>);
+    const tag = screen.getByRole("button", { name: LONG });
+    expect(tag).toHaveAttribute("title", "Primary contact");
+    expect(tag.querySelector("span[title]")).toBeNull();
   });
 });
 
