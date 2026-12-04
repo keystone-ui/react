@@ -425,7 +425,7 @@ describe("CLI diagnostics echo the caller's text on one line", () => {
         (e: Error) => e
       );
       expect((error as Error).message).toBe(
-        `Invalid --type value "${shown(value)}". Expected one of: ui, block, example, kit, hook, style, theme, item.`
+        `Invalid --type value "${shown(value)}". Expected one of: ui, block, example, kit, hook, style, theme, font, item.`
       );
     }
   );

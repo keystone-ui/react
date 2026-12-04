@@ -15,6 +15,7 @@ keystoneui search signin --type block
 keystoneui list --type example --limit 20
 keystoneui list --type kit           # pieces taken from a block: sidebar, filter-pills
 keystoneui list --type hook          # useMediaQuery, useReducedMotion
+keystoneui list --type font          # font-inter, font-heading-inter, ...: one body and one heading item per font
 
 # Inspect
 keystoneui view button
