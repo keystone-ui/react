@@ -89,25 +89,25 @@ function Turn({
 }
 
 /**
- * Nothing spills or is clipped, and every reaction pill stays one line and
- * clears the next bubble in its group.
+ * Nothing spills or is clipped, and every reaction keeps its count on the
+ * line of its emoji. A pill wider than its bubble wraps whole reactions onto
+ * another row, so whether it takes one row or two depends on the emoji font
+ * (Apple Color Emoji on macOS, Noto Color Emoji on Linux); neither may spill.
  */
 async function expectReadableBubbles(root: HTMLElement) {
   await layoutSettled();
-  const pills = [
-    ...root.querySelectorAll<HTMLElement>('[data-slot="bubble-reactions"]'),
+  const reactions = [
+    ...root.querySelectorAll<HTMLElement>('[data-slot="bubble-reactions"] > *'),
   ];
-  const lineHeight = (pill: HTMLElement) =>
-    Number.parseFloat(getComputedStyle(pill).lineHeight);
+  await expect(reactions.length).toBeGreaterThan(0);
   await expect(
-    pills
-      .filter((pill) => {
-        const padding =
-          Number.parseFloat(getComputedStyle(pill).paddingTop) +
-          Number.parseFloat(getComputedStyle(pill).paddingBottom);
-        return pill.clientHeight - padding > lineHeight(pill) * 1.5;
-      })
-      .map((pill) => pill.textContent)
+    reactions
+      .filter(
+        (reaction) =>
+          reaction.getBoundingClientRect().height >
+          Number.parseFloat(getComputedStyle(reaction).lineHeight) * 1.5
+      )
+      .map((reaction) => reaction.textContent)
   ).toEqual([]);
   expectNotClipped(root);
   expectNoOverflow(root);

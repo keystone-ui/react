@@ -4,7 +4,7 @@
 
 Tables, rows, pills and chat parts hold up under worst-case data: long names, emails, URLs and paths, large counts, 320px screens, right-to-left layouts and 200% text.
 
-**Cut values stay readable.** A part that cuts its text with an ellipsis now carries the full text as its `title`, and a `title` you pass still wins. This covers `TraceTitle`, `TraceDescription`, `Tag`, `TagGroupItem`, `FilterChip`, `Suggestion`, `CodeBlockTitle`, `AttachmentTitle`, `AttachmentDescription`, `MessageFooter` text, `PromptInputButton` labels and vertical `TabsTrigger` labels.
+**Cut values stay readable.** A part that cuts its text with an ellipsis now carries the full text as its `title`, and a `title` you pass still wins. This covers `TraceTitle`, `TraceDescription`, `Tag`, `TagGroupItem`, `FilterChip`, `Suggestion`, `CodeBlockTitle`, `AttachmentTitle`, `AttachmentDescription`, `MessageFooter` text and `PromptInputButton` labels.
 
 **File names and paths keep the part that tells them apart.**
 
@@ -24,12 +24,12 @@ Tables, rows, pills and chat parts hold up under worst-case data: long names, em
 - `Pagination` wraps a window of four-digit pages onto a second centered row instead of running out of its container.
 - `SelectionBar` scrolls its actions inside a new `selection-bar-viewport` part that fades the edge which has more to show.
 - `FilterChip` is never wider than its row. Its label is cut, and its count stays whole.
-- A vertical `TabsList` takes at most half its row, and `TabsContent` wraps a long token.
+- A vertical `TabsList` takes at most half its row. A vertical `TabsTrigger` wraps a long label onto more lines and grows taller than 32px, and its label stays the tab's own text. `TabsContent` wraps a long token.
 - `Reel` can shrink beside other items in a flex row.
 - `Suggestion` pills are at most 80% of the row.
 - `MessageHeader` wraps an unbreakable name, so a `MessageScroller` no longer scrolls sideways. `MessageTyping` keeps the names and "is typing" on one line.
 - `QuestionnaireChoices` keeps a long label inside the card. Below 14rem a choice hides its shortcut key, which still works.
-- `BubbleReactions` sits in the flow under the bubble. `BubbleContent` scrolls a code block sideways instead of clipping it.
+- `BubbleReactions` sits in the flow under the bubble. When the reactions are wider than the bubble, they wrap onto another row, and each count stays beside its emoji. `BubbleContent` scrolls a code block sideways instead of clipping it.
 - `Attachment` cards keep their 10rem floor only while it fits. `AttachmentDescription` wraps an error reason in full, and progress that is not a number shows as an upload of unknown length.
 - `PromptInput` scrolls its attachment chips after about two and a half rows. A chip shows a file icon when an image fails to decode. The toolbar wraps, so the send button stays in view.
 - `FileUploadItemError` wraps an error that names the file or carries a request ID.

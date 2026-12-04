@@ -115,9 +115,13 @@ function BubbleContent({ className, render, ...props }: BubbleContentProps) {
 
 // In the bubble's one grid cell with the content (see `bubbleVariants`),
 // aligned to a corner and moved three quarters of its height out, so it takes
-// width but no height. `w-max` keeps each count beside its emoji.
+// width but no height. As a corner-aligned grid item it is as wide as its
+// reactions, so it widens a short reply's bubble; past the bubble's cap it
+// wraps whole reactions onto more rows, each count still beside its emoji
+// (`whitespace-nowrap`). No `w-max`: a max-content width would set the grid
+// track's minimum and push the pill out of the bubble on a wide emoji font.
 const bubbleReactionsVariants = cva(
-  "relative z-1 flex w-max shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-muted px-1.5 py-0.5 text-sm ring-3 ring-background has-[button]:p-0",
+  "relative z-1 flex shrink-0 flex-wrap items-center justify-center gap-1 whitespace-nowrap rounded-full bg-muted px-1.5 py-0.5 text-sm ring-3 ring-background has-[button]:p-0",
   {
     variants: {
       side: {
