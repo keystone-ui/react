@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "apps/docs/demos/toggle/with-check.tsx",
-      "content": "\"use client\";\n\nimport { Toggle } from \"@keystoneui/react/toggle\";\n\nconst SOURCES = [\"Records\", \"Notes\", \"Email\", \"Files\", \"Calendar\"];\n\nexport default function ToggleWithCheck() {\n  return (\n    <fieldset className=\"flex flex-wrap gap-2\">\n      <legend className=\"sr-only\">Can read</legend>\n      {SOURCES.map((source, index) => (\n        <Toggle\n          defaultPressed={index < 2}\n          indicator=\"check\"\n          key={source}\n          size=\"sm\"\n          variant=\"outline\"\n        >\n          {source}\n        </Toggle>\n      ))}\n    </fieldset>\n  );\n}\n",
+      "content": "\"use client\";\n\nimport { Toggle } from \"@keystoneui/react/toggle\";\n\nconst SOURCES = [\"Records\", \"Notes\", \"Email\", \"Files\", \"Calendar\"];\n\nexport default function ToggleWithCheck() {\n  return (\n    <fieldset className=\"flex min-w-0 flex-wrap gap-2\">\n      <legend className=\"sr-only\">Can read</legend>\n      {SOURCES.map((source, index) => (\n        <Toggle\n          defaultPressed={index < 2}\n          indicator=\"check\"\n          key={source}\n          size=\"sm\"\n          variant=\"outline\"\n        >\n          {source}\n        </Toggle>\n      ))}\n    </fieldset>\n  );\n}\n",
       "type": "registry:example"
     }
   ],

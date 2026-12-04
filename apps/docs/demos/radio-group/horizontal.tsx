@@ -5,18 +5,27 @@ import { RadioGroup, RadioGroupItem } from "@keystoneui/react/radio-group";
 
 export default function RadioGroupHorizontal() {
   return (
-    <RadioGroup className="flex gap-6" defaultValue="comfortable">
-      <div className="flex items-center gap-2">
+    <RadioGroup
+      className="flex flex-wrap gap-x-6 gap-y-3"
+      defaultValue="comfortable"
+    >
+      <div className="flex items-start gap-2">
         <RadioGroupItem id="h-r1" value="default" />
-        <Label htmlFor="h-r1">Default</Label>
+        <Label className="wrap-anywhere" htmlFor="h-r1">
+          Default
+        </Label>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-start gap-2">
         <RadioGroupItem id="h-r2" value="comfortable" />
-        <Label htmlFor="h-r2">Comfortable</Label>
+        <Label className="wrap-anywhere" htmlFor="h-r2">
+          Comfortable
+        </Label>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-start gap-2">
         <RadioGroupItem id="h-r3" value="compact" />
-        <Label htmlFor="h-r3">Compact</Label>
+        <Label className="wrap-anywhere" htmlFor="h-r3">
+          Compact
+        </Label>
       </div>
     </RadioGroup>
   );

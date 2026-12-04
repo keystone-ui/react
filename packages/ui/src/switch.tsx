@@ -55,6 +55,9 @@ export const Switch = ({
           // Translation based on state
           "group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)]",
           "group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)]",
+          // In RTL the thumb starts at the right edge, so it travels left
+          "rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)]",
+          "rtl:group-data-[size=sm]/switch:data-checked:-translate-x-[calc(100%-2px)]",
           "group-data-[size=default]/switch:data-unchecked:translate-x-0",
           "group-data-[size=sm]/switch:data-unchecked:translate-x-0"
         )}

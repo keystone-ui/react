@@ -44,7 +44,9 @@ export default function DropdownMenuAccount() {
               />
               <AvatarFallback>JD</AvatarFallback>
             </Avatar>
-            <div className="flex flex-col">
+            {/* min-w-0 and wrap-anywhere: a long name or an email with no
+                break opportunity wraps inside the menu, never past it. */}
+            <div className="wrap-anywhere flex min-w-0 flex-col">
               <span className="font-medium text-sm">John Doe</span>
               <span className="text-muted-foreground text-xs">
                 john@example.com

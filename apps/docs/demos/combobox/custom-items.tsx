@@ -38,12 +38,13 @@ export default function ComboboxCustomItems() {
         <ComboboxEmpty>No items found.</ComboboxEmpty>
         <ComboboxList>
           {(framework) => (
+            // Two lines need a taller row than the 32px default: h-auto.
             <ComboboxItem
-              className="py-2"
+              className="h-auto py-2"
               key={framework.value}
               value={framework}
             >
-              <div className="flex flex-col">
+              <div className="wrap-anywhere flex min-w-0 flex-col">
                 <span className="font-medium">{framework.label}</span>
                 <span className="text-muted-foreground text-xs">
                   {framework.description}

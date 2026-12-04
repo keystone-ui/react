@@ -3,7 +3,14 @@
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
 import type { VariantProps } from "class-variance-authority";
-import { type CSSProperties, createContext, useContext, useMemo } from "react";
+import {
+  Children,
+  type CSSProperties,
+  createContext,
+  type ReactNode,
+  useContext,
+  useMemo,
+} from "react";
 import { ToggleIndicator, toggleVariants } from "./toggle";
 import { cn, mergeClassName } from "./utils";
 
@@ -90,6 +97,10 @@ function ToggleGroup({
           // Container and items are separate declarations, so nothing but this
           // comment and `control-ladder.spec.ts` keeps them agreeing.
           spacing === 0 && "rounded-md",
+          // Items apart from each other wrap onto more rows rather than run
+          // off a narrow screen. Joined items share edges, so they cannot
+          // wrap: put a long joined group in a Reel.
+          spacing > 0 && orientation !== "vertical" && "max-w-full flex-wrap",
           orientation === "vertical" && "flex-col items-stretch"
         ),
         className
@@ -137,6 +148,42 @@ function ToggleGroup({
 // it while held without this rule: its pressed fill, the foreground at
 // 10%. The setters only set the property, so a consumer's
 // `dark:active:bg-*` still replaces the fill itself.
+/**
+ * Bare text in a span that can ellipsize, with its text as a `title`: an
+ * item is one nowrap line capped at the group's width (Toggle's
+ * `max-w-full`), so a label wider than the row ends in an ellipsis inside
+ * the item instead of running past it. The same helper as Toggle's, kept
+ * local so neither file exports it.
+ */
+function wrapText(children: ReactNode): ReactNode {
+  const out: ReactNode[] = [];
+  let text = "";
+  const flush = () => {
+    if (text) {
+      out.push(
+        <span
+          className="min-w-0 truncate"
+          key={`text-${out.length}`}
+          title={text.trim() || undefined}
+        >
+          {text}
+        </span>
+      );
+      text = "";
+    }
+  };
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+    } else {
+      flush();
+      out.push(child);
+    }
+  }
+  flush();
+  return out;
+}
+
 const joinedPressVariants = {
   default: "active:bg-muted active:text-foreground",
   outline: [
@@ -195,7 +242,7 @@ function ToggleGroupItem({
       {...props}
     >
       {resolvedIndicator ? <ToggleIndicator kind={resolvedIndicator} /> : null}
-      {children}
+      {wrapText(children)}
     </TogglePrimitive>
   );
 }

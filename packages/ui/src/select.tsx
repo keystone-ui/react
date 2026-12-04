@@ -7,7 +7,25 @@ import {
   ChevronUp as ChevronUpIcon,
 } from "lucide-react";
 import type * as React from "react";
+import { isValidElement } from "react";
 import { cn, mergeClassName, POPUP_ITEM_HEIGHT } from "./utils";
+
+/**
+ * The text a label shows, for a `title` on the part that ellipsizes it: an
+ * option cut to fit its row stays readable on hover. Icons add nothing.
+ */
+function textOf(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(textOf).join("");
+  }
+  if (isValidElement<{ children?: React.ReactNode }>(node)) {
+    return textOf(node.props.children);
+  }
+  return "";
+}
 
 // =============================================================================
 // Select (Root)
@@ -227,6 +245,7 @@ function SelectItem({
 }: SelectItemProps) {
   const showDefaultIndicator = indicator === undefined;
   const showCustomIndicator = indicator !== undefined && indicator !== null;
+  const title = textOf(children).replace(/\s+/g, " ").trim() || undefined;
 
   return (
     <SelectPrimitive.Item
@@ -248,7 +267,10 @@ function SelectItem({
           {indicator}
         </SelectPrimitive.ItemIndicator>
       )}
-      <SelectPrimitive.ItemText className="min-w-0 flex-1 truncate [&>svg]:me-2 [&>svg]:inline-block [&>svg]:align-[-0.2em]">
+      <SelectPrimitive.ItemText
+        className="min-w-0 flex-1 truncate [&>svg]:me-2 [&>svg]:inline-block [&>svg]:align-[-0.2em]"
+        title={title}
+      >
         {children}
       </SelectPrimitive.ItemText>
       {showDefaultIndicator && (

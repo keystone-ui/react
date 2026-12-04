@@ -220,7 +220,9 @@ function ColorPicker({
 
   return (
     <div
-      className={cn("inline-flex w-max flex-col", className)}
+      // As wide as its swatches, but never wider than its container: nine
+      // swatches and the custom one are ~313px, past a popover on a phone.
+      className={cn("inline-flex w-max max-w-full flex-col", className)}
       data-open={customOpen ? "" : undefined}
       data-slot="color-picker"
       {...props}
@@ -239,7 +241,9 @@ function ColorPicker({
           <RadioGroupPrimitive
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
-            className="flex items-center gap-0.5"
+            // Swatches wrap onto more rows when the picker runs out of room;
+            // the custom swatch stays beside them, at the row's end.
+            className="flex flex-wrap items-center gap-0.5"
             disabled={disabled}
             onValueChange={handleSwatch}
             value={swatch?.value ?? null}

@@ -201,7 +201,7 @@ Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Where the addon sits relative to the input. Inline addons sit beside the input on the same row; block addons stack above or below as toolbars (the group becomes `flex-col`). |
+| `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Where the addon sits relative to the input. Inline addons sit beside the input on the same row; block addons stack above or below as toolbars (the group becomes `flex-col`). A block addon is one row: add `flex-wrap` when it holds several buttons, so they wrap on a phone or at large text. |
 
 ### InputGroupInput
 

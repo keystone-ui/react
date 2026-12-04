@@ -83,6 +83,29 @@ describe("IconPickerValue", () => {
     );
     expect(getByText("No icon")).toBeInTheDocument();
   });
+
+  it("draws one emoji, joined or flagged, as text", () => {
+    for (const emoji of ["👩🏽‍💻", "🇫🇷", "#️⃣", "👩‍👩‍👧"]) {
+      const { container, unmount } = render(<IconPickerValue value={emoji} />);
+      expect(
+        container.querySelector("[data-slot=icon-picker-value]")
+      ).toHaveTextContent(emoji);
+      unmount();
+    }
+  });
+
+  it("shows the fallback for a stored icon the set no longer has", () => {
+    // Read as an emoji, a renamed or dropped icon drew its raw name in a
+    // 16px box that spilled over the text beside it.
+    for (const stale of ["rocket-launch red", "constructor blue", "hello"]) {
+      const { container, getByText, unmount } = render(
+        <IconPickerValue fallback="No icon" value={stale} />
+      );
+      expect(getByText("No icon")).toBeInTheDocument();
+      expect(container).not.toHaveTextContent(stale);
+      unmount();
+    }
+  });
 });
 
 const ignore = () => undefined;

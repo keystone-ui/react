@@ -2,6 +2,7 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
+import { Children } from "react";
 
 import { cn } from "./utils";
 
@@ -10,7 +11,14 @@ import { cn } from "./utils";
 // =============================================================================
 const buttonGroupVariants = cva(
   [
+    // Joined buttons share edges and cannot wrap or shrink (a long joined
+    // row goes in a Reel), but a toolbar of nested groups wraps whole groups
+    // onto another row. A group holding text stays inside its container so
+    // the text can ellipsize, and beside an input it takes at most half.
     "flex w-fit items-stretch rounded-md shadow-xs",
+    "has-[>[data-slot=button-group]]:flex-wrap",
+    "has-[>[data-slot=button-group-text]]:max-w-full",
+    "has-[>input,>[data-input]]:[&>[data-slot=button-group-text]]:max-w-1/2",
     "*:focus-visible:relative *:focus-visible:z-10",
     "[&>[data-input]]:focus-within:relative [&>[data-input]]:focus-within:z-10",
     "[&>input]:flex-1",
@@ -132,21 +140,58 @@ ButtonGroup.displayName = "ButtonGroup";
 export interface ButtonGroupTextProps
   extends React.HTMLAttributes<HTMLDivElement> {}
 
+/**
+ * Bare text in a span that can ellipsize, with its text as a `title`: the
+ * group is one row of controls, so a long unit or label gives way inside
+ * its box instead of pushing the group past its container.
+ */
+function wrapText(children: React.ReactNode): React.ReactNode {
+  const out: React.ReactNode[] = [];
+  let text = "";
+  const flush = () => {
+    if (text) {
+      out.push(
+        <span
+          className="min-w-0 truncate"
+          key={`text-${out.length}`}
+          title={text.trim() || undefined}
+        >
+          {text}
+        </span>
+      );
+      text = "";
+    }
+  };
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+    } else {
+      flush();
+      out.push(child);
+    }
+  }
+  flush();
+  return out;
+}
+
 const ButtonGroupText = ({
+  children,
   className,
   ref,
   ...props
 }: ButtonGroupTextProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex items-center gap-2 rounded-md border border-border bg-muted px-4 font-medium text-sm shadow-xs",
+      "flex min-w-0 items-center gap-2 whitespace-nowrap rounded-md border border-border bg-muted px-4 font-medium text-sm shadow-xs",
       "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
       className
     )}
     data-slot="button-group-text"
     ref={ref}
     {...props}
-  />
+  >
+    {wrapText(children)}
+  </div>
 );
 ButtonGroupText.displayName = "ButtonGroupText";
 

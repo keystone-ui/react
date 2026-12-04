@@ -22,10 +22,13 @@ const InputOTP = ({
   children,
   ...props
 }: InputOTPProps) => (
-  <div className="inline-flex items-center gap-2">
+  // max-w-full and min-w-0 down to the slots: six 40px slots, separators
+  // and the spinner are ~320px, wider than a dialog on a phone, so the
+  // slots narrow to fit instead of running past it.
+  <div className="inline-flex max-w-full items-center gap-2">
     <OTPField.Root
       className={mergeClassName(
-        "cn-input-otp flex items-center has-disabled:opacity-50",
+        "cn-input-otp flex min-w-0 items-center has-disabled:opacity-50",
         className
       )}
       data-slot="input-otp"
@@ -37,7 +40,7 @@ const InputOTP = ({
     {isLoading && (
       <LoaderCircleIcon
         aria-hidden="true"
-        className="animate-spin text-muted-foreground"
+        className="shrink-0 animate-spin text-muted-foreground"
         size={16}
       />
     )}
@@ -54,7 +57,7 @@ export const InputOTPGroup = ({
   ...props
 }: InputOTPGroupProps & React.RefAttributes<HTMLDivElement>) => (
   <div
-    className={cn("flex items-center gap-2", className)}
+    className={cn("flex min-w-0 items-center gap-2", className)}
     data-slot="input-otp-group"
     ref={ref}
     {...props}
@@ -71,7 +74,7 @@ export const InputOTPSlot = ({ className, ...props }: InputOTPSlotProps) => (
       cn(
         // 16px on touch (any width — iPads are wide) to prevent iOS focus zoom
         "bg-input-bg text-center pointer-fine:text-sm text-base tabular-nums",
-        "relative h-10 w-10 outline-none transition-[color]",
+        "relative h-10 w-10 min-w-0 outline-none transition-[color]",
         "rounded-md border border-input shadow-xs",
         // Focus ring matching the Input component
         "focus:border-ring focus:ring-1 focus:ring-ring focus:ring-inset",

@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "apps/docs/demos/date-input/range.tsx",
-      "content": "\"use client\";\n\nimport { DateInput } from \"@keystoneui/react/date-input\";\nimport { Field, FieldGroup, FieldLabel } from \"@keystoneui/react/field\";\n\nexport default function DateInputRange() {\n  return (\n    <FieldGroup className=\"flex-row items-end\">\n      <Field>\n        <FieldLabel htmlFor=\"date-from\">From</FieldLabel>\n        <DateInput id=\"date-from\" />\n      </Field>\n      <Field>\n        <FieldLabel htmlFor=\"date-to\">To</FieldLabel>\n        <DateInput id=\"date-to\" />\n      </Field>\n    </FieldGroup>\n  );\n}\n",
+      "content": "\"use client\";\n\nimport { DateInput } from \"@keystoneui/react/date-input\";\nimport { Field, FieldGroup, FieldLabel } from \"@keystoneui/react/field\";\n\nexport default function DateInputRange() {\n  return (\n    // Side by side while each date keeps 9rem; below that (a phone at 200%\n    // text) \"To\" wraps under \"From\".\n    <FieldGroup className=\"flex-row flex-wrap items-end\">\n      <Field className=\"min-w-36 flex-1\">\n        <FieldLabel htmlFor=\"date-from\">From</FieldLabel>\n        <DateInput id=\"date-from\" />\n      </Field>\n      <Field className=\"min-w-36 flex-1\">\n        <FieldLabel htmlFor=\"date-to\">To</FieldLabel>\n        <DateInput id=\"date-to\" />\n      </Field>\n    </FieldGroup>\n  );\n}\n",
       "type": "registry:example"
     }
   ],

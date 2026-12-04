@@ -18,7 +18,9 @@ export const Label = ({
 }: LabelProps & React.RefAttributes<HTMLLabelElement>) => (
   <label
     className={cn(
-      "select-none font-medium text-foreground text-sm leading-4",
+      // wrap-break-word breaks only a word wider than the label's box, so
+      // the label's minimum width (and every row it sits in) is unchanged.
+      "wrap-break-word select-none font-medium text-foreground text-sm leading-4",
       "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
       className
     )}
@@ -43,7 +45,7 @@ export const Description = ({
   ...props
 }: DescriptionProps & React.RefAttributes<HTMLParagraphElement>) => (
   <p
-    className={cn("text-[13px] text-muted-foreground", className)}
+    className={cn("wrap-anywhere text-[13px] text-muted-foreground", className)}
     ref={ref}
     {...props}
   />
@@ -65,7 +67,7 @@ export const ErrorMessage = ({
   ...props
 }: ErrorMessageProps & React.RefAttributes<HTMLParagraphElement>) => (
   <p
-    className={cn("text-[13px] text-destructive", className)}
+    className={cn("wrap-anywhere text-[13px] text-destructive", className)}
     ref={ref}
     {...props}
   />
@@ -90,7 +92,12 @@ export const Form = ({
   ...props
 }: FormProps & React.RefAttributes<HTMLFormElement>) => (
   <form
-    className={cn("grid w-full max-w-sm items-center gap-1.5", className)}
+    // grid-cols-1 is minmax(0, 1fr): an implicit auto column grew to the
+    // widest unbreakable child and took the whole form past its container.
+    className={cn(
+      "grid w-full max-w-sm grid-cols-1 items-center gap-1.5",
+      className
+    )}
     ref={ref}
     {...props}
   />
@@ -116,7 +123,10 @@ export const FieldGroup = ({
   ...props
 }: FieldGroupProps & React.RefAttributes<HTMLDivElement>) => (
   <div
-    className={cn("grid w-full max-w-sm items-center gap-1.5", className)}
+    className={cn(
+      "grid w-full max-w-sm grid-cols-1 items-center gap-1.5",
+      className
+    )}
     ref={ref}
     {...props}
   />

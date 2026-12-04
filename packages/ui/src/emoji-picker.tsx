@@ -36,8 +36,10 @@ function EmojiPicker({ className, ...props }: EmojiPickerProps) {
   return (
     <EmojiPickerPrimitive.Root
       className={cn(
-        // Takes its container's corners; see IconPicker.
-        "isolate flex h-80 w-fit flex-col rounded-[inherit] bg-popover text-popover-foreground",
+        // Takes its container's corners; see IconPicker. Never wider than
+        // its container: at 200% text the rows are wider than a phone, and
+        // the viewport scrolls them sideways instead.
+        "isolate flex h-80 w-fit max-w-full flex-col rounded-[inherit] bg-popover text-popover-foreground",
         className
       )}
       data-slot="emoji-picker"
@@ -110,13 +112,18 @@ function EmojiPickerEmoji({
       {...props}
       className={cn(
         // 28px rounded squares with a 20px emoji, as Linear sizes them.
-        "flex size-7 cursor-pointer items-center justify-center rounded-md border border-transparent bg-clip-padding text-[20px] leading-none data-active:bg-accent",
+        // @container and min-w-0: a row narrower than its columns (a
+        // sidebar, large text) narrows the squares, and the emoji shrinks
+        // with its square. Without it the glyph set the floor, and Noto
+        // Color Emoji (Linux, Android), at 1.25em, pushed a row of eleven
+        // past a 280px sidebar.
+        "@container flex size-7 min-w-0 cursor-pointer items-center justify-center rounded-md border border-transparent bg-clip-padding leading-none data-active:bg-accent",
         className
       )}
       data-slot="emoji-picker-emoji"
       type="button"
     >
-      {emoji.emoji}
+      <span className="text-[min(20px,75cqi)]">{emoji.emoji}</span>
     </button>
   );
 }
@@ -206,7 +213,15 @@ function ActiveEmoji({
         >
           {emoji.emoji}
         </span>
-        <span className="min-w-0 truncate text-xs">{emoji.label}</span>
+        {/* The footer is the only place the name shows: two lines fit the
+            bar, so "woman in motorized wheelchair facing right" reads whole
+            beside the emoji; anything longer keeps a title. */}
+        <span
+          className="line-clamp-2 min-w-0 text-xs leading-4"
+          title={emoji.label}
+        >
+          {emoji.label}
+        </span>
       </>
     );
   }

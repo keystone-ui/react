@@ -52,6 +52,22 @@ export interface PopoverContentProps extends PopoverPrimitive.Popup.Props {
   sideOffset?: number;
 }
 
+// Content taller than the room beside the trigger (200% text, a short
+// screen, a pasted description) scrolls instead of running off the screen.
+// An arrow sits outside the popup's box, where a scroller would clip it, so
+// a popup holding a PopoverArrow keeps its unclipped box.
+const POPUP_SCROLLS =
+  "max-h-(--available-height) overflow-y-auto overflow-x-hidden has-[[data-slot=popover-arrow]]:max-h-none has-[[data-slot=popover-arrow]]:overflow-visible";
+
+// A className that sets its own overflow (a date picker's `w-auto
+// overflow-hidden p-0`) keeps the popup's box as it was: under someone
+// else's `overflow-hidden`, a height cap would cut the content off.
+const OWN_OVERFLOW = /(?:^|[\s:!])overflow-/;
+
+function setsOwnOverflow(className: PopoverContentProps["className"]) {
+  return typeof className === "string" && OWN_OVERFLOW.test(className);
+}
+
 function PopoverContent({
   className,
   align = "center",
@@ -73,7 +89,8 @@ function PopoverContent({
           className={mergeClassName(
             cn(
               "bg-popover text-popover-foreground ring-popup-ring [--ks-table-surface:var(--popover)]",
-              "w-72 max-w-(--available-width) origin-(--transform-origin) rounded-lg p-4 shadow-lg outline-none ring-1"
+              "wrap-break-word w-72 max-w-(--available-width) origin-(--transform-origin) rounded-lg p-4 shadow-lg outline-none ring-1",
+              !setsOwnOverflow(className) && POPUP_SCROLLS
             ),
             className
           )}
@@ -108,7 +125,9 @@ export interface PopoverTitleProps extends PopoverPrimitive.Title.Props {}
 function PopoverTitle({ className, ...props }: PopoverTitleProps) {
   return (
     <PopoverPrimitive.Title
-      className={mergeClassName("font-medium text-sm", className)}
+      // wrap-anywhere: a title or description can carry an email, a URL or
+      // a file name, also in a row beside a close button.
+      className={mergeClassName("wrap-anywhere font-medium text-sm", className)}
       data-slot="popover-title"
       {...props}
     />
@@ -124,7 +143,10 @@ export interface PopoverDescriptionProps
 function PopoverDescription({ className, ...props }: PopoverDescriptionProps) {
   return (
     <PopoverPrimitive.Description
-      className={mergeClassName("text-muted-foreground text-sm", className)}
+      className={mergeClassName(
+        "wrap-anywhere text-muted-foreground text-sm",
+        className
+      )}
       data-slot="popover-description"
       {...props}
     />
