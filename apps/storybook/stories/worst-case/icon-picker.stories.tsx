@@ -1,8 +1,9 @@
 import { IconPicker, IconPickerValue } from "@keystoneui/react/icon-picker";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import IconPickerDefault from "../../../docs/demos/icon-picker/default";
 import IconPickerInPopover from "../../../docs/demos/icon-picker/in-popover";
+import { FIXTURE } from "../emoji-fixture";
 import { expectNoOverflow, layoutSettled } from "./assertions";
 import {
   atViewport,
@@ -38,8 +39,41 @@ type Story = StoryObj<typeof meta>;
 /** The stories show a fixed value; picking changes nothing. */
 const ignoreChange = () => undefined;
 
+/**
+ * The tabs' indicator slides when a font swap moves the tabs, so boxes are
+ * measured once every transition in the picker has finished.
+ */
+async function transitionsDone(root: HTMLElement) {
+  await waitFor(
+    () =>
+      expect(
+        root
+          .getAnimations({ subtree: true })
+          .filter((animation) => animation.playState === "running")
+      ).toHaveLength(0),
+    { timeout: 5000 }
+  );
+}
+
+/**
+ * The emoji tab reads the offline fixture: the default downloads emoji data
+ * from jsDelivr, so the rows could be measured before or after they exist.
+ */
+const OFFLINE_EMOJI = { emojiVersion: 15, resolveEmojiData: () => FIXTURE };
+
+async function emojiRows(root: HTMLElement) {
+  await waitFor(
+    () =>
+      expect(
+        root.querySelector("[data-slot=emoji-picker-emoji]")
+      ).not.toBeNull(),
+    { timeout: 5000 }
+  );
+}
+
 async function check(root: HTMLElement) {
   await layoutSettled();
+  await transitionsDone(root);
   expectNoOverflow(root);
   expectContained(
     root.querySelectorAll<HTMLElement>('[data-slot="icon-picker"]')
@@ -145,12 +179,31 @@ export const NoMatch: Story = {
   },
 };
 
+/**
+ * Emoji fonts differ in width: Noto Color Emoji (Linux, Android) draws a
+ * glyph about 1.25em wide; Apple's measures 1.1em at 20px. Letter spacing
+ * of 0.15em, set on the element that holds the glyph so it scales with the
+ * glyph's own size, makes this machine's glyphs at least as wide as Noto's,
+ * so the stories hold the wider font whatever the machine has.
+ */
+function WideEmojiFont() {
+  return (
+    <style>
+      {
+        "[data-slot=emoji-picker-emoji], [data-slot=emoji-picker-emoji] > * { letter-spacing: 0.15em; }"
+      }
+    </style>
+  );
+}
+
 /** The emoji tab in a sidebar: its grid of eleven columns. */
 export const Emoji: Story = {
   render: () => (
     <WorstCaseFrame width="sidebar">
+      <WideEmojiFont />
       <IconPicker
         className="rounded-lg border"
+        emojiPickerProps={OFFLINE_EMOJI}
         onValueChange={ignoreChange}
         value="🚀"
       />
@@ -161,6 +214,26 @@ export const Emoji: Story = {
     await expect(
       within(root).getByRole("tab", { name: "Emoji" })
     ).toHaveAttribute("aria-selected", "true");
+    await emojiRows(root);
+    await check(root);
+  },
+};
+
+export const EmojiPhone: Story = {
+  render: () => (
+    <WorstCaseFrame>
+      <WideEmojiFont />
+      <IconPicker
+        className="rounded-lg border"
+        emojiPickerProps={OFFLINE_EMOJI}
+        onValueChange={ignoreChange}
+        value="🚀"
+      />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const root = worstCaseRoot(canvasElement);
+    await emojiRows(root);
     await check(root);
   },
 };
@@ -168,14 +241,18 @@ export const Emoji: Story = {
 export const EmojiLargeText: Story = {
   render: () => (
     <WorstCaseFrame textScale={2}>
+      <WideEmojiFont />
       <IconPicker
         className="rounded-lg border"
+        emojiPickerProps={OFFLINE_EMOJI}
         onValueChange={ignoreChange}
         value="🚀"
       />
     </WorstCaseFrame>
   ),
   play: async ({ canvasElement }) => {
-    await check(worstCaseRoot(canvasElement));
+    const root = worstCaseRoot(canvasElement);
+    await emojiRows(root);
+    await check(root);
   },
 };

@@ -112,13 +112,18 @@ function EmojiPickerEmoji({
       {...props}
       className={cn(
         // 28px rounded squares with a 20px emoji, as Linear sizes them.
-        "flex size-7 cursor-pointer items-center justify-center rounded-md border border-transparent bg-clip-padding text-[20px] leading-none data-active:bg-accent",
+        // @container and min-w-0: a row narrower than its columns (a
+        // sidebar, large text) narrows the squares, and the emoji shrinks
+        // with its square. Without it the glyph set the floor, and Noto
+        // Color Emoji (Linux, Android), at 1.25em, pushed a row of eleven
+        // past a 280px sidebar.
+        "@container flex size-7 min-w-0 cursor-pointer items-center justify-center rounded-md border border-transparent bg-clip-padding leading-none data-active:bg-accent",
         className
       )}
       data-slot="emoji-picker-emoji"
       type="button"
     >
-      {emoji.emoji}
+      <span className="text-[min(20px,75cqi)]">{emoji.emoji}</span>
     </button>
   );
 }

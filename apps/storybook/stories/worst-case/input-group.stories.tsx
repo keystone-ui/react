@@ -220,9 +220,25 @@ async function checkMentions(root: HTMLElement) {
   await expect(hidden).toEqual([]);
 }
 
+/**
+ * Noto Color Emoji (Linux, Android) draws a page's emoji about 1.25em wide;
+ * Apple's measures 1em at 28px. Letter spacing on the chip's emoji makes
+ * this machine's glyph at least that wide.
+ */
+function WideEmojiFont() {
+  return (
+    <style>
+      {
+        "[data-slot=input-group-addon] [data-slot=button] > span:first-child:not([data-slot]) { letter-spacing: 0.25em; }"
+      }
+    </style>
+  );
+}
+
 export const PromptFormMentions: Story = {
   render: () => (
     <WorstCaseFrame>
+      <WideEmojiFont />
       <InputGroupPromptForm />
     </WorstCaseFrame>
   ),
@@ -234,6 +250,7 @@ export const PromptFormMentions: Story = {
 export const PromptFormMentionsLargeText: Story = {
   render: () => (
     <WorstCaseFrame textScale={2}>
+      <WideEmojiFont />
       <InputGroupPromptForm />
     </WorstCaseFrame>
   ),

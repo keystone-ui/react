@@ -101,7 +101,10 @@ function MentionableIcon({
   item: (typeof SAMPLE_DATA.mentionable)[0];
 }) {
   return item.type === "page" ? (
-    <span className="flex size-4 items-center justify-center">
+    // min-w-4 and shrink-0, not w-4: an emoji font can draw wider than 1em
+    // (Noto Color Emoji, on Linux and Android), so the box keeps the glyph's
+    // width while a long title beside it ellipsizes.
+    <span className="flex h-4 min-w-4 shrink-0 items-center justify-center">
       {item.image}
     </span>
   ) : (
