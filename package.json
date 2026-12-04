@@ -22,6 +22,7 @@
     "lint:stories-demos": "node scripts/lint-stories-vs-demos.mjs",
     "smoke:docs": "node scripts/smoke-docs.mjs",
     "smoke:install": "node scripts/smoke-install.mjs",
+    "smoke:shadcn": "node scripts/smoke-shadcn-install.mjs",
     "docs:migrate": "node scripts/migrate-component-mdx.mjs",
     "docs:backlinks": "node scripts/generate-block-backlinks.mjs",
     "prepare": "husky",
