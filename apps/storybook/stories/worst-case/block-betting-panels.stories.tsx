@@ -129,6 +129,13 @@ export const Phone: Story = {
       "Max: $1,000.00",
     ]);
     await expect(textIn(canvasElement, "03", /^\$0\.1/)).toEqual(["$0.10"]);
+    // Whole-dollar presets stay short: "$5", not "$5.00".
+    await expect(textIn(canvasElement, "03", /^\$(1|5|10|50)(\.|$)/)).toEqual([
+      "$1",
+      "$5",
+      "$10",
+      "$50",
+    ]);
     await expect(textIn(canvasElement, "04", /^\$1\.00$/)).toEqual(["$1.00"]);
   },
 };

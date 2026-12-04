@@ -28,12 +28,18 @@ const money = new Intl.NumberFormat("en-US", {
   currency: "USD",
   style: "currency",
 });
-/** A preset is short: "$5", but "$0.10", never "$0.1". */
-const presetMoney = new Intl.NumberFormat("en-US", {
+const wholeMoney = new Intl.NumberFormat("en-US", {
   currency: "USD",
+  maximumFractionDigits: 0,
+  minimumFractionDigits: 0,
   style: "currency",
-  trailingZeroDisplay: "stripIfInteger",
 });
+/**
+ * A preset is short: "$5", but "$0.10", never "$0.1". Picked by hand rather
+ * than with `trailingZeroDisplay`, which older TypeScript `Intl` libs lack.
+ */
+const presetMoney = (value: number) =>
+  (Number.isInteger(value) ? wholeMoney : money).format(value);
 
 export function BettingPanel({
   className,
@@ -92,7 +98,7 @@ export function BettingPanel({
                     size="sm"
                     variant={betAmount === preset ? "default" : "secondary"}
                   >
-                    {preset === BALANCE ? "Max" : presetMoney.format(preset)}
+                    {preset === BALANCE ? "Max" : presetMoney(preset)}
                   </Button>
                 ))}
               </div>
