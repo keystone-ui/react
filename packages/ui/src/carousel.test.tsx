@@ -1,9 +1,11 @@
 import { render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import {
   Carousel,
   CarouselContent,
+  CarouselCounter,
   CarouselDots,
   CarouselItem,
   CarouselNext,
@@ -116,5 +118,37 @@ describe("CarouselPrevious / CarouselNext", () => {
     expect(
       screen.getByRole("button", { name: "Previous slide" })
     ).toBeDisabled();
+  });
+});
+
+// =============================================================================
+// CarouselDots / CarouselCounter
+// =============================================================================
+describe("CarouselDots / CarouselCounter", () => {
+  // Embla counts the slides once it mounts. Before that (on the server, and in
+  // the first client render) the rows are there, empty, so the carousel
+  // doesn't grow by a row when the dots and the count arrive.
+  it("are in the server HTML before the slides are counted", () => {
+    const html = renderToString(
+      <Carousel>
+        <CarouselContent>
+          {SLIDES.map((slide) => (
+            <CarouselItem key={slide}>{slide}</CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselDots />
+        <CarouselCounter />
+      </Carousel>
+    );
+    const host = document.createElement("div");
+    host.innerHTML = html;
+    const dots = host.querySelector('[data-slot="carousel-dots"]');
+    const counter = host.querySelector('[data-slot="carousel-counter"]');
+    expect(dots).not.toBeNull();
+    expect(dots?.className).toContain("min-h-2");
+    expect(dots?.querySelectorAll("button")).toHaveLength(0);
+    expect(counter).not.toBeNull();
+    // A non-breaking space holds the line the count will take.
+    expect(counter?.textContent).toBe(" ");
   });
 });

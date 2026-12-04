@@ -410,7 +410,11 @@ function CarouselNext({
 function CarouselDots({ className, ...props }: ComponentProps<"div">) {
   const { api, selectedIndex, slideCount } = useCarousel();
 
-  if (slideCount <= 1) {
+  // Embla counts the slides once it mounts: until then (the server render
+  // included) `slideCount` is 0. The row stays, empty and one dot tall, so
+  // the carousel doesn't grow by a row when the dots arrive after hydration.
+  // A single slide needs no dots.
+  if (slideCount === 1) {
     return null;
   }
 
@@ -420,7 +424,7 @@ function CarouselDots({ className, ...props }: ComponentProps<"div">) {
     // dot's hit area reaches 8px above and below it.
     <div
       className={cn(
-        "mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-4",
+        "mt-3 flex min-h-2 flex-wrap items-center justify-center gap-x-1.5 gap-y-4",
         className
       )}
       data-slot="carousel-dots"
@@ -456,7 +460,9 @@ function CarouselDots({ className, ...props }: ComponentProps<"div">) {
 function CarouselCounter({ className, ...props }: ComponentProps<"div">) {
   const { selectedIndex, slideCount } = useCarousel();
 
-  if (slideCount <= 1) {
+  // As with the dots: until embla has counted the slides, a non-breaking
+  // space holds the line the count will take.
+  if (slideCount === 1) {
     return null;
   }
 
@@ -469,7 +475,13 @@ function CarouselCounter({ className, ...props }: ComponentProps<"div">) {
       data-slot="carousel-counter"
       {...props}
     >
-      {selectedIndex + 1} / {slideCount}
+      {slideCount > 0 ? (
+        <>
+          {selectedIndex + 1} / {slideCount}
+        </>
+      ) : (
+        " "
+      )}
     </div>
   );
 }
