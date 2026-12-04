@@ -36,10 +36,27 @@ export const money = new Intl.NumberFormat("en-US", {
   style: "currency",
 });
 
-export function initials(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2);
+/** A count grouped the way the money is: 1,284. */
+export const count = new Intl.NumberFormat("en-US");
+
+/** "1 seat", "1,200 seats". */
+export const seats = (n: number) =>
+  `${count.format(n)} ${n === 1 ? "seat" : "seats"}`;
+
+const WHITESPACE = /\s+/;
+const HONORIFICS = new Set(["dr", "mr", "mrs", "ms", "mx", "prof"]);
+
+/**
+ * The name a person is greeted by: "Dr. Amara Patel" is Amara, and a name
+ * typed with a leading space still has one. Empty for an empty name.
+ */
+export function firstName(name: string): string {
+  const words = name.trim().split(WHITESPACE);
+  return (
+    words.find(
+      (word) => !HONORIFICS.has(word.toLowerCase().replace(".", ""))
+    ) ??
+    words[0] ??
+    ""
+  );
 }
