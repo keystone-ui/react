@@ -22,7 +22,7 @@ import {
 import { expect } from "storybook/test";
 import { expectNoOverflow, layoutSettled } from "./assertions";
 import { LABELS, NAMES, URLS } from "./fixtures";
-import { WorstCaseFrame, worstCaseRoot } from "./frame";
+import { WorstCaseFrame, worstCaseRoot, worstCaseRoots } from "./frame";
 import {
   expectNotClipped,
   expectReadableEllipsis,
@@ -48,7 +48,12 @@ import {
  * whole sentence. Detail and lines sit in Collapsible panels, which clip, so
  * the plays also check nothing is cut off at a panel edge.
  *
- * Stories: Demo, WorstCase (320px, RTL, 200% text, sidebar), Empty, One.
+ * Each open row indents its detail. Three levels deep (as test-results-01
+ * nests a failure: the run, a test file, the failed test) at 200% text, the
+ * indent must still leave the detail a usable width.
+ *
+ * Stories: Demo, WorstCase (320px, RTL, 200% text, sidebar), Empty, One,
+ * NestedDemo and WorstCaseNestedLargeText (three levels deep).
  */
 const meta = {
   title: "Testing/Worst case/Trace",
@@ -380,5 +385,164 @@ export const One: Story = {
     const root = worstCaseRoot(canvasElement);
     await expectReadableTrace(root, false);
     await expect(titles(root)[0]).toHaveAttribute("title", "Used 1 source");
+  },
+};
+
+const FAILURE = `AssertionError: expected "Select all 1,284" to be visible. See ${URLS.long}`;
+
+/**
+ * Three rows deep, as test-results-01 nests a failure: the run opens to a
+ * test file, which opens to the failed test, which opens to its assertion.
+ */
+function ThreeDeep() {
+  return (
+    <Trace>
+      <TraceCollapsible defaultOpen>
+        <TraceCollapsibleTrigger>
+          <StepLine
+            step={{
+              icon: TestTube,
+              status: "error",
+              title: "Ran 1,284 tests, 1,283 passed, 1 failed",
+              description: "2m 14s",
+            }}
+          />
+        </TraceCollapsibleTrigger>
+        <TraceCollapsibleContent>
+          <Trace>
+            <TraceCollapsible defaultOpen>
+              <TraceCollapsibleTrigger>
+                <StepLine
+                  step={{
+                    icon: FileText,
+                    status: "error",
+                    title:
+                      "packages/ui/src/components/data-table/data-table-column-header.test.tsx",
+                  }}
+                />
+              </TraceCollapsibleTrigger>
+              <TraceCollapsibleContent>
+                <Trace>
+                  <TraceCollapsible defaultOpen>
+                    <TraceCollapsibleTrigger>
+                      <StepLine
+                        step={{
+                          icon: TestTube,
+                          status: "error",
+                          title:
+                            "Failed renders the Select all 1,284 link when every row on the page is selected",
+                        }}
+                      />
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent className="font-mono text-xs">
+                      <p data-testid="deepest">{FAILURE}</p>
+                    </TraceCollapsibleContent>
+                  </TraceCollapsible>
+                </Trace>
+              </TraceCollapsibleContent>
+            </TraceCollapsible>
+          </Trace>
+        </TraceCollapsibleContent>
+      </TraceCollapsible>
+    </Trace>
+  );
+}
+
+const details = (root: HTMLElement) => [
+  ...root.querySelectorAll<HTMLElement>(
+    '[data-slot="trace-collapsible-content-inner"]'
+  ),
+];
+
+/** The indent of each detail column, as computed. */
+const indentOf = (inner: HTMLElement) => {
+  const style = getComputedStyle(inner);
+  return {
+    marginInlineStart: style.marginInlineStart,
+    borderInlineStartWidth: style.borderInlineStartWidth,
+    paddingInlineStart: style.paddingInlineStart,
+    paddingInlineEnd: style.paddingInlineEnd,
+  };
+};
+
+/**
+ * How far each detail column's content starts inside the panel it sits in
+ * (its margin, guide line and start padding), left to right.
+ */
+const contentStarts = (root: HTMLElement) =>
+  details(root).map((inner) => {
+    const panel = inner.parentElement as HTMLElement;
+    const contentLeft =
+      inner.getBoundingClientRect().left +
+      inner.clientLeft +
+      Number.parseFloat(getComputedStyle(inner).paddingInlineStart);
+    return contentLeft - panel.getBoundingClientRect().left;
+  });
+
+/**
+ * At 100% text in a wide column, the indent keeps its design size at every
+ * level: the guide line under the row's icon (7px and a 1px line), 16px
+ * before the detail and 4px after it.
+ */
+export const NestedDemo: Story = {
+  render: () => (
+    <WorstCaseFrame width="wide">
+      <ThreeDeep />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const root = worstCaseRoot(canvasElement);
+    await expectReadableTrace(root, false);
+    await expect(details(root).map(indentOf)).toEqual(
+      new Array(3).fill({
+        marginInlineStart: "7px",
+        borderInlineStartWidth: "1px",
+        paddingInlineStart: "16px",
+        paddingInlineEnd: "4px",
+      })
+    );
+  },
+};
+
+/**
+ * Three levels deep at 200% text. In a 320px phone frame each level's
+ * indent stops growing with the text, so the deepest detail keeps at least
+ * half the frame: at 200% text, 160px still holds about a dozen characters
+ * of its monospace text a line, and a code block there keeps room for its
+ * header. Each level still starts at least 16px in, so the nesting reads.
+ * In a 1280px frame there is room, and the indent grows with the text.
+ */
+export const WorstCaseNestedLargeText: Story = {
+  render: () => (
+    <>
+      <WorstCaseFrame textScale={2}>
+        <ThreeDeep />
+      </WorstCaseFrame>
+      <WorstCaseFrame textScale={2} width="wide">
+        <ThreeDeep />
+      </WorstCaseFrame>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const [phone, wide] = worstCaseRoots(canvasElement);
+    await expectReadableTrace(phone, true);
+    expectNotClipped(phone);
+    const deepest = phone.querySelector<HTMLElement>('[data-testid="deepest"]');
+    await expect(details(phone).length).toBe(3);
+    await expect(
+      deepest?.getBoundingClientRect().width ?? 0
+    ).toBeGreaterThanOrEqual(phone.getBoundingClientRect().width / 2);
+    const shallow = contentStarts(phone).filter((start) => start < 16);
+    await expect(shallow).toEqual([]);
+
+    await expectReadableTrace(wide, false);
+    await expect(details(wide).map(indentOf)).toEqual(
+      new Array(3).fill({
+        marginInlineStart: "15px",
+        borderInlineStartWidth: "1px",
+        paddingInlineStart: "32px",
+        paddingInlineEnd: "8px",
+      })
+    );
   },
 };
