@@ -118,6 +118,7 @@ The shimmer freezes when the reader prefers reduced motion. To keep a row open w
 - `Trace` adds no roles. Each row takes its semantics from the element that wraps it: a `TraceCollapsibleTrigger` is a button with `aria-expanded`, and a link stays a link.
 - `TraceIcon` is hidden from assistive tech, so `TraceTitle` is the row's name. Write it as a sentence that says what happened, like "Edited trace.tsx".
 - When a link opens a new tab, add "(opens in a new tab)" to the title in an `sr-only` span.
+- A cut title is in full in its `title`, which a pointer shows on hover but touch cannot reach. When the reader needs the whole command or path, repeat it in the row's `TraceCollapsibleContent`.
 - `TraceCollapsibleContent` mutes its text. Give a block inside it that has its own background `text-foreground`, so it keeps its contrast. A Code Block sets its own text color.
 
 
@@ -168,18 +169,20 @@ A decorative 16px icon slot, hidden from assistive tech. Before the title it nam
 
 ### TraceTitle
 
-One sentence on one line. It truncates, and shimmers while the row is running.
+One sentence on one line. It truncates, and shimmers while the row is running. Its text children become the `title`, so a cut command or path can still be read in full.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `title` | `string` | the text children | The full text a pointer shows on hover. Strings and numbers among the children are joined; text inside elements, such as an `sr-only` span, is left out. Pass it yourself when the title's text sits in elements, or `""` to show none. |
 | `className` | `string` | - | Additional CSS classes. |
 
 ### TraceDescription
 
-Secondary text after the title, such as a duration, a count or a diff stat. It does not truncate.
+Secondary text after the title, such as a duration, a count or a diff stat. It keeps its width while the title gives way, up to half the row. A longer description, such as an error name at 200% text, truncates too, and its text children become the `title`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `title` | `string` | the text children | The full text a pointer shows on hover, derived as for `TraceTitle`. |
 | `className` | `string` | - | Additional CSS classes. |
 
 ### TraceCollapsible

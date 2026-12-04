@@ -8,6 +8,7 @@
 
 import { ChevronRight } from "lucide-react";
 import type * as React from "react";
+import { Children } from "react";
 
 import {
   Collapsible,
@@ -105,14 +106,37 @@ function TraceIcon({ className, ...props }: TraceIconProps) {
 // =============================================================================
 export interface TraceTitleProps extends React.ComponentProps<"span"> {}
 
-/** One sentence on one line. It truncates, and shimmers while running. */
-function TraceTitle({ className, ...props }: TraceTitleProps) {
+/**
+ * The plain text of `children`: its strings and numbers joined, as
+ * `{verb} {command}` renders them, with whitespace collapsed the way the line
+ * shows it. Element children are left out, because their text may be for
+ * screen readers only ("opens in a new tab"). `undefined` when there is none.
+ */
+function textOf(children: React.ReactNode): string | undefined {
+  let text = "";
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+    }
+  }
+  return text.replace(/\s+/g, " ").trim() || undefined;
+}
+
+/**
+ * One sentence on one line. It truncates, and shimmers while running. Its
+ * text children become the `title`, so a cut command or path can still be
+ * read in full; pass `title` yourself when the text sits in elements.
+ */
+function TraceTitle({ children, className, title, ...props }: TraceTitleProps) {
   return (
     <span
       className={cn("min-w-0 truncate", className)}
       data-slot="trace-title"
+      title={title ?? textOf(children)}
       {...props}
-    />
+    >
+      {children}
+    </span>
   );
 }
 
@@ -121,17 +145,29 @@ function TraceTitle({ className, ...props }: TraceTitleProps) {
 // =============================================================================
 export interface TraceDescriptionProps extends React.ComponentProps<"span"> {}
 
-/** Secondary text after the title: a count, a duration, a diff stat. */
-function TraceDescription({ className, ...props }: TraceDescriptionProps) {
+/**
+ * Secondary text after the title: a count, a duration, a diff stat. It keeps
+ * its width while the title gives way, up to half the line; past that (an
+ * error name at 200% text) it is cut too, with its text as the `title`.
+ */
+function TraceDescription({
+  children,
+  className,
+  title,
+  ...props
+}: TraceDescriptionProps) {
   return (
     <span
       className={cn(
-        "shrink-0 in-data-[status=error]:text-destructive text-muted-foreground tabular-nums",
+        "min-w-0 max-w-1/2 shrink-0 truncate in-data-[status=error]:text-destructive text-muted-foreground tabular-nums",
         className
       )}
       data-slot="trace-description"
+      title={title ?? textOf(children)}
       {...props}
-    />
+    >
+      {children}
+    </span>
   );
 }
 
