@@ -222,8 +222,14 @@ export function TicketDetailDrawer({
                     }}
                     value={draft.priority}
                   >
+                    {/* The trigger shows what the list shows, icon and label;
+                        a bare SelectValue prints the raw value ("urgent"). */}
                     <SelectTrigger className="w-full">
-                      <SelectValue />
+                      <SelectValue>
+                        {(value: TicketPriority) => (
+                          <TicketPriorityCell priority={value} />
+                        )}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
@@ -241,6 +247,7 @@ export function TicketDetailDrawer({
                   <Field>
                     <FieldLabel>Status</FieldLabel>
                     <Select
+                      items={statusLabels}
                       onValueChange={(value) => {
                         if (value) {
                           setDraft((d) =>
@@ -268,6 +275,7 @@ export function TicketDetailDrawer({
                   <Field>
                     <FieldLabel>Health</FieldLabel>
                     <Select
+                      items={healthLabels}
                       onValueChange={(value) => {
                         if (value) {
                           setDraft((d) =>
@@ -297,6 +305,7 @@ export function TicketDetailDrawer({
                   <Field>
                     <FieldLabel>Category</FieldLabel>
                     <Select
+                      items={categoryLabels}
                       onValueChange={(value) => {
                         if (value) {
                           setDraft((d) =>
@@ -324,6 +333,7 @@ export function TicketDetailDrawer({
                   <Field>
                     <FieldLabel>Channel</FieldLabel>
                     <Select
+                      items={channelLabels}
                       onValueChange={(value) => {
                         if (value) {
                           setDraft((d) =>
@@ -367,6 +377,15 @@ export function TicketDetailDrawer({
                 <Field>
                   <FieldLabel>Assignee</FieldLabel>
                   <Select
+                    items={{
+                      [UNASSIGNED]: "Unassigned",
+                      ...Object.fromEntries(
+                        assigneeOptions.map((option) => [
+                          option.name,
+                          option.name,
+                        ])
+                      ),
+                    }}
                     onValueChange={(value) => {
                       if (value) {
                         setDraft((d) =>
@@ -441,8 +460,14 @@ function TagsCombobox({
         <ComboboxValue>
           {(values: string[]) => (
             <>
+              {/* Tags are free entry: a long one ellipsizes inside its chip,
+                  keeping its remove button, and reads in full on hover. */}
               {values.map((tag) => (
-                <ComboboxChip key={tag}>{tag}</ComboboxChip>
+                <ComboboxChip key={tag}>
+                  <span className="min-w-0 truncate" title={tag}>
+                    {tag}
+                  </span>
+                </ComboboxChip>
               ))}
               <ComboboxChipsInput
                 placeholder={
