@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "font-source-serif",
+  "type": "registry:font",
+  "title": "Source Serif 4",
+  "description": "Source Serif 4 as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/source-serif-4.",
+  "font": {
+    "family": "'Source Serif 4 Variable', serif",
+    "provider": "google",
+    "import": "Source_Serif_4",
+    "variable": "--font-sans",
+    "subsets": ["latin"],
+    "dependency": "@fontsource-variable/source-serif-4"
+  }
+}

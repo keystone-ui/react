@@ -266,6 +266,18 @@ Keystone UI reads the base font family from `--font-sans`. Load the font and set
 | JetBrains Mono | `JetBrains_Mono` | `--font-jetbrains-mono` |
 | Source Serif 4 | `Source_Serif_4` | `--font-source-serif` |
 
+Each font has 2 font items at `https://keystoneui.io/r/<item>.json`. The body item sets `--font-sans` and the heading item sets `--font-heading`. Outside Next.js, both install the Fontsource package, which registers the family under its name plus `Variable`, such as `Inter Variable`:
+
+| Font | Body item | Heading item | Fontsource package |
+| --- | --- | --- | --- |
+| Inter | `font-inter` | `font-heading-inter` | `@fontsource-variable/inter` |
+| Geist | `font-geist` | `font-heading-geist` | `@fontsource-variable/geist` |
+| DM Sans | `font-dm-sans` | `font-heading-dm-sans` | `@fontsource-variable/dm-sans` |
+| Figtree | `font-figtree` | `font-heading-figtree` | `@fontsource-variable/figtree` |
+| Public Sans | `font-public-sans` | `font-heading-public-sans` | `@fontsource-variable/public-sans` |
+| JetBrains Mono | `font-jetbrains-mono` | `font-heading-jetbrains-mono` | `@fontsource-variable/jetbrains-mono` |
+| Source Serif 4 | `font-source-serif` | `font-heading-source-serif` | `@fontsource-variable/source-serif-4` |
+
 ## Related
 
 - [Colors](/docs/reference/colors): what each token is for

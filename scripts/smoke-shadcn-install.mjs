@@ -28,6 +28,11 @@
  *   4. Typecheck again with the template's own tsconfig.app.json (strict,
  *      noUnusedLocals, verbatimModuleSyntax, erasableSyntaxOnly), which is
  *      what the template's `build` script runs.
+ *   5. `shadcn add` a theme code with a heading font, served from
+ *      scripts/fixtures/theme/ (the route's body, kept equal to it by
+ *      apps/docs/tests/smoke-theme-fixture.test.ts), so its font items
+ *      resolve against this checkout. Check both Fontsource packages landed
+ *      and the CSS imports them, then typecheck and build the app.
  *
  * Needs network (GitHub, ui.shadcn.com, npm). The shadcn version is pinned so
  * an upstream release cannot turn an unrelated PR red; bump SHADCN_VERSION
@@ -71,6 +76,27 @@ const DEFAULT_ITEMS = [
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const REGISTRY_DIR = join(ROOT, "apps/docs/public/r");
+const THEME_FIXTURE_DIR = join(ROOT, "scripts/fixtures/theme");
+
+/**
+ * A k2 code whose body font (Inter) and heading font (Source Serif 4) are
+ * both new to a fresh project, which `init` sets up with Geist. Its item
+ * depends on font-inter and font-heading-source-serif.
+ */
+const THEME_CODE =
+  "k2_zinc_0.21_0.006_285.885_default_inter_source-serif_default";
+const THEME_FONTS = [
+  {
+    item: "font-inter",
+    dependency: "@fontsource-variable/inter",
+    variable: "--font-sans: 'Inter Variable', sans-serif;",
+  },
+  {
+    item: "font-heading-source-serif",
+    dependency: "@fontsource-variable/source-serif-4",
+    variable: "--font-heading: 'Source Serif 4 Variable', serif;",
+  },
+];
 
 /**
  * The child's environment. A `pnpm smoke:shadcn` run exports the workspace's
@@ -106,14 +132,32 @@ function exec(command, args, cwd) {
   });
 }
 
+/** Every path the local registry served, so a step can prove what it fetched. */
+const served = new Set();
+
+/**
+ * `/theme/<code>.json` is a route on the docs site, not a file in public/r:
+ * serve the fixture copy of its body. Everything else is a built item.
+ */
+function localPath(pathname) {
+  if (pathname.startsWith("/theme/")) {
+    const path = join(THEME_FIXTURE_DIR, pathname.slice("/theme/".length));
+    return path.startsWith(THEME_FIXTURE_DIR) ? path : null;
+  }
+  const path = join(REGISTRY_DIR, pathname);
+  return path.startsWith(REGISTRY_DIR) ? path : null;
+}
+
 function startServer() {
   return new Promise((resolve) => {
     const server = createServer((req, res) => {
-      const path = join(REGISTRY_DIR, decodeURIComponent(req.url ?? "/"));
-      if (!(path.startsWith(REGISTRY_DIR) && existsSync(path))) {
+      const { pathname } = new URL(req.url ?? "/", "http://localhost");
+      const path = localPath(decodeURIComponent(pathname));
+      if (!(path && existsSync(path))) {
         res.writeHead(404).end();
         return;
       }
+      served.add(pathname);
       const { port } = server.address();
       res.writeHead(200, { "content-type": "application/json" });
       res.end(
@@ -140,6 +184,61 @@ async function step(label, command, args, cwd) {
   }
   console.log(`ok (${seconds}s)`);
   return output;
+}
+
+function dependenciesOf(app) {
+  const pkg = JSON.parse(readFileSync(join(app, "package.json"), "utf-8"));
+  return { ...pkg.dependencies, ...pkg.devDependencies };
+}
+
+/**
+ * Install THEME_CODE and check its font items did their part: each one's
+ * Fontsource package is a dependency (and was not before), the CSS imports it
+ * and sets the item's variable, and the item came from this checkout.
+ */
+async function installTheme(app, port, shadcn) {
+  const before = dependenciesOf(app);
+  for (const { dependency } of THEME_FONTS) {
+    if (before[dependency]) {
+      throw new Error(
+        `${dependency} is already in the fresh project, so the theme step would prove nothing: pick fonts init does not add`
+      );
+    }
+  }
+
+  await step(
+    `shadcn add theme ${THEME_CODE}`,
+    "npx",
+    [
+      ...shadcn,
+      "add",
+      "--yes",
+      "--overwrite",
+      `http://127.0.0.1:${port}/theme/${THEME_CODE}.json`,
+    ],
+    app
+  );
+
+  const after = dependenciesOf(app);
+  const css = readFileSync(join(app, "src/index.css"), "utf-8");
+  const problems = THEME_FONTS.flatMap(({ item, dependency, variable }) => [
+    ...(served.has(`/${item}.json`)
+      ? []
+      : [`${item} was not fetched from the local registry`]),
+    ...(after[dependency] ? [] : [`${dependency} is not a dependency`]),
+    ...(css.includes(`@import "${dependency}";`)
+      ? []
+      : [`src/index.css does not import ${dependency}`]),
+    ...(css.includes(variable)
+      ? []
+      : [`src/index.css does not set ${variable}`]),
+  ]);
+  if (problems.length > 0) {
+    throw new Error(`theme ${THEME_CODE}:\n  - ${problems.join("\n  - ")}`);
+  }
+  console.log(
+    `  fonts: ${THEME_FONTS.map(({ dependency }) => `${dependency}@${after[dependency]}`).join(", ")}`
+  );
 }
 
 async function main() {
@@ -219,9 +318,19 @@ async function main() {
     }
 
     await step("typecheck with Keystone items", tsc, tscArgs, app);
+
+    await installTheme(app, port, shadcn);
+    await step("typecheck with the theme", tsc, tscArgs, app);
+    await step(
+      "build with the theme",
+      join(app, "node_modules/.bin/vite"),
+      ["build"],
+      app
+    );
+
     passed = true;
     console.log(
-      `\n✔ ${items.length} item(s) install and typecheck in a fresh shadcn project`
+      `\n✔ ${items.length} item(s) and theme ${THEME_CODE} install, typecheck and build in a fresh shadcn project`
     );
   } finally {
     server?.close();

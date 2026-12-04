@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "font-public-sans",
+  "title": "Public Sans",
+  "description": "Public Sans as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/public-sans.",
+  "type": "registry:font",
+  "font": {
+    "family": "'Public Sans Variable', sans-serif",
+    "provider": "google",
+    "import": "Public_Sans",
+    "variable": "--font-sans",
+    "subsets": [
+      "latin"
+    ],
+    "dependency": "@fontsource-variable/public-sans"
+  }
+}

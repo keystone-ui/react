@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "font-heading-geist",
+  "title": "Geist (heading)",
+  "description": "Geist as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/geist.",
+  "type": "registry:font",
+  "font": {
+    "family": "'Geist Variable', sans-serif",
+    "provider": "google",
+    "import": "Geist",
+    "variable": "--font-heading",
+    "subsets": [
+      "latin"
+    ],
+    "dependency": "@fontsource-variable/geist"
+  }
+}

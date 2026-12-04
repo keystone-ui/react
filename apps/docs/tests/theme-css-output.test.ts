@@ -1,7 +1,8 @@
 /**
  * The builder's copy-paste CSS carries a heading font and compact density
  * under the same conditions as /r/theme: only when they differ from the
- * default, and only in `:root`.
+ * default. The density ladder goes in `:root`; the fonts come from the font
+ * items (or next/font, or a stylesheet link) the header names.
  */
 
 import { describe, expect, it } from "vitest";
@@ -37,19 +38,49 @@ describe("copy-paste CSS", () => {
     const { header, root } = blocks(generateCssOutput(DEFAULT));
     expect(root).not.toContain("--font-heading");
     expect(root).not.toContain("--ks-control-");
-    expect(header).not.toContain("Heading font");
+    expect(header).not.toContain("headings");
+    expect(header).not.toContain("--font-heading");
     expect(header).not.toContain("Density");
   });
 
-  it("sets --font-heading in :root and says how to load it", () => {
-    const css = generateCssOutput({ ...DEFAULT, heading: "source-serif" });
-    const { dark, header, root } = blocks(css);
-    expect(root).toContain('  --font-heading: "Source Serif 4", serif;');
-    expect(dark).not.toContain("--font-heading");
-    // Both ways the header already explains for the body font.
-    expect(header).toContain("Heading font: Source Serif 4");
+  // A `:root` font variable would override the one a font item or next/font
+  // sets on <html>, so the file leaves both to whatever loads the fonts.
+  it("declares no font variable", () => {
+    for (const heading of ["geist", "source-serif"] as const) {
+      const { dark, root } = blocks(generateCssOutput({ ...DEFAULT, heading }));
+      expect(root).not.toContain("--font-sans");
+      expect(root).not.toContain("--font-heading");
+      expect(dark).not.toContain("--font-");
+    }
+  });
+
+  it("names the font items to install, with the heading item only for a heading font", () => {
+    const { header } = blocks(generateCssOutput(DEFAULT));
     expect(header).toContain(
-      'const heading = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif" });'
+      "npx shadcn@latest add https://keystoneui.io/r/font-geist.json\n"
+    );
+    expect(header).not.toContain("font-heading-");
+
+    const heading = blocks(
+      generateCssOutput({ ...DEFAULT, heading: "source-serif" })
+    ).header;
+    expect(heading).toContain(
+      "npx shadcn@latest add https://keystoneui.io/r/font-geist.json https://keystoneui.io/r/font-heading-source-serif.json\n"
+    );
+  });
+
+  it("says how to load the fonts by hand on the variables the items set", () => {
+    const { header } = blocks(
+      generateCssOutput({ ...DEFAULT, heading: "source-serif" })
+    );
+    expect(header).toContain(
+      'import { Geist, Source_Serif_4 } from "next/font/google";'
+    );
+    expect(header).toContain(
+      'const font = Geist({ subsets: ["latin"], variable: "--font-sans" });'
+    );
+    expect(header).toContain(
+      'const heading = Source_Serif_4({ subsets: ["latin"], variable: "--font-heading" });'
     );
     expect(header).toContain(
       // biome-ignore lint/suspicious/noTemplateCurlyInString: the comment shows a JSX template literal
@@ -58,6 +89,7 @@ describe("copy-paste CSS", () => {
     expect(header).toContain(
       '<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4'
     );
+    expect(header).toContain('--font-heading: "Source Serif 4", serif;');
   });
 
   it("sets the density/compact ladder in :root for compact density", () => {

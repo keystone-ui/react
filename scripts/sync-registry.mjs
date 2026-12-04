@@ -18,6 +18,8 @@
  *   - apps/docs/content/docs/components/  (MDX descriptions)
  *   - packages/ui/registry/default.json   (registry:style -- full theme setup)
  *   - packages/ui/registry/themes/*.json  (registry:theme -- color palettes)
+ *   - packages/ui/registry/density/*.json (registry:item -- control heights)
+ *   - packages/ui/registry/fonts/*.json   (registry:font -- theme-builder fonts)
  *   - registry.json                       (existing blocks)
  *
  * Writes:
@@ -46,10 +48,15 @@ const REGISTRY_JSON = join(ROOT, "registry.json");
 const STYLE_JSON = join(ROOT, "packages/ui/registry/default.json");
 const THEMES_DIR = join(ROOT, "packages/ui/registry/themes");
 const DENSITY_DIR = join(ROOT, "packages/ui/registry/density");
+const FONTS_DIR = join(ROOT, "packages/ui/registry/fonts");
 const BUILD_OUTPUT_DIR = join(ROOT, "apps/docs/public/r");
 
 /** Item types owned by packages/ui/registry/ and regenerated on every sync. */
-const THEME_ITEM_TYPES = new Set(["registry:style", "registry:theme"]);
+const THEME_ITEM_TYPES = new Set([
+  "registry:font",
+  "registry:style",
+  "registry:theme",
+]);
 
 function parseRegistryTs() {
   const content = readFileSync(REGISTRY_TS, "utf-8");
@@ -331,7 +338,31 @@ function buildThemeItems() {
     items.push(theme);
   }
 
-  return [...items, ...buildDensityItems()];
+  return [...items, ...buildDensityItems(), ...buildFontItems()];
+}
+
+/**
+ * registry:font -- the theme builder's fonts, one item per font and role,
+ * served at /r/<name>.json: `font-<id>` sets `--font-sans` and
+ * `font-heading-<id>` sets `--font-heading`. The file name is the item name.
+ */
+function buildFontItems() {
+  if (!existsSync(FONTS_DIR)) {
+    return [];
+  }
+  return readdirSync(FONTS_DIR)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((file) => {
+      const item = JSON.parse(readFileSync(join(FONTS_DIR, file), "utf-8"));
+      const expected = file.replace(/\.json$/, "");
+      if (item.name !== expected || item.type !== "registry:font") {
+        throw new Error(
+          `${join(FONTS_DIR, file)}: must be a registry:font item named "${expected}".`
+        );
+      }
+      return item;
+    });
 }
 
 /**
