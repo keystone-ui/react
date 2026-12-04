@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 
-import type { ThemeState } from "../hooks/use-theme-state";
+import { type ThemeState, themeSettingsOf } from "../hooks/use-theme-state";
 import { themeContrast } from "../utils/contrast";
 import { generateCssOutput } from "../utils/generate-css-output";
 import { encodeThemeCode } from "../utils/theme-code";
@@ -21,10 +21,11 @@ interface CodePanelProps {
 
 export function CodePanel({ state, isVisible, onClose }: CodePanelProps) {
   const [copied, setCopied] = useState(false);
-  const cssCode = generateCssOutput(state);
+  const settings = themeSettingsOf(state);
+  const cssCode = generateCssOutput(settings);
   const deferredCss = useDeferredValue(cssCode);
-  const installCommand = `npx shadcn@latest add https://keystoneui.io/r/theme/${encodeThemeCode(state)}.json`;
-  const contrast = themeContrast(state);
+  const installCommand = `npx shadcn@latest add https://keystoneui.io/r/theme/${encodeThemeCode(settings)}.json`;
+  const contrast = themeContrast(settings);
   const failing = contrast.filter((r) => !r.pass);
 
   const handleCopy = async () => {
