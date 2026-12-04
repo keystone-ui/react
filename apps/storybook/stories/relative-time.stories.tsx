@@ -206,3 +206,50 @@ export const InParagraph: Story = {
     );
   },
 };
+
+/**
+ * Pending keeps its line. Server HTML without `now` is pending, and a
+ * timestamp on a line of its own (under a name in a feed) used to collapse
+ * that line to nothing: when the text arrived after hydration the row grew a
+ * line and everything below it moved down. Pending and settled rows are now
+ * the same height, and pending still has no text.
+ */
+export const PendingKeepsItsLine: Story = {
+  tags: TEST_ONLY,
+  render: () => (
+    <ul className="flex w-80 flex-col gap-3 text-sm">
+      {[
+        { id: "pending", date: null },
+        { id: "settled", date: T0 - 5 * MINUTE },
+      ].map((row) => (
+        <li data-testid={row.id} key={row.id}>
+          <span className="font-medium">Ana Moreno</span> approved the payout
+          <br />
+          <RelativeTime
+            className="text-muted-foreground text-xs"
+            date={row.date}
+            live={false}
+            now={T0}
+          />
+        </li>
+      ))}
+    </ul>
+  ),
+  play: async ({ canvasElement }) => {
+    const row = (id: string) =>
+      canvasElement.querySelector(`[data-testid="${id}"]`) as HTMLElement;
+    const pending = row("pending");
+    const time = pending.querySelector(
+      '[data-slot="relative-time"]'
+    ) as HTMLElement;
+    await expect(time).toHaveAttribute("data-pending");
+    await expect(time.textContent).toBe("");
+    await expect(row("settled").textContent).toContain("5 minutes ago");
+    const height = (el: HTMLElement) => el.getBoundingClientRect().height;
+    await expect(
+      Math.abs(height(pending) - height(row("settled")))
+    ).toBeLessThanOrEqual(1);
+    // Mid-sentence, pending adds no width of its own.
+    await expect(time.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+  },
+};

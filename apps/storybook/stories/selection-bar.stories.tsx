@@ -20,6 +20,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Copy as CopyIcon,
   FileSpreadsheet as FileSpreadsheetIcon,
+  Link as LinkIcon,
   Trash as TrashIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -302,3 +303,103 @@ export const ConfirmAndFeedback: Story = {
     ).toHaveTextContent("2 selected");
   },
 };
+
+const TEST_ONLY: Story["tags"] = ["!dev", "!autodocs"];
+
+const COPY = /^Copy$/;
+const COPIED = /^Copied$/;
+const COPY_LINK = /^Copy link$/;
+const DELETE = /^Delete$/;
+const DELETE_PROMPT = /^Delete 2 customers\?$/;
+
+function TransientLabelsBar({ width }: { width: number }) {
+  return (
+    <div data-testid={`bar-${width}`} style={{ width }}>
+      <SelectionBar open position="inline">
+        <SelectionBarGroup>
+          <SelectionBarLabel>2 selected</SelectionBarLabel>
+        </SelectionBarGroup>
+        <SelectionBarButton doneLabel="Copied" shortcut="C">
+          <CopyIcon />
+          Copy
+        </SelectionBarButton>
+        <SelectionBarButton
+          aria-label="Copy link"
+          doneLabel="Link copied"
+          shape="icon"
+        >
+          <LinkIcon />
+        </SelectionBarButton>
+        <SelectionBarButton
+          confirmLabel="Delete 2 customers?"
+          tone="destructive"
+        >
+          <TrashIcon />
+          Delete
+        </SelectionBarButton>
+      </SelectionBar>
+    </div>
+  );
+}
+
+/**
+ * "Copied" and a confirm prompt go back on a timer, with nobody clicking: if
+ * the button changed width for them, the centred bar would shrink and every
+ * action in it would slide under the pointer. Checked wide, and below 42rem
+ * where a text button collapses to its icon.
+ */
+export const TransientLabelsKeepTheBarStill: Story = {
+  args: { open: true, position: "inline" },
+  tags: TEST_ONLY,
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <TransientLabelsBar width={720} />
+      <TransientLabelsBar width={360} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expectStillBar(canvas.getByTestId("bar-720"), 720);
+    await expectStillBar(canvas.getByTestId("bar-360"), 360);
+  },
+};
+
+async function expectStillBar(root: HTMLElement, width: number) {
+  const scope = within(root);
+  const pill = () =>
+    root.querySelector('[role="toolbar"]')?.getBoundingClientRect() ??
+    new DOMRect();
+  if (width < 672) {
+    // Below 42rem the text is visually hidden and the icon stays.
+    const label = root.querySelector(
+      '[data-slot="selection-bar-button-label"]'
+    );
+    await expect(label && getComputedStyle(label).position).toBe("absolute");
+  }
+  const rest = pill();
+  const still = (step: string) => {
+    const now = pill();
+    expect(
+      Math.abs(now.width - rest.width) <= 1 &&
+        Math.abs(now.left - rest.left) <= 1,
+      `${width}px, ${step}: bar ${rest.left},${rest.width} -> ${now.left},${now.width}`
+    ).toBe(true);
+  };
+
+  await userEvent.click(scope.getByRole("button", { name: COPY }));
+  await scope.findByRole("button", { name: COPIED });
+  still("Copied");
+
+  const link = scope.getByRole("button", { name: COPY_LINK });
+  await userEvent.click(link);
+  await expect(link).toHaveAttribute("data-done");
+  still("link copied");
+
+  if (width >= 672) {
+    // Where it collapses to its icon, the prompt widens the button instead.
+    await userEvent.click(scope.getByRole("button", { name: DELETE }));
+    await scope.findByRole("button", { name: DELETE_PROMPT });
+    still("confirm prompt");
+    await userEvent.keyboard("{Escape}");
+  }
+}

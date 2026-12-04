@@ -34,10 +34,13 @@ export default function SelectionBarWithBulkActions() {
   const open = count > 0;
 
   return (
-    <div className="relative flex min-h-[260px] flex-col items-center justify-end gap-4 pb-4">
+    // The controls sit at the top and the bar at the bottom, so the controls
+    // stay put when the bar closes and takes its height with it.
+    <div className="relative flex min-h-[260px] flex-col items-center justify-between gap-4 py-4">
       <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-border bg-muted/30 px-4 py-3 text-sm">
         <span className="text-muted-foreground">Selected:</span>
-        <span className="font-medium tabular-nums">{count}</span>
+        {/* Room for "20", so the buttons don't move when the count grows. */}
+        <span className="min-w-[2ch] font-medium tabular-nums">{count}</span>
         <button
           className="cursor-pointer rounded-md border border-border bg-background px-2 py-1 text-xs hover:bg-accent"
           onClick={() => setCount(0)}
