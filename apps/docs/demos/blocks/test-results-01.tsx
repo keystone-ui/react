@@ -396,7 +396,7 @@ export default function TestResults01({
   command?: string;
   duration?: string;
   suites?: Suite[];
-}) {
+} = {}) {
   // The preview puts the run in a chat turn; Replay plays it again.
   const [run, setRun] = useState(0);
 
