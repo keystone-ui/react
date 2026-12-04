@@ -62,12 +62,28 @@ async function DocsPageContent({ params }: PageProps) {
   );
 }
 
+/**
+ * The skeleton keeps a loaded page's chrome, so nothing moves when the page
+ * arrives: the table-of-contents row a phone shows above the title (it takes
+ * 40px, and the title dropped by that much), and no pager, which sat in view
+ * under the bars and then dropped off-screen under the reader's thumb. Each
+ * bar sits in a box one line of its text tall (`h-lh` with the title's and
+ * description's own type), so the title and description start where theirs
+ * will.
+ */
 function DocsPageSkeleton() {
   return (
-    <DocsPage>
-      <Skeleton className="h-9 w-2/5" />
-      <Skeleton className="mt-3 h-5 w-3/5" />
-      <div className="mt-8 flex flex-col gap-3">
+    <DocsPage
+      footer={{ enabled: false }}
+      tableOfContentPopover={{ enabled: true }}
+    >
+      <div className="flex h-lh items-center text-[1.75em]">
+        <Skeleton className="h-[0.8em] w-2/5" />
+      </div>
+      <div className="mb-8 flex h-lh items-center text-lg">
+        <Skeleton className="h-[0.8em] w-3/5" />
+      </div>
+      <div className="flex flex-col gap-3">
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-11/12" />
         <Skeleton className="h-4 w-4/5" />

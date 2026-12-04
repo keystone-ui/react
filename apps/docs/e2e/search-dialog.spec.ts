@@ -7,6 +7,7 @@ import { expect, test } from "@playwright/test";
  */
 
 const SEARCH_TRIGGER = /^Search/;
+const ANY_SEARCH_TRIGGER = /search/i;
 
 test.describe("docs search dialog", () => {
   test("shows its filters inside the dialog, and a filter scopes the results", async ({
@@ -33,4 +34,53 @@ test.describe("docs search dialog", () => {
     const texts = await results.allTextContents();
     expect(texts.every((text) => !text.includes("Guides"))).toBe(true);
   });
+
+  // The filters sat under the results and slid down by the list's height
+  // each time results arrived, away from a pointer already on its way.
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ]) {
+    test(`keeps its filters still while results arrive at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/docs");
+      // A phone gets the icon-only trigger ("Open Search").
+      await page
+        .getByRole("button", { name: ANY_SEARCH_TRIGGER })
+        .filter({ visible: true })
+        .first()
+        .click();
+
+      const dialog = page.getByRole("dialog");
+      const filter = dialog.getByRole("button", {
+        name: "Components",
+        exact: true,
+      });
+      await expect(filter).toBeVisible();
+      const before = await filter.boundingBox();
+
+      const input = dialog.getByRole("combobox", { name: "Search" });
+      await input.fill("button");
+      await expect(dialog.getByRole("option").first()).toBeVisible();
+      // The list grows to its height over a transition.
+      await page.waitForTimeout(500);
+      const withResults = await filter.boundingBox();
+
+      await input.fill("button group");
+      await expect(dialog.getByRole("option").first()).toBeVisible();
+      await page.waitForTimeout(500);
+      const narrowed = await filter.boundingBox();
+
+      for (const box of [withResults, narrowed]) {
+        expect(Math.abs((box?.y ?? 0) - (before?.y ?? 0))).toBeLessThanOrEqual(
+          1
+        );
+        expect(Math.abs((box?.x ?? 0) - (before?.x ?? 0))).toBeLessThanOrEqual(
+          1
+        );
+      }
+    });
+  }
 });

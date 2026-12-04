@@ -1,0 +1,30 @@
+diff --git a/dist/components/sidebar/base.js b/dist/components/sidebar/base.js
+index 0eac396f3bf896f47105299c22764e1b117a32a1..06130f3f968ab927f0985634290b1f85ae3e0508 100644
+--- a/dist/components/sidebar/base.js
++++ b/dist/components/sidebar/base.js
+@@ -7,7 +7,7 @@ import Link from "fumadocs-core/link";
+ import { usePathname } from "fumadocs-core/framework";
+ import { jsx, jsxs } from "react/jsx-runtime";
+ import { ChevronDown, ExternalLink } from "lucide-react";
+-import { createContext, use, useEffect, useMemo, useRef, useState } from "react";
++import { createContext, use, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+ import { useTranslations } from "@fuma-translate/react";
+ import { flushSync } from "react-dom";
+ import { useOnChange } from "fumadocs-core/utils/use-on-change";
+@@ -42,7 +42,15 @@ function SidebarProvider({ defaultOpenLevel = 0, prefetch, collapsible = true, c
+ 	const [open, setOpen] = useState(false);
+ 	const [collapsed, setCollapsed] = useState(false);
+ 	const pathname = usePathname();
+-	const mode = useMediaQuery("(width < 768px)") ? "drawer" : "full";
++	// The query reads null while hydrating, so on a phone the switch to the
++	// drawer lands as an update right after hydration. A sync update to this
++	// context reaches every Suspense boundary below that has not hydrated
++	// yet, and React drops their server HTML and shows their fallbacks until
++	// their code loads. Deferred, the switch waits for those boundaries
++	// instead. Opening the drawer reads the live value, so it never waits.
++	const isDrawer = useMediaQuery("(width < 768px)");
++	const deferredIsDrawer = useDeferredValue(isDrawer);
++	const mode = (open ? isDrawer : deferredIsDrawer) ? "drawer" : "full";
+ 	useOnChange(pathname, () => {
+ 		if (closeOnRedirect.current) setOpen(false);
+ 		closeOnRedirect.current = true;
