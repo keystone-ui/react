@@ -10,7 +10,7 @@ import {
 export default function TabsDefault() {
   return (
     <Tabs className="w-full max-w-[400px]" defaultValue="overview">
-      <TabsList>
+      <TabsList scrollable>
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="analytics">Analytics</TabsTrigger>
         <TabsTrigger value="reports">Reports</TabsTrigger>

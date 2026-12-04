@@ -10,7 +10,7 @@ import { expect } from "storybook/test";
 import { expectNoOverflow, layoutSettled } from "./assertions";
 import { LABELS, URLS } from "./fixtures";
 import { type FrameWidth, WorstCaseFrame, worstCaseRoot } from "./frame";
-import { expectReadableEllipsis, scrollsSideways } from "./readable";
+import { expectReadableEllipsis, isCut, scrollsSideways } from "./readable";
 
 /**
  * Tabs under worst-case data, at 320px: the list a settings or detail page
@@ -20,7 +20,7 @@ import { expectReadableEllipsis, scrollsSideways } from "./readable";
  *
  * | Value          | Source                    | Limit                          |
  * | -------------- | ------------------------- | ------------------------------ |
- * | trigger labels | `TabsTrigger` children    | one line                       |
+ * | trigger labels | `TabsTrigger` children    | one line; wraps when vertical  |
  * | number of tabs | the triggers you render   | none: `scrollable` for many    |
  * | panel content  | `TabsContent` children    | none found                     |
  *
@@ -122,11 +122,17 @@ function render(width: FrameWidth, dir?: "rtl", textScale?: 1 | 2) {
   );
 }
 
-/** The docs' default demo: four tabs that fit a 320px phone as they are. */
+/**
+ * The docs' default demo: four short tabs in a `scrollable` list. Even these
+ * are wider than a 320px phone's 296px content box, by an amount that
+ * depends on the font's rendering: Geist measures about 308px in Chromium
+ * on macOS and 319px on Linux. So the list scrolls rather than fits, and
+ * the play asserts only what holds on both: no tab spills.
+ */
 export const Demo: Story = {
   render: () => (
     <WorstCaseFrame>
-      <Panels tabs={DEMO} />
+      <Panels scrollable tabs={DEMO} />
     </WorstCaseFrame>
   ),
   play: async ({ canvasElement }) => {
@@ -165,7 +171,8 @@ export const WorstCaseLargeText: Story = {
 
 /**
  * A vertical list with the French label beside a panel holding a long
- * URL: the panel keeps at least half the row.
+ * URL: the panel keeps at least half the row, and the label wraps inside
+ * its tab, whole, instead of being cut.
  */
 export const Vertical: Story = {
   render: () => (
@@ -181,6 +188,17 @@ export const Vertical: Story = {
     await expect(panel?.getBoundingClientRect().width).toBeGreaterThan(
       (tabs?.getBoundingClientRect().width ?? 0) * 0.4
     );
+    // The label is the tab's own text, wrapped onto more lines: nothing in
+    // the tab is cut or hidden, and the tab grew past its one-line 32px.
+    const french = [...root.querySelectorAll<HTMLElement>('[role="tab"]')][3];
+    await expect(french).toHaveAccessibleName(LABELS.frenchExpansion);
+    await expect(
+      [french, ...french.querySelectorAll("*")].filter((el) => isCut(el))
+    ).toEqual([]);
+    await expect(french.scrollHeight).toBeLessThanOrEqual(
+      french.clientHeight + 1
+    );
+    await expect(french.getBoundingClientRect().height).toBeGreaterThan(32);
   },
 };
 

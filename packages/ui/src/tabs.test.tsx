@@ -408,25 +408,50 @@ describe("TabsTrigger: Base UI's selection drives the pill (T-AGREE)", () => {
 describe("Tabs under long labels and wide panels", () => {
   const label = "Paramètres de confidentialité et de sécurité";
 
-  it("puts a label in a span a vertical tab can cut, with the label as its title", () => {
+  it.each(["horizontal", "vertical"] as const)(
+    "keeps a %s tab's label as the tab's own text",
+    (orientation) => {
+      render(
+        <Tabs defaultValue="privacy" orientation={orientation}>
+          <TabsList>
+            <TabsTrigger value="privacy">
+              <svg data-testid="icon" />
+              {label}
+            </TabsTrigger>
+            <TabsTrigger value="icons">Icons</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      );
+      // The way consumers' own tests find a tab (IconPicker's stories do):
+      // the text node is the tab's child, not wrapped in a span.
+      const tab = screen.getByText("Icons", { selector: "[role=tab]" });
+      expect(tab).toHaveAccessibleName("Icons");
+      expect(tab).not.toHaveAttribute("title");
+      const privacy = screen.getByText(label, { selector: "[role=tab]" });
+      expect(privacy).toHaveAccessibleName(label);
+      expect(screen.getByTestId("icon").parentElement).toBe(privacy);
+    }
+  );
+
+  it("wraps a vertical tab's long label and lets the tab grow from 32px", () => {
     render(
       <Tabs defaultValue="privacy" orientation="vertical">
         <TabsList>
-          <TabsTrigger value="privacy">
-            <svg data-testid="icon" />
-            {label}
-          </TabsTrigger>
+          <TabsTrigger value="privacy">{label}</TabsTrigger>
         </TabsList>
       </Tabs>
     );
     const tab = screen.getByRole("tab", { name: label });
-    const span = screen.getByText(label);
-    expect(span.tagName).toBe("SPAN");
-    expect(span).toHaveClass("min-w-0", "truncate");
-    expect(span).toHaveAttribute("title", label);
-    expect(screen.getByTestId("icon").parentElement).toBe(tab);
-    expect(tab).toHaveClass("group-data-[orientation=vertical]/tabs:min-w-0");
-    // A horizontal tab keeps min-width auto: flex-1 equal shares rely on it.
+    expect(tab).toHaveClass(
+      "group-data-[orientation=vertical]/tabs:min-w-0",
+      "group-data-[orientation=vertical]/tabs:whitespace-normal",
+      "group-data-[orientation=vertical]/tabs:wrap-anywhere",
+      "group-data-[orientation=vertical]/tabs:h-auto",
+      "group-data-[orientation=vertical]/tabs:min-h-8"
+    );
+    // A horizontal tab keeps min-width auto and one line: flex-1 equal
+    // shares rely on it.
+    expect(tab).toHaveClass("h-8", "whitespace-nowrap");
     expect(tab.className).not.toMatch(BARE_MIN_W_0);
   });
 
