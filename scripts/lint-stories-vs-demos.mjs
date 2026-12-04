@@ -10,7 +10,8 @@
  * drift without forcing one to generate the other.
  *
  * Legitimate divergences (story-only dev fixtures, demo-only registry
- * entries) live in scripts/stories-demos-allowlist.json.
+ * entries) live in scripts/stories-demos-allowlist.json. Story files titled
+ * `Testing/…` are test harnesses and are skipped outright.
  *
  * Usage:
  *   node scripts/lint-stories-vs-demos.mjs           # validate
@@ -43,10 +44,20 @@ function spaceToKebab(name) {
   return name.trim().replace(/\s+/g, "-").toLowerCase();
 }
 
+/**
+ * Story titles under this prefix are test harnesses (browser checks, the
+ * worst-case stories), not variants of a component, so they have no demo to
+ * match and the lint skips their files.
+ */
+const TESTING_TITLE_PREFIX = "Testing/";
+
 function parseStories(filePath) {
   const content = readFileSync(filePath, "utf-8");
 
   const titleMatch = content.match(/title:\s*["']([^"']+)["']/);
+  if (titleMatch?.[1].startsWith(TESTING_TITLE_PREFIX)) {
+    return null;
+  }
   const componentName = titleMatch
     ? pascalToKebab(titleMatch[1].split("/").pop())
     : basename(filePath, ".stories.tsx");
@@ -82,8 +93,12 @@ function loadStoryIndex() {
     .sort();
   const index = new Map();
   for (const file of files) {
-    const { componentName, variants } = parseStories(join(STORIES_DIR, file));
-    index.set(componentName, variants);
+    const parsed = parseStories(join(STORIES_DIR, file));
+    // Skipped before indexing: a `Testing/…/Avatar` title would otherwise
+    // take the `avatar` key from Components/Avatar.
+    if (parsed) {
+      index.set(parsed.componentName, parsed.variants);
+    }
   }
   return index;
 }
