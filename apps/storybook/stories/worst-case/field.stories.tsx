@@ -1,0 +1,257 @@
+import { Checkbox } from "@keystoneui/react/checkbox";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@keystoneui/react/field";
+import { Input } from "@keystoneui/react/input";
+import { RadioGroup, RadioGroupItem } from "@keystoneui/react/radio-group";
+import { Switch } from "@keystoneui/react/switch";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
+import CheckboxDefault from "../../../docs/demos/checkbox/default";
+import FieldHorizontal from "../../../docs/demos/field/horizontal";
+import FieldWithSwitch from "../../../docs/demos/field/with-switch";
+import { expectNoOverflow, layoutSettled } from "./assertions";
+import { EMAILS, LABELS, NAMES, URLS } from "./fixtures";
+import { WorstCaseFrame, worstCaseRoot } from "./frame";
+
+/**
+ * Field under worst-case data, in a 320px frame.
+ *
+ * | Value        | Source                         | Limit      |
+ * | ------------ | ------------------------------ | ---------- |
+ * | label        | `FieldLabel` children          | none found |
+ * | description  | `FieldDescription` children    | none found |
+ * | error        | `FieldError` children / errors | none found |
+ * | legend       | `FieldLegend` children         | none found |
+ *
+ * Stories: Demo (three docs demos), WorstCase (LTR, RTL, 200% text),
+ * HorizontalInput (an unbreakable label and a short one beside an input, at
+ * 100% and 200% text).
+ */
+const meta = {
+  title: "Testing/Worst case/Field",
+  parameters: { layout: "fullscreen" },
+  tags: ["!dev", "!autodocs"],
+} satisfies Meta;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The top of the first line of text inside `element`. */
+function firstLineTop(element: Element): number {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const text = walker.nextNode();
+  if (!text) {
+    return element.getBoundingClientRect().top;
+  }
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  return range.getClientRects()[0].top;
+}
+
+/**
+ * Every control (checkbox, radio, switch) sits beside the first line of its
+ * label, not halfway down a label that wraps: their centres are within one
+ * line of each other.
+ */
+async function expectControlsOnFirstLine(root: HTMLElement) {
+  const adrift: string[] = [];
+  for (const field of root.querySelectorAll('[data-slot="field"]')) {
+    const control = field.querySelector(
+      ':scope > [role="checkbox"], :scope > [role="radio"], :scope > [role="switch"]'
+    );
+    const label = field.querySelector('[data-slot="field-label"]');
+    if (!(control && label)) {
+      continue;
+    }
+    const box = control.getBoundingClientRect();
+    const lineTop = firstLineTop(label);
+    const lineHeight = Number.parseFloat(getComputedStyle(label).lineHeight);
+    const controlCentre = box.top + box.height / 2;
+    const lineCentre = lineTop + lineHeight / 2;
+    if (Math.abs(controlCentre - lineCentre) > lineHeight / 2) {
+      adrift.push(
+        `${label.textContent?.slice(0, 30)}: control centre ${Math.round(controlCentre)}, first line centre ${Math.round(lineCentre)}`
+      );
+    }
+  }
+  await expect(adrift).toEqual([]);
+}
+
+function WorstFields() {
+  return (
+    <FieldGroup>
+      <FieldSet>
+        <FieldLegend>{LABELS.frenchExpansion}</FieldLegend>
+        <FieldDescription>
+          Notifications go to {EMAILS.long}, and the audit log to {URLS.long}.
+        </FieldDescription>
+        <Field orientation="horizontal">
+          <FieldContent>
+            <FieldLabel htmlFor="wc-switch">{LABELS.germanCompound}</FieldLabel>
+            <FieldDescription>
+              Forward every mention to {EMAILS.long}
+            </FieldDescription>
+          </FieldContent>
+          <Switch id="wc-switch" />
+        </Field>
+        <Field orientation="horizontal">
+          <Checkbox id="wc-terms" />
+          <FieldLabel htmlFor="wc-terms">
+            I accept the terms for {NAMES.longHyphenated} and every member of
+            the Northwind Industries Holdings workspace
+          </FieldLabel>
+        </Field>
+        <Field orientation="horizontal">
+          <Switch id="wc-share" />
+          <FieldLabel htmlFor="wc-share">{LABELS.frenchExpansion}</FieldLabel>
+        </Field>
+      </FieldSet>
+      <RadioGroup defaultValue="a">
+        <Field orientation="horizontal">
+          <RadioGroupItem id="wc-ra" value="a" />
+          <FieldLabel htmlFor="wc-ra">{LABELS.longJobTitle}</FieldLabel>
+        </Field>
+      </RadioGroup>
+      <Field data-invalid="true">
+        <FieldLabel htmlFor="wc-email">Email</FieldLabel>
+        <Input aria-invalid defaultValue={EMAILS.long} id="wc-email" />
+        <FieldError>
+          {EMAILS.long} is already a member of this workspace.
+        </FieldError>
+      </Field>
+    </FieldGroup>
+  );
+}
+
+async function check(root: HTMLElement) {
+  await layoutSettled();
+  expectNoOverflow(root);
+  await expectControlsOnFirstLine(root);
+}
+
+export const Demo: Story = {
+  render: () => (
+    <WorstCaseFrame>
+      <div className="flex flex-col gap-6">
+        <FieldWithSwitch />
+        <FieldHorizontal />
+        <CheckboxDefault />
+      </div>
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await check(worstCaseRoot(canvasElement));
+  },
+};
+
+export const WorstCase: Story = {
+  render: () => (
+    <WorstCaseFrame>
+      <WorstFields />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await check(worstCaseRoot(canvasElement));
+  },
+};
+
+export const WorstCaseRtl: Story = {
+  render: () => (
+    <WorstCaseFrame dir="rtl">
+      <WorstFields />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await check(worstCaseRoot(canvasElement));
+  },
+};
+
+export const WorstCaseLargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <WorstFields />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await check(worstCaseRoot(canvasElement));
+  },
+};
+
+function LabelBesideInput({ id, label }: { id: string; label: string }) {
+  return (
+    <Field className="max-w-xs" orientation="horizontal">
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input id={id} placeholder="Evil Rabbit" />
+    </Field>
+  );
+}
+
+function LabelsBesideInputs() {
+  return (
+    <div className="flex flex-col gap-6">
+      <LabelBesideInput id="hz-long" label={LABELS.germanCompound} />
+      <div data-short>
+        <LabelBesideInput id="hz-short" label="Username" />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Every input keeps room to type (at least a third of its row), and a
+ * label short enough to fit keeps its whole word on one line.
+ */
+async function checkLabelsBesideInputs(root: HTMLElement) {
+  await layoutSettled();
+  expectNoOverflow(root);
+  const squeezed = [...root.querySelectorAll('[data-slot="field"]')].flatMap(
+    (field) => {
+      const input = field.querySelector("input") as HTMLElement;
+      const share =
+        input.getBoundingClientRect().width /
+        field.getBoundingClientRect().width;
+      return share < 1 / 3
+        ? [`input is ${Math.round(share * 100)}% of its row`]
+        : [];
+    }
+  );
+  await expect(squeezed).toEqual([]);
+  const short = root.querySelector(
+    '[data-short] [data-slot="field-label"]'
+  ) as HTMLElement;
+  const lineHeight = Number.parseFloat(getComputedStyle(short).lineHeight);
+  await expect(short.getBoundingClientRect().height).toBeLessThan(
+    lineHeight * 1.5
+  );
+}
+
+/** The docs' horizontal label and input: an unbreakable label, a short one. */
+export const HorizontalInput: Story = {
+  render: () => (
+    <WorstCaseFrame>
+      <LabelsBesideInputs />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await checkLabelsBesideInputs(worstCaseRoot(canvasElement));
+  },
+};
+
+export const HorizontalInputLargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <LabelsBesideInputs />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await checkLabelsBesideInputs(worstCaseRoot(canvasElement));
+  },
+};

@@ -16,7 +16,9 @@ export function FieldSet({ className, ...props }: FieldSetProps) {
   return (
     <fieldset
       className={cn(
-        "flex flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
+        // min-w-0: a fieldset's default min-inline-size is min-content, so an
+        // unbreakable token anywhere inside widened it past its container.
+        "flex min-w-0 flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
         className
       )}
       data-slot="field-set"
@@ -81,8 +83,15 @@ const fieldVariants = cva(
     variants: {
       orientation: {
         vertical: "flex-col [&>*]:w-full [&>.sr-only]:w-auto",
-        horizontal:
-          "flex-row items-center has-[>[data-slot=field-content]]:items-start [&>[data-slot=field-label]]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+        // A checkbox, radio or switch sits beside the first line of a label
+        // that wraps, not halfway down it. Beside an input the label takes
+        // at most half the row and never shrinks below its own width, so a
+        // long label wraps instead of squeezing the input, and a short one
+        // keeps its whole word.
+        horizontal: [
+          "flex-row items-center has-[>[data-slot=field-content]]:items-start has-[>[role=checkbox],>[role=radio],>[role=switch]]:items-start [&>[data-slot=field-label]]:flex-auto [&>[role=checkbox]]:mt-px [&>[role=radio]]:mt-px",
+          "has-[>[data-slot=input],>[data-slot=textarea],>[data-slot=input-group]]:[&>[data-slot=field-label]]:max-w-1/2 has-[>[data-slot=input],>[data-slot=textarea],>[data-slot=input-group]]:[&>[data-slot=field-label]]:shrink-0",
+        ],
         responsive:
           "@md/field-group:flex-row flex-col @md/field-group:items-center @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:[&>*]:w-auto [&>*]:w-full [&>.sr-only]:w-auto @md/field-group:[&>[data-slot=field-label]]:flex-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
       },
@@ -123,7 +132,7 @@ export function FieldContent({ className, ...props }: FieldContentProps) {
   return (
     <div
       className={cn(
-        "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
+        "group/field-content flex min-w-0 flex-1 flex-col gap-0.5 leading-snug",
         className
       )}
       data-slot="field-content"
@@ -141,7 +150,9 @@ export function FieldLabel({ className, ...props }: FieldLabelProps) {
   return (
     <Label
       className={cn(
-        "group/field-label peer/field-label flex w-fit gap-2 leading-snug has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:border-primary/10 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 group-data-[disabled=true]/field:opacity-50 dark:has-data-checked:bg-primary/10 [&>*]:data-[slot=field]:p-2.5",
+        // wrap-anywhere: the label is a flex box, so its text is an anonymous
+        // flex item that could not shrink below its longest word.
+        "group/field-label peer/field-label wrap-anywhere flex w-fit gap-2 leading-snug has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:border-primary/10 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 group-data-[disabled=true]/field:opacity-50 dark:has-data-checked:bg-primary/10 [&>*]:data-[slot=field]:p-2.5",
         "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
         className
       )}
@@ -181,7 +192,7 @@ export function FieldDescription({
   return (
     <p
       className={cn(
-        "text-left font-normal text-muted-foreground text-sm leading-normal group-has-[[data-orientation=horizontal]]/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
+        "wrap-anywhere text-left font-normal text-muted-foreground text-sm leading-normal group-has-[[data-orientation=horizontal]]/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
         "nth-last-2:-mt-1 last:mt-0",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a]:hover:text-primary",
         "group-data-[invalid=true]/field:text-destructive",
@@ -280,8 +291,9 @@ export function FieldError({
     <div
       className={cn(
         // Fade in (opacity only, so nothing reflows); the input's red border
-        // stays instant.
-        "font-normal text-destructive text-sm starting:opacity-0 transition-opacity duration-(--duration-fast,125ms)",
+        // stays instant. wrap-anywhere: a server message can echo an email,
+        // a URL or an ID.
+        "wrap-anywhere font-normal text-destructive text-sm starting:opacity-0 transition-opacity duration-(--duration-fast,125ms)",
         className
       )}
       data-slot="field-error"

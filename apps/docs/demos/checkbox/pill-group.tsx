@@ -27,7 +27,7 @@ export default function CheckboxPillGroup() {
           <FieldGroup>
             <FieldSet className="gap-4">
               <FieldLegend>How did you hear about us?</FieldLegend>
-              <FieldDescription className="line-clamp-1">
+              <FieldDescription>
                 Select the option that best describes how you heard about us.
               </FieldDescription>
               <FieldGroup className="flex flex-row flex-wrap gap-2 rounded-full">
