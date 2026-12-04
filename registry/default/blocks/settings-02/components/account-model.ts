@@ -55,14 +55,43 @@ export function cleanProfile(draft: AccountProfile): AccountProfile {
   };
 }
 
-/** Up to two initials for the avatar fallback. */
+const NAME_SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv"]);
+const WHITESPACE = /\s+/;
+const graphemes =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter("en", { granularity: "grapheme" })
+    : null;
+
+/**
+ * The first character as the reader sees it: a whole emoji or accented
+ * letter, where `text[0]` would take half of a surrogate pair.
+ */
+export function firstGrapheme(text: string): string {
+  if (graphemes) {
+    for (const { segment } of graphemes.segment(text)) {
+      return segment;
+    }
+  }
+  return Array.from(text)[0] ?? "";
+}
+
+/**
+ * Up to two initials for the avatar fallback: first and last name, skipping a
+ * suffix, so "Christopher Alexander Montgomery III" is CM and "María José de
+ * la Cruz y Fernández" is MF. A script without case (CJK, Arabic) or an
+ * emoji gets its first character alone. Splits on any run of whitespace, so
+ * a no-break space or a double space still separates the names.
+ */
 export function nameInitials(name: string): string {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+  const words = name
+    .trim()
+    .split(WHITESPACE)
+    .filter((word) => !NAME_SUFFIXES.has(word.toLowerCase().replace(".", "")));
+  const first = firstGrapheme(words[0] ?? "");
+  if (first.toUpperCase() === first.toLowerCase() || words.length < 2) {
+    return first.toUpperCase();
+  }
+  return `${first}${firstGrapheme(words.at(-1) ?? "")}`.toUpperCase();
 }
 
 // ---------------------------------------------------------------------------

@@ -114,7 +114,9 @@ export function ApiKeysPage({
                 <TableHead className="hidden w-28 md:table-cell">
                   Created
                 </TableHead>
-                <TableHead className="w-28">Last used</TableHead>
+                <TableHead className="hidden w-28 sm:table-cell">
+                  Last used
+                </TableHead>
                 <TableHead className="w-0">
                   <span className="sr-only">Actions</span>
                 </TableHead>
@@ -125,10 +127,29 @@ export function ApiKeysPage({
                 <TableRow key={key.id}>
                   <TableCell className="max-w-0">
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className="truncate font-medium">{key.name}</span>
+                      <span className="truncate font-medium" title={key.name}>
+                        {key.name}
+                      </span>
                       <Badge className="shrink-0" variant="secondary">
                         {key.scope === "write" ? "Write" : "Read"}
                       </Badge>
+                    </span>
+                    {/* On a phone the Last used column goes and its value
+                        sits under the name, as a member's email does: with
+                        it, the name had 38px and showed only an ellipsis. */}
+                    <span className="block truncate text-muted-foreground text-xs sm:hidden">
+                      {key.lastUsedAt === null ? (
+                        "Never used"
+                      ) : (
+                        <>
+                          Last used{" "}
+                          <RelativeTime
+                            date={key.lastUsedAt}
+                            live={false}
+                            now={DEMO_NOW_MS}
+                          />
+                        </>
+                      )}
                     </span>
                   </TableCell>
                   <TableCell className="hidden font-mono text-muted-foreground text-xs sm:table-cell">
@@ -141,7 +162,7 @@ export function ApiKeysPage({
                       now={DEMO_NOW_MS}
                     />
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">
                     {key.lastUsedAt === null ? (
                       "Never"
                     ) : (
@@ -192,7 +213,12 @@ export function ApiKeysPage({
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-col gap-1.5">
-                    <p className="truncate font-medium font-mono text-sm">
+                    {/* URLs on one host differ at the end, which the
+                        ellipsis hides; the title has the whole address. */}
+                    <p
+                      className="truncate font-medium font-mono text-sm"
+                      title={hook.url}
+                    >
                       {hook.url}
                     </p>
                     <div className="flex flex-wrap gap-1">

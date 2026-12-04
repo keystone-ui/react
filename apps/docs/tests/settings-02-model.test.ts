@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  firstGrapheme,
   formatDateExample,
+  nameInitials,
   profileChanges,
   profileErrors,
   timeZoneOffsetLabel,
@@ -185,5 +187,34 @@ describe("preference formatting", () => {
       timeZoneOffsetLabel("Europe/London", new Date(Date.UTC(2026, 6, 1)))
     ).toBe("UTC+1");
     expect(timeZoneOffsetLabel("Not/AZone", date)).toBe("UTC");
+  });
+});
+
+describe("nameInitials", () => {
+  // The avatars in People, the audit log and the profile header.
+  it.each([
+    ["Katherine Johnson", "KJ"],
+    ["Christopher Alexander Montgomery III", "CM"],
+    ["María José de la Cruz y Fernández", "MF"],
+    ["Martin Luther King Jr.", "MK"],
+    ["dana", "D"],
+    ["  Sam   Lee ", "SL"],
+    ["Sam Lee", "SL"],
+    ["Ólafur Darri Ólafsson", "ÓÓ"],
+    ["王秀英", "王"],
+    ["نور الهدى عبد الرحمن", "ن"],
+    ["🦊 Fox", "🦊"],
+    ["👩🏽‍💻 Priya", "👩🏽‍💻"],
+    ["", ""],
+  ])("%j -> %j", (name, initials) => {
+    expect(nameInitials(name)).toBe(initials);
+  });
+});
+
+describe("firstGrapheme", () => {
+  it("takes a whole emoji or accented letter, never half of one", () => {
+    expect(firstGrapheme("🦊 Fox")).toBe("🦊");
+    expect(firstGrapheme("éclair")).toBe("é");
+    expect(firstGrapheme("")).toBe("");
   });
 });
