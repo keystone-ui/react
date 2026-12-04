@@ -8,6 +8,8 @@ import {
 import type { SetThemeState, ThemeState } from "../hooks/use-theme-state";
 import { baseColorIds, baseColors } from "../theme-data";
 
+import { SteadyLabel } from "./steady-label";
+
 interface BaseColorPickerProps {
   setState: SetThemeState;
   state: ThemeState;
@@ -37,7 +39,11 @@ export function BaseColorPicker({ state, setState }: BaseColorPickerProps) {
             className="size-4 shrink-0 rounded-full border border-border"
             style={{ backgroundColor: currentSwatch.swatch }}
           />
-          <span className="text-muted-foreground">{currentSwatch.label}</span>
+          <span className="text-muted-foreground">
+            <SteadyLabel labels={swatches.map((s) => s.label)}>
+              {currentSwatch.label}
+            </SteadyLabel>
+          </span>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-auto p-2">
           {/* The grays are close, so each option carries its name. */}

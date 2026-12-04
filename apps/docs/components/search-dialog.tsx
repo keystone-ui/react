@@ -25,7 +25,10 @@ import { SEARCH_FILTERS } from "@/lib/search-tag";
  *
  * Fumadocs' default dialog renders its footer, where the filters live, as a
  * sibling of the dialog content, so in 16.17.8 the filters end up on <body>
- * behind the overlay. This one puts the footer inside the content.
+ * behind the overlay. This one puts the footer inside the content, under the
+ * input and above the results: below them, the filters slid down by up to
+ * the list's full height each time results arrived, from under the pointer
+ * of anyone reaching for one.
  */
 export function DocsSearchDialog(props: SharedProps) {
   const [tag, setTag] = useState<string | undefined>();
@@ -41,7 +44,6 @@ export function DocsSearchDialog(props: SharedProps) {
           <SearchDialogInput />
           <SearchDialogClose />
         </SearchDialogHeader>
-        <SearchDialogList />
         <SearchDialogFooter>
           <TagsList allowClear onTagChange={setTag} tag={tag}>
             {SEARCH_FILTERS.map((filter) => (
@@ -51,6 +53,7 @@ export function DocsSearchDialog(props: SharedProps) {
             ))}
           </TagsList>
         </SearchDialogFooter>
+        <SearchDialogList />
       </SearchDialogContent>
     </SearchDialog>
   );
