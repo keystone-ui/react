@@ -108,6 +108,11 @@ function Calendar({
   className,
   classNames,
   showOutsideDays = true,
+  // Six weeks in every month, so paging months never changes the calendar's
+  // height. With four to six rows, each page moved whatever sat below the
+  // calendar, and a popover opened above its trigger moved its own month
+  // buttons out from under the pointer. Next month's days fill the rows.
+  fixedWeeks = true,
   captionLayout = "label",
   buttonVariant = "ghost",
   formatters,
@@ -233,6 +238,7 @@ function Calendar({
           dateLib.format(date, "LLL"),
         ...formatters,
       }}
+      fixedWeeks={fixedWeeks}
       showOutsideDays={showOutsideDays}
       {...props}
     />

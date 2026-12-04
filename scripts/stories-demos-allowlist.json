@@ -104,6 +104,7 @@
       "events",
       "multiple-slides-+-mask-+-dots",
       "multiple-slides-with-mask-and-dots",
+      "one-snap-keeps-its-rows",
       "options",
       "wheel-gestures",
       "with-autoplay",
@@ -543,6 +544,7 @@
     ],
     "tabs": [
       "controlled",
+      "indicator-follows-a-resize-at-once",
       "scrollable-arrows-inert",
       "scrollable-changed-while-hidden",
       "scrollable-chevron-geometry",
@@ -622,7 +624,13 @@
     ],
     "tooltip": ["group-delay-(sidebar)", "with-keyboard-shortcut"],
     "typography": ["headings", "text-sizes"],
-    "relative-time": ["in-paragraph", "live", "locale", "pending"],
+    "relative-time": [
+      "in-paragraph",
+      "live",
+      "locale",
+      "pending",
+      "pending-keeps-its-line"
+    ],
     "color-picker": ["custom", "disabled"],
     "message-scroller": [
       "add-a-message",
@@ -647,7 +655,8 @@
       "plan-drawer",
       "stop-the-agent",
       "unsafe-source-urls"
-    ]
+    ],
+    "selection-bar": ["transient-labels-keep-the-bar-still"]
   },
   "demoOnly": {
     "accordion": ["custom-chevron", "default", "variants"],

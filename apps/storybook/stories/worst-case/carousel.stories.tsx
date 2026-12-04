@@ -23,8 +23,8 @@ import { WorstCaseFrame, worstCaseRoots } from "./frame";
  * | Value    | Source                       | Limit                         |
  * | -------- | ---------------------------- | ----------------------------- |
  * | slides   | `CarouselItem` children      | consumer markup               |
- * | dots     | one per slide                | hidden at one slide           |
- * | counter  | "N / M"                      | hidden at one slide           |
+ * | dots     | one per scroll snap          | row kept, empty at one snap   |
+ * | counter  | "N / M"                      | line kept, empty at one snap  |
  * | arrows   | 24px, 32px outside the track | the layout must leave room    |
  *
  * A gallery of every photo in an album easily has 30 slides.
@@ -84,10 +84,12 @@ function Gallery({ count }: { count: number }) {
  * or 16px for the current one, with none overlapping its neighbour.
  */
 async function expectCarouselsHold(canvasElement: HTMLElement) {
+  // The counter is there from the first render, holding its line; it shows
+  // "N / M" once embla has counted the snaps.
   await waitFor(() =>
     expect(
-      canvasElement.querySelector('[data-slot="carousel-counter"]')
-    ).not.toBeNull()
+      canvasElement.querySelector('[data-slot="carousel-counter"]')?.textContent
+    ).toContain(" / ")
   );
   await layoutSettled();
   for (const root of worstCaseRoots(canvasElement)) {

@@ -15,6 +15,7 @@ import {
   type ComponentProps,
   createContext,
   useContext,
+  useEffect,
   useInsertionEffect,
   useLayoutEffect,
   useMemo,
@@ -983,7 +984,54 @@ function TabsTriggerLabel({
 // =============================================================================
 export interface TabsIndicatorProps extends TabsPrimitive.Indicator.Props {}
 
-function TabsIndicator({ className, ...props }: TabsIndicatorProps) {
+function TabsIndicator({
+  className,
+  onTransitionEnd,
+  onTransitionRun,
+  ...props
+}: TabsIndicatorProps) {
+  // Slide only when the active tab changes. Base UI re-measures the indicator
+  // whenever the list or a tab resizes: a web font swapping in after load, a
+  // container query, a count in a label. With the transition always on, the
+  // indicator then drifted to its new box with nothing the user did, so it
+  // now follows a resize at once and slides only between tabs. Through an
+  // updater: a tab's value may be a function, which React would otherwise
+  // call.
+  const active = useContext(TabsActiveContext);
+  const [shown, setShown] = useState<TabsValue>(() => active);
+  const [sliding, setSliding] = useState(false);
+  // Counts changes of tab, so a started transition is tied to its change.
+  const [slide, setSlide] = useState(0);
+  if (!Object.is(shown, active)) {
+    setShown(() => active);
+    // From no tab (Base UI's automatic first pick) or to none, there is
+    // nothing to slide between.
+    const slides = shown !== null && active !== null;
+    setSliding(slides);
+    if (slides) {
+      setSlide((count) => count + 1);
+    }
+  }
+  // A change of tab that starts no transition (the indicator had no box, or
+  // the new tab sits where the old one did) never ends one either, and the
+  // next re-measure would slide. Two frames after the change, a slide that
+  // has not started is over. `transitionrun` is dispatched before the second
+  // frame's callbacks, so a real slide is never cut short.
+  const started = useRef(0);
+  useEffect(() => {
+    if (!sliding) {
+      return;
+    }
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => {
+        if (started.current !== slide) {
+          setSliding(false);
+        }
+      });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [sliding, slide]);
+
   return (
     <TabsPrimitive.Indicator
       className={mergeClassName(
@@ -993,8 +1041,12 @@ function TabsIndicator({ className, ...props }: TabsIndicatorProps) {
           // `translate` keeps the slide on the compositor; animating `top` /
           // `left` relaid out the list on every frame.
           "absolute top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top)",
-          // Sliding animation (reduced motion handled globally by base.css)
-          "transition-[translate,width,height] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
+          // Sliding animation, between tabs only (reduced motion handled
+          // globally by base.css). Only the property list is gated, so a
+          // `duration-*` or `ease-*` in `className` still replaces the
+          // default; `transition-none` keeps that duration from applying to
+          // every property between slides.
+          "transition-none duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) data-sliding:transition-[translate,width,height]",
           // Default variant: pill/card sliding behind active tab
           "group-data-[variant=default]/tabs-list:rounded-md group-data-[variant=default]/tabs-list:bg-background group-data-[variant=default]/tabs-list:shadow-sm",
           "group-data-[variant=default]/tabs-list:group-data-[shape=pill]/tabs-list:rounded-full",
@@ -1009,7 +1061,23 @@ function TabsIndicator({ className, ...props }: TabsIndicatorProps) {
         ),
         className
       )}
+      data-sliding={sliding || undefined}
       data-slot="tabs-indicator"
+      onTransitionEnd={(event) => {
+        // Every transitioned property ends together; a cancelled one (a tab
+        // picked mid-slide) fires `transitioncancel` instead, so the new slide
+        // keeps its transition.
+        if (event.target === event.currentTarget) {
+          setSliding(false);
+        }
+        onTransitionEnd?.(event);
+      }}
+      onTransitionRun={(event) => {
+        if (event.target === event.currentTarget) {
+          started.current = slide;
+        }
+        onTransitionRun?.(event);
+      }}
       renderBeforeHydration
       {...props}
     />

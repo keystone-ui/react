@@ -2360,3 +2360,77 @@ export const TabsInOwnReel: Story = {
     },
   },
 };
+
+/**
+ * The indicator slides between tabs only. When the active tab is re-measured
+ * with no change of tab (a web font swapping in after load, a container
+ * query, a count in a label), the indicator is on its new box at once: with
+ * its transition always on, it drifted there with nothing the user did.
+ */
+export const IndicatorFollowsAResizeAtOnce: Story = {
+  tags: TEST_ONLY,
+  render: () => (
+    <div data-testid="frame">
+      <Tabs defaultValue="sent">
+        <TabsList>
+          <TabsTrigger value="inbox">Inbox</TabsTrigger>
+          <TabsTrigger value="sent">Sent</TabsTrigger>
+          <TabsTrigger value="archive">Archive</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector(
+      '[data-testid="frame"]'
+    ) as HTMLElement;
+    const indicator = canvasElement.querySelector(
+      '[data-slot="tabs-indicator"]'
+    ) as HTMLElement;
+    const tab = (name: string) =>
+      within(canvasElement).getByRole("tab", { name });
+    const box = (el: HTMLElement) => el.getBoundingClientRect();
+    const sliding = () =>
+      indicator
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition);
+    const onTab = (name: string) => {
+      const t = box(tab(name));
+      const i = box(indicator);
+      return Math.abs(i.left - t.left) <= 1 && Math.abs(i.width - t.width) <= 1;
+    };
+    // The width Base UI gives the indicator for the active tab: read without
+    // touching the DOM, so it is safe inside `waitFor`.
+    const measuredWidth = () =>
+      Number.parseFloat(indicator.style.getPropertyValue("--active-tab-width"));
+
+    await waitFor(() => expect(onTab("Sent")).toBe(true));
+    await expect(sliding()).toHaveLength(0);
+    // Every transition that starts, from here on: a slow runner cannot miss
+    // one between two samples.
+    const runs: string[] = [];
+    indicator.addEventListener("transitionrun", (event) =>
+      runs.push(event.propertyName)
+    );
+
+    // Wider letters, as when a web font replaces its fallback: the active tab
+    // grows and moves right, and Base UI measures it again.
+    const target = box(tab("Sent")).width;
+    frame.style.letterSpacing = "0.3em";
+    const grown = box(tab("Sent")).width;
+    await expect(grown).toBeGreaterThan(target + 4);
+    await waitFor(() =>
+      expect(Math.abs(measuredWidth() - grown)).toBeLessThanOrEqual(1)
+    );
+    // No slide: the indicator is already on the tab.
+    await expect(sliding()).toHaveLength(0);
+    await expect(onTab("Sent")).toBe(true);
+    await expect(runs).toEqual([]);
+
+    // A change of tab still slides.
+    await userEvent.click(tab("Archive"));
+    await waitFor(() => expect(runs).toContain("translate"));
+    await waitFor(() => expect(onTab("Archive")).toBe(true));
+    await waitFor(() => expect(indicator).not.toHaveAttribute("data-sliding"));
+  },
+};

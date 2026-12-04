@@ -529,35 +529,127 @@ function collapsibleContent(children: ReactNode): {
   };
 }
 
-/** What the button shows: the confirm prompt, the done label, or its children. */
+/** One of the labels a text button stacks in a single grid cell. */
+const layerClass =
+  "col-start-1 row-start-1 inline-flex items-center justify-center gap-2";
+
+/**
+ * What the button shows: its children, the done label, or the confirm prompt.
+ *
+ * "Copied" and the prompt go back on a timer, with nobody clicking. A button
+ * that changed width for them would shrink the centred bar under the pointer,
+ * so a text button stacks every label in one grid cell, hides the inactive
+ * ones, and is always as wide as the longest. Where the text collapses to its
+ * icon, done shows the check alone. An icon button shows the check alone too,
+ * and widens only for the prompt, which has to be read.
+ */
 function buttonContent({
   children,
   collapseLabel,
   confirmLabel,
+  confirming,
   doneLabel,
+  done,
+  kbd,
+  shape,
 }: {
   children: ReactNode;
   collapseLabel: boolean;
   confirmLabel?: string;
+  confirming: boolean;
   doneLabel?: string;
+  done: boolean;
+  kbd: ReactNode;
+  shape: SelectionBarButtonShape;
 }): { content: ReactNode; collapses: boolean } {
-  if (confirmLabel) {
-    return { content: confirmLabel, collapses: false };
-  }
-  if (doneLabel) {
+  if (shape === "icon") {
+    if (confirming && confirmLabel) {
+      return { content: confirmLabel, collapses: false };
+    }
+    if (done && doneLabel) {
+      return {
+        collapses: false,
+        content: (
+          <>
+            <CheckIcon />
+            <span className="sr-only">{doneLabel}</span>
+          </>
+        ),
+      };
+    }
     return {
       collapses: false,
       content: (
         <>
-          <CheckIcon />
-          {doneLabel}
+          {children}
+          {kbd}
         </>
       ),
     };
   }
-  return collapseLabel
+
+  const rest = collapseLabel
     ? collapsibleContent(children)
     : { content: children, collapses: false };
+  if (!(doneLabel || confirmLabel)) {
+    return {
+      collapses: rest.collapses,
+      content: (
+        <>
+          {rest.content}
+          {kbd}
+        </>
+      ),
+    };
+  }
+
+  let active: "rest" | "done" | "confirm" = "rest";
+  if (confirming && confirmLabel) {
+    active = "confirm";
+  } else if (done && doneLabel) {
+    active = "done";
+  }
+  // The inactive labels keep their width but leave the accessible name.
+  const layer = (name: typeof active, className?: string | false) => ({
+    "aria-hidden": name === active ? undefined : true,
+    className: cn(layerClass, name !== active && "invisible", className),
+  });
+
+  return {
+    collapses: rest.collapses,
+    content: (
+      <span className="grid">
+        <span {...layer("rest")}>
+          {rest.content}
+          {kbd}
+        </span>
+        {doneLabel ? (
+          <span {...layer("done")}>
+            <CheckIcon />
+            {rest.collapses ? (
+              <span className={NARROW_LABEL}>{doneLabel}</span>
+            ) : (
+              doneLabel
+            )}
+          </span>
+        ) : null}
+        {confirmLabel ? (
+          // Where the button collapses to its icon, the prompt can't fit in
+          // it: the button widens to show it instead, as an icon button does.
+          <span
+            {...layer(
+              "confirm",
+              rest.collapses &&
+                active !== "confirm" &&
+                "@max-2xl/selection-bar:hidden"
+            )}
+          >
+            {confirmLabel}
+          </span>
+        ) : null}
+      </span>
+    ),
+  };
 }
 
 type SelectionBarButtonShape = "text" | "icon";
@@ -575,8 +667,9 @@ interface SelectionBarButtonProps
   /**
    * Ask for a second click first. The button shows this text (and takes it
    * as its accessible name) until it is clicked again, loses focus, gets
-   * Escape, or four seconds pass: `"Delete 3?"`. For an action that cannot
-   * be undone, open an AlertDialog instead.
+   * Escape, or four seconds pass: `"Delete 3?"`. A text button is always as
+   * wide as the longer of its label and this prompt; an icon button widens to
+   * show it. For an action that cannot be undone, open an AlertDialog instead.
    */
   confirmLabel?: string;
   /**
@@ -586,7 +679,10 @@ interface SelectionBarButtonProps
   disabledReason?: string;
   /**
    * Shown with a check for a moment after the click, and announced:
-   * `"Copied"`. Skipped when the click handler calls `preventDefault()`.
+   * `"Copied"`. A text button is always as wide as the longer of its label
+   * and this one; an icon button, or a text button collapsed to its icon,
+   * shows the check alone. Skipped when the click handler calls
+   * `preventDefault()`.
    */
   doneLabel?: string;
   shape?: SelectionBarButtonShape;
@@ -672,12 +768,20 @@ const SelectionBarButton = ({
   const collapsible = buttonContent({
     children,
     collapseLabel,
-    confirmLabel: confirming ? confirmLabel : undefined,
-    doneLabel: done ? doneLabel : undefined,
+    confirmLabel,
+    confirming,
+    doneLabel,
+    done,
+    kbd: shortcut ? (
+      <Kbd aria-hidden="true" className={kbdClass}>
+        {shortcut}
+      </Kbd>
+    ) : null,
+    shape,
   });
   const content = collapsible.content;
-  // A transient label needs room: an icon button widens to fit it.
-  const effectiveShape = confirming || done ? "text" : shape;
+  // The confirm prompt has to be read: an icon button widens to fit it.
+  const effectiveShape = confirming && confirmLabel ? "text" : shape;
 
   const button = (
     <ToolbarPrimitive.Button
@@ -710,6 +814,7 @@ const SelectionBarButton = ({
               confirming && confirmingClass,
               collapsible.collapses &&
                 effectiveShape === "text" &&
+                !(confirming && confirmLabel) &&
                 NARROW_ICON_BUTTON
             ),
             className
@@ -724,11 +829,6 @@ const SelectionBarButton = ({
       {...props}
     >
       {content}
-      {shortcut && !(confirming || done) ? (
-        <Kbd aria-hidden="true" className={kbdClass}>
-          {shortcut}
-        </Kbd>
-      ) : null}
     </ToolbarPrimitive.Button>
   );
 

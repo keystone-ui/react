@@ -93,8 +93,8 @@ A future date reads "in 3 days" with the same thresholds, rounded down, and coun
 
 The relative text depends on the clock, so the server and the client can't compute it independently and agree. RelativeTime handles this the way Countdown does:
 
-- Without `now`, the server and the hydrating client render an empty `<time>` with its `dateTime` and `data-pending`. After hydration the client shows the text. With JavaScript off, the element stays empty. A RelativeTime first mounted on the client, such as in a modal, shows its text on its first render.
-- With `now`, the server and the hydrating client render the text against `now`, so the text is in the server HTML. After hydration the device clock takes over. Pass the instant the server rendered at, such as the request time.
+- Without `now`, the server and the hydrating client render an empty `<time>` with its `dateTime` and `data-pending`. The empty element keeps the height of its line, so a time on a line of its own doesn't collapse. After hydration the client shows the text, and the line gets wider: words after the time move, and so does a centered line. With JavaScript off, the element stays empty. A RelativeTime first mounted on the client, such as in a modal, shows its text on its first render.
+- With `now`, the server and the hydrating client render the text against `now`, so the text is in the server HTML. After hydration the device clock takes over. Pass the instant the server rendered at, such as the request time. This page is prerendered once and has no request time, so its first example and the future date pass a fixed `date` and `now` with `live={false}`. With the clock live, the text would change after hydration.
 - The default `title` depends on the reader's time zone, so it appears only after hydration. A `title` you pass renders on both sides.
 - `locale` defaults to `en-US`, not the runtime's default, so the server and the client print the same words. Pass the reader's locale explicitly, the same on both sides.
 
