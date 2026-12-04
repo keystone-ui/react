@@ -109,7 +109,7 @@ export const Attachments: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: /^Remove orders\.csv$/ })
     );
-    await expect(canvas.queryByText("orders.csv")).not.toBeInTheDocument();
+    await expect(canvas.queryByTitle("orders.csv")).not.toBeInTheDocument();
     // Focus lands in the textarea, not on the body.
     await expect(
       canvas.getByRole("textbox", { name: /^Message$/ })
@@ -124,7 +124,7 @@ export const Attachments: Story = {
       "invoice-4821.pdf",
     ]);
     await expect(
-      canvas.queryByText("invoice-4821.pdf")
+      canvas.queryByTitle("invoice-4821.pdf")
     ).not.toBeInTheDocument();
   },
 };

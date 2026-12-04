@@ -24,6 +24,20 @@ const people = [
   },
 ];
 
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const LETTER = /\p{L}/u;
+
+/**
+ * The fallback's initial: the first letter, as a whole grapheme and in
+ * capitals. `name[0]` is half an emoji in "🦊 Fox" and stays lowercase in
+ * "dana".
+ */
+function initial(name: string) {
+  const segments = [...graphemes.segment(name)].map((part) => part.segment);
+  const first = segments.find((part) => LETTER.test(part)) ?? segments[0];
+  return (first ?? "").toLocaleUpperCase();
+}
+
 export default function TagGroupWithAvatars() {
   return (
     <TagGroup defaultValue={["jane"]}>
@@ -31,7 +45,7 @@ export default function TagGroupWithAvatars() {
         <TagGroupItem key={person.id} value={person.id}>
           <Avatar size="xs">
             <AvatarImage alt={person.name} src={person.avatar} />
-            <AvatarFallback>{person.name[0]}</AvatarFallback>
+            <AvatarFallback>{initial(person.name)}</AvatarFallback>
           </Avatar>
           {person.name}
         </TagGroupItem>

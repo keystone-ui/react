@@ -256,7 +256,9 @@ function SelectionBar({
       onTransitionEnd={handleTransitionEnd}
       ref={innerRef}
     >
-      {open ? children : shownChildren}
+      <div className={barViewportClass} data-slot="selection-bar-viewport">
+        {open ? children : shownChildren}
+      </div>
     </ToolbarPrimitive.Root>
   );
 
@@ -326,7 +328,14 @@ function SelectionBar({
 // and `background` is the ink on it. Every tint below is drawn from those two,
 // so a custom theme reaches the bar too.
 const barInnerClass =
-  "pointer-events-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto overflow-y-hidden rounded-2xl border border-background/15 bg-foreground px-1.5 py-1.5 text-background shadow-xl ring-1 ring-foreground/20 transition-[opacity,translate] ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) motion-reduce:transition-none";
+  "pointer-events-auto flex w-fit max-w-full rounded-2xl border border-background/15 bg-foreground text-background shadow-xl ring-1 ring-foreground/20 transition-[opacity,translate] ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) motion-reduce:transition-none";
+// The actions scroll inside the painted bar, not the bar itself, so the fade
+// at an edge with more to scroll masks the actions and not the bar's own
+// border and fill. Without it, actions past the end of a narrow bar were
+// hidden with nothing to say the bar scrolls. The padding is inside the
+// scroller so an edge action's focus ring is not cut off.
+const barViewportClass =
+  "ks-scroll-fade-x flex min-w-0 items-center gap-1 overflow-x-auto overflow-y-hidden px-1.5 py-1.5";
 // Enter at --duration-base from the @starting-style values; exit faster. The
 // exiting bar takes no clicks: its selection is already empty.
 const barVisible =

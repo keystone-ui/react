@@ -98,8 +98,8 @@ render prints different text in each, so Keystone's live components avoid all
   server and during hydration, or the text against a `now` you pass, then
   reads the clock. Its default `title` depends on the time zone, so it appears
   only after hydration, and its `locale` defaults to `en-US`.
-- **FilterChips** prints a count as `String(count)` by default, the same on
-  both sides. A `formatCount` you pass has to be as deterministic, for
+- **FilterChips** prints a count with English grouping ("1,284") by
+  default, in a fixed locale, so it is the same on both sides. A `formatCount` you pass has to be as deterministic, for
   example a formatter with a fixed locale. The chips' Tab stops are also the
   same on the server and the first client render.
 - **useMediaQuery** reports `false` on the server, where no viewport exists,

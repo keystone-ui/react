@@ -87,6 +87,19 @@ describe("SelectionBar", () => {
     expect(screen.getByRole("toolbar", { name: "Bulk actions" })).toBeTruthy();
   });
 
+  // Actions past the end of a narrow bar were hidden with no cue. The
+  // worst-case SelectionBar story measures the fade while it scrolls.
+  it("scrolls its actions inside the bar, fading the edge with more", () => {
+    render(<Harness />);
+    const toolbar = screen.getByRole("toolbar");
+    const viewport = toolbar.querySelector(
+      '[data-slot="selection-bar-viewport"]'
+    );
+    expect(viewport?.parentElement).toBe(toolbar);
+    expect(viewport).toHaveClass("ks-scroll-fade-x", "overflow-x-auto");
+    expect(toolbar).not.toHaveClass("overflow-x-auto");
+  });
+
   it("moves between actions with the arrow keys, one tab stop", async () => {
     const user = userEvent.setup();
     render(<Harness />);

@@ -424,8 +424,10 @@ function Reel({
   const bandRight = overflow[overflow.rtl ? "start" : "end"];
 
   return (
+    // `min-w-0`: as a flex or grid item beside other controls, the Reel
+    // shrinks and scrolls instead of growing to the row's full width.
     <div
-      className={cn("relative", className)}
+      className={cn("relative min-w-0", className)}
       data-arrow-variant={arrowVariant}
       data-arrows={arrows}
       data-slot="reel"

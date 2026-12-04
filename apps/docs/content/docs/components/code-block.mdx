@@ -95,6 +95,17 @@ the lines yourself. `highlightLines` and `diff` apply to the lines rendered from
 code. Rendered on its own, `CodeBlockContent` throws
 `CodeBlockContent must be used within <CodeBlock>`.
 
+**Long titles**: `CodeBlockTitle` stays on one line, and its text is its
+`title`, so a cut title can still be read in full. A title that is a path, such
+as `apps/web/src/features/billing/route.ts` or `src/stream.test.ts:12:5`, is
+cut in its directories, so the file name, the part that tells two blocks apart,
+stays in view. The path splits after its last `/` or `\`. A leading icon is
+kept; an element after the text turns the split off. A `title` you pass
+replaces the text.
+
+**Footer text** breaks anywhere, so a URL or path in a status wraps inside the
+row.
+
 ## Examples
 
 ### Line numbers and highlighted lines
@@ -180,7 +191,9 @@ such as `--ks-code-token-keyword` or `--ks-code-ansi-red`.
 
 Pass `"ansi"` as the language to render the color codes in terminal output.
 Strip them from `code` with `stripAnsi` so the copy button copies plain text.
-ANSI colors do not carry from one line to the next.
+ANSI colors do not carry from one line to the next. Until Shiki loads, on the
+server and in the first client render, `useHighlightedCode` returns the lines
+with the color codes stripped, so the escape sequences never show.
 
 <ComponentPreview name="code-block-ansi" />
 
@@ -262,14 +275,15 @@ which comes from `CodeBlock`. Defaults to `size="icon-xs"` and the label "Copy c
 
 ### CodeBlockHeader, CodeBlockTitle, CodeBlockActions, CodeBlockFooter
 
-Accept the props of a `div`.
+Accept the props of a `div`. `CodeBlockTitle` sets `title` to its text unless
+you pass one; see [Long titles](#composition).
 
 ### useHighlightedCode
 
 `useHighlightedCode(code: string, language: string): ReactNode[]`, from
 `@keystoneui/react/use-highlighted-code`. Returns one node per line. Until Shiki
 and the grammar load, and for a language it does not know, it returns the plain
-lines.
+lines; for `"ansi"`, the plain lines without their color codes.
 
 ### highlightCode
 

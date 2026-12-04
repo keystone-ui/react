@@ -26,8 +26,12 @@ function BubbleGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+// With reactions, the bubble is a one-column grid: the content in one row and
+// the pill in the row on its reactions side (see `bubbleReactionsVariants`).
+// The pill is in flow, so a pill wider than a short reply ("ok") widens the
+// bubble instead of hanging off its start edge over the avatar.
 const bubbleVariants = cva(
-  "group/bubble relative flex w-fit min-w-0 max-w-[80%] flex-col gap-1 data-[variant=ghost]:max-w-full data-[align=end]:self-end group-data-[align=end]/message:self-end",
+  "group/bubble relative flex w-fit min-w-0 max-w-[80%] flex-col gap-1 has-[>[data-slot=bubble-reactions]]:grid has-[>[data-slot=bubble-reactions]]:gap-0 has-[>[data-slot=bubble-reactions]]:*:col-start-1 data-[variant=ghost]:max-w-full data-[align=end]:self-end group-data-[align=end]/message:self-end",
   {
     variants: {
       variant: {
@@ -96,7 +100,7 @@ function BubbleContent({ className, render, ...props }: BubbleContentProps) {
     props: mergeProps<"div">(
       {
         className: cn(
-          "wrap-break-word w-fit min-w-0 max-w-full overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed group-data-[align=end]/bubble:self-end [a,button]:cursor-pointer [a,button]:text-start [a,button]:transition-[background-color,color] [a,button]:duration-(--duration-fast,125ms) [a,button]:ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) [a,button]:focus-visible:outline-2 [a,button]:focus-visible:outline-ring/50 [a,button]:focus-visible:outline-offset-2",
+          "wrap-break-word w-fit min-w-0 max-w-full overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed group-data-[align=end]/bubble:self-end group-data-[align=end]/bubble:justify-self-end group-data-[align=end]/message:justify-self-end [&_pre]:overflow-x-auto [a,button]:cursor-pointer [a,button]:text-start [a,button]:transition-[background-color,color] [a,button]:duration-(--duration-fast,125ms) [a,button]:ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) [a,button]:focus-visible:outline-2 [a,button]:focus-visible:outline-ring/50 [a,button]:focus-visible:outline-offset-2",
           className
         ),
       },
@@ -109,17 +113,28 @@ function BubbleContent({ className, render, ...props }: BubbleContentProps) {
   });
 }
 
+// In its own row of the bubble's grid (see `bubbleVariants`), aligned to a
+// corner. Its first row of reactions, one line plus `py-0.5` (1lh + 0.25rem),
+// reaches a quarter into the content and three quarters out past the bubble,
+// through negative margins that cancel that row's height, so one row takes
+// width but no height. As a corner-aligned grid item it is as wide as its
+// reactions, so it widens a short reply's bubble; past the bubble's cap it
+// wraps whole reactions onto more rows, each count still beside its emoji
+// (`whitespace-nowrap`), and only those extra rows take height. No `w-max`: a
+// max-content width would set the grid track's minimum and push the pill out
+// of the bubble on a wide emoji font.
 const bubbleReactionsVariants = cva(
-  "absolute z-1 flex w-fit shrink-0 items-center justify-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-sm ring-3 ring-background has-[button]:p-0",
+  "relative z-1 flex shrink-0 flex-wrap items-center justify-center gap-1 whitespace-nowrap rounded-full bg-muted px-1.5 py-0.5 text-sm ring-3 ring-background has-[button]:p-0",
   {
     variants: {
       side: {
-        top: "top-0 -translate-y-3/4",
-        bottom: "bottom-0 translate-y-3/4",
+        top: "row-start-1 -mt-[calc(0.75lh+0.1875rem)] -mb-[calc(0.25lh+0.0625rem)]",
+        bottom:
+          "row-start-2 -mt-[calc(0.25lh+0.0625rem)] -mb-[calc(0.75lh+0.1875rem)]",
       },
       align: {
-        start: "start-3",
-        end: "end-3",
+        start: "ms-3 justify-self-start",
+        end: "me-3 justify-self-end",
       },
     },
     defaultVariants: {

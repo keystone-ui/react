@@ -39,7 +39,7 @@ import {
 
 ### Page index and page size
 
-`pageIndex` is **0-based**, and the status line renders it 1-based. `pageCount` is clamped to a minimum of 1 for display, so an empty result set reads "Page 1 of 1" rather than "Page 1 of 0".
+`pageIndex` is **0-based**, and the status line renders it 1-based. `pageCount` is clamped to a minimum of 1 for display, so an empty result set reads "Page 1 of 1" rather than "Page 1 of 0". The page shown is clamped into that count too, so an index left behind after a filter shrank the list reads "Page 3 of 3" rather than "Page 6 of 3". Reset the index yourself as well, because the buttons act on the index you pass.
 
 When the page size changes, reset the page index, because page 3 of a 10-per-page list doesn't exist at 50 per page:
 
@@ -52,7 +52,17 @@ onPageSizeChange={(size) => {
 
 ### Layout at each width
 
-`TablePaginationInfo` shows at every width. Below the `lg` breakpoint it takes its own row above the controls, so the count reads on one line instead of being squeezed beside the buttons. An empty slot takes no room, so a footer without one stays a single row. `TablePaginationPageSize` and the first and last buttons are hidden below `lg`, so the controls fit one row on a phone.
+The footer lays itself out for its own width, not the screen's: `TablePagination` is a size container, so a table in a 280px card on a desktop screen gets the same compact footer as a phone.
+
+`TablePaginationInfo` shows at every width. While the footer is narrower than 42rem, it takes its own row above the controls, so the count reads on one line instead of being squeezed beside the buttons. An empty slot takes no room, so a footer without one stays a single row. `TablePaginationPageSize` and the first and last buttons are hidden below 42rem too, so the controls fit one row at 320px.
+
+The parts read the width of the `TablePagination` around them. Rendered on their own, outside `TablePagination`, they have no width to read, so nothing is hidden. To hide a part below a width of your own, add a `@max-*` container class to it, such as `@max-3xl/card:hidden` inside a `@container/card` wrapper.
+
+### Wording
+
+The default lines are English: "3 of 1,284 rows selected." and "Page 3 of 1,284". Their numbers are grouped the English way, whatever the reader's locale, so the sentence never mixes an English word with a German number. "1 of 1 row selected." is singular. Without `totalCount`, the line reads "3 rows selected." rather than "3 of 0".
+
+To show the lines in another language, pass `children` to `TablePaginationInfo` and `TablePaginationStatus` with your own text, and build the footer from its parts as in the [composed example](#composed).
 
 ### Accessibility
 
@@ -75,7 +85,7 @@ TablePagination
 
 Give `TablePagination` the props and it renders that composition for you. Pass `children` and it renders exactly what you give it instead, the same pattern as [`Progress`](/docs/components/progress).
 
-`TablePaginationControls` is the group the last three parts sit in. It's full width below `lg`, so the controls fill the row under the info slot, and intrinsic width above it, so they sit at the end. It's exported because `children` replaces the default composition entirely, and without it the only way to reproduce that grouping is to copy its classes.
+`TablePaginationControls` is the group the last three parts sit in. It's full width while the footer is narrower than 42rem, so the controls fill the row under the info slot, and intrinsic width from 42rem, so they sit at the end. It's exported because `children` replaces the default composition entirely, and without it the only way to reproduce that grouping is to copy its classes.
 
 ## Examples
 
@@ -106,7 +116,7 @@ Pass `children` to build the footer from its parts:
 | `pageSizeOptions` | `readonly number[]` | `[10, 20, 30, 50]` | Page-size choices |
 | `selectedCount` | `number` | - | Omit to hide the selection line |
 | `totalCount` | `number` | - | Rows in the whole result set |
-| `showEdgeButtons` | `boolean` | `true` | Render the first/last buttons |
+| `showEdgeButtons` | `boolean` | `true` | Render the first/last buttons. Hidden regardless while the footer is narrower than 42rem. |
 | `onPageIndexChange` | `(index: number) => void` | - | Called with the target page |
 | `onPageSizeChange` | `(size: number) => void` | - | Called with a `number`, not a string |
 | `children` | `ReactNode` | - | Replaces the default composition |
@@ -132,7 +142,7 @@ Pass `children` to build the footer from its parts:
 | --- | --- | --- | --- |
 | `pageIndex` | `number` | *required* | 0-based current page |
 | `pageCount` | `number` | *required* | Total pages, clamped to ≥ 1 for display |
-| `children` | `ReactNode` | - | Replaces the default "Page N of M" |
+| `children` | `ReactNode` | - | Replaces the default "Page N of M", for example to translate it |
 
 ### TablePaginationPageSize
 
@@ -149,4 +159,4 @@ Pass `children` to build the footer from its parts:
 | --- | --- | --- | --- |
 | `selectedCount` | `number` | - | Rows selected. Omit to render nothing. |
 | `totalCount` | `number` | - | Rows in the whole result set |
-| `children` | `ReactNode` | - | Replaces the default sentence |
+| `children` | `ReactNode` | - | Replaces the default sentence, for example to translate it |

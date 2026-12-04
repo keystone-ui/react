@@ -79,7 +79,10 @@ export default function TraceNested() {
             <TraceIcon>
               <Globe />
             </TraceIcon>
-            <TraceTitle>Used {sources.length} sources</TraceTitle>
+            <TraceTitle>
+              Used {sources.length}{" "}
+              {sources.length === 1 ? "source" : "sources"}
+            </TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>
         <TraceCollapsibleContent>

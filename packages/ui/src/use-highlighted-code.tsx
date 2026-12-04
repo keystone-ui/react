@@ -9,6 +9,8 @@ import {
   type GrammarState,
   type Highlighter,
   loadHighlighter,
+  resolveLanguage,
+  stripAnsi,
 } from "./code-highlight";
 
 interface Loaded {
@@ -100,8 +102,13 @@ export function useHighlightedCode(
 
   return useMemo(() => {
     if (!highlighter) {
-      return code.split("\n");
+      const plain = code.split("\n");
+      // Terminal output shows its text, not its colour codes, until Shiki
+      // loads, and for good if it fails to.
+      return resolveLanguage(language) === "ansi"
+        ? plain.map(stripAnsi)
+        : plain;
     }
     return [...next.lines, highlighter.highlight(tail, next.state).lines[0]];
-  }, [code, highlighter, next, tail]);
+  }, [code, highlighter, language, next, tail]);
 }

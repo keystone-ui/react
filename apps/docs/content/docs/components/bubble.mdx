@@ -80,7 +80,7 @@ Pass `render={<button type="button" />}` or `render={<a href="…" />}` to `Bubb
 
 ### Reactions
 
-`BubbleReactions` pins emoji reactions to the bubble's edge. Give it `role="group"` and an `aria-label` that reads out the counts:
+`BubbleReactions` pins emoji reactions to the bubble's edge. When they are wider than the bubble, as on a short reply at a large text size, they wrap onto another row, and the bubble makes room for it. Keep each emoji and its count in one element so they stay together. Give it `role="group"` and an `aria-label` that reads out the counts:
 
 <ComponentPreview name="bubble-reactions" />
 

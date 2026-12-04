@@ -56,7 +56,12 @@ export default function TableResizable() {
       <TableHeader>
         <TableRow>
           {columns.map((column) => (
-            <TableHead key={column.id} style={{ width: widths[column.id] }}>
+            <TableHead
+              key={column.id}
+              style={{ width: widths[column.id] }}
+              // A column dragged narrower than its label cuts the label.
+              title={column.label}
+            >
               {column.label}
               <TableColumnResizer
                 aria-label={`Resize ${column.label} column`}

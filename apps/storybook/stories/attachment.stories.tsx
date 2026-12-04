@@ -70,8 +70,8 @@ export const Default: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: /^Remove orders\.csv$/ })
     );
-    await expect(canvas.queryByText("orders.csv")).not.toBeInTheDocument();
-    await expect(canvas.getByText("invoice-4821.pdf")).toBeInTheDocument();
+    await expect(canvas.queryByTitle("orders.csv")).not.toBeInTheDocument();
+    await expect(canvas.getByTitle("invoice-4821.pdf")).toBeInTheDocument();
   },
 };
 

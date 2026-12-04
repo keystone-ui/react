@@ -14,7 +14,11 @@ import {
 
 export default function TabsLineVertical() {
   return (
-    <Tabs className="w-[400px]" defaultValue="general" orientation="vertical">
+    <Tabs
+      className="w-full max-w-[400px]"
+      defaultValue="general"
+      orientation="vertical"
+    >
       <TabsList variant="line">
         <TabsTrigger value="general">
           <SettingsIcon />

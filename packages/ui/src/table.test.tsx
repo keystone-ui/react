@@ -922,6 +922,35 @@ describe("wrap", () => {
     );
     expect(plain).not.toHaveAttribute("data-wrap");
   });
+
+  // A pasted link set the column's min-content and made the table scroll;
+  // the worst-case Table story measures that it now wraps in the column.
+  it("breaks a link anywhere, above a floor that keeps words whole", () => {
+    render(
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell wrap>https://example.com/a/very/long/path</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    expect(screen.getByRole("cell")).toHaveClass(
+      "data-wrap:wrap-anywhere",
+      "data-wrap:min-w-(--ks-table-wrap-min-width,8rem)"
+    );
+  });
+});
+
+describe("fixed-layout heads", () => {
+  // A label longer than its fixed column painted over the next head.
+  it("cut a label longer than the column with an ellipsis", () => {
+    render(<OneRow layout="fixed" />);
+    expect(screen.getByRole("columnheader")).toHaveClass(
+      "group-data-[layout=fixed]/table:overflow-hidden",
+      "group-data-[layout=fixed]/table:text-ellipsis"
+    );
+  });
 });
 
 describe("header type", () => {
