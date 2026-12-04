@@ -18,10 +18,15 @@ import {
 } from "@keystoneui/react/table";
 import { useMemo, useState } from "react";
 
+const money = new Intl.NumberFormat("en-US", {
+  currency: "USD",
+  style: "currency",
+});
+
 const allInvoices = Array.from({ length: 20 }, (_, i) => ({
   invoice: `INV${String(i + 1).padStart(3, "0")}`,
   status: (["Paid", "Pending", "Unpaid"] as const)[i % 3],
-  amount: `$${((i + 1) * 75).toFixed(2)}`,
+  amount: money.format((i + 1) * 75),
   method: (["Credit Card", "PayPal", "Bank Transfer"] as const)[i % 3],
 }));
 
@@ -57,7 +62,7 @@ export default function TableWithPagination() {
             <TableHead className="w-[100px]">Invoice</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Method</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
+            <TableHead numeric>Amount</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -70,7 +75,7 @@ export default function TableWithPagination() {
                 </Badge>
               </TableCell>
               <TableCell>{invoice.method}</TableCell>
-              <TableCell className="text-right">{invoice.amount}</TableCell>
+              <TableCell numeric>{invoice.amount}</TableCell>
             </TableRow>
           ))}
         </TableBody>

@@ -435,6 +435,10 @@ const TableHead = ({
       // consumer pins with `sticky` keeps it: sticky anchors absolute
       // children too.
       "[:where(&:has([data-slot=table-column-resizer]))]:relative",
+      // A fixed-layout column keeps its width, so a label longer than the
+      // column (dragged narrow, translated) is cut with an ellipsis instead
+      // of painting over the next head. Auto layout widens the column.
+      "group-data-[layout=fixed]/table:overflow-hidden group-data-[layout=fixed]/table:text-ellipsis",
       ROW_HEIGHT,
       CELL_PADDING,
       CELL_DIVIDER,
@@ -506,6 +510,10 @@ export interface TableCellProps extends React.ComponentProps<"td">, PinnedProp {
    * to fit one line keeps the row on its rung, and one that wraps grows the
    * row with air above and below.
    *
+   * A link or an ID breaks anywhere rather than widening the table, and the
+   * column is at least `--ks-table-wrap-min-width` (8rem) wide so a squeezed
+   * table keeps ordinary words whole.
+   *
    * @default false
    */
   wrap?: boolean;
@@ -526,7 +534,12 @@ const TableCell = ({
       ROW_HEIGHT,
       CELL_PADDING,
       CELL_DIVIDER,
-      "data-wrap:whitespace-normal data-wrap:py-(--ks-table-wrap-py,0.5rem)",
+      // `wrap-anywhere`, not `wrap-break-word`: only `anywhere` lowers the
+      // cell's min-content, so a pasted link breaks inside the column instead
+      // of setting its width and making the table scroll. It would also let a
+      // squeezed column break ordinary words, so the floor keeps one at least
+      // 8rem wide, a long word's width (`--ks-table-wrap-min-width`).
+      "data-wrap:wrap-anywhere data-wrap:min-w-(--ks-table-wrap-min-width,8rem) data-wrap:whitespace-normal data-wrap:py-(--ks-table-wrap-py,0.5rem)",
       pinned && PINNED_CELL,
       className
     )}

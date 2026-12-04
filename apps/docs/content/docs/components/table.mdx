@@ -106,6 +106,8 @@ When people choose the row height (Compact, Default, Comfortable), set their cho
 
 Mark a cell `wrap` when a value genuinely needs more than one line, such as a note or an address. The cell wraps and gets vertical padding (4, 8 or 12px at `sm`, `default` and `lg`), so wrapped lines keep clear of the dividers. A `wrap` cell that fits on one line keeps the row at its size.
 
+A link or an ID pasted into a `wrap` cell breaks inside the column instead of widening the table. So that ordinary words stay whole, a `wrap` column is at least 8rem wide when the table is squeezed. Change the floor with `--ks-table-wrap-min-width` on the cell or the table, for example `className="[--ks-table-wrap-min-width:6rem]"`.
+
 <ComponentPreview name="table-wrap" />
 
 ### Resizable columns
@@ -232,6 +234,8 @@ To pin only on wider screens, keep `pinned` and add `max-md:static` below the br
 
 Set `layout="fixed"` on the table and give the columns widths, then mark a cell `truncate` to cut its text with an ellipsis instead of widening the table. Pass a `title` when the full value matters.
 
+Under `layout="fixed"` a head label longer than its column, such as a column dragged narrow or a translated label, is cut with an ellipsis too, instead of running into the next head. Pass the label as the head's `title`.
+
 <ComponentPreview name="table-truncate" />
 
 ### Numeric columns
@@ -318,7 +322,7 @@ A row's background is `--ks-row-bg`, which pinned cells paint so the scrolled ce
 | --- | --- | --- | --- |
 | `numeric` | `boolean` | `false` | Right-align (`text-end`) with `tabular-nums` |
 | `truncate` | `boolean` | `false` | Cut overflowing text with an ellipsis. Pair with `layout="fixed"`. |
-| `wrap` | `boolean` | `false` | Let the text wrap, with vertical padding so wrapped lines clear the dividers |
+| `wrap` | `boolean` | `false` | Let the text wrap, with vertical padding so wrapped lines clear the dividers. A link breaks inside the column, which is at least `--ks-table-wrap-min-width` (8rem) wide |
 | `pinned` | `boolean` | `false` | Pair with `pinned` on the column's head |
 | `className` | `string` | - | Additional CSS classes |
 
