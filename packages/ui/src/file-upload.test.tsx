@@ -2493,6 +2493,50 @@ describe("row parts", () => {
     expect(Array.from(el.children).map((c) => c.textContent)).toEqual(parts);
   });
 
+  it.each([
+    // Copies that differ near the end keep that end in view.
+    [
+      "IMG_20250914_183022_HDR_portrait_edited.HEIC",
+      ["IMG_20250914_183022_HDR_portrai", "t_edited"],
+    ],
+    ["Q3 deck FINAL v12.pdf", ["Q3 deck F", "INAL v12"]],
+    // Graphemes, so an emoji or a combining mark is never split in half.
+    ["trip 👨‍👩‍👧 photo.jpg", ["trip", " 👨‍👩‍👧 photo"]],
+    // No extension: the tail comes from the whole name.
+    ["Makefile.verylongextension", ["Makefile.verylonge", "xtension"]],
+  ])("cuts %s in the middle", (name, [head, tail]) => {
+    const { container } = render(<Row name={name} />);
+    const el = container.querySelector<HTMLElement>(
+      '[data-slot="file-upload-item-name"]'
+    ) as HTMLElement;
+    expect(el.textContent).toBe(name);
+    const [start, end] = el.querySelectorAll(
+      ":scope > span:first-child > span"
+    );
+    expect(start.textContent).toBe(head);
+    expect(start).toHaveClass("min-w-0", "text-ellipsis", "whitespace-pre");
+    expect(end.textContent).toBe(tail);
+    // The end stays whole until the start is gone, and never adds width.
+    expect(end).toHaveClass("shrink-0", "max-w-full", "whitespace-pre");
+  });
+
+  it("keeps a short name in one run", () => {
+    const { container } = render(<Row name="IMG_1234.HEIC" />);
+    const el = container.querySelector<HTMLElement>(
+      '[data-slot="file-upload-item-name"]'
+    ) as HTMLElement;
+    expect(el.querySelectorAll(":scope > span > span")).toHaveLength(0);
+  });
+
+  it("wraps an item error inside its row", () => {
+    const { container } = render(<Row error="Boom" status="error" />);
+    // A flex item of the row: without these an error naming a long file, or
+    // carrying a request id, is as wide as its longest word.
+    expect(
+      container.querySelector('[data-slot="file-upload-item-error"]')
+    ).toHaveClass("min-w-0", "wrap-anywhere", "basis-full");
+  });
+
   it("formats the size with a 1000 divisor, and takes formatSize and children", () => {
     const { container } = render(<Row />);
     expect(

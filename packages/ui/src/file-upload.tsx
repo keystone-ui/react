@@ -1860,11 +1860,44 @@ function splitName(name: string) {
   return { base: name.slice(0, dot), extension };
 }
 
+/**
+ * How much of a long name stays in view before its extension, in
+ * graphemes: enough for "v12", "(2)", "_edited" or "15.31.48", where copies
+ * of a file usually differ.
+ */
+const NAME_TAIL = 8;
+const graphemes =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+/** `text` split before its last `NAME_TAIL` graphemes, or null when shorter. */
+function splitTail(text: string) {
+  const parts = graphemes
+    ? Array.from(graphemes.segment(text), (part) => part.segment)
+    : Array.from(text);
+  if (parts.length <= NAME_TAIL) {
+    return null;
+  }
+  return {
+    head: parts.slice(0, -NAME_TAIL).join(""),
+    tail: parts.slice(-NAME_TAIL).join(""),
+  };
+}
+
 type FileUploadItemNameProps = Omit<React.ComponentProps<"span">, "children">;
 
+/**
+ * The file name, cut in the middle: the start gives way first, while the
+ * last few characters of the name and its extension stay in view, so
+ * "IMG_2025…t_edited.HEIC" and "IMG_2025…d_edited.HEIC" still read as two
+ * files. The full name is the `title`.
+ */
 function FileUploadItemName({ className, ...props }: FileUploadItemNameProps) {
   const { name } = useItemContext("FileUploadItemName");
   const parts = splitName(name);
+  const base = parts ? parts.base : name;
+  const cut = splitTail(base);
   return (
     <span
       className={cn("flex min-w-0 font-medium text-sm", className)}
@@ -1873,16 +1906,24 @@ function FileUploadItemName({ className, ...props }: FileUploadItemNameProps) {
       title={name}
       {...props}
     >
-      {parts ? (
-        <>
-          <span className="min-w-0 truncate">{parts.base}</span>
-          <span className="max-w-[8ch] shrink-0 truncate">
-            {parts.extension}
+      {cut ? (
+        // The tail is capped at the base's width, so it adds no minimum
+        // width of its own. `whitespace-pre` keeps a space at the cut,
+        // which each span would otherwise drop at its edge.
+        <span className="flex min-w-0">
+          <span className="min-w-0 overflow-hidden text-ellipsis whitespace-pre">
+            {cut.head}
           </span>
-        </>
+          <span className="max-w-full shrink-0 overflow-hidden text-ellipsis whitespace-pre">
+            {cut.tail}
+          </span>
+        </span>
       ) : (
-        <span className="min-w-0 truncate">{name}</span>
+        <span className="min-w-0 truncate">{base}</span>
       )}
+      {parts ? (
+        <span className="max-w-[8ch] shrink-0 truncate">{parts.extension}</span>
+      ) : null}
     </span>
   );
 }
@@ -1986,7 +2027,13 @@ function FileUploadItemError({
   }
   return (
     <p
-      className={cn("basis-full text-destructive text-sm", className)}
+      // A flex item of the row: `min-w-0` and `wrap-anywhere` let an error
+      // that names the file or carries a request id wrap inside the row
+      // instead of spilling past it.
+      className={cn(
+        "wrap-anywhere min-w-0 basis-full text-destructive text-sm",
+        className
+      )}
       data-slot="file-upload-item-error"
       {...props}
       id={id}
