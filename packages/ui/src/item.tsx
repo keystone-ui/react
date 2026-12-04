@@ -136,11 +136,19 @@ function ItemMedia({
 // ItemContent
 // ---------------------------------------------------------------------------
 
+/**
+ * Fills the row between the media and the actions. Its floor, the smaller of
+ * 6rem and half the row, is what makes the row's `flex-wrap` work: when the
+ * actions would leave the text less than that (a phone, 200% text), they
+ * wrap onto a line of their own instead of squeezing the text to a few
+ * letters per line. A second ItemContent (a duration, a count) keeps its
+ * own width.
+ */
 function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-1 flex-col gap-0.5 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
+        "flex min-w-[min(6rem,50%)] flex-1 flex-col gap-0.5 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:min-w-0 [&+[data-slot=item-content]]:flex-none",
         className
       )}
       data-slot="item-content"
@@ -153,11 +161,19 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
 // ItemTitle
 // ---------------------------------------------------------------------------
 
+/**
+ * A flex row, so a badge or icon beside the text keeps its gap. A flex
+ * container cannot clamp or ellipsize its text, so the title wraps, breaking
+ * an unbreakable email or file name rather than running under ItemActions;
+ * `max-w-full` holds `w-fit` to the content column. For one line, pass
+ * `className="line-clamp-1"` or `block` with nowrap and an ellipsis, plus a
+ * `title` with the full text.
+ */
 function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "line-clamp-1 flex w-fit items-center gap-2 font-medium text-sm leading-snug underline-offset-4",
+        "wrap-anywhere flex w-fit max-w-full items-center gap-2 font-medium text-sm leading-snug underline-offset-4",
         className
       )}
       data-slot="item-title"
@@ -170,16 +186,28 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
 // ItemDescription
 // ---------------------------------------------------------------------------
 
-function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
+/**
+ * Clamped to two lines. A string child is also the `title`, so the clamped
+ * rest can be read; pass your own `title` for element children.
+ */
+function ItemDescription({
+  className,
+  children,
+  title,
+  ...props
+}: React.ComponentProps<"p">) {
   return (
     <p
       className={cn(
-        "line-clamp-2 text-left font-normal text-muted-foreground text-sm leading-normal group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a]:hover:text-primary",
+        "wrap-anywhere line-clamp-2 text-start font-normal text-muted-foreground text-sm leading-normal group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a]:hover:text-primary",
         className
       )}
       data-slot="item-description"
+      title={title ?? (typeof children === "string" ? children : undefined)}
       {...props}
-    />
+    >
+      {children}
+    </p>
   );
 }
 
@@ -190,7 +218,9 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
 function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn("flex items-center gap-2", className)}
+      // ms-auto: once wrapped onto their own line, the actions stay at the
+      // row's end.
+      className={cn("ms-auto flex items-center gap-2", className)}
       data-slot="item-actions"
       {...props}
     />

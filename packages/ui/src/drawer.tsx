@@ -228,7 +228,7 @@ function DrawerTitle({ className, ...props }: DrawerTitleProps) {
   return (
     <DrawerPrimitive.Title
       className={mergeClassName(
-        "font-(family-name:--font-heading,inherit) font-medium text-base text-foreground",
+        "wrap-anywhere font-(family-name:--font-heading,inherit) font-medium text-base text-foreground",
         className
       )}
       data-slot="drawer-title"
@@ -246,7 +246,10 @@ export interface DrawerDescriptionProps
 function DrawerDescription({ className, ...props }: DrawerDescriptionProps) {
   return (
     <DrawerPrimitive.Description
-      className={mergeClassName("text-muted-foreground text-sm", className)}
+      className={mergeClassName(
+        "wrap-anywhere text-muted-foreground text-sm",
+        className
+      )}
       data-slot="drawer-description"
       {...props}
     />

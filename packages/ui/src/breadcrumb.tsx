@@ -108,7 +108,8 @@ function BreadcrumbSeparator({
       role="presentation"
       {...props}
     >
-      {children ?? <ChevronRightIcon />}
+      {/* Mirrored in RTL, so it points along the trail to the next item. */}
+      {children ?? <ChevronRightIcon className="rtl:-scale-x-100" />}
     </li>
   );
 }

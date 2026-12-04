@@ -37,7 +37,8 @@ export default function CarouselThumbnails() {
   );
 
   return (
-    <div className="mx-auto max-w-sm space-y-2">
+    // px-10 leaves room for the arrows, which sit 32px outside the carousel.
+    <div className="mx-auto max-w-sm space-y-2 px-10">
       <Carousel onSlideChange={onMainSelect} setApi={setMainApi}>
         <CarouselContent>
           {slides.map((bg, i) => (
