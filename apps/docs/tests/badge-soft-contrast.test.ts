@@ -538,7 +538,17 @@ describe("Badge text on every registry theme", () => {
   it("reads the registry themes", () => {
     // Guards the loop: an empty directory would pass every check below.
     expect(REGISTRY_THEMES.map(([name]) => name)).toEqual(
-      expect.arrayContaining(["gray", "neutral", "slate", "stone", "zinc"])
+      expect.arrayContaining([
+        "gray",
+        "mauve",
+        "mist",
+        "neutral",
+        "olive",
+        "slate",
+        "stone",
+        "taupe",
+        "zinc",
+      ])
     );
   });
 

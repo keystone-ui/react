@@ -16,7 +16,7 @@ Component runtime CSS (animations, transitions, hover gating) is in `packages/ui
 - `--input-bg` — form control background (transparent in light, `input` at 30% in dark). Use `bg-input-bg`.
 - `--popup-ring` — subtle ring for popup containers (`border` at 10% opacity). Use `ring-popup-ring`.
 - `--border-muted` — `border` at 50% alpha. Use `ring-border-muted` (Card's filled surface) or `bg-border-muted` (popup separators).
-- `--success` / `--success-foreground`, `--warning` / `--warning-foreground` — status tones. Theme-independent, exactly as `--destructive` is, so the six theme items do not carry them; the style item does.
+- `--success` / `--success-foreground`, `--warning` / `--warning-foreground` — status tones. Theme-independent, exactly as `--destructive` is, so the theme items do not carry them; the style item does.
 - `--chart-1` … `--chart-5` — categorical chart ramp. Use `bg-chart-1`, `fill-chart-3`, or `var(--chart-N)` in a chart config. Five slots, not twelve: crowding more hues into the same space measurably worsens colour-blind separation, and a dashboard stacks four or five channels plus an "Other".
 - `--sidebar`, `--sidebar-foreground`, `--sidebar-primary(-foreground)`, `--sidebar-accent(-foreground)`, `--sidebar-border`, `--sidebar-ring` — read by an *imported shadcn sidebar*; keystone ships none. Declared as **aliases** of the theme tokens, so the sidebar follows the active keystone theme rather than shadcn's neutral palette.
 
@@ -48,7 +48,7 @@ palette test measures every pair under all three CVD types and will tell you.
 
 ### Why success/warning/sidebar live only in the style item
 
-`apps/docs/tests/registry-themes.test.ts` classifies every token as either `THEME_TOKENS` (what a theme *is*; all six theme items must declare it) or `STYLE_ONLY_TOKENS` (theme-independent; only the style item carries it). Adding a token to the canonical CSS without classifying it fails that test on purpose — the classification is a decision, not a side effect. Both classes are still held to cross-file agreement between `apps/docs/app/global.css`, `apps/storybook/.storybook/preview.css` and `packages/ui/registry/default.json`.
+`apps/docs/tests/registry-themes.test.ts` classifies every token as either `THEME_TOKENS` (what a theme *is*; every theme item must declare it) or `STYLE_ONLY_TOKENS` (theme-independent; only the style item carries it). Adding a token to the canonical CSS without classifying it fails that test on purpose — the classification is a decision, not a side effect. Both classes are still held to cross-file agreement between `apps/docs/app/global.css`, `apps/storybook/.storybook/preview.css` and `packages/ui/registry/default.json`.
 
 ## Borders
 

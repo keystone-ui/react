@@ -63,7 +63,7 @@ called `themes/slate`.
 | `registry:block` | A page or feature composition. Installs a `page.tsx` plus its own `components/`. |
 | `registry:example` | A named demo variant (`table-with-pagination`, `card-with-image`). Read these for usage patterns; installing one is rarely what you want. |
 | `registry:style` | `default` — the full token set, including the theme-independent tokens. |
-| `registry:theme` | `themes/{default,zinc,slate,stone,gray,neutral}` — structural grays only. |
+| `registry:theme` | `themes/{default,zinc,slate,stone,gray,neutral,mauve,olive,mist,taupe}` — structural grays only. |
 
 Examples vastly outnumber the rest. That is deliberate: they are what
 `get_examples` serves, and they are how an agent sees a real composition rather
@@ -101,7 +101,7 @@ The two are not interchangeable, and which one a token belongs to is a
 **decision, not a side effect**.
 
 - A **theme** is what varies between `zinc` and `slate`: the structural grays.
-  All six theme items must declare every one of these.
+  Every theme item must declare every one of these.
 - The **style** item carries tokens that are theme-independent — they have the
   same value whichever theme is active. `--success`, `--warning`, the
   `--chart-*` ramp and the `--sidebar-*` aliases live here, exactly as
@@ -110,7 +110,7 @@ The two are not interchangeable, and which one a token belongs to is a
 `apps/docs/tests/registry-themes.test.ts` classifies every token as one or the
 other and **fails when a new token belongs to neither**. That failure is the
 point: adding a token to the canonical CSS without classifying it would
-otherwise either silently obligate twelve hand edits (six themes × two modes)
+otherwise either silently obligate twenty hand edits (ten themes × two modes)
 or silently escape all coverage.
 
 So when you add a token: classify it first, then add it.

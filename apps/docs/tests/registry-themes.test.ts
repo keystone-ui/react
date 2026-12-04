@@ -45,6 +45,10 @@ import { join } from "node:path";
 // walk from apps/docs.
 import { registryItemSchema } from "shadcn/schema";
 import { describe, expect, it } from "vitest";
+import {
+  baseColorIds,
+  baseColors,
+} from "@/app/(home)/theme-builder/theme-data";
 
 import { tokenSource } from "./css-tokens";
 import {
@@ -62,9 +66,13 @@ const STYLE_ITEM = "default";
 const THEME_ITEMS = [
   "themes/default",
   "themes/gray",
+  "themes/mauve",
+  "themes/mist",
   "themes/neutral",
+  "themes/olive",
   "themes/slate",
   "themes/stone",
+  "themes/taupe",
   "themes/zinc",
 ];
 
@@ -72,7 +80,7 @@ const THEME_ITEMS = [
  * Tokens whose values are what a theme *is*. Every theme item must declare
  * all of these, in both modes.
  *
- * Adding one here is a deliberate cost: 6 theme items x 2 modes of edits.
+ * Adding one here is a deliberate cost: every theme item x 2 modes of edits.
  */
 const THEME_TOKENS = [
   "accent",
@@ -114,7 +122,7 @@ const MODE_INVARIANT_THEME_TOKENS: readonly string[] = ["radius"];
 
 /**
  * Tokens that are part of the design system but do NOT vary by theme, so the
- * style item carries them and the six theme items deliberately do not.
+ * style item carries them and the theme items deliberately do not.
  *
  * These are still held to cross-file agreement (see "canonical token
  * agreement" below) -- being theme-independent buys an exemption from the
@@ -177,8 +185,8 @@ describe("canonical token classification", () => {
       }
     }
 
-    // A new token must be a deliberate choice: THEME_TOKENS obligates all six
-    // theme items, STYLE_ONLY_TOKENS declares it theme-independent.
+    // A new token must be a deliberate choice: THEME_TOKENS obligates every
+    // theme item, STYLE_ONLY_TOKENS declares it theme-independent.
     expect([...unclassified].sort()).toEqual([]);
   });
 
@@ -235,7 +243,7 @@ describe("registry style item", () => {
 });
 
 describe("registry theme items", () => {
-  it("declares exactly the six documented registry:theme items", () => {
+  it("declares exactly the documented registry:theme items", () => {
     const themes = registry.items
       .filter((i) => i.type === "registry:theme")
       .map((i) => i.name)
@@ -277,6 +285,33 @@ describe("registry theme items", () => {
     // A theme-independent token shipped inside a theme item means re-applying
     // a theme can silently change something the theme does not own.
     expect(leaked).toEqual([]);
+  });
+});
+
+describe("theme builder bases", () => {
+  // Each base the builder offers is also a registry theme. Its structural
+  // tokens are written twice, in theme-data.ts and in the theme's JSON, so a
+  // contrast fix made in one has to land in the other.
+  it("has a registry theme for every base", () => {
+    const missing = baseColorIds.filter(
+      (base) => !THEME_ITEMS.includes(`themes/${base}`)
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it.each(baseColorIds)("%s matches its registry theme", (base) => {
+    const item = readJson<RegistryItem>(builtItemPath(`themes/${base}`));
+    const drift: string[] = [];
+    for (const mode of ["light", "dark"] as const) {
+      for (const [name, value] of Object.entries(baseColors[base][mode])) {
+        const token = name.slice(2);
+        const actual = item.cssVars?.[mode]?.[token];
+        if (actual !== value) {
+          drift.push(`${mode}.${token}: builder=${value} item=${actual}`);
+        }
+      }
+    }
+    expect(drift).toEqual([]);
   });
 });
 

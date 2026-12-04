@@ -6,20 +6,23 @@ import {
   PopoverTrigger,
 } from "@keystoneui/react/popover";
 import type { SetThemeState, ThemeState } from "../hooks/use-theme-state";
-import type { BaseColorId } from "../theme-data";
+import { baseColorIds, baseColors } from "../theme-data";
 
 interface BaseColorPickerProps {
   setState: SetThemeState;
   state: ThemeState;
 }
 
-const swatches: Array<{ id: BaseColorId; label: string; swatch: string }> = [
-  { id: "zinc", label: "Zinc", swatch: "oklch(0.552 0.016 285.938)" },
-  { id: "slate", label: "Slate", swatch: "oklch(0.554 0.046 257.417)" },
-  { id: "stone", label: "Stone", swatch: "oklch(0.553 0.013 58.071)" },
-  { id: "gray", label: "Gray", swatch: "oklch(0.551 0.027 264.364)" },
-  { id: "neutral", label: "Neutral", swatch: "oklch(0.556 0 0)" },
-];
+/**
+ * One option per base, derived from the theme data so a new base can't be
+ * left out. The swatch is the base's light `--muted-foreground`, the step
+ * where a gray scale's tint is easiest to see.
+ */
+const swatches = baseColorIds.map((id) => ({
+  id,
+  label: baseColors[id].label,
+  swatch: baseColors[id].light["--muted-foreground"],
+}));
 
 export function BaseColorPicker({ state, setState }: BaseColorPickerProps) {
   const currentSwatch =
@@ -36,20 +39,22 @@ export function BaseColorPicker({ state, setState }: BaseColorPickerProps) {
           />
           <span className="text-muted-foreground">{currentSwatch.label}</span>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-auto p-3">
-          <div className="flex gap-2">
+        <PopoverContent align="start" className="w-auto p-2">
+          {/* The grays are close, so each option carries its name. */}
+          <div className="grid grid-cols-3 gap-1">
             {swatches.map((s) => (
               <button
-                className="relative size-7 cursor-pointer rounded-full transition-transform hover:scale-110"
+                aria-pressed={state.base === s.id}
+                className="flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-foreground text-xs transition-[background-color] duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring/50 aria-pressed:bg-accent aria-pressed:font-medium"
                 key={s.id}
                 onClick={() => setState({ base: s.id })}
-                style={{ backgroundColor: s.swatch }}
-                title={s.label}
                 type="button"
               >
-                {state.base === s.id && (
-                  <span className="absolute inset-0 rounded-full ring-2 ring-foreground ring-offset-2 ring-offset-background" />
-                )}
+                <span
+                  className="size-4 shrink-0 rounded-full border border-border"
+                  style={{ backgroundColor: s.swatch }}
+                />
+                {s.label}
               </button>
             ))}
           </div>
