@@ -36,8 +36,10 @@ function EmojiPicker({ className, ...props }: EmojiPickerProps) {
   return (
     <EmojiPickerPrimitive.Root
       className={cn(
-        // Takes its container's corners; see IconPicker.
-        "isolate flex h-80 w-fit flex-col rounded-[inherit] bg-popover text-popover-foreground",
+        // Takes its container's corners; see IconPicker. Never wider than
+        // its container: at 200% text the rows are wider than a phone, and
+        // the viewport scrolls them sideways instead.
+        "isolate flex h-80 w-fit max-w-full flex-col rounded-[inherit] bg-popover text-popover-foreground",
         className
       )}
       data-slot="emoji-picker"
@@ -206,7 +208,15 @@ function ActiveEmoji({
         >
           {emoji.emoji}
         </span>
-        <span className="min-w-0 truncate text-xs">{emoji.label}</span>
+        {/* The footer is the only place the name shows: two lines fit the
+            bar, so "woman in motorized wheelchair facing right" reads whole
+            beside the emoji; anything longer keeps a title. */}
+        <span
+          className="line-clamp-2 min-w-0 text-xs leading-4"
+          title={emoji.label}
+        >
+          {emoji.label}
+        </span>
       </>
     );
   }
