@@ -22,7 +22,7 @@ npx shadcn@latest add https://keystoneui.io/r/chat-01.json
 - **Reduced motion**: with reduced motion on, a reply appears whole instead of word by word.
 - **Phone layout**: the screen fits a 360px-wide phone, and the prompt keeps clear of the home indicator.
 
-The replies are scripted and stream on a local timer, so the block runs with no API key and no network. `useChatThread` in `use-chat-thread.ts` owns the thread: `send`, `stop`, `retry`, `loadEarlier` and `reset`. Replace its timer with your model's stream and keep the same states: `submitted` until the first word arrives, `streaming` while words arrive, and `ready` once the reply ends or you stop it. The sample conversation lives in `chat-thread-data.ts`.
+The replies are scripted and stream on a local timer, so the block runs with no API key and no network. `useChatThread` in `use-chat-thread.ts` owns the thread: `send`, `stop`, `retry`, `loadEarlier` and `reset`. Replace its timer with your model's stream and keep the same states: `submitted` until the first word arrives, `streaming` while words arrive, and `ready` once the reply ends or you stop it. To stream from the AI SDK, follow [Connect the chat components to the AI SDK](/docs/guides/connect-the-chat-components-to-the-ai-sdk): `useChat` reports the same states, plus `error`. The sample conversation lives in `chat-thread-data.ts`.
 
 The screen fills its parent's height. Give the parent a height: `h-svh` for a page of its own, or the space your app shell leaves.
 

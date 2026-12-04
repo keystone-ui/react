@@ -1,0 +1,487 @@
+---
+title: Connect the chat components to the AI SDK
+description: Stream a model's reply from a Next.js route handler with the AI SDK, and render the conversation with Message, MessageScroller, PromptInput, Suggestions and Trace.
+contentType: How-to
+---
+
+Keystone UI's chat components take plain props and keep no model state, so they need no adapter: `useChat` from the AI SDK owns the conversation, and you pass its messages, status and actions to the parts. This guide builds one chat page in the Next.js App Router. A route handler streams the reply, and the page renders text in bubbles, reasoning and tool calls as Trace lines, and sources as links. For complete screens, see [`chat-01`](/docs/blocks/chat-01) for a chat and [`agent-01`](/docs/blocks/agent-01) for an agent session.
+
+The code is written for `ai` 7.1.0 and `@ai-sdk/react` 4.0.195.
+
+## Before you start
+
+You need:
+
+- A Next.js App Router project with the `@keystoneui/react` package installed ([Installation](/docs/installation)) and `lucide-react` for the icons. The snippets import every part from the package.
+- If you copy components into your project from the registry instead, install the chat parts by name with the [`@keystone` namespace](/docs/guides/install-from-the-registry#install-by-name-with-the-namespace): `npx shadcn@latest add @keystone/message @keystone/bubble @keystone/message-scroller @keystone/prompt-input @keystone/suggestions @keystone/trace @keystone/marker @keystone/button`. Then import each part from your components folder, such as `@/components/ui/message`, in place of `@keystoneui/react/message`.
+- An API key for the [Vercel AI Gateway](https://vercel.com/ai-gateway), or an AI SDK provider package for your model
+
+## Stream the reply from a route handler
+
+<Steps>
+
+<Step>Install the AI SDK.</Step>
+
+`ai` holds `streamText` and the stream helpers, and `@ai-sdk/react` holds `useChat`.
+
+```bash
+pnpm add ai@7.1.0 @ai-sdk/react@4.0.195
+```
+
+<Step>Add your gateway key.</Step>
+
+A model named as a string, such as `anthropic/claude-sonnet-5.5`, goes through the AI Gateway, the AI SDK's default provider. It reads the key from `AI_GATEWAY_API_KEY`. With a provider package instead, pass its model in place of the string in the next step.
+
+```bash title=".env.local"
+AI_GATEWAY_API_KEY=your_gateway_api_key
+```
+
+<Step>Add the route handler.</Step>
+
+`useChat` posts the conversation to `/api/chat`. The handler turns the UI messages into model messages, streams the reply with `streamText`, and returns it as a UI message stream. The stream forwards reasoning by default; `sendSources: true` forwards source parts too.
+
+```ts title="app/api/chat/route.ts"
+import {
+  convertToModelMessages,
+  createUIMessageStreamResponse,
+  streamText,
+  toUIMessageStream,
+  type UIMessage,
+} from "ai";
+
+export async function POST(request: Request) {
+  const { messages }: { messages: UIMessage[] } = await request.json();
+
+  const result = streamText({
+    model: "anthropic/claude-sonnet-5.5",
+    messages: await convertToModelMessages(messages),
+  });
+
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({ stream: result.stream, sendSources: true }),
+  });
+}
+```
+
+AI SDK 7 deprecates the `toUIMessageStreamResponse()` method on the `streamText` result; `createUIMessageStreamResponse` with `toUIMessageStream` replaces it. For tool lines, give `streamText` your `tools` and a `stopWhen`, as the AI SDK's [tool calling docs](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling) describe.
+
+</Steps>
+
+## Render the conversation
+
+<Steps>
+
+<Step>Call `useChat` in a client page.</Step>
+
+`useChat` returns the messages, a `status` and the actions. `status` is `submitted` from the moment a message goes out until the reply's first part arrives, then `streaming` until the reply ends, then `ready`. A failed request sets it to `error`. `PromptInput` takes the same 4 values.
+
+```tsx title="app/chat/page.tsx"
+"use client";
+
+import { useChat } from "@ai-sdk/react";
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "@keystoneui/react/message-scroller";
+
+import { ChatError } from "./chat-error";
+import { ChatPrompt } from "./chat-prompt";
+import { ChatTurn } from "./chat-turn";
+import { TypingTurn } from "./typing-turn";
+
+export default function ChatPage() {
+  const { error, messages, regenerate, sendMessage, status, stop } =
+    useChat();
+  const busy = status === "submitted" || status === "streaming";
+```
+
+<Step>Render the thread in a MessageScroller.</Step>
+
+With `autoScroll`, the thread follows the reply while the reader stays at the bottom. `live` marks the reply that is still streaming, so only its unfinished parts show as running. The typing turn shows while the request is `submitted`; once the reply's first part arrives, the reply takes its place.
+
+```tsx title="app/chat/page.tsx"
+  return (
+    <main className="mx-auto flex h-svh w-full max-w-3xl flex-col">
+      <MessageScrollerProvider autoScroll>
+        <MessageScroller className="min-h-0 flex-1">
+          <MessageScrollerViewport aria-label="Conversation">
+            <MessageScrollerContent aria-busy={busy} className="gap-5 p-4">
+              {messages.map((message, index) => (
+                <ChatTurn
+                  key={message.id}
+                  live={busy && index === messages.length - 1}
+                  message={message}
+                />
+              ))}
+              {status === "submitted" ? <TypingTurn /> : null}
+              {error ? <ChatError onRetry={() => regenerate()} /> : null}
+            </MessageScrollerContent>
+          </MessageScrollerViewport>
+          <MessageScrollerButton />
+        </MessageScroller>
+      </MessageScrollerProvider>
+      <ChatPrompt
+        empty={messages.length === 0}
+        onSend={(text) => sendMessage({ text })}
+        onStop={stop}
+        status={status}
+      />
+    </main>
+  );
+}
+```
+
+<Step>Render each message as a turn.</Step>
+
+A message from the person sits on the end side and is the scroll anchor, so the view scrolls it to the top and the reply streams in below it. The parts render in order, and the reply's sources collect into one list under it.
+
+```tsx title="app/chat/chat-turn.tsx"
+import { Message, MessageContent } from "@keystoneui/react/message";
+import { MessageScrollerItem } from "@keystoneui/react/message-scroller";
+import type { UIMessage } from "ai";
+
+import { ChatPart } from "./chat-part";
+import { SourceLinks } from "./source-links";
+
+interface ChatTurnProps {
+  live: boolean;
+  message: UIMessage;
+}
+
+export function ChatTurn({ live, message }: ChatTurnProps) {
+  const mine = message.role === "user";
+  const sources = message.parts.filter((part) => part.type === "source-url");
+
+  return (
+    <MessageScrollerItem messageId={message.id} scrollAnchor={mine}>
+      <Message align={mine ? "end" : "start"}>
+        <MessageContent>
+          {message.parts.map((part, index) => (
+            <ChatPart key={index} live={live} mine={mine} part={part} />
+          ))}
+          {sources.length > 0 ? <SourceLinks sources={sources} /> : null}
+        </MessageContent>
+      </Message>
+    </MessageScrollerItem>
+  );
+}
+```
+
+<Step>Show the typing state.</Step>
+
+`MessageTyping` is a polite `status`, so the label is announced. The dots are hidden from assistive technology.
+
+```tsx title="app/chat/typing-turn.tsx"
+import { MessageTyping, MessageTypingDots } from "@keystoneui/react/message";
+import { MessageScrollerItem } from "@keystoneui/react/message-scroller";
+
+export function TypingTurn() {
+  return (
+    <MessageScrollerItem>
+      <MessageTyping aria-label="The assistant is typing" shimmer={false}>
+        <MessageTypingDots />
+      </MessageTyping>
+    </MessageScrollerItem>
+  );
+}
+```
+
+<Step>Add the prompt and the suggestions.</Step>
+
+The prompt takes the chat's `status` and a send callback. The suggestions show only while the chat is empty.
+
+```tsx title="app/chat/chat-prompt.tsx"
+import {
+  PromptInput,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+} from "@keystoneui/react/prompt-input";
+import { Suggestion, Suggestions } from "@keystoneui/react/suggestions";
+import type { ChatStatus } from "ai";
+
+const SUGGESTIONS = ["Plan a weekend in Lisbon", "Explain a closure in JS"];
+
+interface ChatPromptProps {
+  empty: boolean;
+  onSend: (text: string) => void;
+  onStop: () => void;
+  status: ChatStatus;
+}
+```
+
+While `status` is `submitted` or `streaming`, `PromptInput` blocks sending and turns the send button into a stop button that calls `stop`. Keep `onSubmit` a block that returns nothing. `sendMessage` returns a promise that settles only when the reply ends, and `PromptInput` keeps the text in the field until a returned promise settles. Picking a suggestion sends it.
+
+```tsx title="app/chat/chat-prompt.tsx"
+export function ChatPrompt({ empty, onSend, onStop, status }: ChatPromptProps) {
+  return (
+    <footer className="flex flex-col gap-3 p-4">
+      {empty ? (
+        <Suggestions onSelect={onSend}>
+          {SUGGESTIONS.map((text) => (
+            <Suggestion key={text} suggestion={text} />
+          ))}
+        </Suggestions>
+      ) : null}
+      <PromptInput
+        onStop={onStop}
+        onSubmit={({ text }) => {
+          onSend(text);
+        }}
+        status={status}
+      >
+        <PromptInputTextarea />
+        <PromptInputToolbar>
+          <PromptInputSubmit />
+        </PromptInputToolbar>
+      </PromptInput>
+    </footer>
+  );
+}
+```
+
+</Steps>
+
+## Show text, reasoning and tool calls
+
+<Steps>
+
+<Step>Map each part to a component.</Step>
+
+Text goes in a `Bubble`. A text part starts empty before its first word arrives, so skip it until it has text. Reasoning and tool calls become Trace lines. Other parts, such as `step-start` and files, render nothing here. The text is Markdown; this guide shows it as plain text, so pass it to your Markdown renderer if you use one.
+
+```tsx title="app/chat/chat-part.tsx"
+import { Bubble, BubbleContent } from "@keystoneui/react/bubble";
+import { isToolUIPart, type UIMessage } from "ai";
+
+import { ReasoningLine } from "./reasoning-line";
+import { ToolLine } from "./tool-line";
+
+interface ChatPartProps {
+  live: boolean;
+  mine: boolean;
+  part: UIMessage["parts"][number];
+}
+
+export function ChatPart({ live, mine, part }: ChatPartProps) {
+  if (part.type === "text" && part.text) {
+    return (
+      <Bubble variant={mine ? "default" : "muted"}>
+        <BubbleContent className="whitespace-pre-wrap">
+          {part.text}
+        </BubbleContent>
+      </Bubble>
+    );
+  }
+  if (part.type === "reasoning") {
+    return <ReasoningLine live={live} part={part} />;
+  }
+  if (isToolUIPart(part)) {
+    return <ToolLine live={live} part={part} />;
+  }
+  return null;
+}
+```
+
+<Step>Show reasoning as a line that opens.</Step>
+
+The line takes the reasoning part and whether its reply is still streaming.
+
+```tsx title="app/chat/reasoning-line.tsx"
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@keystoneui/react/trace";
+import type { ReasoningUIPart } from "ai";
+import { Brain } from "lucide-react";
+
+interface ReasoningLineProps {
+  live: boolean;
+  part: ReasoningUIPart;
+}
+```
+
+The title shimmers as "Thinking" while the reasoning streams, then reads "Thought". Open the line to read the reasoning. Only models that reason send it.
+
+```tsx title="app/chat/reasoning-line.tsx"
+export function ReasoningLine({ live, part }: ReasoningLineProps) {
+  const thinking = live && part.state === "streaming";
+  return (
+    <Trace>
+      <TraceCollapsible>
+        <TraceCollapsibleTrigger>
+          <TraceLine status={thinking ? "running" : undefined}>
+            <TraceIcon>
+              <Brain />
+            </TraceIcon>
+            <TraceTitle>{thinking ? "Thinking" : "Thought"}</TraceTitle>
+          </TraceLine>
+        </TraceCollapsibleTrigger>
+        <TraceCollapsibleContent className="whitespace-pre-wrap">
+          {part.text}
+        </TraceCollapsibleContent>
+      </TraceCollapsible>
+    </Trace>
+  );
+}
+```
+
+<Step>Show each tool call as a line.</Step>
+
+`isToolUIPart` matches both a typed `tool-<name>` part and a `dynamic-tool` part, and `getToolName` reads the name from either.
+
+```tsx title="app/chat/tool-line.tsx"
+import {
+  Trace,
+  TraceIcon,
+  TraceLine,
+  type TraceStatus,
+  TraceTitle,
+} from "@keystoneui/react/trace";
+import { type DynamicToolUIPart, getToolName, type ToolUIPart } from "ai";
+import { Wrench } from "lucide-react";
+
+type ToolPart = ToolUIPart | DynamicToolUIPart;
+
+export function ToolLine({ live, part }: { live: boolean; part: ToolPart }) {
+  const { status, title } = describe(part, live);
+  return (
+    <Trace>
+      <TraceLine status={status}>
+        <TraceIcon>
+          <Wrench />
+        </TraceIcon>
+        <TraceTitle>{title}</TraceTitle>
+      </TraceLine>
+    </Trace>
+  );
+}
+```
+
+`describe` names each state of the call. Stopping a reply, or a failed request, leaves a call in the state it had reached, so a call that hasn't finished shows as running only while its reply is `live`, and reads "Stopped" after.
+
+```tsx title="app/chat/tool-line.tsx"
+function describe(
+  part: ToolPart,
+  live: boolean
+): { status?: TraceStatus; title: string } {
+  const name = getToolName(part);
+  switch (part.state) {
+    case "output-available":
+      return { title: `Ran ${name}` };
+    case "output-error":
+      return { status: "error", title: `${name} failed` };
+    case "output-denied":
+      return { title: `Denied ${name}` };
+    case "approval-requested":
+      return { status: "pending", title: `${name} needs approval` };
+    default:
+      return live
+        ? { status: "running", title: `Running ${name}` }
+        : { title: `Stopped ${name}` };
+  }
+}
+```
+
+</Steps>
+
+[`agent-01`](/docs/blocks/agent-01) goes further: a finished tool line opens to show the output in a `CodeBlock`, and an approval request asks before the call runs.
+
+## Link the sources
+
+A source URL comes from the model, so treat it as untrusted. React 19 blocks only `javascript:` URLs in `href`: a `data:` URL or any other scheme still renders as a working link. Link a source only when its URL parses as `http:` or `https:`:
+
+```tsx title="app/chat/source-links.tsx"
+import {
+  Trace,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@keystoneui/react/trace";
+import type { SourceUrlUIPart } from "ai";
+import { ArrowUpRight } from "lucide-react";
+
+const LINKABLE_PROTOCOLS = new Set(["http:", "https:"]);
+
+function linkableHref(url: string) {
+  try {
+    const parsed = new URL(url);
+    return LINKABLE_PROTOCOLS.has(parsed.protocol) ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+```
+
+Each linkable source is a row that opens in a new tab and says so to assistive technology. Any other source shows its title as text. Sources arrive only from models that return them, such as a model with a web search tool, and only with `sendSources: true` in the route.
+
+```tsx title="app/chat/source-links.tsx"
+export function SourceLinks({ sources }: { sources: SourceUrlUIPart[] }) {
+  return (
+    <Trace>
+      {sources.map((source) => {
+        const href = linkableHref(source.url);
+        const title = <TraceTitle>{source.title ?? source.url}</TraceTitle>;
+        if (!href) {
+          return <TraceLine key={source.sourceId}>{title}</TraceLine>;
+        }
+        return (
+          <a href={href} key={source.sourceId} rel="noreferrer" target="_blank">
+            <TraceLine>
+              {title}
+              <TraceIcon>
+                <ArrowUpRight />
+              </TraceIcon>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </TraceLine>
+          </a>
+        );
+      })}
+    </Trace>
+  );
+}
+```
+
+## Handle a failed reply
+
+When a request fails, `useChat` sets `status` to `error` and holds the error in `error`. Show a generic line rather than `error.message`, which can carry details from your server. Retry calls `regenerate()`, which drops a partial reply and sends the conversation again:
+
+```tsx title="app/chat/chat-error.tsx"
+import { Button } from "@keystoneui/react/button";
+import { Marker, MarkerContent } from "@keystoneui/react/marker";
+import { MessageScrollerItem } from "@keystoneui/react/message-scroller";
+
+export function ChatError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <MessageScrollerItem>
+      <Marker className="text-destructive">
+        <MarkerContent>The reply failed.</MarkerContent>
+        <Button onClick={onRetry} size="xs" variant="outline">
+          Retry
+        </Button>
+      </Marker>
+    </MessageScrollerItem>
+  );
+}
+```
+
+`PromptInput` accepts a new message in the `error` state, and the next request clears the error.
+
+## Check that it works
+
+Start the dev server and open `/chat`. Pick a suggestion: your message appears on the end side, the typing dots show until the reply starts, and the send button becomes a stop button. Press it while the reply streams: the reply keeps what it wrote, and no line keeps shimmering. If no reply arrives, check `AI_GATEWAY_API_KEY` in `.env.local` and restart the dev server.
+
+## Related
+
+- [`chat-01`](/docs/blocks/chat-01): a chat screen with avatars, attachments, reactions and copy, like and retry actions
+- [`agent-01`](/docs/blocks/agent-01): an agent session with tool output, approvals, questions and a plan
+- [Message](/docs/components/message), [MessageScroller](/docs/components/message-scroller), [Prompt Input](/docs/components/prompt-input) and [Trace](/docs/components/trace): every prop
+- [AI SDK chatbot docs](https://ai-sdk.dev/docs/ai-sdk-ui/chatbot): `useChat` options, persistence and attachments
