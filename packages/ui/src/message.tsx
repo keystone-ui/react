@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { Children } from "react";
 import { cn } from "./utils";
 
 /*
@@ -77,8 +78,11 @@ function MessageContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+// `wrap-anywhere`: the author's name is a bare text run, an anonymous flex
+// item as wide as its longest word, so an email or a handle with no display
+// name would push the row (and the scroller) sideways.
 const MESSAGE_META =
-  "flex min-h-4 min-w-0 max-w-full items-center gap-1.5 px-3 font-medium text-muted-foreground text-xs group-has-data-[variant=ghost]/message:px-0";
+  "wrap-anywhere flex min-h-4 min-w-0 max-w-full items-center gap-1.5 px-3 font-medium text-muted-foreground text-xs group-has-data-[variant=ghost]/message:px-0";
 
 /** The author's name and the time above the bubbles. */
 function MessageHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -92,11 +96,54 @@ function MessageHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /**
+ * Puts each run of bare text (adjacent strings and numbers) in a span that can
+ * cut itself with an ellipsis, with the run as its `title`. A flex row cannot
+ * ellipsize its own text, which sits in an anonymous flex item. Elements, and
+ * runs of only whitespace, pass through untouched.
+ */
+function ellipsizeText(children: React.ReactNode): React.ReactNode {
+  const out: React.ReactNode[] = [];
+  let text = "";
+  const flush = () => {
+    const title = text.replace(/\s+/g, " ").trim();
+    if (title) {
+      out.push(
+        <span
+          className="min-w-0 truncate"
+          key={`text-${out.length}`}
+          title={title}
+        >
+          {text}
+        </span>
+      );
+    } else if (text) {
+      out.push(text);
+    }
+    text = "";
+  };
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+    } else {
+      flush();
+      out.push(child);
+    }
+  }
+  flush();
+  return out;
+}
+
+/**
  * Delivery state, the time or message actions below the bubbles. One row of a
  * fixed 24px (the `xs` rung, so `size="icon-xs"` actions fit) so the avatar
- * can line up with the last bubble whatever the footer holds.
+ * can line up with the last bubble whatever the footer holds. Text that does
+ * not fit the row ends in an ellipsis, with the full text as its `title`.
  */
-function MessageFooter({ className, ...props }: React.ComponentProps<"div">) {
+function MessageFooter({
+  children,
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
@@ -106,7 +153,9 @@ function MessageFooter({ className, ...props }: React.ComponentProps<"div">) {
       )}
       data-slot="message-footer"
       {...props}
-    />
+    >
+      {ellipsizeText(children)}
+    </div>
   );
 }
 
@@ -133,7 +182,11 @@ function MessageTyping({
   return (
     <div
       className={cn(
-        "flex min-h-6 w-fit min-w-0 max-w-full items-center gap-1 text-muted-foreground text-xs [&_b,&_strong]:font-medium",
+        // Text flows as one sentence ("<b>Oliver</b> is typing…" wraps after
+        // the name, not into columns), so the row is only a flex row around
+        // the dots. `py-1` keeps one line of text at the 24px row height.
+        "wrap-anywhere min-h-6 w-fit min-w-0 max-w-full py-1 text-muted-foreground text-xs [&_b,&_strong]:font-medium",
+        "has-data-[slot=message-typing-dots]:flex has-data-[slot=message-typing-dots]:items-center has-data-[slot=message-typing-dots]:gap-1 has-data-[slot=message-typing-dots]:py-0",
         shimmer && "ks-shimmer",
         className
       )}

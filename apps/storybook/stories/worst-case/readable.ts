@@ -98,6 +98,7 @@ export function expectReadableEllipsis(root: HTMLElement): void {
 }
 
 const CLIPS = new Set(["hidden", "clip"]);
+const SCROLLS = new Set(["auto", "scroll"]);
 
 /**
  * Elements under `root` (matching `selector`, default every element) whose
@@ -119,6 +120,11 @@ export function findClipped(
     let ancestor = element.parentElement;
     while (ancestor && ancestor !== root.parentElement) {
       const style = getComputedStyle(ancestor);
+      // Inside a scroller, what reaches past it can be scrolled to; the
+      // scroller's own box is checked when the loop reaches it.
+      if (SCROLLS.has(style.overflowX)) {
+        break;
+      }
       if (CLIPS.has(style.overflowX) && style.textOverflow !== "ellipsis") {
         const clip = ancestor.getBoundingClientRect();
         const past = Math.max(box.right - clip.right, clip.left - box.left);

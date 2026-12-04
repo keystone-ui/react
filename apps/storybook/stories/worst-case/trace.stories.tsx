@@ -264,6 +264,14 @@ export const WorstCase: Story = {
   play: async ({ canvasElement }) => {
     const root = worstCaseRoot(canvasElement);
     await expectReadableTrace(root, true);
+    // At 100% text every description, the error name included, is whole:
+    // the title gives way first.
+    const descriptions = [
+      ...root.querySelectorAll('[data-slot="trace-description"]'),
+    ];
+    await expect(
+      descriptions.filter((part) => isCut(part)).map((part) => part.textContent)
+    ).toEqual([]);
     // The detail wraps the unbreakable URL rather than cutting it.
     const detail = [
       ...root.querySelectorAll<HTMLElement>(

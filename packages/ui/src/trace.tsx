@@ -147,8 +147,9 @@ export interface TraceDescriptionProps extends React.ComponentProps<"span"> {}
 
 /**
  * Secondary text after the title: a count, a duration, a diff stat. It keeps
- * its width while the title gives way, up to half the line; past that (an
- * error name at 200% text) it is cut too, with its text as the `title`.
+ * its width while the title gives way. Only past the line less 4rem (room for
+ * the icon and the start of the title), such as an error name at 200% text,
+ * is it cut too, with its text as the `title`.
  */
 function TraceDescription({
   children,
@@ -159,7 +160,7 @@ function TraceDescription({
   return (
     <span
       className={cn(
-        "min-w-0 max-w-1/2 shrink-0 truncate in-data-[status=error]:text-destructive text-muted-foreground tabular-nums",
+        "min-w-0 max-w-[calc(100%-4rem)] shrink-0 truncate in-data-[status=error]:text-destructive text-muted-foreground tabular-nums",
         className
       )}
       data-slot="trace-description"
