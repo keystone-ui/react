@@ -25,7 +25,7 @@ const BARE_Z50 = /\bz-50\b/;
 const ISOLATE = /\bisolate\b/;
 const Z_TOKEN = /\bz-\(--z-(?:dropdown|popover|tooltip),\d+\)/;
 const ANY_Z = /\bz-(?:\[var\(--z-|\(--z-|\d)/;
-const ITEM_TEXT = /<SelectPrimitive\.ItemText className="([^"]*)"/;
+const ITEM_TEXT = /<SelectPrimitive\.ItemText\s+className="([^"]*)"/;
 const SHRINK_0 = /\bshrink-0\b/;
 const MIN_W_0 = /\bmin-w-0\b/;
 

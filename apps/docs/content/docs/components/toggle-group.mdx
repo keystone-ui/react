@@ -84,6 +84,8 @@ The group has no height of its own: it's exactly as tall as its items, so
 
 Use the `spacing` prop to control the gap between items. When `0` (default), items join together with connected borders. Values greater than `0` add a gap using the spacing scale.
 
+A spaced group wraps onto more lines when its row runs out of room. A joined group can't wrap without breaking its connected borders, so put a joined group that might not fit, such as one with translated or data-driven labels, in a [Reel](/docs/components/reel).
+
 <ComponentPreview name="toggle-group-spacing" />
 
 ### Text labels

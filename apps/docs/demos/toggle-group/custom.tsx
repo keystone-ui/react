@@ -19,7 +19,7 @@ export default function ToggleGroupCustom() {
       >
         <ToggleGroupItem
           aria-label="Light"
-          className="flex size-16 flex-col items-center justify-center rounded-xl"
+          className="flex h-16 min-w-16 flex-col items-center justify-center rounded-xl"
           value="light"
         >
           <span className="font-light text-2xl leading-none">Aa</span>
@@ -27,7 +27,7 @@ export default function ToggleGroupCustom() {
         </ToggleGroupItem>
         <ToggleGroupItem
           aria-label="Normal"
-          className="flex size-16 flex-col items-center justify-center rounded-xl"
+          className="flex h-16 min-w-16 flex-col items-center justify-center rounded-xl"
           value="normal"
         >
           <span className="font-normal text-2xl leading-none">Aa</span>
@@ -35,7 +35,7 @@ export default function ToggleGroupCustom() {
         </ToggleGroupItem>
         <ToggleGroupItem
           aria-label="Medium"
-          className="flex size-16 flex-col items-center justify-center rounded-xl"
+          className="flex h-16 min-w-16 flex-col items-center justify-center rounded-xl"
           value="medium"
         >
           <span className="font-medium text-2xl leading-none">Aa</span>
@@ -43,7 +43,7 @@ export default function ToggleGroupCustom() {
         </ToggleGroupItem>
         <ToggleGroupItem
           aria-label="Bold"
-          className="flex size-16 flex-col items-center justify-center rounded-xl"
+          className="flex h-16 min-w-16 flex-col items-center justify-center rounded-xl"
           value="bold"
         >
           <span className="font-bold text-2xl leading-none">Aa</span>

@@ -89,7 +89,9 @@ function TooltipContent({
           className={mergeClassName(
             cn(
               "bg-foreground text-background",
-              "wrap-anywhere w-fit max-w-xs origin-(--transform-origin) rounded-md px-3 py-1.5 text-xs"
+              // 20rem (max-w-xs) but never wider than the room on screen: 20rem
+              // is a whole 320px phone, and 640px at 200% text.
+              "wrap-anywhere w-fit max-w-[min(20rem,var(--available-width))] origin-(--transform-origin) rounded-md px-3 py-1.5 text-xs"
             ),
             className
           )}

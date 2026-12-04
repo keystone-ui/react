@@ -579,6 +579,18 @@ function mainWrapText(children: React.ReactNode, className: string) {
   for (const child of React.Children.toArray(children)) {
     if (typeof child === "string" || typeof child === "number") {
       text += child;
+    } else if (
+      React.isValidElement<{ children?: React.ReactNode }>(child) &&
+      child.type === React.Fragment
+    ) {
+      // The library treats a fragment's children as the chip's own, so its
+      // bare text gets the same ellipsizing span (same box, one more node).
+      flush();
+      out.push(
+        <React.Fragment key={child.key}>
+          {mainWrapText(child.props.children, className)}
+        </React.Fragment>
+      );
     } else {
       flush();
       out.push(child);

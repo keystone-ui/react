@@ -50,7 +50,7 @@ export const KbdGroup = ({
   ...props
 }: KbdGroupProps & React.RefAttributes<HTMLDivElement>) => (
   <div
-    className={cn("inline-flex items-center gap-1", className)}
+    className={cn("inline-flex flex-wrap items-center gap-1", className)}
     data-slot="kbd-group"
     ref={ref}
     {...props}

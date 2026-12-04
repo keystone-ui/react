@@ -74,7 +74,8 @@ const ALLOWED: { file: string; lineIncludes: string; reason: string }[] = [
   },
   {
     file: "input-group.tsx",
-    lineIncludes: "flex items-center gap-2 text-muted-foreground text-sm",
+    lineIncludes:
+      "items-center gap-2 whitespace-nowrap text-muted-foreground text-sm",
     reason: "InputGroupText is static text, not a control",
   },
   {

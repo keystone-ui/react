@@ -2,6 +2,7 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import {
+  Children,
   type ComponentProps,
   createContext,
   type HTMLAttributes,
@@ -57,7 +58,9 @@ export const InputGroup = ({
       <div
         className={cn(
           "group/input-group relative flex w-full items-center rounded-md border border-input bg-input-bg shadow-xs outline-none transition-[color]",
-          "min-w-0",
+          // Never wider than its container, even when a fixed rem width
+          // (`w-64`) doubles under a 200% text setting.
+          "min-w-0 max-w-full",
           size === "default" &&
             "h-(--ks-control-md,2.5rem) [--ks-input-group-h:var(--ks-control-md,2.5rem)]",
           size === "sm" &&
@@ -105,11 +108,15 @@ const inputGroupAddonVariants = cva(
       align: {
         // A Kbd alone (a shortcut hint) sits as far from the side as from
         // the top and bottom: half of the group's inner height less the
-        // Kbd's 20px.
+        // Kbd's 20px. A button sits 4px in, set as padding: a negative
+        // margin put the addon's box 7px outside the group, which gave a
+        // scrolling ancestor (a Modal or Drawer body) a sideways scroll.
+        // A text addon takes at most half the group, so the input always
+        // keeps room to type; its text ellipsizes past that.
         "inline-start":
-          "order-first pl-3 has-[>button]:-ml-2 has-[>kbd:only-child]:pl-[calc((var(--ks-input-group-h,2.5rem)-1.25rem-2px)/2)]",
+          "order-first pl-3 has-[>[data-slot=input-group-text]]:min-w-0 has-[>[data-slot=input-group-text]]:max-w-1/2 has-[>button]:pl-1 has-[>kbd:only-child]:pl-[calc((var(--ks-input-group-h,2.5rem)-1.25rem-2px)/2)]",
         "inline-end":
-          "order-last pr-3 has-[>button]:-mr-2 has-[>kbd:only-child]:pr-[calc((var(--ks-input-group-h,2.5rem)-1.25rem-2px)/2)]",
+          "order-last pr-3 has-[>[data-slot=input-group-text]]:min-w-0 has-[>[data-slot=input-group-text]]:max-w-1/2 has-[>button]:pr-1 has-[>kbd:only-child]:pr-[calc((var(--ks-input-group-h,2.5rem)-1.25rem-2px)/2)]",
         "block-start":
           "order-first w-full justify-start px-3 pt-3 group-has-[[data-slot=input-group-control]]/input-group:pt-2.5",
         "block-end":
@@ -265,19 +272,58 @@ InputGroupButton.displayName = "InputGroupButton";
 // =============================================================================
 export interface InputGroupTextProps extends HTMLAttributes<HTMLSpanElement> {}
 
+/**
+ * Bare text in a span that can ellipsize, with its text as a `title`: the
+ * group is one fixed-height line, so a long prefix or suffix (a company's
+ * mail domain, a translated unit) gives way inside its addon instead of
+ * wrapping out of the field or squeezing the input to nothing.
+ */
+function wrapText(children: ReactNode): ReactNode {
+  const out: ReactNode[] = [];
+  let text = "";
+  const flush = () => {
+    if (text) {
+      out.push(
+        <span
+          className="min-w-0 truncate"
+          key={`text-${out.length}`}
+          title={text.trim() || undefined}
+        >
+          {text}
+        </span>
+      );
+      text = "";
+    }
+  };
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+    } else {
+      flush();
+      out.push(child);
+    }
+  }
+  flush();
+  return out;
+}
+
 export const InputGroupText = ({
   className,
+  children,
   ref,
   ...props
 }: InputGroupTextProps & RefAttributes<HTMLSpanElement>) => (
   <span
     className={cn(
-      "flex items-center gap-2 text-muted-foreground text-sm [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+      "flex min-w-0 items-center gap-2 whitespace-nowrap text-muted-foreground text-sm [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
       className
     )}
+    data-slot="input-group-text"
     ref={ref}
     {...props}
-  />
+  >
+    {wrapText(children)}
+  </span>
 );
 InputGroupText.displayName = "InputGroupText";
 
