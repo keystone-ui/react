@@ -236,7 +236,7 @@ export default function InputGroupPromptForm() {
           </InputGroupAddon>
           <InputGroupAddon
             align="block-end"
-            className="gap-1 px-2.5 pt-1.5 pb-2"
+            className="flex-wrap gap-1 px-2.5 pt-1.5 pb-2"
           >
             <Tooltip>
               <TooltipTrigger
