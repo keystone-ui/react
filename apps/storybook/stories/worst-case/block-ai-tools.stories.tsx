@@ -51,7 +51,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 type Command = ComponentProps<typeof CommandRow>["command"];
-type Suites = NonNullable<ComponentProps<typeof TestResults01>["suites"]>;
+// The preview's props default to {}, so ComponentProps includes undefined.
+type Suites = NonNullable<
+  NonNullable<ComponentProps<typeof TestResults01>>["suites"]
+>;
 
 const SEED_FILE =
   "packages/database/src/seed/fixtures/users/create-users-with-profiles.ts";

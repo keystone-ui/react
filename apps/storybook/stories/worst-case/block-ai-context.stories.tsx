@@ -654,7 +654,8 @@ async function expectFileTreeHolds(root: HTMLElement, { ends = true } = {}) {
   await expect(
     names
       .filter(
-        ({ name, row }) => name?.getAttribute("title") !== row.dataset.path
+        ({ name, row }) =>
+          name?.getAttribute("title") !== row.getAttribute("data-path")
       )
       .map(({ row }) => row.getAttribute("data-path"))
   ).toEqual([]);
