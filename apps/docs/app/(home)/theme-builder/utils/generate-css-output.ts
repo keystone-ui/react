@@ -1,4 +1,9 @@
-import { fontMap, radiusCssMap } from "../constants";
+import {
+  compactDensityVars,
+  type FontConfig,
+  fontMap,
+  radiusCssMap,
+} from "../constants";
 import {
   baseColors,
   calculatePrimaryForeground,
@@ -44,9 +49,22 @@ function resolveDarkPrimary(
   };
 }
 
-/** The `:root` and `.dark` custom properties a theme resolves to. */
+/** A font as the family stack `--font-sans` and `--font-heading` take. */
+function familyStack(font: FontConfig): string {
+  return `"${font.label}", ${font.generic}`;
+}
+
+/**
+ * The `:root` and `.dark` custom properties a theme resolves to.
+ *
+ * `--font-heading` appears only when the heading font differs from the body
+ * font, and the `--ks-control-*` ladder only for compact density, both in
+ * `:root` alone. A theme with neither resolves to exactly what a k1 code
+ * always has.
+ */
 export function resolveThemeVars(settings: ThemeSettings) {
-  const { base, primaryL, primaryC, primaryH, radius, font } = settings;
+  const { base, primaryL, primaryC, primaryH, radius, font, heading, density } =
+    settings;
 
   const baseColor = baseColors[base];
 
@@ -58,6 +76,7 @@ export function resolveThemeVars(settings: ThemeSettings) {
   const darkPrimaryFg = calculatePrimaryForeground(dark.l, dark.c, dark.h);
 
   const fontConfig = fontMap[font as keyof typeof fontMap] ?? fontMap.inter;
+  const headingConfig = heading === font ? null : fontMap[heading];
 
   const radiusValue =
     radius === "default"
@@ -72,8 +91,10 @@ export function resolveThemeVars(settings: ThemeSettings) {
     ...destructiveTokens.light,
     ...statusTokens.light,
     ...sidebarTokens.light,
-    "--font-sans": `"${fontConfig.label}", ${fontConfig.generic}`,
+    "--font-sans": familyStack(fontConfig),
+    ...(headingConfig ? { "--font-heading": familyStack(headingConfig) } : {}),
     "--radius": radiusValue,
+    ...(density === "compact" ? compactDensityVars : {}),
   };
 
   const darkVars: Record<string, string> = {
@@ -86,14 +107,37 @@ export function resolveThemeVars(settings: ThemeSettings) {
     ...sidebarTokens.dark,
   };
 
-  return { darkVars, fontConfig, lightVars };
+  return { darkVars, fontConfig, headingConfig, lightVars };
 }
+
+/** How to load a separate heading font, beside the body font. */
+function headingFontComment(heading: FontConfig): string {
+  return `
+ *
+ * Heading font: ${heading.label} (--font-heading, read by Card, Modal,
+ * Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset h1-h4)
+ * - Next.js: load it beside the body font and put both variables on <html>
+ *     import { ${heading.nextFontImport} } from "next/font/google";
+ *     const heading = ${heading.nextFontImport}({ subsets: ["latin"], variable: "${heading.variable}" });
+ *     <html className={\`\${font.variable} \${heading.variable}\`}>
+ * - Other: add a second link to your <head>:
+ *     <link href="${heading.cdnUrl}" rel="stylesheet">`;
+}
+
+const COMPACT_DENSITY_COMMENT = `
+ *
+ * Density: compact. The --ks-control-* values in :root are the ones the
+ * density/compact registry item sets, so install one or the other.`;
 
 /**
  * Generate copy-pasteable CSS that users add to their global.css.
  */
 export function generateCssOutput(state: ThemeSettings): string {
-  const { darkVars, fontConfig, lightVars } = resolveThemeVars(state);
+  const { darkVars, fontConfig, headingConfig, lightVars } =
+    resolveThemeVars(state);
+  const notes =
+    (headingConfig ? headingFontComment(headingConfig) : "") +
+    (state.density === "compact" ? COMPACT_DENSITY_COMMENT : "");
 
   const indent = "  ";
   const lightBlock = Object.entries(lightVars)
@@ -114,7 +158,7 @@ export function generateCssOutput(state: ThemeSettings): string {
  *     const font = ${fontConfig.nextFontImport}({ subsets: ["latin"], variable: "${fontConfig.variable}" });
  *     <html className={font.variable}>
  * - Other: add to your <head>:
- *     <link href="${fontConfig.cdnUrl}" rel="stylesheet">
+ *     <link href="${fontConfig.cdnUrl}" rel="stylesheet">${notes}
  */
 
 @import "tailwindcss";

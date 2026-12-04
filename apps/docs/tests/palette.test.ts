@@ -463,7 +463,9 @@ describe("theme builder status colour", () => {
     (base, mode) => {
       const { darkVars, lightVars } = resolveThemeVars({
         base,
+        density: "default",
         font: "geist",
+        heading: "geist",
         primaryC: 0.006,
         primaryH: 285.885,
         primaryL: 0.21,

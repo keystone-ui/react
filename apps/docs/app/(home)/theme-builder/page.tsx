@@ -6,7 +6,9 @@ import { Suspense, useState } from "react";
 import { BaseColorPicker } from "./components/base-color-picker";
 import { BuilderHeader } from "./components/builder-header";
 import { CodePanel } from "./components/code-panel";
+import { DensityPicker } from "./components/density-picker";
 import { FontPicker } from "./components/font-picker";
+import { HeadingFontPicker } from "./components/heading-font-picker";
 import { PreviewContainer } from "./components/preview-container";
 import { PrimaryColorPicker } from "./components/primary-color-picker";
 import { RadiusPicker } from "./components/radius-picker";
@@ -42,6 +44,8 @@ function ThemeBuilderInner() {
           <BaseColorPicker setState={setState} state={state} />
           <RadiusPicker setState={setState} state={state} />
           <FontPicker setState={setState} state={state} />
+          <HeadingFontPicker setState={setState} state={state} />
+          <DensityPicker setState={setState} state={state} />
         </div>
       </div>
     </>

@@ -16,11 +16,15 @@ interface FontPickerProps {
   state: ThemeState;
 }
 
+/** Labels for the trigger, which otherwise shows the raw value. */
+const items = Object.fromEntries(fonts.map((f) => [f.id, f.label]));
+
 export function FontPicker({ state, setState }: FontPickerProps) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="font-medium text-foreground text-xs">Font</span>
+      <span className="font-medium text-foreground text-xs">Body font</span>
       <Select
+        items={items}
         onValueChange={(val) => setState({ font: val as FontId })}
         value={state.font}
       >

@@ -1,3 +1,5 @@
+import compactDensity from "../../../public/r/density/compact.json";
+
 export const THEME_PREVIEW_ID = "theme-preview";
 export const THEME_STYLE_ID = "theme-builder-css";
 
@@ -135,3 +137,27 @@ export const fonts: FontConfig[] = [
 export const fontMap = Object.fromEntries(
   fonts.map((f) => [f.id, f])
 ) as Record<FontId, FontConfig>;
+
+// ---------------------------------------------------------------------------
+// Density
+// ---------------------------------------------------------------------------
+
+export const densityIds = ["default", "compact"] as const;
+export type DensityId = (typeof densityIds)[number];
+
+export const densityOptions: Array<{ id: DensityId; label: string }> = [
+  { id: "default", label: "Default" },
+  { id: "compact", label: "Compact" },
+];
+
+/**
+ * The `--ks-control-*` ladder a compact theme sets, read from the shipped
+ * `density/compact` registry item so the two can never disagree. Imported,
+ * not read: `/r/theme` runs on a Worker, which has no filesystem.
+ */
+export const compactDensityVars: Record<string, string> = Object.fromEntries(
+  Object.entries(compactDensity.cssVars.light).map(([name, value]) => [
+    `--${name}`,
+    value,
+  ])
+);

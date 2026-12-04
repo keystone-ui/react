@@ -133,6 +133,16 @@ describe("the ?only refusal's CLI hint", () => {
     );
   });
 
+  it("is kept for a k2 code and the density part", () => {
+    const k2 = "k2_slate_0.55_0.2_262.5_large_inter_source-serif_compact";
+    expect(nameRefusal(`theme/${k2}?only=density`)).toContain(
+      `(CLI: keystoneui theme ${k2} --only density).`
+    );
+    expect(nameRefusal(`theme/${k2}?only=font,density`)).toContain(
+      "--only font,density)."
+    );
+  });
+
   it.each([
     ["a space in the code", "theme/a b?only=theme"],
     ["a quote in the code", "theme/it's?only=theme"],
@@ -143,6 +153,8 @@ describe("the ?only refusal's CLI hint", () => {
     ["a separator in the part", `theme/${code}?only=theme;font`],
     ["a leading dash in the part", `theme/${code}?only=-x`],
     ["an empty part", `theme/${code}?only=`],
+    ["an unknown part", `theme/${code}?only=colors`],
+    ["a trailing comma", `theme/${code}?only=theme,`],
     ["a backtick in the part", `theme/${code}?only=a\`b`],
   ])("prints no command for %s, only the guidance", (_label, name) => {
     forbidFetch();

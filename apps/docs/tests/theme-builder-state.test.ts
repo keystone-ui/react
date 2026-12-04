@@ -1,0 +1,76 @@
+/**
+ * The builder's URL state, parsed by nuqs exactly as the page parses it,
+ * into the code the Code panel shows. An untouched builder must show the
+ * k1 code it always has; the two k2 settings appear only once set.
+ */
+
+import { createLoader } from "nuqs";
+import { describe, expect, it } from "vitest";
+import { densityIds, fontIds } from "@/app/(home)/theme-builder/constants";
+import {
+  themeSettingsOf,
+  themeStateParsers,
+} from "@/app/(home)/theme-builder/hooks/use-theme-state";
+import { encodeThemeCode } from "@/app/(home)/theme-builder/utils/theme-code";
+import { themeBuilderUrl } from "../../../packages/keystoneui-mcp/src/theme";
+
+const load = createLoader(themeStateParsers);
+const codeFor = (search: string) =>
+  encodeThemeCode(themeSettingsOf(load(search)));
+
+describe("theme builder state", () => {
+  it("encodes an untouched builder to today's default k1 code", () => {
+    expect(codeFor("")).toBe("k1_zinc_0.21_0.006_285.885_default_geist");
+  });
+
+  it("keeps headings on the body font until a heading font is picked", () => {
+    expect(load("").heading).toBeNull();
+    expect(codeFor("?font=inter")).toBe(
+      "k1_zinc_0.21_0.006_285.885_default_inter"
+    );
+  });
+
+  it("emits k2 once a heading font or compact density is set", () => {
+    expect(codeFor("?heading=source-serif")).toBe(
+      "k2_zinc_0.21_0.006_285.885_default_geist_source-serif_default"
+    );
+    expect(codeFor("?density=compact")).toBe(
+      "k2_zinc_0.21_0.006_285.885_default_geist_geist_compact"
+    );
+  });
+
+  it("encodes a heading font picked equal to the body font as k1", () => {
+    expect(codeFor("?font=inter&heading=inter")).toBe(
+      "k1_zinc_0.21_0.006_285.885_default_inter"
+    );
+  });
+
+  it("ignores an unknown heading font or density", () => {
+    expect(codeFor("?heading=comic&density=cozy")).toBe(
+      "k1_zinc_0.21_0.006_285.885_default_geist"
+    );
+  });
+
+  // `keystoneui theme <code>` prints an Edit link into the builder; opening
+  // it must show the theme the code describes, k1 or k2.
+  it("reopens every code from the CLI's builder link", () => {
+    const mismatched: string[] = [];
+    for (const font of fontIds) {
+      for (const heading of fontIds) {
+        for (const density of densityIds) {
+          const code = encodeThemeCode({
+            ...themeSettingsOf(load("")),
+            density,
+            font,
+            heading,
+          });
+          const link = themeBuilderUrl(code, "https://keystoneui.io");
+          if (codeFor(new URL(link ?? "").search) !== code) {
+            mismatched.push(code);
+          }
+        }
+      }
+    }
+    expect(mismatched).toEqual([]);
+  });
+});

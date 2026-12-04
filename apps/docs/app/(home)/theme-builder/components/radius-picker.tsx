@@ -16,11 +16,15 @@ interface RadiusPickerProps {
   state: ThemeState;
 }
 
+/** Labels for the trigger, which otherwise shows the raw value. */
+const items = Object.fromEntries(radiusOptions.map((o) => [o.id, o.label]));
+
 export function RadiusPicker({ state, setState }: RadiusPickerProps) {
   return (
     <div className="flex flex-col gap-2">
       <span className="font-medium text-foreground text-xs">Radius</span>
       <Select
+        items={items}
         onValueChange={(val) => setState({ radius: val as RadiusId })}
         value={state.radius}
       >

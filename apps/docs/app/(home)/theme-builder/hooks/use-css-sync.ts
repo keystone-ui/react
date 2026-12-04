@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 
 import {
+  compactDensityVars,
   fontMap,
   radiusCssMap,
   THEME_PREVIEW_ID,
@@ -44,7 +45,9 @@ function buildVarsBlock(vars: Record<string, string>, indent = "  "): string {
  * so the preview container picks up the overridden CSS custom properties.
  */
 export function useCssSync(state: ThemeState) {
-  const { base, primaryL, primaryC, primaryH, radius, font } = state;
+  const { base, primaryL, primaryC, primaryH, radius, font, density } = state;
+  // "Same as body" is no separate heading font: titles inherit the body font.
+  const heading = state.heading === font ? null : state.heading;
 
   useEffect(() => {
     const baseColor = baseColors[base];
@@ -98,6 +101,24 @@ export function useCssSync(state: ThemeState) {
     lightVars["--font-sans"] = fontSansValue;
     darkVars["--font-sans"] = fontSansValue;
 
+    // Heading font: the preview's titles and typeset headings read
+    // --font-heading, loaded the same way as the body font.
+    const fontVars = [fontConfig];
+    if (heading) {
+      const headingConfig = fontMap[heading];
+      injectFontLink(headingConfig.variable, headingConfig.cdnUrl);
+      fontVars.push(headingConfig);
+      const fontHeadingValue = `var(${headingConfig.variable})`;
+      lightVars["--font-heading"] = fontHeadingValue;
+      darkVars["--font-heading"] = fontHeadingValue;
+    }
+
+    // Density: the preview's controls move one rung down the ladder.
+    if (density === "compact") {
+      Object.assign(lightVars, compactDensityVars);
+      Object.assign(darkVars, compactDensityVars);
+    }
+
     // Inject font family CSS variable definition
     const fontVarId = "theme-builder-font-var";
     let fontVarEl = document.getElementById(
@@ -108,7 +129,9 @@ export function useCssSync(state: ThemeState) {
       fontVarEl.id = fontVarId;
       document.head.appendChild(fontVarEl);
     }
-    fontVarEl.textContent = `:root { ${fontConfig.variable}: "${fontConfig.label}", ${fontConfig.generic}; }`;
+    fontVarEl.textContent = `:root { ${fontVars
+      .map((f) => `${f.variable}: "${f.label}", ${f.generic};`)
+      .join(" ")} }`;
 
     // Build scoped CSS — the preview container uses a data attribute for mode
     const css = `
@@ -133,5 +156,5 @@ ${buildVarsBlock(darkVars)}
       document.getElementById(THEME_STYLE_ID)?.remove();
       document.getElementById(fontVarId)?.remove();
     };
-  }, [base, primaryL, primaryC, primaryH, radius, font]);
+  }, [base, primaryL, primaryC, primaryH, radius, font, heading, density]);
 }

@@ -646,7 +646,9 @@ export function DemoComponents() {
       {/* badge.stories — StatsBadges / Card with Stats Footer */}
       <div className="mb-4 break-inside-avoid overflow-hidden rounded-lg border bg-card">
         <div className="border-b p-4">
-          <h4 className="font-medium">Luxury Apartment</h4>
+          <h4 className="font-(family-name:--font-heading,inherit) font-medium">
+            Luxury Apartment
+          </h4>
           <p className="text-muted-foreground text-sm">
             123 Main Street, Anytown
           </p>

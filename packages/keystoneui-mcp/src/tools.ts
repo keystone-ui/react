@@ -597,7 +597,10 @@ ${commandBlock(defaultStyleUrl)}
 
 The theme builder (${shown(config.docsUrl)}/theme-builder) encodes a theme as a code,
 \`k1_<base>_<L>_<C>_<H>_<radius>_<font>\`, served as a \`registry:theme\` item.
-Install one, or only its colours (\`?only=theme\`) or font (\`?only=font\`):
+A theme with a heading font (\`--font-heading\`) or compact density gets a k2 code,
+\`k2_<base>_<L>_<C>_<H>_<radius>_<font>_<heading>_<density>\`.
+Install one, or only its colours (\`?only=theme\`), fonts (\`?only=font\`) or
+density (\`?only=density\`, the same \`--ks-control-*\` values as \`density/compact\`):
 ${commandBlock(themeUrl, themeProbeUrl)}
 \`keystoneui theme <code>\` prints the decoded settings and this command.`;
 }
