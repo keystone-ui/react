@@ -105,7 +105,7 @@ const EmptyTitle = ({
 }: EmptyTitleProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "font-(family-name:--font-heading,inherit) font-medium text-sm tracking-tight",
+      "wrap-anywhere font-(family-name:--font-heading,inherit) font-medium text-sm tracking-tight",
       className
     )}
     data-slot="empty-title"
@@ -129,7 +129,7 @@ const EmptyDescription = ({
 }: EmptyDescriptionProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "text-muted-foreground text-sm/relaxed [&>a]:underline [&>a]:underline-offset-4 [&>a]:hover:text-primary",
+      "wrap-anywhere text-muted-foreground text-sm/relaxed [&>a]:underline [&>a]:underline-offset-4 [&>a]:hover:text-primary",
       className
     )}
     data-slot="empty-description"

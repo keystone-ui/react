@@ -415,8 +415,14 @@ function CarouselDots({ className, ...props }: ComponentProps<"div">) {
   }
 
   return (
+    // A long gallery wraps its dots onto more rows instead of squeezing
+    // them to slivers with overlapping hit areas. 16px between rows: each
+    // dot's hit area reaches 8px above and below it.
     <div
-      className={cn("mt-3 flex items-center justify-center gap-1.5", className)}
+      className={cn(
+        "mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-4",
+        className
+      )}
       data-slot="carousel-dots"
       {...props}
     >
@@ -427,7 +433,7 @@ function CarouselDots({ className, ...props }: ComponentProps<"div">) {
             // 8px dot, 24px-tall hit area. Horizontally the pseudo stops at
             // the gap midpoint (3px each side) so a neighbour never steals
             // taps that land on this dot's visible pixels.
-            "relative h-2 cursor-pointer rounded-full transition-[width,background-color,outline-color] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) after:absolute after:-inset-x-[3px] after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
+            "relative h-2 shrink-0 cursor-pointer rounded-full transition-[width,background-color,outline-color] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) after:absolute after:-inset-x-[3px] after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
             index === selectedIndex
               ? "w-4 bg-foreground"
               : "w-2 bg-foreground/25 hover:bg-foreground/50"

@@ -109,7 +109,9 @@ function CircularProgress({
     <ProgressPrimitive.Root
       className={mergeClassName(
         cn(
-          "group/circular-progress relative inline-flex shrink-0 items-center justify-center",
+          // A size container (its size is fixed), so the label can measure
+          // the hole it sits in.
+          "group/circular-progress @container/circular-progress relative inline-flex shrink-0 items-center justify-center",
           circularProgressVariants({ color, size })
         ),
         className
@@ -169,10 +171,17 @@ function CircularProgressIndicator({
 }: CircularProgressIndicatorProps) {
   const { value, min, max } = useContext(CircularProgressContext);
 
-  const normalizedValue =
-    value === null
-      ? null
-      : Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
+  // An empty range (`min` equal to `max`) would divide by zero and hand NaN
+  // to the stroke: the ring reads full once the value reaches `max`.
+  let normalizedValue: number | null = null;
+  if (value !== null && max > min) {
+    normalizedValue = Math.min(
+      100,
+      Math.max(0, ((value - min) / (max - min)) * 100)
+    );
+  } else if (value !== null) {
+    normalizedValue = value >= max ? 100 : 0;
+  }
 
   const strokeDashoffset =
     normalizedValue === null
@@ -237,6 +246,11 @@ function CircularProgressValue({
 // CircularProgressLabel
 // ---------------------------------------------------------------------------
 
+/**
+ * Sits in the ring's hole, so it is capped at 70% of the ring's width (the
+ * hole is 84%, narrower above and below its middle) and wraps, hyphenated
+ * where the page's `lang` allows, rather than painting over the ring.
+ */
 function CircularProgressLabel({
   className,
   ...props
@@ -245,7 +259,7 @@ function CircularProgressLabel({
     <ProgressPrimitive.Label
       className={mergeClassName(
         cn(
-          "relative text-muted-foreground",
+          "wrap-anywhere relative max-w-[70cqi] hyphens-auto text-center text-muted-foreground leading-tight",
           "group-data-[size=sm]/circular-progress:text-[10px]",
           "group-data-[size=default]/circular-progress:text-xs",
           "group-data-[size=lg]/circular-progress:text-sm"

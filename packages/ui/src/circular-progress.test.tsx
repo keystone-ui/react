@@ -100,6 +100,30 @@ describe("CircularProgress", () => {
     });
   });
 
+  // `min` equal to `max` divided zero by zero at the range's value, and the
+  // ring's stroke offset read NaN, which the browser drops.
+  describe("an empty range", () => {
+    const offset = (value: number) => {
+      const { container, unmount } = render(
+        <CircularProgress max={5} min={5} value={value} />
+      );
+      const attribute = container
+        .querySelector('[data-slot="circular-progress-indicator"]')
+        ?.getAttribute("stroke-dashoffset");
+      unmount();
+      return Number(attribute);
+    };
+
+    it("reads full at the range's value", () => {
+      expect(offset(5)).toBe(0);
+    });
+
+    it("reads empty below it", () => {
+      expect(offset(4)).toBeGreaterThan(0);
+      expect(Number.isFinite(offset(4))).toBe(true);
+    });
+  });
+
   it("supports the indeterminate state", () => {
     render(<CircularProgress value={null} />);
     const progressbar = screen.getByRole("progressbar");

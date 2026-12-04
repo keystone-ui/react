@@ -11,7 +11,7 @@ import {
 export default function ProgressWithLabel() {
   return (
     <Progress className="max-w-md" value={45}>
-      <div className="flex items-center justify-between">
+      <div className="flex items-baseline justify-between gap-2">
         <ProgressLabel>Uploading files...</ProgressLabel>
         <ProgressValue />
       </div>

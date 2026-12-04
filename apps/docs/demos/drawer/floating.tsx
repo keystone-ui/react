@@ -137,8 +137,13 @@ export default function DrawerFloating() {
                   <AvatarFallback>{active.initials}</AvatarFallback>
                 </Avatar>
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <DrawerTitle className="truncate">{active.name}</DrawerTitle>
-                  <span className="truncate text-muted-foreground text-xs">
+                  <DrawerTitle className="truncate" title={active.name}>
+                    {active.name}
+                  </DrawerTitle>
+                  <span
+                    className="truncate text-muted-foreground text-xs"
+                    title={`${active.company} · ${active.email}`}
+                  >
                     {active.company} · {active.email}
                   </span>
                 </div>

@@ -73,7 +73,7 @@ const DescriptionListItem = ({
 }: DescriptionListItemProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex w-full items-center justify-between px-3 py-2.5 group-data-[size=sm]/description-list:px-2.5 group-data-[size=sm]/description-list:py-1.5",
+      "flex w-full items-baseline justify-between gap-x-4 px-3 py-2.5 group-data-[size=sm]/description-list:px-2.5 group-data-[size=sm]/description-list:py-1.5",
       "border-border border-b last:border-0 group-data-[variant=card]/description-list:border-0",
       "group-data-[variant=card]/description-list:rounded-lg group-data-[variant=card]/description-list:bg-muted/50",
       // Stacked drops the row chrome. Padding and separators are row-list
@@ -106,7 +106,7 @@ const DescriptionListTerm = ({
 }: DescriptionListTermProps & React.RefAttributes<HTMLElement>) => (
   <dt
     className={cn(
-      "text-muted-foreground",
+      "wrap-anywhere text-muted-foreground",
       "group-data-[orientation=stacked]/description-list:text-xs",
       className
     )}
@@ -132,8 +132,10 @@ const DescriptionListDetails = ({
 }: DescriptionListDetailsProps & React.RefAttributes<HTMLElement>) => (
   <dd
     className={cn(
-      "ml-auto text-right",
-      "group-data-[orientation=stacked]/description-list:ml-0 group-data-[orientation=stacked]/description-list:text-left",
+      // min-w-0 and wrap-anywhere: an id, email or URL wraps inside the row
+      // instead of pushing past it. Logical sides, so RTL ends at the left.
+      "wrap-anywhere ms-auto min-w-0 max-w-full text-end",
+      "group-data-[orientation=stacked]/description-list:ms-0 group-data-[orientation=stacked]/description-list:text-start",
       className
     )}
     data-slot="description-list-details"

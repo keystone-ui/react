@@ -27,12 +27,12 @@ export default function SortableListDefault() {
     >
       {order.map((id) => (
         <SortableItem
-          className="flex items-center gap-2 border-border-muted not-last:border-b bg-card px-2 py-2 text-sm first:rounded-t-xl last:rounded-b-xl data-dragging:rounded-lg data-dragging:shadow-md"
+          className="flex items-start gap-2 border-border-muted not-last:border-b bg-card px-2 py-2 text-sm first:rounded-t-xl last:rounded-b-xl data-dragging:rounded-lg data-dragging:shadow-md"
           id={id}
           key={id}
         >
           <SortableHandle aria-label={`Reorder ${STAGES[id]}`} />
-          {STAGES[id]}
+          <span className="wrap-anywhere min-w-0 py-0.5">{STAGES[id]}</span>
         </SortableItem>
       ))}
     </SortableList>

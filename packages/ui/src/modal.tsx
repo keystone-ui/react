@@ -75,8 +75,10 @@ function ModalOverlay({ className, ...props }: ModalOverlayProps) {
 // =============================================================================
 // ModalContent Variants
 // =============================================================================
+// `grid-cols-1` is one minmax(0,1fr) track: no child (an unbreakable title, a
+// wide table) can widen the popup past its max-width.
 const modalContentVariants = cva(
-  "fixed top-[50%] left-[50%] z-[var(--z-modal,50)] grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg bg-popover p-6 text-popover-foreground shadow-lg outline-none ring-1 ring-popup-ring [--ks-table-surface:var(--popover)]",
+  "group/modal-content fixed top-[50%] left-[50%] z-[var(--z-modal,50)] grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] grid-cols-1 gap-4 rounded-lg bg-popover p-6 text-popover-foreground shadow-lg outline-none ring-1 ring-popup-ring [--ks-table-surface:var(--popover)]",
   {
     variants: {
       size: {
@@ -145,7 +147,7 @@ function ModalContent({
 
   const closeButton = showCloseButton && (
     <DialogPrimitive.Close
-      className="absolute top-4 right-4"
+      className="absolute end-4 top-4"
       data-slot="modal-close"
       render={<Button size="icon-xs" variant="ghost" />}
     >
@@ -159,8 +161,11 @@ function ModalContent({
       className={mergeClassName(
         cn(
           modalContentVariants({ size }),
+          // The scroll wrapper's p-4 already keeps the popup 1rem from the
+          // viewport's edges; its own calc(100%-2rem) on top would double
+          // that to 2rem on a phone.
           scrollBehavior === "outside" &&
-            "relative top-auto left-auto translate-x-0 translate-y-0",
+            "relative top-auto left-auto max-w-full translate-x-0 translate-y-0",
           // Inside mode has no scroll wrapper, so the popup itself must stop at
           // the visible viewport (dvh tracks the mobile URL bar) and scroll.
           scrollBehavior === "inside" &&
@@ -264,7 +269,14 @@ function ModalTitle({ className, ...props }: ModalTitleProps) {
   return (
     <DialogPrimitive.Title
       className={mergeClassName(
-        "font-(family-name:--font-heading,inherit) font-semibold text-lg leading-none",
+        cn(
+          "wrap-anywhere font-(family-name:--font-heading,inherit) font-semibold text-lg leading-snug",
+          // Clear of the corner close button (24px, 16px in from the edge,
+          // so 16px into the content box): 24px at the end, and at the start
+          // too while the header is centred (below `sm`), so it stays
+          // centred over the description.
+          "group-has-[>[data-slot=modal-close]]/modal-content:px-6 sm:group-has-[>[data-slot=modal-close]]/modal-content:ps-0"
+        ),
         className
       )}
       data-slot="modal-title"
@@ -282,7 +294,10 @@ export interface ModalDescriptionProps
 function ModalDescription({ className, ...props }: ModalDescriptionProps) {
   return (
     <DialogPrimitive.Description
-      className={mergeClassName("text-muted-foreground text-sm", className)}
+      className={mergeClassName(
+        "wrap-anywhere text-muted-foreground text-sm",
+        className
+      )}
       data-slot="modal-description"
       {...props}
     />

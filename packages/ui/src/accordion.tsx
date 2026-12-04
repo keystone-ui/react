@@ -241,8 +241,11 @@ const AccordionTrigger = ({
   const contextVariant = useContext(AccordionVariantContext);
   const variant = variantProp ?? contextVariant;
 
+  // `items-start`: the icon sits on the question's first line however many
+  // lines it wraps to. `wrap-anywhere` breaks an unbreakable question (a
+  // URL) instead of pushing the icon out of the item.
   const baseClasses = cn(
-    "group flex w-full cursor-pointer items-center justify-between gap-4 py-2.5 text-left font-semibold text-sm",
+    "group wrap-anywhere flex w-full cursor-pointer items-start justify-between gap-4 py-2.5 text-start font-semibold text-sm",
     "focus:ring-0 focus:ring-offset-0",
     "focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
     "disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50",
@@ -261,14 +264,15 @@ const AccordionTrigger = ({
       {chevronIcon ? (
         <span
           aria-hidden="true"
-          className="flex shrink-0 items-center justify-center transition-transform duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) group-data-[panel-open]:rotate-180"
+          className="flex h-[1lh] shrink-0 items-center justify-center transition-transform duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) group-data-[panel-open]:rotate-180"
         >
           {chevronIcon}
         </span>
       ) : (
         <ChevronDown
           aria-hidden="true"
-          className="size-3 shrink-0 opacity-75 transition-transform duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) group-data-[panel-open]:rotate-180"
+          // Centred on the first line: half a line less half its own 0.75rem.
+          className="mt-[calc(0.5lh-0.375rem)] size-3 shrink-0 opacity-75 transition-transform duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) group-data-[panel-open]:rotate-180"
         />
       )}
     </AccordionPrimitive.Trigger>

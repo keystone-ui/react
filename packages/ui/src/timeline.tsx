@@ -40,6 +40,11 @@ const Timeline = ({
       // Groups are spaced apart; items placed straight in the timeline sit
       // flush, since their own padding spaces them.
       "group/timeline flex flex-col gap-6 text-sm has-[>[data-slot=timeline-item]]:gap-0",
+      // A size container, so a narrow timeline (a phone at 200% text) can
+      // move each time under its event (see TimelineTime). `w-full` keeps
+      // it from collapsing where a shrink-to-fit parent would size it from
+      // its content, which a size container no longer reports.
+      "@container/timeline w-full",
       className
     )}
     data-size={size}
@@ -146,7 +151,9 @@ const TimelineMarker = ({
   ...props
 }: TimelineMarkerProps & React.RefAttributes<HTMLSpanElement>) => (
   <span
-    className="col-start-1 row-start-1 flex flex-col items-center self-stretch"
+    // Spans the time's own row too in a narrow timeline, so the connector
+    // still runs on to the next marker.
+    className="col-start-1 @max-3xs/timeline:row-span-2 row-start-1 flex flex-col items-center self-stretch"
     data-slot="timeline-marker-column"
   >
     <span
@@ -195,8 +202,10 @@ const TimelineContent = ({
   <div
     className={cn(
       // 2px down, so a 20px line of text centres on the 24px marker beside
-      // it. The sm marker is 20px, the same as the line.
-      "col-start-2 row-start-1 min-w-0 pt-0.5 text-foreground group-data-[size=sm]/timeline:pt-0",
+      // it. The sm marker is 20px, the same as the line. `wrap-anywhere`
+      // breaks an unbreakable subject (an email, a file name, a URL) inside
+      // the column instead of painting it over the time.
+      "wrap-anywhere col-start-2 row-start-1 min-w-0 pt-0.5 text-foreground group-data-[size=sm]/timeline:pt-0",
       "[&_a]:underline [&_a]:decoration-border [&_a]:underline-offset-4 [&_a]:transition-[text-decoration-color] [&_a]:duration-(--duration-fast,125ms) [&_a]:hover:decoration-current",
       className
     )}
@@ -252,6 +261,9 @@ const TimelineTime = ({ className, render, ...props }: TimelineTimeProps) =>
           // 12px, a step below the event: it is the least important part of
           // the row. The 20px line keeps it centred on the event's first line.
           "col-start-3 row-start-1 whitespace-nowrap pt-0.5 text-end text-muted-foreground text-xs/5 tabular-nums group-data-[size=sm]/timeline:pt-0",
+          // Under 16rem (a phone at 200% text) it goes under the event, so
+          // the event keeps the row's width instead of a few letters a line.
+          "@max-3xs/timeline:col-start-2 @max-3xs/timeline:row-start-2 @max-3xs/timeline:pt-0 @max-3xs/timeline:text-start",
           className
         ),
       },

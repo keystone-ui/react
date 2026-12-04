@@ -41,11 +41,13 @@ describe("DescriptionList defaults", () => {
     expect(list).not.toHaveClass("grid");
   });
 
-  it("keeps the row item and right-aligned details", () => {
+  it("keeps the row item and end-aligned details", () => {
     const { item, details } = renderList();
 
-    expect(item).toHaveClass("items-center", "justify-between");
-    expect(details).toHaveClass("ml-auto", "text-right");
+    // Baseline: a term stays level with the first line of a value that wraps.
+    expect(item).toHaveClass("items-baseline", "justify-between", "gap-x-4");
+    // Logical sides, so the details end the row on the left in RTL.
+    expect(details).toHaveClass("ms-auto", "text-end");
   });
 
   it("reports its layout through a data attribute", () => {
@@ -69,12 +71,12 @@ describe("DescriptionList stacked orientation", () => {
     );
   });
 
-  it("left-aligns the details", () => {
+  it("start-aligns the details", () => {
     const { details } = renderList({ orientation: "stacked" });
 
     expect(details).toHaveClass(
-      "group-data-[orientation=stacked]/description-list:ml-0",
-      "group-data-[orientation=stacked]/description-list:text-left"
+      "group-data-[orientation=stacked]/description-list:ms-0",
+      "group-data-[orientation=stacked]/description-list:text-start"
     );
   });
 
