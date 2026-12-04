@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "suggestions",
+  "title": "Suggestions",
+  "description": "A row of prompts a person can send to an agent in one press, scrolling sideways when it overflows.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/button.json",
+    "https://keystoneui.io/r/reel.json"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/suggestions.tsx",
+      "content": "\"use client\";\n\nimport { createContext, type ReactNode, useContext } from \"react\";\nimport { Button, type ButtonProps } from \"./button\";\nimport { Reel } from \"./reel\";\nimport { cn } from \"@/lib/utils\";\n\nfunction mergeClassName<State>(\n  base: string,\n  className: string | ((state: State) => string | undefined) | undefined\n): string | ((state: State) => string) {\n  return typeof className === \"function\"\n    ? (state) => cn(base, className(state))\n    : cn(base, className);\n}\n\n/*\n * Prompts a person can send without typing, as a row of outline buttons above\n * the prompt input. The row stays on one line and scrolls sideways in a Reel,\n * with arrows on a pointer device and a fade at the end that has more.\n *\n * Adapted from shadcn/ui's AI Elements Suggestion (MIT).\n */\n\ninterface SuggestionsContextValue {\n  onSelect?: ((suggestion: string) => void) | undefined;\n}\n\nconst SuggestionsContext = createContext<SuggestionsContextValue>({});\n\ninterface SuggestionsProps {\n  /** Names the row for assistive technology. @default \"Suggestions\" */\n  \"aria-label\"?: string;\n  /** The `Suggestion` buttons. */\n  children: ReactNode;\n  /** Classes for the root (the Reel). */\n  className?: string;\n  /** Called with a suggestion's text when it is pressed. */\n  onSelect?: (suggestion: string) => void;\n}\n\n/** The row: a labelled group in a Reel. */\nfunction Suggestions({\n  \"aria-label\": ariaLabel = \"Suggestions\",\n  children,\n  className,\n  onSelect,\n}: SuggestionsProps) {\n  return (\n    <SuggestionsContext.Provider value={{ onSelect }}>\n      <Reel className={cn(\"w-full\", className)}>\n        {/* biome-ignore lint/a11y/useSemanticElements: a group of buttons, not a fieldset */}\n        <div\n          aria-label={ariaLabel}\n          className=\"flex w-max gap-2\"\n          data-slot=\"suggestions\"\n          role=\"group\"\n        >\n          {children}\n        </div>\n      </Reel>\n    </SuggestionsContext.Provider>\n  );\n}\n\ninterface SuggestionProps extends Omit<ButtonProps, \"onSelect\"> {\n  /** Called with `suggestion` when pressed, before the row's `onSelect`. */\n  onSelect?: (suggestion: string) => void;\n  /** The prompt this button sends. Also its label, unless you pass children. */\n  suggestion: string;\n}\n\n/** One suggested prompt: an outline button on the 32px rung. */\nfunction Suggestion({\n  children,\n  className,\n  onClick,\n  onSelect,\n  size = \"sm\",\n  suggestion,\n  variant = \"outline\",\n  ...props\n}: SuggestionProps) {\n  const row = useContext(SuggestionsContext);\n  return (\n    <Button\n      className={mergeClassName(\"shrink-0 rounded-full\", className)}\n      data-slot=\"suggestion\"\n      onClick={(event) => {\n        onClick?.(event);\n        if (event.defaultPrevented) {\n          return;\n        }\n        onSelect?.(suggestion);\n        row.onSelect?.(suggestion);\n      }}\n      size={size}\n      variant={variant}\n      {...props}\n    >\n      {children ?? suggestion}\n    </Button>\n  );\n}\n\nexport type { SuggestionProps, SuggestionsProps };\nexport { Suggestion, Suggestions };\n",
+      "type": "registry:ui",
+      "target": "@ui/suggestions.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

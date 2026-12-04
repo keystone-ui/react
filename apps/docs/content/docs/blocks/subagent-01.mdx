@@ -1,0 +1,51 @@
+---
+title: Subagent 01
+description: A subagent run nested in the agent's Trace, collapsible, with the task, model and tools, the subagent's own tool calls and their output, and what it found.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/subagent-01.json
+```
+
+<BlockPreview name="block-subagent-01" />
+
+## Features
+
+- **Nested in the agent's trace**: the subagent is one row between the agent's own steps, "Running the research agent" with a shimmer, then "Ran the research agent" with how long it took.
+- **Its own work inside**: the row expands to the task the agent handed over, the subagent's model and tools as [Badge](/docs/components/badge) items, its own tool calls, and what it found.
+- **Calls with their output**: each call the subagent makes runs in turn, then expands to its output in a [Code Block](/docs/components/code-block).
+- **The reader's choice wins**: the row opens while the subagent runs and closes when it reports back, unless the reader opened or closed it. Nested calls keep their open state while it is closed.
+- **Reduced motion**: a local timer plays the run. When the reader prefers reduced motion, the block shows the final state at once.
+
+## Wire it to your agent
+
+The file exports `Subagent`, the subagent's row, and `SubagentTurn`, a question and reply that plays on a timer. Render the subagent tool's call as a `Subagent` inside the agent's `Trace`, and map each call the subagent makes to a `command`, a `status` and its `output`:
+
+```tsx
+<Trace>
+  <Subagent
+    calls={calls}
+    name="research agent"
+    result={report}
+    status={status}
+    task={input.task}
+  />
+</Trace>
+```
+
+Then delete `SubagentTurn` and `usePlayback`.
+
+## Accessibility
+
+- The subagent's row and each finished call are buttons with `aria-expanded`, so Enter and Space open and close them.
+- The duration shows "48s" and reads as "48 seconds" to assistive tech.
+- One polite `role="status"` names each step of the agent and the subagent as it starts, then says when the run is done, so a screen reader hears each step once.
+
+## Components used
+
+- [Trace](/docs/components/trace)
+- [Code Block](/docs/components/code-block)
+- [Badge](/docs/components/badge)
+- [Message](/docs/components/message)
+- [Bubble](/docs/components/bubble)

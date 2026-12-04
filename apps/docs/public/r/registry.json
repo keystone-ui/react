@@ -1592,7 +1592,7 @@
       "name": "code-block",
       "type": "registry:ui",
       "title": "Code Block",
-      "description": "Shows code, terminal output, logs and diffs, with an optional header and copy button.",
+      "description": "Shows code, terminal output, logs and diffs, with an optional header, footer, copy button and syntax highlighting.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -1603,6 +1603,38 @@
         {
           "path": "packages/ui/src/code-block.tsx",
           "target": "@ui/code-block.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-highlight",
+      "type": "registry:ui",
+      "title": "Code Highlight",
+      "description": "Shiki syntax highlighting for Code Block, coloured from the theme tokens: highlightCode for Server Components, plus ANSI terminal colours. Documented on the Code Block page.",
+      "dependencies": [
+        "shiki"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/code-highlight.tsx",
+          "target": "@ui/code-highlight.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "use-highlighted-code",
+      "type": "registry:ui",
+      "title": "Use Highlighted Code",
+      "description": "Client hook that highlights Code Block lines with Shiki and re-tokenizes only the new lines while code streams. Documented on the Code Block page.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-highlight.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/use-highlighted-code.tsx",
+          "target": "@ui/use-highlighted-code.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1805,6 +1837,188 @@
         {
           "path": "packages/ui/src/sortable-list.tsx",
           "target": "@ui/sortable-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "A card that previews what a link points to, such as a person's profile or a page, when the link is hovered or focused.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/hover-card.tsx",
+          "target": "@ui/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "trace",
+      "type": "registry:ui",
+      "title": "Trace",
+      "description": "The steps an agent takes while it works, such as tool calls, searches, file edits, subagents and sources, as rows that expand, link out or open a panel.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/collapsible.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/trace.tsx",
+          "target": "@ui/trace.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire",
+      "type": "registry:ui",
+      "title": "Questionnaire",
+      "description": "A multi-step form that asks one question at a time, with single choice, multiple choice, free text and skippable questions.",
+      "dependencies": [
+        "@shadcn/react@0.3.1"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/kbd.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/questionnaire.tsx",
+          "target": "@ui/questionnaire.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message",
+      "type": "registry:ui",
+      "title": "Message",
+      "description": "One turn in a conversation, with an avatar, the sender's name, the message bubbles and a footer for actions.",
+      "files": [
+        {
+          "path": "packages/ui/src/message.tsx",
+          "target": "@ui/message.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bubble",
+      "type": "registry:ui",
+      "title": "Bubble",
+      "description": "The surface a chat message is written on, in six tones, optionally pressable as a button or a link.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/bubble.tsx",
+          "target": "@ui/bubble.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "marker",
+      "type": "registry:ui",
+      "title": "Marker",
+      "description": "A note between the messages of a thread, such as a day divider, an event or a live status, with an optional icon.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/marker.tsx",
+          "target": "@ui/marker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "attachment",
+      "type": "registry:ui",
+      "title": "Attachment",
+      "description": "A file in a chat, as a chip in the prompt or a card in a message, with its type icon or thumbnail, size, upload progress and a remove button.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/attachment.tsx",
+          "target": "@ui/attachment.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "prompt-input",
+      "type": "registry:ui",
+      "title": "Prompt Input",
+      "description": "The field a person types into to message an agent, with attachments, an auto-growing textarea, and a send button that turns into a stop button while a reply streams.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/attachment.json",
+        "https://keystoneui.io/r/input-group.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/prompt-input.tsx",
+          "target": "@ui/prompt-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "suggestions",
+      "type": "registry:ui",
+      "title": "Suggestions",
+      "description": "A row of prompts a person can send to an agent in one press, scrolling sideways when it overflows.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/reel.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/suggestions.tsx",
+          "target": "@ui/suggestions.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller",
+      "type": "registry:ui",
+      "title": "Message Scroller",
+      "description": "The scrolling log of a conversation. It opens at the latest message, follows a streaming reply, keeps the reader's place when history loads and offers a jump to the latest message.",
+      "dependencies": [
+        "@shadcn/react@0.3.1",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/message-scroller.tsx",
+          "target": "@ui/message-scroller.tsx",
           "type": "registry:ui"
         }
       ]
@@ -3446,6 +3660,504 @@
       ]
     },
     {
+      "name": "chat-01",
+      "type": "registry:block",
+      "title": "Chat 01",
+      "description": "A full chat screen: a thread that follows a streaming reply and keeps your place when earlier messages load, messages with avatars, times, files, reactions and copy, like and retry actions, a typing indicator, day dividers, suggested prompts for a new chat, and a prompt with attachments and a stop button.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/attachment.json",
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/copy-button.json",
+        "https://keystoneui.io/r/empty.json",
+        "https://keystoneui.io/r/marker.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/message-scroller.json",
+        "https://keystoneui.io/r/prompt-input.json",
+        "https://keystoneui.io/r/suggestions.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/chat-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/chat/page.tsx"
+        },
+        {
+          "path": "registry/default/blocks/chat-01/components/chat-screen.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/chat-01/components/chat-turn.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/chat-01/components/chat-thread-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/chat-01/components/use-chat-thread.ts",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "agent-01",
+      "type": "registry:block",
+      "title": "Agent 01",
+      "description": "An agent session: turns that show the agent's thinking, commands, edits and sources as a trace with code output, an approval request before a risky command, clarifying questions as a questionnaire, the session's plan with progress beside the thread, and a prompt that can stop the agent.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/drawer.json",
+        "https://keystoneui.io/r/item.json",
+        "https://keystoneui.io/r/marker.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/message-scroller.json",
+        "https://keystoneui.io/r/progress.json",
+        "https://keystoneui.io/r/prompt-input.json",
+        "https://keystoneui.io/r/questionnaire.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/agent-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/agent/page.tsx"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-session.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-turn.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-steps.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-questions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-plan.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-session-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/agent-session-script.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/agent-01/components/use-agent-session.ts",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "sources-01",
+      "type": "registry:block",
+      "title": "Sources 01",
+      "description": "The links an agent used for a reply, collapsed to a count such as \"Used 4 sources\" and opening into a list of links with a favicon placeholder, title and domain.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/trace.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/sources-01/components/sources.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "inline-citation-01",
+      "type": "registry:block",
+      "title": "Inline Citation 01",
+      "description": "A numbered source chip inside a sentence of a reply. It links to the source and, on hover or keyboard focus, opens a hover card with the source's title, a snippet and a link.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/hover-card.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/inline-citation-01/components/inline-citation.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "context-01",
+      "type": "registry:block",
+      "title": "Context 01",
+      "description": "How much of the model's context window a conversation has used: a ring and a percentage in the prompt toolbar that open a hover card with a progress bar, used and total tokens, and an input, output and cached breakdown.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/hover-card.json",
+        "https://keystoneui.io/r/input-group.json",
+        "https://keystoneui.io/r/progress.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/context-01/components/context-usage.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "checkpoint-01",
+      "type": "registry:block",
+      "title": "Checkpoint 01",
+      "description": "A checkpoint marker in a conversation with a Restore checkpoint button that asks first, removes the messages after it and offers Undo.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/alert-dialog.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/marker.json",
+        "https://keystoneui.io/r/message.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/checkpoint-01/components/checkpoint.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "file-tree-01",
+      "type": "registry:block",
+      "title": "File Tree 01",
+      "description": "The files an agent changed as a folder tree you can move through with the arrow keys, with collapsible folders and each file marked added, modified or deleted in words as well as color.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/collapsible.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/file-tree-01/components/file-tree.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "model-selector-01",
+      "type": "registry:block",
+      "title": "Model Selector 01",
+      "description": "A prompt with two toolbar menus, one that picks the model and one that picks how hard it thinks, both sent along with the message.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/dropdown-menu.json",
+        "https://keystoneui.io/r/prompt-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/model-selector-01/components/model-selector.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "tool-01",
+      "type": "registry:block",
+      "title": "Tool 01",
+      "description": "An agent's tool calls in a chat turn, from input to output, with a call that ran, one that failed, and one that waits for approval before it runs.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/item.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-highlighted-code.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/tool-01/components/tool-calls.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "terminal-01",
+      "type": "registry:block",
+      "title": "Terminal 01",
+      "description": "Commands an agent runs, with ANSI-colored output streaming into each expanding row, and a command that exits with an error.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/code-highlight.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-highlighted-code.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/terminal-01/components/terminal-commands.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "test-results-01",
+      "type": "registry:block",
+      "title": "Test Results 01",
+      "description": "A test run an agent started, with pass and fail counts, suites that expand, and each failure open on its assertion and the failing line of the test.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-highlighted-code.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/test-results-01/components/test-results.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "stack-trace-01",
+      "type": "registry:block",
+      "title": "Stack Trace 01",
+      "description": "A failed tool call with its stack trace, with your own frames as rows that open on their source and the framework frames folded away.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/copy-button.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-highlighted-code.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/stack-trace-01/components/stack-trace.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "reasoning-01",
+      "type": "registry:block",
+      "title": "Reasoning 01",
+      "description": "The agent's thinking as it streams, in a Trace row that shimmers and stays open while the model thinks, then closes to \"Thought for 12s\" when it is done.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/reasoning-01/components/reasoning.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "chain-of-thought-01",
+      "type": "registry:block",
+      "title": "Chain of Thought 01",
+      "description": "A summary row that expands into the steps the agent took, each a search, a read or a decision with its result nested under it: a build log, links or files.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/chain-of-thought-01/components/chain-of-thought.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "plan-01",
+      "type": "registry:block",
+      "title": "Plan 01",
+      "description": "The steps the agent plans to take and how far it has got: a count and a progress bar on the plan, the current step running and the rest pending.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/progress.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/plan-01/components/agent-plan.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "task-01",
+      "type": "registry:block",
+      "title": "Task 01",
+      "description": "The steps the agent takes as it takes them, grouped into tasks that open while they run, with the files each task touched and a diff stat for every edit.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/task-01/components/agent-task.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "queue-01",
+      "type": "registry:block",
+      "title": "Queue 01",
+      "description": "The agent's todo list in two sections with counts, to do and completed, with the todo in progress marked and todos that open to a description.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/queue-01/components/agent-queue.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "subagent-01",
+      "type": "registry:block",
+      "title": "Subagent 01",
+      "description": "A subagent run nested in the agent's Trace, collapsible: the task, model and tools, the subagent's own tool calls with their output, and what it found.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/badge.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/trace.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/subagent-01/components/subagent.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "use-media-query",
       "type": "registry:hook",
       "title": "useMediaQuery",
@@ -3759,6 +4471,84 @@
       "files": [
         {
           "path": "apps/docs/demos/aspect-ratio/wide.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "attachment-default",
+      "type": "registry:example",
+      "title": "Attachment Default",
+      "description": "Attachment example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/attachment.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/attachment/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "attachment-image",
+      "type": "registry:example",
+      "title": "Attachment Image",
+      "description": "Attachment example: Image.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/attachment.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/attachment/image.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "attachment-in-message",
+      "type": "registry:example",
+      "title": "Attachment In Message",
+      "description": "Attachment example: In Message.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/attachment.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/attachment/in-message.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "attachment-sizes",
+      "type": "registry:example",
+      "title": "Attachment Sizes",
+      "description": "Attachment example: Sizes.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/attachment.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/attachment/sizes.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "attachment-states",
+      "type": "registry:example",
+      "title": "Attachment States",
+      "description": "Attachment example: States.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/attachment.json",
+        "https://keystoneui.io/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/attachment/states.tsx",
           "type": "registry:example"
         }
       ]
@@ -4123,6 +4913,83 @@
       "files": [
         {
           "path": "apps/docs/demos/breadcrumb/with-dropdown.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "bubble-collapsible",
+      "type": "registry:example",
+      "title": "Bubble Collapsible",
+      "description": "Bubble example: Collapsible.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/collapsible.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/bubble/collapsible.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "bubble-default",
+      "type": "registry:example",
+      "title": "Bubble Default",
+      "description": "Bubble example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/bubble/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "bubble-pressable",
+      "type": "registry:example",
+      "title": "Bubble Pressable",
+      "description": "Bubble example: Pressable.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/bubble/pressable.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "bubble-reactions",
+      "type": "registry:example",
+      "title": "Bubble Reactions",
+      "description": "Bubble example: Reactions.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/bubble/reactions.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "bubble-variants",
+      "type": "registry:example",
+      "title": "Bubble Variants",
+      "description": "Bubble example: Variants.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/bubble/variants.tsx",
           "type": "registry:example"
         }
       ]
@@ -5178,6 +6045,23 @@
       ]
     },
     {
+      "name": "code-block-ansi",
+      "type": "registry:example",
+      "title": "Code Block Ansi",
+      "description": "Code Block example: Ansi.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/code-highlight.json",
+        "https://keystoneui.io/r/use-highlighted-code.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/ansi.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "code-block-default",
       "type": "registry:example",
       "title": "Code Block Default",
@@ -5188,6 +6072,21 @@
       "files": [
         {
           "path": "apps/docs/demos/code-block/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "code-block-destructive",
+      "type": "registry:example",
+      "title": "Code Block Destructive",
+      "description": "Code Block example: Destructive.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/destructive.tsx",
           "type": "registry:example"
         }
       ]
@@ -5208,6 +6107,22 @@
       ]
     },
     {
+      "name": "code-block-highlighting",
+      "type": "registry:example",
+      "title": "Code Block Highlighting",
+      "description": "Code Block example: Highlighting.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/use-highlighted-code.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/highlighting.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "code-block-line-numbers",
       "type": "registry:example",
       "title": "Code Block Line Numbers",
@@ -5218,6 +6133,69 @@
       "files": [
         {
           "path": "apps/docs/demos/code-block/line-numbers.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "code-block-lines",
+      "type": "registry:example",
+      "title": "Code Block Lines",
+      "description": "Code Block example: Lines.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/lines.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "code-block-show-more",
+      "type": "registry:example",
+      "title": "Code Block Show More",
+      "description": "Code Block example: Show More.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/show-more.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "code-block-start-line",
+      "type": "registry:example",
+      "title": "Code Block Start Line",
+      "description": "Code Block example: Start Line.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/start-line.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "code-block-streaming",
+      "type": "registry:example",
+      "title": "Code Block Streaming",
+      "description": "Code Block example: Streaming.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/use-highlighted-code.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/code-block/streaming.tsx",
           "type": "registry:example"
         }
       ]
@@ -7178,6 +8156,52 @@
       ]
     },
     {
+      "name": "hover-card-default",
+      "type": "registry:example",
+      "title": "Hover Card Default",
+      "description": "Hover Card example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/hover-card.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/hover-card/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "hover-card-delay",
+      "type": "registry:example",
+      "title": "Hover Card Delay",
+      "description": "Hover Card example: Delay.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/hover-card.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/hover-card/delay.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "hover-card-link-preview",
+      "type": "registry:example",
+      "title": "Hover Card Link Preview",
+      "description": "Hover Card example: Link Preview.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/hover-card.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/hover-card/link-preview.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "icon-picker-default",
       "type": "registry:example",
       "title": "Icon Picker Default",
@@ -8218,6 +9242,192 @@
       ]
     },
     {
+      "name": "marker-default",
+      "type": "registry:example",
+      "title": "Marker Default",
+      "description": "Marker example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/marker.json",
+        "https://keystoneui.io/r/message.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/marker/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "marker-status",
+      "type": "registry:example",
+      "title": "Marker Status",
+      "description": "Marker example: Status.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/marker.json",
+        "https://keystoneui.io/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/marker/status.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "marker-variants",
+      "type": "registry:example",
+      "title": "Marker Variants",
+      "description": "Marker example: Variants.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/marker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/marker/variants.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "marker-with-icon",
+      "type": "registry:example",
+      "title": "Marker With Icon",
+      "description": "Marker example: With Icon.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/marker.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/marker/with-icon.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "message-default",
+      "type": "registry:example",
+      "title": "Message Default",
+      "description": "Message example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/message/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "message-group",
+      "type": "registry:example",
+      "title": "Message Group",
+      "description": "Message example: Group.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/message/group.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "message-typing",
+      "type": "registry:example",
+      "title": "Message Typing",
+      "description": "Message example: Typing.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/message/typing.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "message-with-footer",
+      "type": "registry:example",
+      "title": "Message With Footer",
+      "description": "Message example: With Footer.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/copy-button.json",
+        "https://keystoneui.io/r/message.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/message/with-footer.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller-default",
+      "type": "registry:example",
+      "title": "Message Scroller Default",
+      "description": "Message Scroller example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/message-scroller.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/message-scroller/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller-load-history",
+      "type": "registry:example",
+      "title": "Message Scroller Load History",
+      "description": "Message Scroller example: Load History.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/message-scroller.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/message-scroller/load-history.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller-streaming",
+      "type": "registry:example",
+      "title": "Message Scroller Streaming",
+      "description": "Message Scroller example: Streaming.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/message-scroller.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/message-scroller/streaming.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "modal-confirmation",
       "type": "registry:example",
       "title": "Modal Confirmation",
@@ -8705,6 +9915,164 @@
       "files": [
         {
           "path": "apps/docs/demos/progress/with-label.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "prompt-input-attachments",
+      "type": "registry:example",
+      "title": "Prompt Input Attachments",
+      "description": "Prompt Input example: Attachments.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/prompt-input.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/prompt-input/attachments.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "prompt-input-conversation",
+      "type": "registry:example",
+      "title": "Prompt Input Conversation",
+      "description": "Prompt Input example: Conversation.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/bubble.json",
+        "https://keystoneui.io/r/marker.json",
+        "https://keystoneui.io/r/message.json",
+        "https://keystoneui.io/r/prompt-input.json",
+        "https://keystoneui.io/r/suggestions.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/prompt-input/conversation.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "prompt-input-default",
+      "type": "registry:example",
+      "title": "Prompt Input Default",
+      "description": "Prompt Input example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/prompt-input.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/prompt-input/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "prompt-input-streaming",
+      "type": "registry:example",
+      "title": "Prompt Input Streaming",
+      "description": "Prompt Input example: Streaming.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/prompt-input.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/prompt-input/streaming.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "prompt-input-tools",
+      "type": "registry:example",
+      "title": "Prompt Input Tools",
+      "description": "Prompt Input example: Tools.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/kbd.json",
+        "https://keystoneui.io/r/prompt-input.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/prompt-input/tools.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire-card",
+      "type": "registry:example",
+      "title": "Questionnaire Card",
+      "description": "Questionnaire example: Card.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/card.json",
+        "https://keystoneui.io/r/questionnaire.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/questionnaire/card.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire-conditional",
+      "type": "registry:example",
+      "title": "Questionnaire Conditional",
+      "description": "Questionnaire example: Conditional.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/questionnaire.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/questionnaire/conditional.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire-default",
+      "type": "registry:example",
+      "title": "Questionnaire Default",
+      "description": "Questionnaire example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/questionnaire.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/questionnaire/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire-resume",
+      "type": "registry:example",
+      "title": "Questionnaire Resume",
+      "description": "Questionnaire example: Resume.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/questionnaire.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/questionnaire/resume.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire-validation",
+      "type": "registry:example",
+      "title": "Questionnaire Validation",
+      "description": "Questionnaire example: Validation.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/questionnaire.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/questionnaire/validation.tsx",
           "type": "registry:example"
         }
       ]
@@ -9857,6 +11225,52 @@
       "files": [
         {
           "path": "apps/docs/demos/strings/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "suggestions-default",
+      "type": "registry:example",
+      "title": "Suggestions Default",
+      "description": "Suggestions example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/suggestions.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/suggestions/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "suggestions-with-icons",
+      "type": "registry:example",
+      "title": "Suggestions With Icons",
+      "description": "Suggestions example: With Icons.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/suggestions.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/suggestions/with-icons.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "suggestions-with-prompt-input",
+      "type": "registry:example",
+      "title": "Suggestions With Prompt Input",
+      "description": "Suggestions example: With Prompt Input.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/prompt-input.json",
+        "https://keystoneui.io/r/suggestions.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/suggestions/with-prompt-input.tsx",
           "type": "registry:example"
         }
       ]
@@ -11271,6 +12685,70 @@
       "files": [
         {
           "path": "apps/docs/demos/tooltip/with-kbd.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "trace-default",
+      "type": "registry:example",
+      "title": "Trace Default",
+      "description": "Trace example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/trace.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/trace/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "trace-drawer",
+      "type": "registry:example",
+      "title": "Trace Drawer",
+      "description": "Trace example: Drawer.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/drawer.json",
+        "https://keystoneui.io/r/trace.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/trace/drawer.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "trace-nested",
+      "type": "registry:example",
+      "title": "Trace Nested",
+      "description": "Trace example: Nested.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/trace.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/trace/nested.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "trace-tool-call",
+      "type": "registry:example",
+      "title": "Trace Tool Call",
+      "description": "Trace example: Tool Call.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/code-block.json",
+        "https://keystoneui.io/r/trace.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/trace/tool-call.tsx",
           "type": "registry:example"
         }
       ]

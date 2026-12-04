@@ -1,0 +1,49 @@
+---
+title: Plan 01
+description: The steps the agent plans to take and how far it has got, with a count and a progress bar on the plan, the current step running and the rest pending.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/plan-01.json
+```
+
+<BlockPreview name="block-plan-01" />
+
+## Features
+
+- **Every step from the start**: the agent decides the steps before it begins, so they all show at once. Each is done, running or pending, and pending steps fade.
+- **How far it has got**: the plan's row says "2 of 5 done", and a [Progress](/docs/components/progress) bar under the description fills as steps finish.
+- **The current step runs**: its title shimmers while the agent works on it. The plan's own row shimmers until the last step is done.
+- **Starts open**: the plan is the reply's main content, so it opens by default. The reader can close it.
+- **Reduced motion**: a local timer plays the plan. When the reader prefers reduced motion, the block shows the final state at once.
+
+When the agent only learns its next step by taking the last one, use [Task 01](/docs/blocks/task-01) instead.
+
+## Wire it to your agent
+
+The file exports `AgentPlan`, the plan, and `AgentPlanTurn`, a request and reply that plays on a timer. Stream the plan as one object that the agent updates in place, with a `status` of `"done"`, `"running"` or `"pending"` for each step:
+
+```tsx
+<AgentPlan
+  description={plan.description}
+  running={streaming}
+  steps={plan.steps}
+  title={plan.title}
+/>
+```
+
+Then delete `AgentPlanTurn` and `usePlayback`.
+
+## Accessibility
+
+- The plan's row is a button with `aria-expanded`, so Enter and Space close and open it.
+- The progress bar is labeled "Plan progress" and reads its value as "2 of 5 done".
+- One polite `role="status"` says "Step 3 of 5" and the step's name when a step starts, then "Plan done" at the end, so a screen reader hears each step once.
+
+## Components used
+
+- [Trace](/docs/components/trace)
+- [Progress](/docs/components/progress)
+- [Message](/docs/components/message)
+- [Bubble](/docs/components/bubble)

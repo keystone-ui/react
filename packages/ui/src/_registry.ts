@@ -393,6 +393,23 @@ export const ui: RegistryItem[] = [
     files: [{ path: "ui/code-block.tsx", type: "registry:ui" }],
   },
   {
+    name: "code-highlight",
+    type: "registry:ui",
+    description:
+      "Shiki syntax highlighting for Code Block, coloured from the theme tokens: highlightCode for Server Components, plus ANSI terminal colours. Documented on the Code Block page.",
+    dependencies: ["shiki"],
+    files: [{ path: "ui/code-highlight.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "use-highlighted-code",
+    type: "registry:ui",
+    description:
+      "Client hook that highlights Code Block lines with Shiki and re-tokenizes only the new lines while code streams. Documented on the Code Block page.",
+    dependencies: [],
+    registryDependencies: ["code-highlight"],
+    files: [{ path: "ui/use-highlighted-code.tsx", type: "registry:ui" }],
+  },
+  {
     name: "file-upload",
     type: "registry:ui",
     dependencies: [
@@ -478,5 +495,75 @@ export const ui: RegistryItem[] = [
       "lucide-react",
     ],
     files: [{ path: "ui/sortable-list.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "hover-card",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react"],
+    files: [{ path: "ui/hover-card.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "trace",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["collapsible"],
+    files: [{ path: "ui/trace.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "questionnaire",
+    type: "registry:ui",
+    dependencies: ["@shadcn/react@0.3.1"],
+    registryDependencies: ["button", "input", "kbd"],
+    files: [{ path: "ui/questionnaire.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "message",
+    type: "registry:ui",
+    dependencies: [],
+    files: [{ path: "ui/message.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "bubble",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    files: [{ path: "ui/bubble.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "marker",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    files: [{ path: "ui/marker.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "attachment",
+    type: "registry:ui",
+    dependencies: [
+      "@base-ui/react",
+      "class-variance-authority",
+      "lucide-react",
+    ],
+    registryDependencies: ["button"],
+    files: [{ path: "ui/attachment.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "prompt-input",
+    type: "registry:ui",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["attachment", "input-group"],
+    files: [{ path: "ui/prompt-input.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "suggestions",
+    type: "registry:ui",
+    dependencies: [],
+    registryDependencies: ["button", "reel"],
+    files: [{ path: "ui/suggestions.tsx", type: "registry:ui" }],
+  },
+  {
+    name: "message-scroller",
+    type: "registry:ui",
+    dependencies: ["@shadcn/react@0.3.1", "lucide-react"],
+    registryDependencies: ["button"],
+    files: [{ path: "ui/message-scroller.tsx", type: "registry:ui" }],
   },
 ];

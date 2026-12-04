@@ -287,7 +287,7 @@
 }
 
 /* =========================================================================
-   Surface popups — Popover / Tooltip / DropdownMenu / Select / Combobox.
+   Surface popups — Popover / HoverCard / Tooltip / DropdownMenu / Select / Combobox.
    Use Base UI's [data-starting-style] / [data-ending-style] attributes to
    drive interruptible CSS transitions (keyframes restart on retrigger).
    Origin-aware scale relies on each surface's `origin-(--transform-origin)`
@@ -295,6 +295,7 @@
    ========================================================================= */
 
 [data-slot="popover-content"],
+[data-slot="hover-card-content"],
 [data-slot="dropdown-menu-content"],
 [data-slot="dropdown-menu-sub-content"],
 [data-slot="select-content"],
@@ -306,7 +307,9 @@
 }
 
 [data-slot="popover-content"][data-starting-style],
+[data-slot="hover-card-content"][data-starting-style],
 [data-slot="popover-content"][data-ending-style],
+[data-slot="hover-card-content"][data-ending-style],
 [data-slot="dropdown-menu-content"][data-starting-style],
 [data-slot="dropdown-menu-content"][data-ending-style],
 [data-slot="dropdown-menu-sub-content"][data-starting-style],
@@ -321,7 +324,9 @@
 
 /* Side-aware initial slide (small translate toward the trigger). */
 [data-slot="popover-content"][data-side="bottom"][data-starting-style],
+[data-slot="hover-card-content"][data-side="bottom"][data-starting-style],
 [data-slot="popover-content"][data-side="bottom"][data-ending-style],
+[data-slot="hover-card-content"][data-side="bottom"][data-ending-style],
 [data-slot="dropdown-menu-content"][data-side="bottom"][data-starting-style],
 [data-slot="dropdown-menu-content"][data-side="bottom"][data-ending-style],
 [data-slot="dropdown-menu-sub-content"][data-side="bottom"][data-starting-style],
@@ -333,7 +338,9 @@
   translate: 0 -4px;
 }
 [data-slot="popover-content"][data-side="top"][data-starting-style],
+[data-slot="hover-card-content"][data-side="top"][data-starting-style],
 [data-slot="popover-content"][data-side="top"][data-ending-style],
+[data-slot="hover-card-content"][data-side="top"][data-ending-style],
 [data-slot="dropdown-menu-content"][data-side="top"][data-starting-style],
 [data-slot="dropdown-menu-content"][data-side="top"][data-ending-style],
 [data-slot="dropdown-menu-sub-content"][data-side="top"][data-starting-style],
@@ -345,7 +352,9 @@
   translate: 0 4px;
 }
 [data-slot="popover-content"][data-side="left"][data-starting-style],
+[data-slot="hover-card-content"][data-side="left"][data-starting-style],
 [data-slot="popover-content"][data-side="left"][data-ending-style],
+[data-slot="hover-card-content"][data-side="left"][data-ending-style],
 [data-slot="dropdown-menu-content"][data-side="left"][data-starting-style],
 [data-slot="dropdown-menu-content"][data-side="left"][data-ending-style],
 [data-slot="dropdown-menu-sub-content"][data-side="left"][data-starting-style],
@@ -357,7 +366,9 @@
   translate: 4px 0;
 }
 [data-slot="popover-content"][data-side="right"][data-starting-style],
+[data-slot="hover-card-content"][data-side="right"][data-starting-style],
 [data-slot="popover-content"][data-side="right"][data-ending-style],
+[data-slot="hover-card-content"][data-side="right"][data-ending-style],
 [data-slot="dropdown-menu-content"][data-side="right"][data-starting-style],
 [data-slot="dropdown-menu-content"][data-side="right"][data-ending-style],
 [data-slot="dropdown-menu-sub-content"][data-side="right"][data-starting-style],
@@ -372,6 +383,7 @@
 /* Asymmetric exit: exit is shorter than enter (Emil's principle) — two
    thirds of the enter duration, 120ms at the default token. */
 [data-slot="popover-content"][data-ending-style],
+[data-slot="hover-card-content"][data-ending-style],
 [data-slot="dropdown-menu-content"][data-ending-style],
 [data-slot="dropdown-menu-sub-content"][data-ending-style],
 [data-slot="select-content"][data-ending-style],
@@ -477,6 +489,7 @@
 [data-slot="dropdown-menu-content"][data-instant],
 [data-slot="dropdown-menu-sub-content"][data-instant],
 [data-slot="popover-content"][data-instant],
+[data-slot="hover-card-content"][data-instant],
 [data-slot="tooltip-content"][data-instant] {
   transition: none;
 }

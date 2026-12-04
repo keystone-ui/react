@@ -1,0 +1,158 @@
+---
+title: MessageScroller
+description: The scrolling log of a conversation. It opens at the latest message, follows a streaming reply, keeps the reader's place when history loads and offers a jump to the latest message.
+contentType: Reference
+---
+
+<ComponentPreview name="message-scroller-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/message-scroller.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @base-ui/react @shadcn/react@0.3.1 lucide-react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="message-scroller-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "@keystoneui/react/message-scroller";
+```
+
+Give the `MessageScroller` a height, such as `h-96` or `flex-1` in a column, and wrap each turn in a `MessageScrollerItem` with a stable `messageId`. The scroll behavior comes from the headless MessageScroller in [`@shadcn/react`](https://ui.shadcn.com/docs/components/base/message-scroller); these parts style it.
+
+## Composition
+
+```text
+MessageScrollerProvider
+└── MessageScroller
+    ├── MessageScrollerViewport
+    │   └── MessageScrollerContent
+    │       └── MessageScrollerItem
+    │           └── Message
+    └── MessageScrollerButton
+```
+
+## Examples
+
+### Streaming
+
+Set `autoScroll` on the provider to follow a reply as it streams in. It stops following as soon as the reader scrolls up, and the button takes them back. Mark the person's own turns with `scrollAnchor`, so a new question settles near the top and its answer streams in below it:
+
+<ComponentPreview name="message-scroller-streaming" />
+
+### Load history
+
+Prepend older messages and the reader keeps their place. Keep the load control outside `MessageScrollerContent`, so the older messages become its first children:
+
+<ComponentPreview name="message-scroller-load-history" />
+
+### Control the scroll
+
+Inside the provider, `useMessageScroller()` returns `scrollToEnd`, `scrollToStart` and `scrollToMessage(id, { align, behavior })`. `useMessageScrollerScrollable()` returns `{ start, end }`, true while there is more to scroll that way, and `useMessageScrollerVisibility()` returns the visible message ids.
+
+```tsx
+function JumpToUnread({ id }: { id: string }) {
+  const { scrollToMessage } = useMessageScroller();
+  return (
+    <Button onClick={() => scrollToMessage(id, { align: "start" })} size="sm">
+      Jump to first unread
+    </Button>
+  );
+}
+```
+
+### Long histories
+
+For hundreds of turns, add `[content-visibility:auto] [contain-intrinsic-size:auto_10rem]` to each `MessageScrollerItem`, so the browser skips laying out turns that are off screen. It also clips anything that overhangs the turn, such as [BubbleReactions](/docs/components/bubble), so leave room below a bubble that has them.
+
+## Accessibility
+
+- `MessageScrollerViewport` is a focusable `region` named "Messages", so keyboard users can scroll it with the arrow keys, Page Up, Page Down, Home and End. Name it after the conversation with `aria-label`, such as `"Chat with Oliver"`.
+- `MessageScrollerContent` is a `log` with `aria-relevant="additions"`, so screen readers announce new messages. Set `aria-busy` on it while a reply streams, so the reply is read once it is complete.
+- `MessageScrollerButton` is a real button named "Scroll to latest message". While there is nothing more to scroll to, it is inert and leaves the tab order.
+- The opening scroll and the jump are instant under reduced motion.
+
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Agent 01](/docs/blocks/agent-01): An agent session with the agent's thinking, commands, edits and sources as a trace, an approval request before a risky command, clarifying questions as a questionnaire, and the session's plan with its progress.
+- [Chat 01](/docs/blocks/chat-01): A full chat screen with a thread that follows a streaming reply, messages with avatars, files, reactions and actions, suggested prompts for a new chat, and a prompt with attachments and a stop button.
+
+{/* backlinks:end */}
+## API reference
+
+### MessageScrollerProvider
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `autoScroll` | `boolean` | `false` | Follow new content while the reader is at the bottom |
+| `defaultScrollPosition` | `"end" \| "start" \| "last-anchor"` | `"end"` | Where the view opens |
+| `scrollEdgeThreshold` | `number` | `8` | Pixels from an edge that still count as at the edge |
+| `scrollMargin` | `number` | `0` | Space kept above a message scrolled to the top |
+| `scrollPreviousItemPeek` | `number` | `64` | How much of the previous turn stays visible above a `scrollAnchor` turn |
+
+### MessageScrollerViewport
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `preserveScrollOnPrepend` | `boolean` | `true` | Keep the first visible message in place when older ones are prepended |
+| `aria-label` | `string` | `"Messages"` | The region's name |
+
+### MessageScrollerContent
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `role` | `string` | `"log"` | The content's role |
+| `spacerClassName` | `string` | - | Classes for the spacer that lets an anchored turn reach the top |
+
+### MessageScrollerItem
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `messageId` | `string` | - | Stable id for `scrollToMessage`, visibility and prepend preservation |
+| `scrollAnchor` | `boolean` | `false` | Settle this turn near the top when it arrives |
+
+### MessageScrollerButton
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `direction` | `"end" \| "start"` | `"end"` | Which end to jump to |
+| `behavior` | `ScrollBehavior` | `"smooth"` | How to scroll |
+| `variant` | Button `variant` | `"outline"` | The button's variant |
+| `size` | Button `size` | `"icon-sm"` | The button's size |
+| `render` | `ReactElement \| function` | - | Replace the rendered button |
+
+The button sets `data-active="true"` while there is more to scroll to.

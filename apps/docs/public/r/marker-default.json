@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "marker-default",
+  "title": "Marker Default",
+  "description": "Marker example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/bubble.json",
+    "https://keystoneui.io/r/marker.json",
+    "https://keystoneui.io/r/message.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/marker/default.tsx",
+      "content": "\"use client\";\n\nimport { Bubble, BubbleContent } from \"@keystoneui/react/bubble\";\nimport { Marker, MarkerContent, MarkerIcon } from \"@keystoneui/react/marker\";\nimport { Message, MessageContent } from \"@keystoneui/react/message\";\nimport { UserRound } from \"lucide-react\";\n\nexport default function MarkerDefault() {\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-4\">\n      <Marker variant=\"separator\">\n        <MarkerContent>Today</MarkerContent>\n      </Marker>\n      <Message align=\"end\">\n        <MessageContent>\n          <Bubble variant=\"default\">\n            <BubbleContent>\n              My parcel says delivered but it isn't here.\n            </BubbleContent>\n          </Bubble>\n        </MessageContent>\n      </Message>\n      <Message>\n        <MessageContent>\n          <Bubble>\n            <BubbleContent>\n              Sorry about that. I'll pass you to someone who can open a claim.\n            </BubbleContent>\n          </Bubble>\n        </MessageContent>\n      </Message>\n      <Marker variant=\"separator\">\n        <MarkerIcon>\n          <UserRound />\n        </MarkerIcon>\n        <MarkerContent>Handed to a person</MarkerContent>\n      </Marker>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

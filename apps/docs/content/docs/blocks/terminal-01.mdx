@@ -1,0 +1,36 @@
+---
+title: Terminal 01
+description: Commands an agent runs, with ANSI-colored output streaming into each expanding row, and a command that exits with an error.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/terminal-01.json
+```
+
+<BlockPreview name="block-terminal-01" />
+
+## Features
+
+- **A row per command**: each command is a collapsible row in a [Trace](/docs/components/trace). It reads "Running pnpm test" and shimmers while it runs, then "Ran pnpm test" once it exits with `0`.
+- **Streaming output**: the row opens when the first line arrives, so the output is visible while it streams, and closes when the command exits. Once you open or close a row yourself, your choice wins.
+- **Terminal colors**: the output keeps its ANSI color codes and renders through the `"ansi"` language of [Code Block](/docs/components/code-block) highlighting, in the theme's tokens. `useHighlightedCode` tokenizes only the lines that are new, so a long log stays cheap while it streams. The block's `code` drops the color codes, so a copy is plain text.
+- **Exit codes**: a command that exits with any other code turns destructive, reads "pnpm lint exited with code 1" and stays open.
+- **Replay**: the preview loads with the run finished, in a [Message](/docs/components/message) under a [Bubble](/docs/components/bubble) from the person. **Replay** streams it again a line at a time. With reduced motion, it shows the finished run at once.
+
+## Exit codes
+
+Set the row's status from the command's state and exit code.
+
+| Command | `status` | Title |
+| --- | --- | --- |
+| Running | `"running"` | Running pnpm lint |
+| Exited with `0` | none | Ran pnpm lint |
+| Exited with another code | `"error"` | pnpm lint exited with code 1 |
+
+A tool result arrives only once the command exits. To stream the output while it runs, write it from the tool as a data part with the tool call's id; the AI SDK replaces a data part that has the same id, so the output grows in place.
+
+## Components used
+
+- [Trace](/docs/components/trace)
+- [Code Block](/docs/components/code-block)

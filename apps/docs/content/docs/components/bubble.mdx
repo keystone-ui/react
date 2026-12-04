@@ -1,0 +1,142 @@
+---
+title: Bubble
+description: The surface a chat message is written on, in six tones, optionally pressable as a button or a link.
+contentType: Reference
+---
+
+<ComponentPreview name="bubble-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/bubble.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @base-ui/react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="bubble-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import {
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+  BubbleReactions,
+} from "@keystoneui/react/bubble";
+```
+
+```tsx
+<Bubble>
+  <BubbleContent>Your refund of €49.00 is on its way.</BubbleContent>
+</Bubble>
+```
+
+Inside a [Message](/docs/components/message), the message's `align` places the bubble. Outside one, set `align` on the bubble itself.
+
+## Composition
+
+```text
+BubbleGroup
+└── Bubble
+    ├── BubbleContent
+    └── BubbleReactions
+```
+
+## Examples
+
+### Variants
+
+`default` paints the current user's messages in the primary color. `muted` is for replies, `ghost` drops the box for long answers that read like a document, and `destructive` marks a message that failed:
+
+<ComponentPreview name="bubble-variants" />
+
+### Pressable
+
+Pass `render={<button type="button" />}` or `render={<a href="…" />}` to `BubbleContent` to make the whole bubble pressable. It gets a hover tone and the outline focus ring:
+
+<ComponentPreview name="bubble-pressable" />
+
+### Reactions
+
+`BubbleReactions` pins emoji reactions to the bubble's edge. Give it `role="group"` and an `aria-label` that reads out the counts:
+
+<ComponentPreview name="bubble-reactions" />
+
+### Show more
+
+Compose a long bubble with a [Collapsible](/docs/components/collapsible) to show a preview and let the reader expand it:
+
+<ComponentPreview name="bubble-collapsible" />
+
+## Accessibility
+
+- Name a reactions row, for example `role="group" aria-label="Reactions: thumbs up, 2"`, so the emoji are read as reactions rather than loose characters.
+- A pressable bubble renders a real `button` or `a` through `render`, so it is focusable and gets a focus ring. Don't put another button inside it.
+- Variants change color only. Pair `destructive` with words that say what went wrong, such as "Not delivered".
+
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Agent 01](/docs/blocks/agent-01): An agent session with the agent's thinking, commands, edits and sources as a trace, an approval request before a risky command, clarifying questions as a questionnaire, and the session's plan with its progress.
+- [Chain of Thought 01](/docs/blocks/chain-of-thought-01): A summary row that expands into the steps the agent took, each a search, a read or a decision with its result nested under it, such as a build log, links or files.
+- [Chat 01](/docs/blocks/chat-01): A full chat screen with a thread that follows a streaming reply, messages with avatars, files, reactions and actions, suggested prompts for a new chat, and a prompt with attachments and a stop button.
+- [Checkpoint 01](/docs/blocks/checkpoint-01): A checkpoint marker in a conversation with a Restore checkpoint button that asks first, removes the messages after it and offers Undo.
+- [Plan 01](/docs/blocks/plan-01): The steps the agent plans to take and how far it has got, with a count and a progress bar on the plan, the current step running and the rest pending.
+- [Queue 01](/docs/blocks/queue-01): The agent's todo list in two sections with counts, to do and completed, with the todo in progress marked and todos that open to a description.
+- [Reasoning 01](/docs/blocks/reasoning-01): The agent's thinking as it streams, in a Trace row that shimmers and stays open while the model thinks, then closes to "Thought for 12s" when it is done.
+- [Subagent 01](/docs/blocks/subagent-01): A subagent run nested in the agent's Trace, collapsible, with the task, model and tools, the subagent's own tool calls and their output, and what it found.
+- [Task 01](/docs/blocks/task-01): The steps the agent takes as it takes them, grouped into tasks that open while they run, with the files each task touched and a diff stat for every edit.
+
+{/* backlinks:end */}
+## API reference
+
+### Bubble
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "secondary" \| "muted" \| "outline" \| "ghost" \| "destructive"` | `"muted"` | The tone of the painted box |
+| `align` | `"start" \| "end"` | `"start"` | The side the bubble sits on outside a `Message` |
+| `className` | `string` | - | Additional CSS classes |
+
+### BubbleContent
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `ReactElement \| function` | - | Renders the box as another element, such as a `button` or an `a` |
+| `className` | `string` | - | Additional CSS classes |
+
+### BubbleReactions
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `side` | `"top" \| "bottom"` | `"bottom"` | The edge the reactions sit on |
+| `align` | `"start" \| "end"` | `"end"` | The end of that edge they sit at |
+| `className` | `string` | - | Additional CSS classes. Pass `ring-card` inside a filled card |
+
+### BubbleGroup
+
+Renders a `div` and takes its props and `className`.

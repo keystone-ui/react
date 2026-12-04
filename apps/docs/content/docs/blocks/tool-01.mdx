@@ -1,0 +1,41 @@
+---
+title: Tool 01
+description: An agent's tool calls in a chat turn, from input to output, with a call that ran, one that failed, and one that waits for approval before it runs.
+contentType: Reference
+---
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/tool-01.json
+```
+
+<BlockPreview name="block-tool-01" />
+
+## Features
+
+- **A line per call**: each call is a row in a [Trace](/docs/components/trace). A call that is running shimmers, a call with output expands into it in a [Code Block](/docs/components/code-block), and a failed call turns destructive and starts open on its error.
+- **Approval inline**: a call that needs approval is a question, not a step the agent took, so it sits outside the Trace as an [Item](/docs/components/item). It names the command, says what it changes, shows the command with syntax highlighting, and offers **Deny** then **Approve**, with the primary action last.
+- **The outcome after the answer**: once you answer, the question becomes a line again. Approve runs the command and the rebuild after it; Deny leaves a "Denied" line and the agent's reply.
+- **Focus and announcements**: the buttons unmount with the question, so focus moves to the call's line, and a polite status region announces the decision.
+- **Replay**: the preview loads at the question, in a [Message](/docs/components/message) under a [Bubble](/docs/components/bubble) from the person. **Replay** plays the run from the first call. With reduced motion, it shows the question at once.
+
+The installed `ToolCalls` component plays a fixed run. To connect your agent, map each tool part to a line as in the table below, and answer an approval with `addToolApprovalResponse({ id, approved })`.
+
+## States
+
+Map each tool part's `state` to what the block renders.
+
+| Tool part state | Renders | Title |
+| --- | --- | --- |
+| `input-streaming`, `input-available` | `TraceLine` with `status="running"` | Running pnpm build |
+| `output-available` | `TraceCollapsible` with the output in a Code Block | Ran pnpm build |
+| `output-error` | `TraceCollapsible` with `status="error"`, open | Failed to run pnpm build |
+| `approval-requested` | `Confirmation`, outside the Trace | Run rm -rf .next? |
+| `approval-responded`, approved | `TraceLine` with `status="running"` | Running rm -rf .next |
+| `output-denied` | `TraceLine` | Denied rm -rf .next |
+
+## Components used
+
+- [Trace](/docs/components/trace)
+- [Code Block](/docs/components/code-block)
+- [Item](/docs/components/item)
+- [Button](/docs/components/button)

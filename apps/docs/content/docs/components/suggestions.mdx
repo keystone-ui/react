@@ -1,0 +1,100 @@
+---
+title: Suggestions
+description: A row of prompts a person can send to an agent in one press, scrolling sideways when it overflows.
+contentType: Reference
+---
+
+<ComponentPreview name="suggestions-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/suggestions.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @base-ui/react lucide-react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="suggestions-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import { Suggestion, Suggestions } from "@keystoneui/react/suggestions";
+```
+
+```tsx
+<Suggestions onSelect={(text) => send(text)}>
+  <Suggestion suggestion="Where is my order?" />
+  <Suggestion suggestion="Talk to a person" />
+</Suggestions>
+```
+
+The row sits in a [Reel](/docs/components/reel), so it stays on one line and scrolls sideways, with arrows on a pointer device and a fade at the end that has more. It is a group named "Suggestions"; pass `aria-label` to rename it.
+
+## Composition
+
+```text
+Suggestions
+└── Suggestion
+```
+
+## Examples
+
+### With Prompt Input
+
+Fill the [Prompt Input](/docs/components/prompt-input) with the suggestion instead of sending it, so the person can edit it first:
+
+<ComponentPreview name="suggestions-with-prompt-input" />
+
+### With icons
+
+Pass children to show an icon before the text. `suggestion` is still what `onSelect` receives:
+
+<ComponentPreview name="suggestions-with-icons" />
+
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Chat 01](/docs/blocks/chat-01): A full chat screen with a thread that follows a streaming reply, messages with avatars, files, reactions and actions, suggested prompts for a new chat, and a prompt with attachments and a stop button.
+
+{/* backlinks:end */}
+## API reference
+
+### Suggestions
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onSelect` | `(suggestion: string) => void` | - | Called with a suggestion's text when it is pressed |
+| `aria-label` | `string` | `"Suggestions"` | Names the row |
+| `className` | `string` | - | Classes for the Reel |
+
+### Suggestion
+
+Takes the props of [Button](/docs/components/button), at `size="sm"` and `variant="outline"`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `suggestion` | `string` | - | The prompt, and the label unless you pass children |
+| `onSelect` | `(suggestion: string) => void` | - | Called before the row's `onSelect` |

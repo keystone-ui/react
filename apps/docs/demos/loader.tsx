@@ -128,6 +128,31 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("aspect-ratio-wide", m.default),
     }))
   ),
+  "attachment-default": dynamic(() =>
+    import("./attachment/default").then((m) => ({
+      default: hydrated("attachment-default", m.default),
+    }))
+  ),
+  "attachment-image": dynamic(() =>
+    import("./attachment/image").then((m) => ({
+      default: hydrated("attachment-image", m.default),
+    }))
+  ),
+  "attachment-in-message": dynamic(() =>
+    import("./attachment/in-message").then((m) => ({
+      default: hydrated("attachment-in-message", m.default),
+    }))
+  ),
+  "attachment-sizes": dynamic(() =>
+    import("./attachment/sizes").then((m) => ({
+      default: hydrated("attachment-sizes", m.default),
+    }))
+  ),
+  "attachment-states": dynamic(() =>
+    import("./attachment/states").then((m) => ({
+      default: hydrated("attachment-states", m.default),
+    }))
+  ),
   "avatar-badge-with-icon": dynamic(() =>
     import("./avatar/badge-with-icon").then((m) => ({
       default: hydrated("avatar-badge-with-icon", m.default),
@@ -228,6 +253,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-admin-01", m.default),
     }))
   ),
+  "block-agent-01": dynamic(() =>
+    import("./blocks/agent-01/index").then((m) => ({
+      default: hydrated("block-agent-01", m.default),
+    }))
+  ),
   "block-bet-slip-01": dynamic(() =>
     import("./blocks/bet-slip-01/index").then((m) => ({
       default: hydrated("block-bet-slip-01", m.default),
@@ -263,9 +293,39 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-category-nav-01", m.default),
     }))
   ),
+  "block-chain-of-thought-01": dynamic(() =>
+    import("./blocks/chain-of-thought-01").then((m) => ({
+      default: hydrated("block-chain-of-thought-01", m.default),
+    }))
+  ),
+  "block-chat-01": dynamic(() =>
+    import("./blocks/chat-01/index").then((m) => ({
+      default: hydrated("block-chat-01", m.default),
+    }))
+  ),
+  "block-checkpoint-01": dynamic(() =>
+    import("./blocks/checkpoint-01").then((m) => ({
+      default: hydrated("block-checkpoint-01", m.default),
+    }))
+  ),
+  "block-context-01": dynamic(() =>
+    import("./blocks/context-01").then((m) => ({
+      default: hydrated("block-context-01", m.default),
+    }))
+  ),
   "block-dashboard-01": dynamic(() =>
     import("./blocks/dashboard-01/index").then((m) => ({
       default: hydrated("block-dashboard-01", m.default),
+    }))
+  ),
+  "block-file-tree-01": dynamic(() =>
+    import("./blocks/file-tree-01").then((m) => ({
+      default: hydrated("block-file-tree-01", m.default),
+    }))
+  ),
+  "block-inline-citation-01": dynamic(() =>
+    import("./blocks/inline-citation-01").then((m) => ({
+      default: hydrated("block-inline-citation-01", m.default),
     }))
   ),
   "block-leads-01": dynamic(() =>
@@ -273,9 +333,29 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-leads-01", m.default),
     }))
   ),
+  "block-model-selector-01": dynamic(() =>
+    import("./blocks/model-selector-01").then((m) => ({
+      default: hydrated("block-model-selector-01", m.default),
+    }))
+  ),
+  "block-plan-01": dynamic(() =>
+    import("./blocks/plan-01").then((m) => ({
+      default: hydrated("block-plan-01", m.default),
+    }))
+  ),
   "block-profile-dropdown-01": dynamic(() =>
     import("./blocks/profile-dropdown-01").then((m) => ({
       default: hydrated("block-profile-dropdown-01", m.default),
+    }))
+  ),
+  "block-queue-01": dynamic(() =>
+    import("./blocks/queue-01").then((m) => ({
+      default: hydrated("block-queue-01", m.default),
+    }))
+  ),
+  "block-reasoning-01": dynamic(() =>
+    import("./blocks/reasoning-01").then((m) => ({
+      default: hydrated("block-reasoning-01", m.default),
     }))
   ),
   "block-settings-02": dynamic(() =>
@@ -328,9 +408,44 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("block-signup-05", m.default),
     }))
   ),
+  "block-sources-01": dynamic(() =>
+    import("./blocks/sources-01").then((m) => ({
+      default: hydrated("block-sources-01", m.default),
+    }))
+  ),
+  "block-stack-trace-01": dynamic(() =>
+    import("./blocks/stack-trace-01").then((m) => ({
+      default: hydrated("block-stack-trace-01", m.default),
+    }))
+  ),
+  "block-subagent-01": dynamic(() =>
+    import("./blocks/subagent-01").then((m) => ({
+      default: hydrated("block-subagent-01", m.default),
+    }))
+  ),
+  "block-task-01": dynamic(() =>
+    import("./blocks/task-01").then((m) => ({
+      default: hydrated("block-task-01", m.default),
+    }))
+  ),
+  "block-terminal-01": dynamic(() =>
+    import("./blocks/terminal-01").then((m) => ({
+      default: hydrated("block-terminal-01", m.default),
+    }))
+  ),
+  "block-test-results-01": dynamic(() =>
+    import("./blocks/test-results-01").then((m) => ({
+      default: hydrated("block-test-results-01", m.default),
+    }))
+  ),
   "block-tickets-01": dynamic(() =>
     import("./blocks/tickets-01/index").then((m) => ({
       default: hydrated("block-tickets-01", m.default),
+    }))
+  ),
+  "block-tool-01": dynamic(() =>
+    import("./blocks/tool-01").then((m) => ({
+      default: hydrated("block-tool-01", m.default),
     }))
   ),
   "block-users-01": dynamic(() =>
@@ -361,6 +476,31 @@ const loaders: Record<string, ComponentType> = {
   "breadcrumb-with-dropdown": dynamic(() =>
     import("./breadcrumb/with-dropdown").then((m) => ({
       default: hydrated("breadcrumb-with-dropdown", m.default),
+    }))
+  ),
+  "bubble-collapsible": dynamic(() =>
+    import("./bubble/collapsible").then((m) => ({
+      default: hydrated("bubble-collapsible", m.default),
+    }))
+  ),
+  "bubble-default": dynamic(() =>
+    import("./bubble/default").then((m) => ({
+      default: hydrated("bubble-default", m.default),
+    }))
+  ),
+  "bubble-pressable": dynamic(() =>
+    import("./bubble/pressable").then((m) => ({
+      default: hydrated("bubble-pressable", m.default),
+    }))
+  ),
+  "bubble-reactions": dynamic(() =>
+    import("./bubble/reactions").then((m) => ({
+      default: hydrated("bubble-reactions", m.default),
+    }))
+  ),
+  "bubble-variants": dynamic(() =>
+    import("./bubble/variants").then((m) => ({
+      default: hydrated("bubble-variants", m.default),
     }))
   ),
   "button-as-link": dynamic(() =>
@@ -698,9 +838,19 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("circular-progress-with-label", m.default),
     }))
   ),
+  "code-block-ansi": dynamic(() =>
+    import("./code-block/ansi").then((m) => ({
+      default: hydrated("code-block-ansi", m.default),
+    }))
+  ),
   "code-block-default": dynamic(() =>
     import("./code-block/default").then((m) => ({
       default: hydrated("code-block-default", m.default),
+    }))
+  ),
+  "code-block-destructive": dynamic(() =>
+    import("./code-block/destructive").then((m) => ({
+      default: hydrated("code-block-destructive", m.default),
     }))
   ),
   "code-block-diff": dynamic(() =>
@@ -708,9 +858,34 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("code-block-diff", m.default),
     }))
   ),
+  "code-block-highlighting": dynamic(() =>
+    import("./code-block/highlighting").then((m) => ({
+      default: hydrated("code-block-highlighting", m.default),
+    }))
+  ),
   "code-block-line-numbers": dynamic(() =>
     import("./code-block/line-numbers").then((m) => ({
       default: hydrated("code-block-line-numbers", m.default),
+    }))
+  ),
+  "code-block-lines": dynamic(() =>
+    import("./code-block/lines").then((m) => ({
+      default: hydrated("code-block-lines", m.default),
+    }))
+  ),
+  "code-block-show-more": dynamic(() =>
+    import("./code-block/show-more").then((m) => ({
+      default: hydrated("code-block-show-more", m.default),
+    }))
+  ),
+  "code-block-start-line": dynamic(() =>
+    import("./code-block/start-line").then((m) => ({
+      default: hydrated("code-block-start-line", m.default),
+    }))
+  ),
+  "code-block-streaming": dynamic(() =>
+    import("./code-block/streaming").then((m) => ({
+      default: hydrated("code-block-streaming", m.default),
     }))
   ),
   "code-block-terminal": dynamic(() =>
@@ -1313,6 +1488,21 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("form-with-validation", m.default),
     }))
   ),
+  "hover-card-default": dynamic(() =>
+    import("./hover-card/default").then((m) => ({
+      default: hydrated("hover-card-default", m.default),
+    }))
+  ),
+  "hover-card-delay": dynamic(() =>
+    import("./hover-card/delay").then((m) => ({
+      default: hydrated("hover-card-delay", m.default),
+    }))
+  ),
+  "hover-card-link-preview": dynamic(() =>
+    import("./hover-card/link-preview").then((m) => ({
+      default: hydrated("hover-card-link-preview", m.default),
+    }))
+  ),
   "icon-picker-default": dynamic(() =>
     import("./icon-picker/default").then((m) => ({
       default: hydrated("icon-picker-default", m.default),
@@ -1648,6 +1838,61 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("label-with-description", m.default),
     }))
   ),
+  "marker-default": dynamic(() =>
+    import("./marker/default").then((m) => ({
+      default: hydrated("marker-default", m.default),
+    }))
+  ),
+  "marker-status": dynamic(() =>
+    import("./marker/status").then((m) => ({
+      default: hydrated("marker-status", m.default),
+    }))
+  ),
+  "marker-variants": dynamic(() =>
+    import("./marker/variants").then((m) => ({
+      default: hydrated("marker-variants", m.default),
+    }))
+  ),
+  "marker-with-icon": dynamic(() =>
+    import("./marker/with-icon").then((m) => ({
+      default: hydrated("marker-with-icon", m.default),
+    }))
+  ),
+  "message-default": dynamic(() =>
+    import("./message/default").then((m) => ({
+      default: hydrated("message-default", m.default),
+    }))
+  ),
+  "message-group": dynamic(() =>
+    import("./message/group").then((m) => ({
+      default: hydrated("message-group", m.default),
+    }))
+  ),
+  "message-scroller-default": dynamic(() =>
+    import("./message-scroller/default").then((m) => ({
+      default: hydrated("message-scroller-default", m.default),
+    }))
+  ),
+  "message-scroller-load-history": dynamic(() =>
+    import("./message-scroller/load-history").then((m) => ({
+      default: hydrated("message-scroller-load-history", m.default),
+    }))
+  ),
+  "message-scroller-streaming": dynamic(() =>
+    import("./message-scroller/streaming").then((m) => ({
+      default: hydrated("message-scroller-streaming", m.default),
+    }))
+  ),
+  "message-typing": dynamic(() =>
+    import("./message/typing").then((m) => ({
+      default: hydrated("message-typing", m.default),
+    }))
+  ),
+  "message-with-footer": dynamic(() =>
+    import("./message/with-footer").then((m) => ({
+      default: hydrated("message-with-footer", m.default),
+    }))
+  ),
   "modal-confirmation": dynamic(() =>
     import("./modal/confirmation").then((m) => ({
       default: hydrated("modal-confirmation", m.default),
@@ -1801,6 +2046,56 @@ const loaders: Record<string, ComponentType> = {
   "progress-with-label": dynamic(() =>
     import("./progress/with-label").then((m) => ({
       default: hydrated("progress-with-label", m.default),
+    }))
+  ),
+  "prompt-input-attachments": dynamic(() =>
+    import("./prompt-input/attachments").then((m) => ({
+      default: hydrated("prompt-input-attachments", m.default),
+    }))
+  ),
+  "prompt-input-conversation": dynamic(() =>
+    import("./prompt-input/conversation").then((m) => ({
+      default: hydrated("prompt-input-conversation", m.default),
+    }))
+  ),
+  "prompt-input-default": dynamic(() =>
+    import("./prompt-input/default").then((m) => ({
+      default: hydrated("prompt-input-default", m.default),
+    }))
+  ),
+  "prompt-input-streaming": dynamic(() =>
+    import("./prompt-input/streaming").then((m) => ({
+      default: hydrated("prompt-input-streaming", m.default),
+    }))
+  ),
+  "prompt-input-tools": dynamic(() =>
+    import("./prompt-input/tools").then((m) => ({
+      default: hydrated("prompt-input-tools", m.default),
+    }))
+  ),
+  "questionnaire-card": dynamic(() =>
+    import("./questionnaire/card").then((m) => ({
+      default: hydrated("questionnaire-card", m.default),
+    }))
+  ),
+  "questionnaire-conditional": dynamic(() =>
+    import("./questionnaire/conditional").then((m) => ({
+      default: hydrated("questionnaire-conditional", m.default),
+    }))
+  ),
+  "questionnaire-default": dynamic(() =>
+    import("./questionnaire/default").then((m) => ({
+      default: hydrated("questionnaire-default", m.default),
+    }))
+  ),
+  "questionnaire-resume": dynamic(() =>
+    import("./questionnaire/resume").then((m) => ({
+      default: hydrated("questionnaire-resume", m.default),
+    }))
+  ),
+  "questionnaire-validation": dynamic(() =>
+    import("./questionnaire/validation").then((m) => ({
+      default: hydrated("questionnaire-validation", m.default),
     }))
   ),
   "radio-group-choice-card": dynamic(() =>
@@ -2171,6 +2466,21 @@ const loaders: Record<string, ComponentType> = {
   "strings-default": dynamic(() =>
     import("./strings/default").then((m) => ({
       default: hydrated("strings-default", m.default),
+    }))
+  ),
+  "suggestions-default": dynamic(() =>
+    import("./suggestions/default").then((m) => ({
+      default: hydrated("suggestions-default", m.default),
+    }))
+  ),
+  "suggestions-with-icons": dynamic(() =>
+    import("./suggestions/with-icons").then((m) => ({
+      default: hydrated("suggestions-with-icons", m.default),
+    }))
+  ),
+  "suggestions-with-prompt-input": dynamic(() =>
+    import("./suggestions/with-prompt-input").then((m) => ({
+      default: hydrated("suggestions-with-prompt-input", m.default),
     }))
   ),
   "switch-choice-card": dynamic(() =>
@@ -2631,6 +2941,26 @@ const loaders: Record<string, ComponentType> = {
   "tooltip-with-kbd": dynamic(() =>
     import("./tooltip/with-kbd").then((m) => ({
       default: hydrated("tooltip-with-kbd", m.default),
+    }))
+  ),
+  "trace-default": dynamic(() =>
+    import("./trace/default").then((m) => ({
+      default: hydrated("trace-default", m.default),
+    }))
+  ),
+  "trace-drawer": dynamic(() =>
+    import("./trace/drawer").then((m) => ({
+      default: hydrated("trace-drawer", m.default),
+    }))
+  ),
+  "trace-nested": dynamic(() =>
+    import("./trace/nested").then((m) => ({
+      default: hydrated("trace-nested", m.default),
+    }))
+  ),
+  "trace-tool-call": dynamic(() =>
+    import("./trace/tool-call").then((m) => ({
+      default: hydrated("trace-tool-call", m.default),
     }))
   ),
   "tutorial-settings-card": dynamic(() =>

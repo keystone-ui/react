@@ -1,0 +1,183 @@
+---
+title: Prompt Input
+description: The field a person types into to message an agent, with attachments, an auto-growing textarea, and a send button that turns into a stop button while a reply streams.
+contentType: Reference
+---
+
+<ComponentPreview name="prompt-input-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/prompt-input.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @base-ui/react lucide-react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="prompt-input-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import {
+  PromptInput,
+  PromptInputAttachButton,
+  PromptInputAttachments,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+  PromptInputTools,
+} from "@keystoneui/react/prompt-input";
+```
+
+```tsx
+<PromptInput onStop={stop} onSubmit={({ text, files }) => send(text, files)} status={status}>
+  <PromptInputAttachments />
+  <PromptInputTextarea />
+  <PromptInputToolbar>
+    <PromptInputTools>
+      <PromptInputAttachButton />
+    </PromptInputTools>
+    <PromptInputSubmit />
+  </PromptInputToolbar>
+</PromptInput>
+```
+
+`onSubmit` receives the trimmed text and the attached files, then the prompt clears. If `onSubmit` returns a promise, the prompt clears when it resolves and keeps the message when it rejects.
+
+### Keyboard
+
+Enter sends and Shift+Enter adds a line. The Enter that confirms an IME composition, for Japanese, Chinese or Korean input, never sends. Pasting a file, such as a screenshot, attaches it.
+
+### Status
+
+`status` follows the conversation. While it is `submitted` or `streaming`, sending is blocked and `PromptInputSubmit` becomes a stop button that calls `onStop`. The textarea stays editable, so the person can draft the next message. Without `onStop`, the button shows a spinner instead.
+
+## Composition
+
+```text
+PromptInput
+├── PromptInputAttachments
+│   └── PromptInputAttachment
+├── PromptInputTextarea
+└── PromptInputToolbar
+    ├── PromptInputTools
+    │   ├── PromptInputAttachButton
+    │   └── PromptInputButton
+    └── PromptInputSubmit
+```
+
+## Examples
+
+### Attachments
+
+Pass `files` and `onFilesChange` to control the attachments, `accept` to limit the file types and `maxFiles` to cap the count. Each file shows as an [Attachment](/docs/components/attachment) chip with a remove button:
+
+<ComponentPreview name="prompt-input-attachments" />
+
+### Streaming
+
+Set `status="streaming"` while the reply arrives, and pass `onStop` to let the person stop it:
+
+<ComponentPreview name="prompt-input-streaming" />
+
+### Tools
+
+`PromptInputButton` adds a tool to the toolbar on the 32px rung. Put a [Kbd](/docs/components/kbd) hint before the send button:
+
+<ComponentPreview name="prompt-input-tools" />
+
+### Conversation
+
+Under a thread of [Message](/docs/components/message) rows, with [Suggestions](/docs/components/suggestions) above the prompt and a [Marker](/docs/components/marker) while the agent thinks:
+
+<ComponentPreview name="prompt-input-conversation" />
+
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Agent 01](/docs/blocks/agent-01): An agent session with the agent's thinking, commands, edits and sources as a trace, an approval request before a risky command, clarifying questions as a questionnaire, and the session's plan with its progress.
+- [Chat 01](/docs/blocks/chat-01): A full chat screen with a thread that follows a streaming reply, messages with avatars, files, reactions and actions, suggested prompts for a new chat, and a prompt with attachments and a stop button.
+- [Context 01](/docs/blocks/context-01): How much of the model's context window a conversation has used. A ring and a percentage in the prompt toolbar open a hover card with a progress bar, used and total tokens, and an input, output and cached breakdown.
+- [Model Selector 01](/docs/blocks/model-selector-01): A prompt with two toolbar menus, one that picks the model and one that picks how hard it thinks, both sent along with the message.
+
+{/* backlinks:end */}
+## API reference
+
+### PromptInput
+
+Renders a `form` around an [Input Group](/docs/components/input-group), and takes the form's props.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onSubmit` | `(message: { text: string; files: File[] }) => void \| Promise<void>` | - | Called when the person sends |
+| `status` | `"ready" \| "submitted" \| "streaming" \| "error"` | `"ready"` | The state of the conversation |
+| `onStop` | `() => void` | - | Called from the stop button while `submitted` or `streaming` |
+| `value` | `string` | - | The text, controlled |
+| `defaultValue` | `string` | `""` | The starting text, uncontrolled |
+| `onValueChange` | `(value: string) => void` | - | Called on every edit |
+| `files` | `File[]` | - | The attached files, controlled |
+| `defaultFiles` | `File[]` | `[]` | The starting files, uncontrolled |
+| `onFilesChange` | `(files: File[]) => void` | - | Called when a file is added or removed |
+| `accept` | `string` | - | The file types the picker offers, as for `<input accept>` |
+| `maxFiles` | `number` | `Infinity` | The most files the prompt holds |
+| `disabled` | `boolean` | `false` | Turns off typing, attaching and sending |
+
+### PromptInputTextarea
+
+Takes the props of a `textarea`, except `value`. It grows with the text up to `max-h-48`, then scrolls; pass another `max-h-*` in `className` to change the cap. It is named "Message" unless you pass `aria-label` or `aria-labelledby`.
+
+### PromptInputAttachments
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `(file: File, index: number) => ReactNode` | An Attachment chip | Renders each file |
+
+Renders nothing while there are no files.
+
+### PromptInputSubmit
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | An up arrow | The icon while ready |
+| `stopIcon` | `ReactNode` | A square | The icon while the reply can be stopped |
+
+Named "Send", or "Stop" while it stops the reply. Pass `aria-label` to change the name.
+
+### PromptInputAttachButton
+
+Opens the file picker. Named "Attach files". It turns off when the prompt holds `maxFiles`.
+
+### PromptInputButton
+
+An [Input Group button](/docs/components/input-group) at `size="sm"` and `variant="ghost"`. Use `size="icon-sm"` with an `aria-label` for an icon alone.
+
+### PromptInputToolbar, PromptInputTools
+
+`PromptInputToolbar` is the row under the textarea. `PromptInputTools` groups the tools on its start side.
+
+### usePromptInput
+
+Returns the prompt's state for a custom part inside `PromptInput`: `value`, `files`, `status`, `addFiles`, `removeFile`, `openFileDialog` and `submit`.

@@ -1,0 +1,211 @@
+---
+title: Trace
+description: The steps an agent takes while it works, such as tool calls, searches, file edits, subagents and sources, as rows that expand, link out or open a panel.
+contentType: Reference
+---
+
+<ComponentPreview name="trace-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/trace.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @base-ui/react lucide-react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="trace-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+Import the parts from the `trace` subpath.
+
+```tsx
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@keystoneui/react/trace";
+```
+
+Use `Trace` for live agent steps: what the agent is doing now and what it did in this run. Use a [Timeline](/docs/components/timeline) for dated history, such as an activity feed or an audit log.
+
+## Composition
+
+Each row is a `TraceLine` with an icon, a title and an optional description.
+
+```text
+Trace
+└── TraceLine
+    ├── TraceIcon
+    ├── TraceTitle
+    ├── TraceDescription
+    └── TraceIcon
+```
+
+To make a row expand, wrap the line in a `TraceCollapsible`. The trigger adds a chevron after the line.
+
+```text
+Trace
+└── TraceCollapsible
+    ├── TraceCollapsibleTrigger
+    │   └── TraceLine
+    └── TraceCollapsibleContent
+```
+
+`TraceLine` is always a `span`. To make a row do something else, wrap the line in a link or in a Modal, Drawer or Popover trigger. `Trace` gives any element that directly wraps a `TraceLine` the row's hover color and focus outline.
+
+## Examples
+
+### Tool call
+
+A collapsible row that expands into the tool's output in a [Code Block](/docs/components/code-block). Rows start closed; set `defaultOpen` to start open, or pass `open` with `onOpenChange` to control a row.
+
+<ComponentPreview name="trace-tool-call" />
+
+### Nested
+
+A subagent row expands into its own `Trace`, and a sources row expands into a `Trace` of links. The detail stays mounted while closed, so a nested row keeps its open state.
+
+<ComponentPreview name="trace-nested" />
+
+### Drawer
+
+Wrap the line in a `DrawerTrigger` to show a long result, such as a diff, in a [Drawer](/docs/components/drawer). The Drawer handles Escape and returns focus to the row. A Modal or a Popover works the same way.
+
+<ComponentPreview name="trace-drawer" />
+
+## Status
+
+Set `status` on `TraceLine` while a step runs, when it fails, or before it starts. Color and motion show the status, so say it in the title too.
+
+| Status | Use for |
+| --- | --- |
+| none | Work that is done: "Ran pnpm install". |
+| `"running"` | Work in progress, in the present tense: "Running pnpm build". The title shimmers. |
+| `"error"` | Work that failed: "Failed to run pnpm lint". The row turns destructive. |
+| `"pending"` | Work that has not started, such as a plan step: "Run pnpm test". The row fades. |
+
+The shimmer freezes when the reader prefers reduced motion. To keep a row open while it streams and let the reader's click win, pass `open={open ?? running}` with `onOpenChange={setOpen}`.
+
+## Accessibility
+
+- `Trace` adds no roles. Each row takes its semantics from the element that wraps it: a `TraceCollapsibleTrigger` is a button with `aria-expanded`, and a link stays a link.
+- `TraceIcon` is hidden from assistive tech, so `TraceTitle` is the row's name. Write it as a sentence that says what happened, like "Edited trace.tsx".
+- When a link opens a new tab, add "(opens in a new tab)" to the title in an `sr-only` span.
+- `TraceCollapsibleContent` mutes its text. Give a block inside it that has its own background `text-foreground`, so it keeps its contrast. A Code Block sets its own text color.
+
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Agent 01](/docs/blocks/agent-01): An agent session with the agent's thinking, commands, edits and sources as a trace, an approval request before a risky command, clarifying questions as a questionnaire, and the session's plan with its progress.
+- [Chain of Thought 01](/docs/blocks/chain-of-thought-01): A summary row that expands into the steps the agent took, each a search, a read or a decision with its result nested under it, such as a build log, links or files.
+- [Plan 01](/docs/blocks/plan-01): The steps the agent plans to take and how far it has got, with a count and a progress bar on the plan, the current step running and the rest pending.
+- [Queue 01](/docs/blocks/queue-01): The agent's todo list in two sections with counts, to do and completed, with the todo in progress marked and todos that open to a description.
+- [Reasoning 01](/docs/blocks/reasoning-01): The agent's thinking as it streams, in a Trace row that shimmers and stays open while the model thinks, then closes to "Thought for 12s" when it is done.
+- [Sources 01](/docs/blocks/sources-01): The links an agent used for a reply, collapsed to a count such as "Used 4 sources" and opening into a list of links with a favicon placeholder, title and domain.
+- [Stack Trace 01](/docs/blocks/stack-trace-01): A failed tool call with its stack trace, with your own frames as rows that open on their source and the framework frames folded away.
+- [Subagent 01](/docs/blocks/subagent-01): A subagent run nested in the agent's Trace, collapsible, with the task, model and tools, the subagent's own tool calls and their output, and what it found.
+- [Task 01](/docs/blocks/task-01): The steps the agent takes as it takes them, grouped into tasks that open while they run, with the files each task touched and a diff stat for every edit.
+- [Terminal 01](/docs/blocks/terminal-01): Commands an agent runs, with ANSI-colored output streaming into each expanding row, and a command that exits with an error.
+- [Test Results 01](/docs/blocks/test-results-01): A test run an agent started, with pass and fail counts, suites that expand, and each failure open on its assertion and the failing line of the test.
+- [Tool 01](/docs/blocks/tool-01): An agent's tool calls in a chat turn, from input to output, with a call that ran, one that failed, and one that waits for approval before it runs.
+
+{/* backlinks:end */}
+## API reference
+
+### Trace
+
+A list of rows.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | - | Additional CSS classes. |
+
+### TraceLine
+
+One row. A `span`, so it is not a tab stop on its own.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `status` | `"running" \| "error" \| "pending"` | - | The state of the work the row reports. Leave it unset for work that is done. Rendered as `data-status`. |
+| `className` | `string` | - | Additional CSS classes. |
+
+### TraceIcon
+
+A decorative 16px icon slot, hidden from assistive tech. Before the title it names the action; after it, it is an indicator such as a chevron.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | - | Additional CSS classes. |
+
+### TraceTitle
+
+One sentence on one line. It truncates, and shimmers while the row is running.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | - | Additional CSS classes. |
+
+### TraceDescription
+
+Secondary text after the title, such as a duration, a count or a diff stat. It does not truncate.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | - | Additional CSS classes. |
+
+### TraceCollapsible
+
+A row that expands. Accepts the props of [Collapsible](/docs/components/collapsible).
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `boolean` | - | The controlled open state. Pass it with `onOpenChange`. |
+| `defaultOpen` | `boolean` | `false` | Whether the row starts open. |
+| `onOpenChange` | `(open: boolean, details) => void` | - | Called when the row opens or closes. |
+| `className` | `string` | - | Additional CSS classes. |
+
+### TraceCollapsibleTrigger
+
+The button that opens and closes the row. Put a `TraceLine` inside it.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | - | Additional CSS classes. |
+
+### TraceCollapsibleContent
+
+The detail of a row that expands, indented under a guide line.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `keepMounted` | `boolean` | `true` | Keep the detail mounted while closed, so nested rows keep their open state. |
+| `className` | `string` | - | Additional CSS classes for the detail column. |

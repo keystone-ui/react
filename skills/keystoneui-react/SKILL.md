@@ -268,6 +268,7 @@ Full guidance, including which tokens the shadcn sidebar reads:
 | Choice (toggle) | `ToggleGroup` (2–5 options), `Switch` (boolean), `Checkbox` |
 | Filter a list in place | `FilterChips` for one non-clearable value with result counts; `ToggleGroup` or `TagGroup` (`multiple`) when the choice can be cleared or several are picked at once |
 | Date / time | `DateInput` (native browser field), `Calendar`; a date picker is not a component: compose `Popover` + `Calendar` (+ `Button` or `InputGroup`), see the Date Picker page (`https://keystoneui.io/llms.mdx/docs/components/date-picker`); `Countdown` for the time left until a deadline, such as an offer or a bet closing (compact `01:36:53` or `variant="labelled"`; set `target` in an effect or an event handler, never during render; a deadline that matters must be enforced on the server); `useCountdown` returns the same parts as numbers, for a layout of your own; `RelativeTime` for a time in the past shown relative to now, such as last active or an activity feed ("2 weeks ago", a `<time>` with `dateTime`; never format "ago" strings by hand; `useRelativeTime` returns the value and unit) |
+| Ask questions one at a time (an agent's clarifying questions, onboarding) | `Questionnaire`: single choice, multiple choice, free text and skippable items in a native form, read with `FormData`; pass `items` for server rendering, `size="sm"` in a chat |
 | Files | `FileUpload` (picker, drop, opt-in paste; the app uploads and sets each row's status) |
 | Overlays | `Modal`, `Drawer`, `AlertDialog`, `Popover`, `Tooltip` |
 | Menus | `DropdownMenu`, `Command` (palette); `IconPicker` for the icon a user gives a page, project or saved view: an emoji or a colored line icon, stored as one string and drawn with `IconPickerValue`; `ColorPicker` for a label, tag or status color (a row of swatches chosen like radios, plus an optional custom color that opens a saturation, hue and hex picker in place; put it in a `Popover` opened from the color dot); `EmojiPicker` when only an emoji will do (put either in a `Popover`; emoji data downloads from jsDelivr unless you set `emojibaseUrl` or `resolveEmojiData`) |
@@ -301,6 +302,24 @@ Blocks are full-page or feature-level compositions, not primitives. **If the use
 | Users table with filters, selection and a user record page, without an app shell | `users-01` | `data`, `admin` |
 | Betting panel / wager UI | `betting-panel-01`, `betting-panel-02`, `betting-panel-03`, `betting-panel-04` | `betting` |
 | Sportsbook bet slip (singles/accumulator, odds changes, deposit limits) | `bet-slip-01` | `betting` |
+| Chat screen / assistant thread (streaming reply, stop, retry, attachments, suggestions, load earlier) | `chat-01` | `ai` |
+| Agent session (reasoning and tool calls as a trace, approval before a risky command, clarifying questions, plan with progress) | `agent-01` | `ai` |
+| Agent reasoning / "Thinking" that streams, then folds to "Thought for 12s" | `reasoning-01` | `ai` |
+| Agent research steps under one summary ("Researched in 4 steps") with nested results | `chain-of-thought-01` | `ai` |
+| Agent plan with progress ("2 of 5 done"), the current step running | `plan-01` | `ai` |
+| Agent tasks whose steps appear as it takes them, with files touched and diff stats | `task-01` | `ai` |
+| Agent todo list split into to do and completed, with counts | `queue-01` | `ai` |
+| Subagent run nested in the agent's trace, with its own tool calls and result | `subagent-01` | `ai` |
+| Agent tool calls in a chat (running, done, failed, approve or deny before a command runs) | `tool-01` | `ai` |
+| Commands an agent runs, with streaming ANSI-colored output and exit codes | `terminal-01` | `ai` |
+| Test run results from an agent (pass/fail counts, suites, failing assertion and line) | `test-results-01` | `ai` |
+| A failed tool call's stack trace (frames, source at the failing line, framework frames folded) | `stack-trace-01` | `ai` |
+| Sources an agent used for a reply ("Used 4 sources", a list of links) | `sources-01` | `ai` |
+| A numbered citation chip inside a sentence of a reply, with a hover card for the source | `inline-citation-01` | `ai` |
+| How much of the context window a conversation has used (ring and percentage in the prompt toolbar) | `context-01` | `ai` |
+| A checkpoint in a conversation you can restore, with a confirm step and Undo | `checkpoint-01` | `ai` |
+| The files an agent changed as a keyboard-navigable folder tree (added, modified, deleted) | `file-tree-01` | `ai` |
+| Model and reasoning-effort menus in a prompt toolbar | `model-selector-01` | `ai` |
 
 Just the filter row from `admin-01` (pills that name their dimension, Add filter, focus-safe removal): install the `filter-pills` kit — `npx shadcn@latest add https://keystoneui.io/r/filter-pills.json`. Just the users view, without the sidebar, overview or payments: `users-01`, which installs the same files as `admin-01`.
 
@@ -310,9 +329,9 @@ Install a block: `npx shadcn@latest add https://keystoneui.io/r/<name>.json`. Or
 
 ## Component List
 
-70 components, all importable from `@keystoneui/react/{kebab-case-name}`:
+82 components, all importable from `@keystoneui/react/{kebab-case-name}`:
 
-`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `collapsible`, `color-picker`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `sortable-list`, `spinner`, `stat`, `stepper`, `strings`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`.
+`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `attachment`, `avatar`, `badge`, `breadcrumb`, `bubble`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `code-highlight`, `collapsible`, `color-picker`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `hover-card`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `marker`, `message`, `message-scroller`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `prompt-input`, `questionnaire`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `sortable-list`, `spinner`, `stat`, `stepper`, `strings`, `suggestions`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`, `trace`, `use-highlighted-code`.
 
 ## Workflow
 
