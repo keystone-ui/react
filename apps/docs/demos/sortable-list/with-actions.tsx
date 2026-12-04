@@ -48,7 +48,7 @@ export default function SortableListWithActions() {
           >
             <SortableHandle aria-label={`Reorder ${page.label}`} />
             <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
-            <label className="flex-1" htmlFor={switchId}>
+            <label className="wrap-anywhere min-w-0 flex-1" htmlFor={switchId}>
               {page.label}
             </label>
             {/* Controls inside an item keep working: only the handle drags. */}
