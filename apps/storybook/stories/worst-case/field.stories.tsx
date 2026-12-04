@@ -10,7 +10,19 @@ import {
   FieldSet,
 } from "@keystoneui/react/field";
 import { Input } from "@keystoneui/react/input";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@keystoneui/react/native-select";
 import { RadioGroup, RadioGroupItem } from "@keystoneui/react/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@keystoneui/react/select";
+import { Slider } from "@keystoneui/react/slider";
 import { Switch } from "@keystoneui/react/switch";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
@@ -253,5 +265,110 @@ export const HorizontalInputLargeText: Story = {
   ),
   play: async ({ canvasElement }) => {
     await checkLabelsBesideInputs(worstCaseRoot(canvasElement));
+  },
+};
+
+const PLANS = [{ label: LABELS.frenchExpansion, value: "plan" }];
+
+/**
+ * A short label and an unbreakable one beside each other kind of control:
+ * a select showing a long value, a native select, a slider.
+ */
+function LabelsBesideControls() {
+  const rows = [
+    { label: "Username", short: true },
+    { label: LABELS.germanCompound, short: false },
+  ];
+  return (
+    <div className="flex flex-col gap-6">
+      {rows.map(({ label, short }) => (
+        <div
+          className="flex flex-col gap-6"
+          data-short={short || undefined}
+          key={label}
+        >
+          <Field className="max-w-xs" orientation="horizontal">
+            <FieldLabel>{label}</FieldLabel>
+            <Select defaultValue="plan" items={PLANS}>
+              <SelectTrigger aria-label={label}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PLANS.map((plan) => (
+                  <SelectItem key={plan.value} value={plan.value}>
+                    {plan.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field className="max-w-xs" orientation="horizontal">
+            <FieldLabel>{label}</FieldLabel>
+            <NativeSelect aria-label={label} defaultValue="plan">
+              <NativeSelectOption value="plan">
+                {LABELS.frenchExpansion}
+              </NativeSelectOption>
+            </NativeSelect>
+          </Field>
+          <Field className="max-w-xs" orientation="horizontal">
+            <FieldLabel>{label}</FieldLabel>
+            <Slider aria-label={label} defaultValue={40} />
+          </Field>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Every short label keeps its whole word on one line, and the control
+ * beside it still ends at the row's end edge.
+ */
+async function checkLabelsBesideControls(root: HTMLElement) {
+  await layoutSettled();
+  expectNoOverflow(root);
+  const broken = [
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-short] [data-slot="field-label"]'
+    ),
+  ].flatMap((label) => {
+    const lineHeight = Number.parseFloat(getComputedStyle(label).lineHeight);
+    const control = label.nextElementSibling as HTMLElement;
+    const slot = control.getAttribute("data-slot");
+    const row = (label.parentElement as HTMLElement).getBoundingClientRect();
+    const box = control.getBoundingClientRect();
+    const endGap =
+      getComputedStyle(root).direction === "rtl"
+        ? box.left - row.left
+        : row.right - box.right;
+    return [
+      ...(label.getBoundingClientRect().height >= lineHeight * 1.5
+        ? [`"${label.textContent}" wraps beside ${slot}`]
+        : []),
+      ...(endGap > 1 ? [`${slot} ends ${Math.round(endGap)}px short`] : []),
+    ];
+  });
+  await expect(broken).toEqual([]);
+}
+
+export const HorizontalControls: Story = {
+  render: () => (
+    <WorstCaseFrame>
+      <LabelsBesideControls />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await checkLabelsBesideControls(worstCaseRoot(canvasElement));
+  },
+};
+
+export const HorizontalControlsLargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <LabelsBesideControls />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await checkLabelsBesideControls(worstCaseRoot(canvasElement));
   },
 };

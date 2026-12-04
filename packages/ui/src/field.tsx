@@ -78,22 +78,29 @@ export function FieldGroup({ className, ...props }: FieldGroupProps) {
 // Field
 // =============================================================================
 const fieldVariants = cva(
-  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive",
+  // min-w-0: Fields side by side in a `flex-row` FieldGroup share the row
+  // instead of each holding its control's widest content.
+  "group/field flex w-full min-w-0 gap-2 data-[invalid=true]:text-destructive",
   {
     variants: {
       orientation: {
         vertical: "flex-col [&>*]:w-full [&>.sr-only]:w-auto",
         // A checkbox, radio or switch sits beside the first line of a label
-        // that wraps, not halfway down it. Beside an input the label takes
-        // at most half the row and never shrinks below its own width, so a
-        // long label wraps instead of squeezing the input, and a short one
-        // keeps its whole word.
+        // that wraps, not halfway down it; the label shrinks around it.
+        // Beside any other control (an input, a select, a slider) the label
+        // never shrinks below its own width and takes at most half the row,
+        // so a short label keeps its whole word and a long one wraps instead
+        // of squeezing the control. The control after it takes the rest of
+        // the row, so a narrow one still sits at the row's end.
         horizontal: [
           "flex-row items-center has-[>[data-slot=field-content]]:items-start has-[>[role=checkbox],>[role=radio],>[role=switch]]:items-start [&>[data-slot=field-label]]:flex-auto [&>[role=checkbox]]:mt-px [&>[role=radio]]:mt-px",
-          "has-[>[data-slot=input],>[data-slot=textarea],>[data-slot=input-group]]:[&>[data-slot=field-label]]:max-w-1/2 has-[>[data-slot=input],>[data-slot=textarea],>[data-slot=input-group]]:[&>[data-slot=field-label]]:shrink-0",
+          "not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]+*]:ms-auto not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]]:max-w-1/2 not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]]:shrink-0",
         ],
-        responsive:
+        responsive: [
           "@md/field-group:flex-row flex-col @md/field-group:items-center @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:[&>*]:w-auto [&>*]:w-full [&>.sr-only]:w-auto @md/field-group:[&>[data-slot=field-label]]:flex-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+          "@md/field-group:has-[>[role=checkbox],>[role=radio],>[role=switch]]:items-start @md/field-group:has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[role=checkbox]]:mt-px @md/field-group:has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[role=radio]]:mt-px",
+          "@md/field-group:not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]+*]:ms-auto @md/field-group:not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]]:max-w-1/2 @md/field-group:not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]]:shrink-0",
+        ],
       },
     },
     defaultVariants: {

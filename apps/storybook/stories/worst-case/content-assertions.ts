@@ -253,3 +253,39 @@ export async function atViewport(
     await page.viewport(TESTER_VIEWPORT.width, TESTER_VIEWPORT.height);
   }
 }
+
+/**
+ * A native `<select>` draws its chosen option itself and clips it without an
+ * ellipsis, so the overflow walk cannot see it. Measures the chosen text in
+ * the select's own font against the room between its paddings (the right
+ * padding holds the chevron).
+ */
+export function findClippedSelects(root: Element): string[] {
+  const context = document.createElement("canvas").getContext("2d");
+  if (!context) {
+    return [];
+  }
+  return [...root.querySelectorAll("select")].flatMap((select) => {
+    const style = getComputedStyle(select);
+    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const text = select.selectedOptions[0]?.text ?? "";
+    const needed = context.measureText(text).width;
+    const room =
+      select.clientWidth -
+      Number.parseFloat(style.paddingLeft) -
+      Number.parseFloat(style.paddingRight);
+    return needed > room + 1
+      ? [`"${text}" needs ${Math.round(needed)}px in ${Math.round(room)}px`]
+      : [];
+  });
+}
+
+/** Throws, listing every native select whose chosen option is clipped. */
+export function expectSelectValuesFit(root: Element): void {
+  const lines = findClippedSelects(root);
+  if (lines.length > 0) {
+    throw new Error(
+      `expectSelectValuesFit: ${lines.length} clipped\n${lines.map((line) => `  - ${line}`).join("\n")}`
+    );
+  }
+}
