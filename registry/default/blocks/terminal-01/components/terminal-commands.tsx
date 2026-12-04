@@ -131,19 +131,27 @@ export function CommandRow({
     status = "error";
   }
 
+  const row = (
+    <TraceLine status={status}>
+      <TraceIcon>
+        <TerminalIcon />
+      </TraceIcon>
+      <TraceTitle>{title}</TraceTitle>
+    </TraceLine>
+  );
+
+  // Until a line arrives, or for a command that printed nothing, there is
+  // no output to open on.
+  if (!output) {
+    return row;
+  }
+
   return (
     <TraceCollapsible
       onOpenChange={setOpen}
       open={open ?? (running ? revealed > 0 : failed)}
     >
-      <TraceCollapsibleTrigger>
-        <TraceLine status={status}>
-          <TraceIcon>
-            <TerminalIcon />
-          </TraceIcon>
-          <TraceTitle>{title}</TraceTitle>
-        </TraceLine>
-      </TraceCollapsibleTrigger>
+      <TraceCollapsibleTrigger>{row}</TraceCollapsibleTrigger>
       <TraceCollapsibleContent>
         {/* `code` is what a copy would take, so it drops the color codes. */}
         <CodeBlock code={stripAnsi(output)} size="sm" wrap>

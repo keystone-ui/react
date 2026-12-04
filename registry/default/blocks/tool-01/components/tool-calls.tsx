@@ -226,10 +226,12 @@ export function Confirmation({
           {request.description}
         </ItemDescription>
       </ItemContent>
-      <CodeBlock className="basis-full" code={request.command} size="sm">
+      {/* The command wraps, so all of it is in view before the reader
+          approves: nothing runs past the edge of a scroll. */}
+      <CodeBlock className="basis-full" code={request.command} size="sm" wrap>
         <CodeBlockContent lines={lines} />
       </CodeBlock>
-      <ItemActions className="basis-full justify-end">
+      <ItemActions className="basis-full flex-wrap justify-end">
         <Button onClick={() => onAnswer("denied")} size="sm" variant="outline">
           Deny
         </Button>
