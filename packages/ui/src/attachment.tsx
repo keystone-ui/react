@@ -174,9 +174,36 @@ function splitFileName(name: string) {
 }
 
 /**
- * The file name, on one line. A name with an extension is cut before the
- * extension, so "IMG_2025….HEIC" still says what the file is; the full
- * name is the `title`. Shimmers while uploading.
+ * Same as FileUploadItemName: how much of a long name stays in view before
+ * its extension, in graphemes, enough for "v12", "(2)" or "_edited", where
+ * copies of a file usually differ.
+ */
+const NAME_TAIL = 8;
+const graphemes =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+/** `text` split before its last `NAME_TAIL` graphemes, or null when shorter. */
+function splitTail(text: string) {
+  const parts = graphemes
+    ? Array.from(graphemes.segment(text), (part) => part.segment)
+    : Array.from(text);
+  if (parts.length <= NAME_TAIL) {
+    return null;
+  }
+  return {
+    head: parts.slice(0, -NAME_TAIL).join(""),
+    tail: parts.slice(-NAME_TAIL).join(""),
+  };
+}
+
+/**
+ * The file name, on one line. A name with an extension is cut in the
+ * middle: the start gives way first, while its last few characters and the
+ * extension stay in view, so "IMG_2025…t_edited.HEIC" and
+ * "IMG_2025…d_edited.HEIC" still read as two files. The full name is the
+ * `title`. Shimmers while uploading.
  */
 function AttachmentTitle({
   children,
@@ -186,6 +213,7 @@ function AttachmentTitle({
 }: React.ComponentProps<"span">) {
   const text = textOf(children);
   const parts = typeof children === "string" ? splitFileName(children) : null;
+  const cut = parts ? splitTail(parts.base) : null;
   return (
     <span
       className={cn(
@@ -199,11 +227,24 @@ function AttachmentTitle({
     >
       {parts ? (
         // The name keeps its own direction, so a Latin name in an RTL
-        // message still reads base then extension. The base gives way
-        // first; the extension is cut only when the card is narrower than
-        // the extension itself.
+        // message still reads base then extension. The start of the base
+        // gives way first, then its tail (capped at the base's width, so it
+        // adds no minimum width); the extension is cut only when the card is
+        // narrower than the extension itself. `whitespace-pre` keeps a space
+        // at the cut, which each span would otherwise drop at its edge.
         <span className="flex min-w-0" dir="auto">
-          <span className="min-w-0 truncate">{parts.base}</span>
+          {cut ? (
+            <span className="flex min-w-0">
+              <span className="min-w-0 overflow-hidden text-ellipsis whitespace-pre">
+                {cut.head}
+              </span>
+              <span className="max-w-full shrink-0 overflow-hidden text-ellipsis whitespace-pre">
+                {cut.tail}
+              </span>
+            </span>
+          ) : (
+            <span className="min-w-0 truncate">{parts.base}</span>
+          )}
           <span className="max-w-full shrink-0 truncate">
             {parts.extension}
           </span>

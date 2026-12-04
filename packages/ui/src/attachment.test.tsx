@@ -103,11 +103,19 @@ describe("AttachmentTitle", () => {
     const title = screen.getByTestId("title");
     expect(title).toHaveAttribute("title", name);
     expect(title).toHaveTextContent(name);
-    const base = screen.getByText("IMG_20250914_183022_HDR_portrait_edited");
-    expect(base).toHaveClass("truncate");
+    // Cut in the middle: the start gives way, the last 8 graphemes of the
+    // base and the extension stay whole.
+    const head = screen.getByText("IMG_20250914_183022_HDR_portrai");
+    expect(head).toHaveClass("min-w-0", "text-ellipsis", "whitespace-pre");
+    expect(screen.getByText("t_edited")).toHaveClass("shrink-0", "max-w-full");
     expect(screen.getByText(".HEIC")).toHaveClass("shrink-0");
     // The name keeps its own direction inside an RTL message.
-    expect(base.parentElement).toHaveAttribute("dir", "auto");
+    expect(head.parentElement?.parentElement).toHaveAttribute("dir", "auto");
+  });
+
+  it("keeps a short base in one run", () => {
+    render(<AttachmentTitle>{"IMG_1234.HEIC"}</AttachmentTitle>);
+    expect(screen.getByText("IMG_1234")).toHaveClass("truncate");
   });
 
   it.each([

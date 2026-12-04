@@ -200,20 +200,44 @@ export const Demo: Story = {
  * extension, a 1.3 TB export, an empty file, an error with its reason and
  * an upload whose progress is NaN.
  */
+/**
+ * The two photos read differently on the card, not only in their titles:
+ * the end of each base stays whole before the extension. At 200% text the
+ * card is narrower than that end, so it is cut too; the title still holds
+ * the name.
+ */
+async function expectSiblingsDiffer(root: HTMLElement) {
+  const cards = [
+    ...root.querySelectorAll<HTMLElement>('[data-slot="attachment-title"]'),
+  ];
+  const titles = cards.map((title) => title.getAttribute("title"));
+  await expect(titles).toContain(FILE_NAMES.camera);
+  await expect(titles).toContain(CAMERA_SIBLING);
+  const ends = [FILE_NAMES.camera, CAMERA_SIBLING].map((name) => {
+    const card = cards[titles.indexOf(name)];
+    const leaves = [...card.querySelectorAll<HTMLElement>("span")].filter(
+      (span) => span.children.length === 0
+    );
+    // [head, tail, extension]
+    return leaves.at(-2) as HTMLElement;
+  });
+  await expect(ends.map((end) => isCut(end))).toEqual([false, false]);
+  await expect(ends[0].textContent).not.toBe(ends[1].textContent);
+}
+
+async function expectWorstCase(root: HTMLElement) {
+  await expectReadableAttachments(root);
+  const bar = root.querySelector('[role="progressbar"]');
+  await expect(bar).toHaveAttribute("data-indeterminate");
+  await expect(bar).not.toHaveAttribute("aria-valuenow");
+}
+
 export const WorstCase: Story = {
   render: render("phone"),
   play: async ({ canvasElement }) => {
     const root = worstCaseRoot(canvasElement);
-    await expectReadableAttachments(root);
-    // The two photos must still read differently somewhere: their titles.
-    const titles = [
-      ...root.querySelectorAll<HTMLElement>('[data-slot="attachment-title"]'),
-    ].map((title) => title.getAttribute("title"));
-    await expect(titles).toContain(FILE_NAMES.camera);
-    await expect(titles).toContain(CAMERA_SIBLING);
-    const bar = root.querySelector('[role="progressbar"]');
-    await expect(bar).toHaveAttribute("data-indeterminate");
-    await expect(bar).not.toHaveAttribute("aria-valuenow");
+    await expectWorstCase(root);
+    await expectSiblingsDiffer(root);
   },
 };
 
@@ -223,8 +247,10 @@ export const WorstCaseRtl: Story = {
 };
 
 export const WorstCaseLargeText: Story = {
-  ...WorstCase,
   render: render("phone", undefined, 2),
+  play: async ({ canvasElement }) => {
+    await expectWorstCase(worstCaseRoot(canvasElement));
+  },
 };
 
 /**

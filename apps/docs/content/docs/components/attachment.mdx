@@ -176,7 +176,7 @@ An icon [Button](/docs/components/button) at `size="icon-xs"` and `variant="ghos
 | `children` | `ReactNode` | - | The file name |
 | `title` | `string` | The text of `children` | The full name, shown on hover when the name is cut. Pass `""` to leave it out |
 
-Renders a `span` and takes its props. A file name passed as a string is cut before its extension, so `IMG_2025….HEIC` still says what the file is; the base and the extension are separate spans, so find the name in a test with `getByTitle`, not `getByText`.
+Renders a `span` and takes its props. A file name passed as a string is cut in the middle: the start gives way first, while the last eight characters before the extension and the extension itself stay whole, so `IMG_2025…t_edited.HEIC` still says what the file is and reads apart from `IMG_2025…d_edited.HEIC`. The name renders as separate spans, so find it in a test with `getByTitle`, not `getByText`.
 
 ### AttachmentDescription
 
