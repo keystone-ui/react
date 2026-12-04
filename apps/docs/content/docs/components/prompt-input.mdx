@@ -157,7 +157,7 @@ Takes the props of a `textarea`, except `value`. It grows with the text up to `m
 | --- | --- | --- | --- |
 | `children` | `(file: File, index: number) => ReactNode` | An Attachment chip | Renders each file |
 
-Renders nothing while there are no files.
+Renders nothing while there are no files. Past about two and a half rows of chips it scrolls, so a pile of pasted files never pushes the textarea off screen. Each default chip cuts the file name before its extension and keeps the full name as its `title`. An image the browser cannot show, such as a HEIC photo in Chrome, gets its file icon instead of a thumbnail, and a prompt narrower than 12rem drops the thumbnail and icon so the name keeps the room.
 
 ### PromptInputSubmit
 
@@ -174,11 +174,11 @@ Opens the file picker. Named "Attach files". It turns off when the prompt holds 
 
 ### PromptInputButton
 
-An [Input Group button](/docs/components/input-group) at `size="sm"` and `variant="ghost"`. Use `size="icon-sm"` with an `aria-label` for an icon alone.
+An [Input Group button](/docs/components/input-group) at `size="sm"` and `variant="ghost"`. Use `size="icon-sm"` with an `aria-label` for an icon alone. A label too long for the toolbar, such as a model name on a phone, is cut with an ellipsis and keeps the full label as its `title`.
 
 ### PromptInputToolbar, PromptInputTools
 
-`PromptInputToolbar` is the row under the textarea. `PromptInputTools` groups the tools on its start side.
+`PromptInputToolbar` is the row under the textarea. `PromptInputTools` groups the tools on its start side. Tools that do not fit beside the send button wrap onto another line, and the send button stays on their last line.
 
 ### usePromptInput
 

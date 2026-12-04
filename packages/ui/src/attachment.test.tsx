@@ -12,6 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   Attachment,
   AttachmentContent,
+  AttachmentDescription,
   AttachmentProgress,
   AttachmentRemove,
   AttachmentTitle,
@@ -61,7 +62,7 @@ describe("Attachment", () => {
     );
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(
-      screen.getByText("report.pdf").closest("[data-slot=attachment]")
+      screen.getByTitle("report.pdf").closest("[data-slot=attachment]")
     ).toHaveAttribute("data-state", "error");
   });
 
@@ -78,6 +79,91 @@ describe("Attachment", () => {
     const bar = screen.getByRole("progressbar");
     expect(bar).not.toHaveAttribute("aria-valuenow");
     expect(bar).toHaveAttribute("data-indeterminate");
+  });
+
+  it.each([
+    ["NaN (loaded / total while total is 0)", 0 / 0],
+    ["Infinity", Number.POSITIVE_INFINITY],
+    ["-Infinity", Number.NEGATIVE_INFINITY],
+  ])("is indeterminate, not full, for %s", (_, value) => {
+    render(<AttachmentProgress aria-label="Uploading" value={value} />);
+    const bar = screen.getByRole("progressbar");
+    expect(bar).not.toHaveAttribute("aria-valuenow");
+    expect(bar).toHaveAttribute("data-indeterminate");
+    expect(
+      bar.querySelector("[data-slot=attachment-progress-indicator]")
+    ).not.toHaveAttribute("style");
+  });
+});
+
+describe("AttachmentTitle", () => {
+  it("cuts a file name before its extension and keeps the full name as the title", () => {
+    const name = "IMG_20250914_183022_HDR_portrait_edited.HEIC";
+    render(<AttachmentTitle data-testid="title">{name}</AttachmentTitle>);
+    const title = screen.getByTestId("title");
+    expect(title).toHaveAttribute("title", name);
+    expect(title).toHaveTextContent(name);
+    const base = screen.getByText("IMG_20250914_183022_HDR_portrait_edited");
+    expect(base).toHaveClass("truncate");
+    expect(screen.getByText(".HEIC")).toHaveClass("shrink-0");
+    // The name keeps its own direction inside an RTL message.
+    expect(base.parentElement).toHaveAttribute("dir", "auto");
+  });
+
+  it.each([
+    ["no dot", "README"],
+    ["a dotfile", ".env"],
+    ["a trailing dot", "draft."],
+    ["a dot too far from the end", "Q3 v2.final review"],
+  ])("does not split %s", (_, name) => {
+    render(<AttachmentTitle data-testid="title">{name}</AttachmentTitle>);
+    const title = screen.getByTestId("title");
+    expect(title).toHaveClass("truncate");
+    expect(title.children).toHaveLength(0);
+    expect(title).toHaveAttribute("title", name);
+  });
+
+  it("titles mixed children without splitting them", () => {
+    render(
+      <AttachmentTitle data-testid="title">
+        Report {2026}.pdf <span aria-hidden="true">✓</span>
+      </AttachmentTitle>
+    );
+    const title = screen.getByTestId("title");
+    expect(title).toHaveAttribute("title", "Report 2026.pdf");
+    expect(title).toHaveClass("truncate");
+  });
+
+  it("lets a passed title win, and an empty one turn it off", () => {
+    const { rerender } = render(
+      <AttachmentTitle data-testid="title" title="Shared by Ana">
+        notes.md
+      </AttachmentTitle>
+    );
+    expect(screen.getByTestId("title")).toHaveAttribute(
+      "title",
+      "Shared by Ana"
+    );
+    rerender(
+      <AttachmentTitle data-testid="title" title="">
+        notes.md
+      </AttachmentTitle>
+    );
+    expect(screen.getByTestId("title")).toHaveAttribute("title", "");
+  });
+});
+
+describe("AttachmentDescription", () => {
+  it("keeps its text as the title", () => {
+    render(
+      <AttachmentDescription data-testid="description">
+        Upload failed: file exceeds the {25} MB workspace limit
+      </AttachmentDescription>
+    );
+    expect(screen.getByTestId("description")).toHaveAttribute(
+      "title",
+      "Upload failed: file exceeds the 25 MB workspace limit"
+    );
   });
 });
 

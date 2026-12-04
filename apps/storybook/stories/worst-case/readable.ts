@@ -12,6 +12,8 @@
  * - **Rows the play cannot see.** A deliberate scroller passes
  *   `expectNoOverflow`; `scrollsSideways` says whether one actually holds
  *   more than it shows.
+ * - **File names and paths are cut in the middle.** `endIsVisible` says
+ *   whether a value's last character (the extension) still shows.
  *
  * Read layout only and never touch the DOM. Call them once the content has
  * settled (`layoutSettled()` in `assertions.ts`).
@@ -160,4 +162,45 @@ export function expectNotClipped(root: HTMLElement, selector = "*"): void {
 /** Whether a scroller holds more than it shows, sideways. */
 export function scrollsSideways(element: Element, tolerance = 1): boolean {
   return element.scrollWidth - element.clientWidth > tolerance;
+}
+
+/**
+ * Whether the last visible character of `element` (a file name's extension,
+ * a path's file name) shows inside every box that clips it, up to
+ * `element`. A file name or path cut at the end loses the part that tells
+ * two apart, so it has to be cut in the middle instead.
+ */
+export function endIsVisible(element: Element, tolerance = 1): boolean {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  let last: Text | null = null;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if ((node.textContent ?? "").trim()) {
+      last = node as Text;
+    }
+  }
+  if (!last) {
+    return true;
+  }
+  const end = (last.textContent ?? "").trimEnd().length;
+  const range = document.createRange();
+  range.setStart(last, end - 1);
+  range.setEnd(last, end);
+  const glyph = range.getBoundingClientRect();
+  let box: Element | null = last.parentElement;
+  while (box) {
+    if (CLIPS.has(getComputedStyle(box).overflowX)) {
+      const clip = box.getBoundingClientRect();
+      if (
+        glyph.left < clip.left - tolerance ||
+        glyph.right > clip.right + tolerance
+      ) {
+        return false;
+      }
+    }
+    if (box === element) {
+      break;
+    }
+    box = box.parentElement;
+  }
+  return true;
 }

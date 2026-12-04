@@ -18,7 +18,7 @@ export default function PromptInputDefault() {
       <PromptInput
         onSubmit={({ text, files }) =>
           setSent(
-            `Sent "${text}"${files.length > 0 ? ` with ${files.length} file(s)` : ""}`
+            `Sent "${text}"${files.length > 0 ? ` with ${files.length} ${files.length === 1 ? "file" : "files"}` : ""}`
           )
         }
       >

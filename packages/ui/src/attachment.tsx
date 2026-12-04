@@ -16,6 +16,7 @@ import {
   X as XIcon,
 } from "lucide-react";
 import type * as React from "react";
+import { Children } from "react";
 import { Button } from "./button";
 import { cn } from "./utils";
 
@@ -43,7 +44,8 @@ const attachmentVariants = cva(
         xs: "gap-1.5 rounded-lg text-xs has-data-[slot=attachment-media]:p-1 has-data-[slot=attachment-content]:px-1.5 has-data-[slot=attachment-content]:py-1",
       },
       orientation: {
-        horizontal: "min-w-40 items-center",
+        // A minimum wider than the container would win over `max-w-full`.
+        horizontal: "min-w-[min(10rem,100%)] items-center",
         vertical: "w-24 flex-col has-data-[slot=attachment-content]:w-30",
       },
     },
@@ -140,43 +142,112 @@ function AttachmentContent({
   );
 }
 
-/** The file name, truncated to one line. Shimmers while uploading. */
+/**
+ * The text a `title` can repeat: the string and number children, joined,
+ * with whitespace collapsed. Elements are skipped.
+ */
+function textOf(children: React.ReactNode): string | undefined {
+  let text = "";
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+    }
+  }
+  return text.replace(/\s+/g, " ").trim() || undefined;
+}
+
+// Same bound as FileUploadItemName: a dot further from the end than this is
+// part of the name ("Q3 v2.final draft"), not an extension.
+const EXTENSION_BOUND = 8;
+
+/** A file name split before its extension, or null when it has none. */
+function splitFileName(name: string) {
+  const dot = name.lastIndexOf(".");
+  if (dot <= 0 || dot === name.length - 1) {
+    return null;
+  }
+  const extension = name.slice(dot);
+  if (extension.length > EXTENSION_BOUND) {
+    return null;
+  }
+  return { base: name.slice(0, dot), extension };
+}
+
+/**
+ * The file name, on one line. A name with an extension is cut before the
+ * extension, so "IMG_2025….HEIC" still says what the file is; the full
+ * name is the `title`. Shimmers while uploading.
+ */
 function AttachmentTitle({
+  children,
   className,
+  title,
   ...props
 }: React.ComponentProps<"span">) {
+  const text = textOf(children);
+  const parts = typeof children === "string" ? splitFileName(children) : null;
   return (
     <span
       className={cn(
-        "group-data-[state=processing]/attachment:ks-shimmer group-data-[state=uploading]/attachment:ks-shimmer block min-w-0 max-w-full truncate font-medium",
+        "group-data-[state=processing]/attachment:ks-shimmer group-data-[state=uploading]/attachment:ks-shimmer min-w-0 max-w-full font-medium",
+        parts ? "flex" : "block truncate",
         className
       )}
       data-slot="attachment-title"
+      title={title ?? text}
       {...props}
-    />
+    >
+      {parts ? (
+        // The name keeps its own direction, so a Latin name in an RTL
+        // message still reads base then extension. The base gives way
+        // first; the extension is cut only when the card is narrower than
+        // the extension itself.
+        <span className="flex min-w-0" dir="auto">
+          <span className="min-w-0 truncate">{parts.base}</span>
+          <span className="max-w-full shrink-0 truncate">
+            {parts.extension}
+          </span>
+        </span>
+      ) : (
+        children
+      )}
+    </span>
   );
 }
 
-/** The size, type or status line. Destructive in the error state. */
+/**
+ * The size, type or status line, with its text as the `title` when cut.
+ * In the error state it is destructive and wraps, so the reason reads in
+ * full.
+ */
 function AttachmentDescription({
+  children,
   className,
+  title,
   ...props
 }: React.ComponentProps<"span">) {
   return (
     <span
       className={cn(
-        "mt-0.5 block min-w-0 max-w-full truncate text-muted-foreground text-xs group-data-[state=error]/attachment:text-destructive",
+        "group-data-[state=error]/attachment:wrap-anywhere mt-0.5 block min-w-0 max-w-full truncate text-muted-foreground text-xs group-data-[state=error]/attachment:whitespace-normal group-data-[state=error]/attachment:text-destructive",
         className
       )}
       data-slot="attachment-description"
+      title={title ?? textOf(children)}
       {...props}
-    />
+    >
+      {children}
+    </span>
   );
 }
 
 interface AttachmentProgressProps
   extends Omit<React.ComponentProps<"div">, "children"> {
-  /** Percent uploaded, 0 to 100. Omit for an upload of unknown length. */
+  /**
+   * Percent uploaded, 0 to 100. Omit for an upload of unknown length; a
+   * value that is not a finite number (`loaded / total` while `total` is 0)
+   * reads the same way.
+   */
   value?: number;
 }
 
@@ -190,7 +261,9 @@ function AttachmentProgress({
   ...props
 }: AttachmentProgressProps) {
   const clamped =
-    value === undefined ? undefined : Math.min(100, Math.max(0, value));
+    value !== undefined && Number.isFinite(value)
+      ? Math.min(100, Math.max(0, value))
+      : undefined;
   return (
     <div
       aria-valuemax={100}
@@ -335,7 +408,8 @@ const SIZE_UNITS = ["B", "KB", "MB", "GB", "TB"] as const;
 
 /**
  * A byte count as people read it, in decimal units: `1234567` is "1.2 MB".
- * Same format as FileUpload's sizes.
+ * The same steps as FileUpload's sizes, except that kilobytes are "KB"
+ * here and "kB" there.
  */
 function formatFileSize(bytes: number, locale?: string) {
   let value = Math.max(0, bytes);

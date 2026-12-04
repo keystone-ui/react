@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import {
   type ChangeEvent,
+  Children,
   type ClipboardEvent,
   type ComponentProps,
   createContext,
@@ -439,8 +440,14 @@ function PromptInputTextarea({
 // PromptInputAttachments
 // ---------------------------------------------------------------------------
 
+/**
+ * A thumbnail of an image file, or its file icon until the thumbnail is
+ * ready and whenever the browser cannot decode it (a HEIC photo in Chrome, a
+ * TIFF, a PSD).
+ */
 function ImagePreview({ file }: { file: File }) {
   const [src, setSrc] = useState<string>();
+  const [failed, setFailed] = useState<File>();
   useEffect(() => {
     if (typeof URL.createObjectURL !== "function") {
       return;
@@ -449,8 +456,14 @@ function ImagePreview({ file }: { file: File }) {
     setSrc(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
-  return src ? (
-    <img alt="" height={40} src={src} width={40} />
+  return src && failed !== file ? (
+    <img
+      alt=""
+      height={40}
+      onError={() => setFailed(file)}
+      src={src}
+      width={40}
+    />
   ) : (
     <AttachmentFileIcon file={file} />
   );
@@ -470,11 +483,14 @@ function PromptInputAttachment({ file, index }: PromptInputAttachmentProps) {
   const isImage = file.type.startsWith("image/");
   return (
     <Attachment
-      className="max-w-56"
+      className="max-w-[min(14rem,100%)]"
       data-slot="prompt-input-attachment"
       size="sm"
     >
-      <AttachmentMedia variant={isImage ? "image" : "icon"}>
+      <AttachmentMedia
+        className="@max-[12rem]/prompt-input-attachments:hidden"
+        variant={isImage ? "image" : "icon"}
+      >
         {isImage ? (
           <ImagePreview file={file} />
         ) : (
@@ -505,7 +521,11 @@ interface PromptInputAttachmentsProps
   children?: (file: File, index: number) => ReactNode;
 }
 
-/** The attached files, above the textarea. Renders nothing with no files. */
+/**
+ * The attached files, above the textarea. Renders nothing with no files.
+ * Past about two and a half rows of chips it scrolls, so a pile of pasted
+ * files never pushes the textarea off screen.
+ */
 function PromptInputAttachments({
   children,
   className,
@@ -518,7 +538,10 @@ function PromptInputAttachments({
   return (
     <InputGroupAddon
       align="block-start"
-      className={cn("cursor-default flex-wrap gap-2", className)}
+      className={cn(
+        "@container/prompt-input-attachments max-h-36 cursor-default flex-wrap gap-2 overflow-y-auto overscroll-y-contain",
+        className
+      )}
       data-slot="prompt-input-attachments"
       {...props}
     >
@@ -556,11 +579,14 @@ function PromptInputToolbar({
   );
 }
 
-/** Groups the tool buttons at the start of the toolbar. */
+/**
+ * Groups the tool buttons at the start of the toolbar. Tools that do not
+ * fit beside send wrap onto another line instead of running under it.
+ */
 function PromptInputTools({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("flex min-w-0 items-center gap-1", className)}
+      className={cn("flex min-w-0 flex-wrap items-center gap-1", className)}
       data-slot="prompt-input-tools"
       {...props}
     />
@@ -570,10 +596,52 @@ function PromptInputTools({ className, ...props }: ComponentProps<"div">) {
 type PromptInputButtonProps = ComponentProps<typeof InputGroupButton>;
 
 /**
+ * Puts each run of bare text (adjacent strings and numbers) in a span that can
+ * cut itself with an ellipsis, with the run as its `title`. A button cannot
+ * ellipsize its own text, which sits in an anonymous flex item. Elements, and
+ * runs of only whitespace, pass through untouched.
+ */
+function ellipsizeText(children: ReactNode): ReactNode {
+  const out: ReactNode[] = [];
+  let text = "";
+  const flush = () => {
+    const title = text.replace(/\s+/g, " ").trim();
+    if (title) {
+      out.push(
+        <span
+          className="min-w-0 truncate"
+          key={`text-${out.length}`}
+          title={title}
+        >
+          {text}
+        </span>
+      );
+    } else if (text) {
+      out.push(text);
+    }
+    text = "";
+  };
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+    } else {
+      flush();
+      out.push(child);
+    }
+  }
+  flush();
+  return out;
+}
+
+/**
  * A tool in the toolbar: a ghost button on the 32px rung. Use
- * `size="icon-sm"` with an `aria-label` for an icon alone.
+ * `size="icon-sm"` with an `aria-label` for an icon alone. A label too long
+ * for the toolbar (a model name at 320px) is cut with an ellipsis and keeps
+ * the full text as its `title`.
  */
 function PromptInputButton({
+  children,
+  className,
   size = "sm",
   variant = "ghost",
   ...props
@@ -581,12 +649,15 @@ function PromptInputButton({
   const { disabled } = usePromptInput();
   return (
     <InputGroupButton
+      className={mergeClassName("min-w-0 max-w-full shrink", className)}
       data-slot="prompt-input-button"
       disabled={disabled}
       size={size}
       variant={variant}
       {...props}
-    />
+    >
+      {ellipsizeText(children)}
+    </InputGroupButton>
   );
 }
 
@@ -631,7 +702,7 @@ interface PromptInputSubmitProps
  * Sends the message, named "Send". While `status` is `submitted` or
  * `streaming` it becomes a stop button named "Stop" that calls `onStop`
  * (never a submit), or a spinner when there is no `onStop`. It is off while
- * there is nothing to send.
+ * there is nothing to send. When the tools wrap, it stays on their last line.
  */
 function PromptInputSubmit({
   children,
@@ -646,7 +717,7 @@ function PromptInputSubmit({
     return (
       <InputGroupButton
         aria-label="Stop"
-        className={mergeClassName("ms-auto", className)}
+        className={mergeClassName("ms-auto self-end", className)}
         data-slot="prompt-input-submit"
         data-state="stop"
         disabled={disabled}
@@ -671,7 +742,7 @@ function PromptInputSubmit({
   return (
     <InputGroupButton
       aria-label="Send"
-      className={mergeClassName("ms-auto", className)}
+      className={mergeClassName("ms-auto self-end", className)}
       data-slot="prompt-input-submit"
       data-state={busy ? "busy" : "send"}
       disabled={!(busy || canSubmit)}
