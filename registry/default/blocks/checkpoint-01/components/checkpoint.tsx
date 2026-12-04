@@ -22,6 +22,9 @@ import { Button } from "@/components/ui/button";
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
 import { Message, MessageContent } from "@/components/ui/message";
 
+// The copy is English, so counts are too: "1,284 messages" everywhere.
+const countFormat = new Intl.NumberFormat("en");
+
 interface Turn {
   /** Marks the end of this turn as a point you can restore, with a label. */
   checkpoint?: string;
@@ -70,7 +73,9 @@ export function Checkpoint({
           <History />
         </MarkerIcon>
         <MarkerContent className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-          <span id={labelId}>
+          {/* A label can be one long word (an identifier, a branch), so it
+              wraps anywhere rather than push past the row. */}
+          <span className="wrap-anywhere min-w-0" id={labelId}>
             {restored ? `Restored to ${label}` : `Checkpoint: ${label}`}
           </span>
           {restored ? (
@@ -91,7 +96,14 @@ export function Checkpoint({
             <AlertDialogTrigger
               aria-describedby={labelId}
               ref={restoreRef}
-              render={<Button size="xs" variant="outline" />}
+              render={
+                // Two lines rather than past the row, at 200% text on a phone.
+                <Button
+                  className="h-auto min-h-(--ks-control-xs,1.5rem) max-w-full whitespace-normal"
+                  size="xs"
+                  variant="outline"
+                />
+              }
             >
               Restore checkpoint
             </AlertDialogTrigger>
@@ -105,7 +117,7 @@ export function Checkpoint({
             The conversation goes back to “{label}”.{" "}
             {removes === 1
               ? "The message after it is removed."
-              : `The ${removes} messages after it are removed.`}
+              : `The ${countFormat.format(removes)} messages after it are removed.`}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

@@ -15,7 +15,11 @@ import {
   TerminalIcon,
 } from "lucide-react";
 import { useId, useState } from "react";
-import type { AgentPart } from "@/components/agent-session-data";
+import {
+  type AgentPart,
+  agentCount,
+  agentDuration,
+} from "@/components/agent-session-data";
 import { Button } from "@/components/ui/button";
 import { CodeBlock, CodeBlockContent } from "@/components/ui/code-block";
 import {
@@ -49,6 +53,8 @@ type ApprovalPart = Extract<AgentPart, { kind: "approval" }>;
 export function AgentReasoningStep({ part }: { part: ReasoningPart }) {
   // Undefined until the reader opens or closes it.
   const [open, setOpen] = useState<boolean | undefined>(undefined);
+  const duration = agentDuration(part.seconds);
+  const shown = part.running ? "Thinking" : `Thought for ${duration.short}`;
 
   return (
     <TraceCollapsible
@@ -64,8 +70,16 @@ export function AgentReasoningStep({ part }: { part: ReasoningPart }) {
               <BrainIcon />
             )}
           </TraceIcon>
-          <TraceTitle>
-            {part.running ? "Thinking" : `Thought for ${part.seconds}s`}
+          {/* "12m 34s" shows; "12 minutes 34 seconds" is read aloud. */}
+          <TraceTitle title={shown}>
+            {part.running ? (
+              shown
+            ) : (
+              <>
+                <span aria-hidden="true">{shown}</span>
+                <span className="sr-only">Thought for {duration.long}</span>
+              </>
+            )}
           </TraceTitle>
         </TraceLine>
       </TraceCollapsibleTrigger>
@@ -92,6 +106,37 @@ function toolTitle(part: ToolPart) {
   }
 }
 
+/**
+ * A step's sentence. An edit of a long path gives way from the path's
+ * middle, keeping the file name in view, the part that tells two edits
+ * apart; the full sentence is its title.
+ */
+function AgentToolTitle({ part }: { part: ToolPart }) {
+  const title = toolTitle(part);
+  const chars = Array.from(part.target);
+  const slash = part.target.lastIndexOf("/");
+  // A path past 24 characters may not fit a phone's row.
+  if (part.action !== "edit" || slash <= 0 || chars.length <= 24) {
+    return <TraceTitle>{title}</TraceTitle>;
+  }
+  const lead = title.slice(0, -part.target.length);
+  // Up to 16 characters of the end stay in view: the file name.
+  const tail = Math.min(Array.from(part.target.slice(slash)).length, 16);
+  return (
+    <TraceTitle className="flex" title={title}>
+      <span className="shrink-0 whitespace-pre">{lead}</span>
+      <span className="flex min-w-0" dir="auto">
+        <span className="min-w-[min(1em,100%)] truncate whitespace-pre">
+          {chars.slice(0, -tail).join("")}
+        </span>
+        <span className="max-w-[max(0px,calc(100%-1em))] shrink-0 truncate whitespace-pre">
+          {chars.slice(-tail).join("")}
+        </span>
+      </span>
+    </TraceTitle>
+  );
+}
+
 function AgentToolIcon({ part }: { part: ToolPart }) {
   if (part.state === "denied") {
     return <BanIcon />;
@@ -111,14 +156,19 @@ export function AgentToolStep({ part }: { part: ToolPart }) {
   if (part.state === "running" || part.state === "error") {
     status = part.state;
   }
+  // "2.4s" for a quick command, "22m 20s" for a long one.
+  const time = agentDuration(part.seconds, 1);
   const line = (
     <TraceLine status={status}>
       <TraceIcon>
         <AgentToolIcon part={part} />
       </TraceIcon>
-      <TraceTitle>{toolTitle(part)}</TraceTitle>
+      <AgentToolTitle part={part} />
       {part.state === "done" ? (
-        <TraceDescription>{part.seconds}s</TraceDescription>
+        <TraceDescription title={time.short}>
+          <span aria-hidden="true">{time.short}</span>
+          <span className="sr-only">{time.long}</span>
+        </TraceDescription>
       ) : null}
     </TraceLine>
   );
@@ -160,6 +210,11 @@ export function agentSourceHref(url: string): string | undefined {
  * unsafe or unreadable URL shows its title as plain text.
  */
 export function AgentSourcesStep({ part }: { part: SourcesPart }) {
+  // A page cited twice shows, and counts, once.
+  const sources = part.sources.filter(
+    (source, index, all) =>
+      all.findIndex((other) => other.url === source.url) === index
+  );
   return (
     <TraceCollapsible>
       <TraceCollapsibleTrigger>
@@ -167,12 +222,15 @@ export function AgentSourcesStep({ part }: { part: SourcesPart }) {
           <TraceIcon>
             <GlobeIcon />
           </TraceIcon>
-          <TraceTitle>Used {part.sources.length} sources</TraceTitle>
+          <TraceTitle>
+            Used {agentCount.format(sources.length)}{" "}
+            {sources.length === 1 ? "source" : "sources"}
+          </TraceTitle>
         </TraceLine>
       </TraceCollapsibleTrigger>
       <TraceCollapsibleContent>
         <Trace>
-          {part.sources.map((source) => {
+          {sources.map((source) => {
             const href = agentSourceHref(source.url);
             if (!href) {
               return (
@@ -231,7 +289,8 @@ export function AgentApprovalRequest({
       <ItemMedia variant="icon">
         <ShieldAlertIcon aria-hidden="true" />
       </ItemMedia>
-      <ItemContent className="min-w-48">
+      {/* 12rem, or the whole row when large text makes 12rem wider. */}
+      <ItemContent className="min-w-[min(12rem,100%)]">
         {/* One inline run, so the title reads "Run pnpm … staging?" with no
             gap before the question mark. */}
         <ItemTitle>
@@ -241,7 +300,7 @@ export function AgentApprovalRequest({
         </ItemTitle>
         <ItemDescription id={descriptionId}>{part.description}</ItemDescription>
       </ItemContent>
-      <ItemActions className="ms-auto">
+      <ItemActions className="ms-auto flex-wrap">
         <Button onClick={onDeny} size="sm" variant="outline">
           Deny
         </Button>

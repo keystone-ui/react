@@ -92,6 +92,9 @@ function usePlayback(length: number, interval: number): number {
   return reduceMotion ? length : step;
 }
 
+// The copy is English, so counts are too: "1,284 to do" everywhere.
+const countFormat = new Intl.NumberFormat("en");
+
 function TodoRow({ running, todo }: { running: boolean; todo: Todo }) {
   let icon = <Circle />;
   if (todo.status === "completed") {
@@ -268,14 +271,14 @@ export function AgentQueue({ running, todos }: AgentQueueProps) {
       <QueueSection
         empty="Nothing left to do."
         icon={ListTodo}
-        label={`${left.length} to do`}
+        label={`${countFormat.format(left.length)} to do`}
         running={running}
         todos={left}
       />
       <QueueSection
         empty="Nothing completed yet."
         icon={ListChecks}
-        label={`${completed.length} completed`}
+        label={`${countFormat.format(completed.length)} completed`}
         running={running}
         todos={completed}
       />

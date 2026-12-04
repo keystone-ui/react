@@ -46,16 +46,25 @@ async function fetchGitHubStats(): Promise<GitHubStats | null> {
   return await loadGitHubStatsOrNull();
 }
 
+// The copy is English, and the page renders on the server, so counts are
+// formatted in English rather than in the build machine's locale.
+const countFormat = new Intl.NumberFormat("en");
+
+/**
+ * One day's cell. GitHub reports commits per week, so a cell's shade spreads
+ * the week's total over its days, and its title gives the week's real total
+ * rather than a per-day count nobody measured.
+ */
 function ActivityCell({
   count,
   maxCount,
   weekIndex,
-  dayIndex,
+  weekTotal,
 }: {
   count: number;
   maxCount: number;
   weekIndex: number;
-  dayIndex: number;
+  weekTotal: number;
 }) {
   const level = getActivityLevel(count, maxCount);
 
@@ -66,8 +75,8 @@ function ActivityCell({
         ACTIVITY_COLORS[level],
         level === 0 && "border-border/30"
       )}
-      title={`Week ${weekIndex + 1}, Day ${dayIndex + 1}: ${count} commit${
-        count === 1 ? "" : "s"
+      title={`Week ${weekIndex + 1} of 52: ${countFormat.format(weekTotal)} commit${
+        weekTotal === 1 ? "" : "s"
       }`}
     />
   );
@@ -135,12 +144,12 @@ export async function GitHubActivityGraph() {
         <p className="text-muted-foreground">
           We&apos;re shipping a lot,{" "}
           <span className="font-medium text-success-text tabular-nums">
-            {totalCommits.toLocaleString()} commit
+            {countFormat.format(totalCommits)} commit
             {totalCommits === 1 ? "" : "s"}
           </span>{" "}
           and{" "}
           <span className="font-medium text-success-text tabular-nums">
-            {prCount.toLocaleString()} PR{prCount === 1 ? "" : "s"}
+            {countFormat.format(prCount)} PR{prCount === 1 ? "" : "s"}
           </span>{" "}
           in the past year.
         </p>
@@ -152,10 +161,10 @@ export async function GitHubActivityGraph() {
             week.map((dayCount, dayIndex) => (
               <ActivityCell
                 count={dayCount}
-                dayIndex={dayIndex}
                 key={`activity-cell-${weekIndex.toString()}-${dayIndex.toString()}`}
                 maxCount={maxDailyCommits}
                 weekIndex={weekIndex}
+                weekTotal={weeklyData[weekIndex] ?? 0}
               />
             ))
           )}

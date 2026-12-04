@@ -17,7 +17,11 @@ import {
   CircleDot as CircleDotIcon,
 } from "lucide-react";
 
-import type { AgentPlanStatus, AgentPlanStep } from "./agent-session-data";
+import {
+  type AgentPlanStatus,
+  type AgentPlanStep,
+  agentCount,
+} from "./agent-session-data";
 
 const AGENT_STEP_STATUS_TEXT: Record<AgentPlanStatus, string> = {
   done: "done",
@@ -44,22 +48,27 @@ export function agentPlanProgress(plan: readonly AgentPlanStep[]) {
   return { done, total: plan.length };
 }
 
+/** "5 of 6 steps done", "0 of 1 step done", "1,283 of 1,284 steps done". */
+function agentPlanSummary(done: number, total: number) {
+  const steps = total === 1 ? "step" : "steps";
+  return `${agentCount.format(done)} of ${agentCount.format(total)} ${steps} done`;
+}
+
 /**
  * The session's plan: how far along it is, then each step as a trace line,
  * done, running (shimmering) or not started.
  */
 export function AgentPlanSteps({ plan }: { plan: readonly AgentPlanStep[] }) {
   const { done, total } = agentPlanProgress(plan);
+  const summary = agentPlanSummary(done, total);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <p className="text-muted-foreground text-xs tabular-nums">
-          {done} of {total} steps done
-        </p>
+        <p className="text-muted-foreground text-xs tabular-nums">{summary}</p>
         <Progress
           aria-label="Plan progress"
-          getAriaValueText={() => `${done} of ${total} steps done`}
+          getAriaValueText={() => summary}
           max={total}
           value={done}
         />

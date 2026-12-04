@@ -265,4 +265,14 @@
   article [id] {
     scroll-margin-top: 5rem;
   }
+
+  /* Inline code in prose breaks anywhere rather than run past the column:
+   * `new Intl.RelativeTimeFormat(locale).format(value, unit)` alone is about
+   * 350px of monospace against a 288px column on a 320px phone. Code blocks
+   * keep their own horizontal scroll, and so do tables: `anywhere` also
+   * lowers min-content, which an auto-layout table sizes its columns from,
+   * so inside one it split prop names mid-word at every width. */
+  .prose :not(pre) > code:not(table code) {
+    overflow-wrap: anywhere;
+  }
 }

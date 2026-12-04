@@ -114,14 +114,65 @@ function usePlayback(length: number, interval: number): number {
   return reduceMotion ? length : step;
 }
 
-/** "48s" on screen, "48 seconds" to assistive tech. */
+/**
+ * A duration as it shows and as it is read aloud: 48 is "48s" and "48
+ * seconds", 1340 is "22m 20s" and "22 minutes 20 seconds", 3720 is "1h 2m"
+ * and "1 hour 2 minutes". A measured float rounds to whole seconds.
+ */
+function formatDuration(seconds: number) {
+  const total = Math.max(0, Math.round(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const units: [number, string, string][] = [
+    [hours, "h", "hour"],
+    [minutes, "m", "minute"],
+    [total % 60, "s", "second"],
+  ];
+  // The largest unit that is not zero, and the next one when it is not
+  // zero either: "1h 2m", "22m 20s", "48s".
+  const first = units.findIndex(([value]) => value > 0);
+  const shown = units
+    .slice(first === -1 ? 2 : first, first === -1 ? 3 : first + 2)
+    .filter(([value], index) => index === 0 || value > 0);
+  return {
+    long: shown
+      .map(([value, , word]) => `${value} ${word}${value === 1 ? "" : "s"}`)
+      .join(" "),
+    short: shown.map(([value, unit]) => `${value}${unit}`).join(" "),
+  };
+}
+
+/** "22m 20s" on screen, "22 minutes 20 seconds" to assistive tech. */
 function Seconds({ seconds }: { seconds: number }) {
+  const duration = formatDuration(seconds);
   return (
-    <TraceDescription>
-      {seconds}
-      <span aria-hidden="true">s</span>
-      <span className="sr-only">{seconds === 1 ? " second" : " seconds"}</span>
+    <TraceDescription title={duration.short}>
+      <span aria-hidden="true">{duration.short}</span>
+      <span className="sr-only">{duration.long}</span>
     </TraceDescription>
+  );
+}
+
+/**
+ * A model or tool name that gives way from its middle, keeping its end in
+ * view: MCP tool names share a long prefix and differ at the end.
+ */
+function NameText({ name }: { name: string }) {
+  const chars = Array.from(name);
+  const tail = 12;
+  if (chars.length <= tail + 2) {
+    return <span className="min-w-0 truncate">{name}</span>;
+  }
+  // The start gives way first, down to room for its ellipsis (1em).
+  return (
+    <span className="flex min-w-0" dir="auto">
+      <span className="min-w-[min(1em,100%)] truncate whitespace-pre">
+        {chars.slice(0, -tail).join("")}
+      </span>
+      <span className="max-w-[max(0px,calc(100%-1em))] shrink-0 truncate whitespace-pre">
+        {chars.slice(-tail).join("")}
+      </span>
+    </span>
   );
 }
 
@@ -223,10 +274,19 @@ export function Subagent({
       <TraceCollapsibleContent className="flex flex-col gap-3">
         {model || tools.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
-            {model ? <Badge variant="secondary">{model}</Badge> : null}
+            {model ? (
+              <Badge className="max-w-full" title={model} variant="secondary">
+                <NameText name={model} />
+              </Badge>
+            ) : null}
             {tools.map((tool) => (
-              <Badge className="font-mono" key={tool} variant="outline">
-                {tool}
+              <Badge
+                className="max-w-full font-mono"
+                key={tool}
+                title={tool}
+                variant="outline"
+              >
+                <NameText name={tool} />
               </Badge>
             ))}
           </div>
