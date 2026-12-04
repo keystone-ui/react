@@ -90,7 +90,16 @@ function AlertDialogContent({
       <AlertDialogOverlay className={overlayClassName} />
       <AlertDialogPrimitive.Popup
         className={mergeClassName(
-          "group/alert-dialog-content fixed top-[50%] left-[50%] z-[var(--z-modal,50)] grid w-full -translate-x-[50%] -translate-y-[50%] gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-lg outline-none ring-1 ring-popup-ring [--ks-table-surface:var(--popover)] data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm",
+          cn(
+            "group/alert-dialog-content fixed top-[50%] left-[50%] z-[var(--z-modal,50)] grid -translate-x-[50%] -translate-y-[50%] gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-lg outline-none ring-1 ring-popup-ring [--ks-table-surface:var(--popover)] data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm",
+            // A 1rem margin from the viewport's edges, as Modal keeps, and a
+            // height cap that scrolls: a long description or 200% text on a
+            // short screen otherwise pushes the title and the actions off it.
+            "max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain",
+            // One minmax(0,1fr) track: an unbreakable name in the title cannot
+            // widen the popup past its max-width.
+            "grid-cols-1"
+          ),
           className
         )}
         data-size={size}
@@ -165,7 +174,7 @@ function AlertDialogTitle({ className, ...props }: AlertDialogTitleProps) {
   return (
     <AlertDialogPrimitive.Title
       className={mergeClassName(
-        "font-(family-name:--font-heading,inherit) font-medium text-base sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
+        "wrap-anywhere font-(family-name:--font-heading,inherit) font-medium text-base sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
         className
       )}
       data-slot="alert-dialog-title"
@@ -187,7 +196,7 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       className={mergeClassName(
-        "text-balance text-muted-foreground text-sm md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "wrap-anywhere text-balance text-muted-foreground text-sm md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className
       )}
       data-slot="alert-dialog-description"
