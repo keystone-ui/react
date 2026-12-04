@@ -32,8 +32,8 @@ import { closePopup, openPopup } from "./popups";
  * | time         | native `<input type="time">`          | browser    |
  *
  * Stories: Demo (default, range, presets, with time; also at 200% text),
- * PickerOpen (the with-time picker's calendar open in a 320px viewport),
- * WorstCase (the with-time picker after picking the longest
+ * PickerOpen (the with-time picker's calendar open in a 320px viewport, also
+ * at 200% text), WorstCase (the with-time picker after picking the longest
  * month, LTR and RTL).
  */
 const meta = {
@@ -147,6 +147,21 @@ async function checkOpen(root: HTMLElement) {
 export const PickerOpen: Story = {
   render: () => (
     <WorstCaseFrame>
+      <DatePickerWithTime />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await checkOpen(worstCaseRoot(canvasElement));
+  },
+};
+
+/**
+ * At 200% text the calendar is taller than the room under the trigger and
+ * wider than the phone: the popup scrolls down, the calendar sideways.
+ */
+export const PickerOpenLargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
       <DatePickerWithTime />
     </WorstCaseFrame>
   ),

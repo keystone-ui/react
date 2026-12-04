@@ -44,7 +44,9 @@ function HoverCardTrigger({
 }: HoverCardTriggerProps) {
   return (
     <PreviewCardPrimitive.Trigger
-      className={className}
+      // wrap-anywhere: the trigger is usually a mention or a link inside a
+      // sentence, and a long handle or URL must wrap with the sentence.
+      className={mergeClassName("wrap-anywhere", className)}
       closeDelay={closeDelay}
       data-slot="hover-card-trigger"
       delay={delay}
@@ -80,6 +82,20 @@ export interface HoverCardContentProps
   sideOffset?: number;
 }
 
+// A card taller than the room beside its trigger (200% text, a long bio)
+// scrolls instead of running off the screen.
+const CARD_SCROLLS =
+  "max-h-(--available-height) overflow-y-auto overflow-x-hidden";
+
+// A className that sets its own overflow keeps the card's box as it was:
+// under someone else's `overflow-hidden`, a height cap would cut the
+// content off.
+const OWN_OVERFLOW = /(?:^|[\s:!])overflow-/;
+
+function setsOwnOverflow(className: HoverCardContentProps["className"]) {
+  return typeof className === "string" && OWN_OVERFLOW.test(className);
+}
+
 function HoverCardContent({
   className,
   align = "center",
@@ -101,7 +117,10 @@ function HoverCardContent({
           className={mergeClassName(
             cn(
               "bg-popover text-popover-foreground ring-popup-ring [--ks-table-surface:var(--popover)]",
-              "w-64 max-w-(--available-width) origin-(--transform-origin) rounded-lg p-4 text-sm shadow-lg outline-none ring-1"
+              // wrap-break-word: a name, an email or a URL wraps inside the
+              // card.
+              "wrap-break-word w-64 max-w-(--available-width) origin-(--transform-origin) rounded-lg p-4 text-sm shadow-lg outline-none ring-1",
+              !setsOwnOverflow(className) && CARD_SCROLLS
             ),
             className
           )}
