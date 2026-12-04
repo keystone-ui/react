@@ -99,19 +99,52 @@ test("the selects set the k2 settings and clear them again", async ({
   await expect(shown(page, "Density")).toHaveText("Default");
 
   await page.getByTitle("View CSS code").click();
-  const install = page.getByText("npx shadcn@latest add");
-  await expect(install).toContainText(`/r/theme/${DEFAULT_K1}.json`);
+  // The panel also shows the font items alone and the CSS, whose header
+  // names them, so pick the install command by its slot.
+  const install = page.locator('[data-slot="theme-install-command"]');
+  const fonts = page.locator('[data-slot="theme-font-install-command"]');
+  // A k1 item is frozen, so the command adds the font item beside it.
+  await expect(install).toHaveText(
+    `npx shadcn@latest add "https://keystoneui.io/r/theme/${DEFAULT_K1}.json?only=theme" https://keystoneui.io/r/font-geist.json`
+  );
+  await expect(fonts).toHaveText(
+    "npx shadcn@latest add https://keystoneui.io/r/font-geist.json"
+  );
 
   await choose(page, "Heading font", "Source Serif 4");
   await expect(page).toHaveURL(HEADING_PARAM);
   await choose(page, "Density", "Compact");
   await expect(page).toHaveURL(DENSITY_PARAM);
-  await expect(install).toContainText(`/r/theme/${K2}.json`);
+  // A k2 item depends on its font items itself.
+  await expect(install).toHaveText(
+    `npx shadcn@latest add https://keystoneui.io/r/theme/${K2}.json`
+  );
+  await expect(fonts).toHaveText(
+    "npx shadcn@latest add https://keystoneui.io/r/font-geist.json https://keystoneui.io/r/font-heading-source-serif.json"
+  );
 
   await choose(page, "Heading font", "Same as body");
   await choose(page, "Density", "Default");
   await expect(page).not.toHaveURL(ANY_K2_PARAM);
-  await expect(install).toContainText(`/r/theme/${DEFAULT_K1}.json`);
+  await expect(install).toContainText(`/r/theme/${DEFAULT_K1}.json?only=theme`);
+});
+
+/** The command truncates; its row, copy button included, never overflows. */
+async function expectRowFits(page: Page, slot: string) {
+  const command = page.locator(`[data-slot="${slot}"]`);
+  await expect(command).toBeVisible();
+  const row = command.locator("..");
+  const overflow = await row.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(overflow, slot).toBeLessThanOrEqual(0);
+  await expect(row.getByRole("button")).toBeInViewport();
+}
+
+test("the install rows fit the code panel on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/theme-builder?heading=source-serif");
+  await page.getByTitle("View CSS code").click();
+  await expectRowFits(page, "theme-install-command");
+  await expectRowFits(page, "theme-font-install-command");
 });
 
 test("the control row wraps on a phone instead of overflowing", async ({

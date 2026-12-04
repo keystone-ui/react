@@ -28,7 +28,7 @@ npx shadcn@latest add https://keystoneui.io/r/theme/k2_slate_0.55_0.2_262.5_larg
 
 </Steps>
 
-A theme that leaves headings on the body font and density at its default gets a `k1_` code. Pick a heading font or compact density and the code starts with `k2_` and carries both settings, as the command above shows. Codes you already shared keep working and keep installing the same theme.
+A theme that leaves headings on the body font and density at its default gets a `k1_` code. Pick a heading font or compact density and the code starts with `k2_` and carries both settings, as the command above shows. Codes you already shared keep working. A `k1_` code installs the same theme it always has, and a `k2_` code now brings its fonts as font items.
 
 A `k2_` theme brings its fonts as [font items](#install-a-font-item): the body font, and the heading font when it differs. shadcn installs them with the theme, so the text renders in the fonts you picked with no further setup. A `k1_` theme sets `--font-sans` to a family name in `:root` and loads no font, as it always has. For a `k1_` code, the builder's command takes the theme's colors and radius and adds the font item beside them:
 
@@ -46,7 +46,7 @@ To keep the rest of your setup, add `?only=` to the URL with one or more parts, 
 
 The theme sets the compact heights in `:root` only when you pick compact density, and installs a heading font only when you pick one. A theme without them leaves both as your CSS already has them.
 
-The code is the whole theme, so it's also what to paste into an issue or hand to an agent. `keystoneui theme <code>` prints the decoded settings, this command and a link back into the builder. Its `--only` flag takes the same parts as the URL, such as `--only density`, and prints the partial command.
+The code is the whole theme, so it's also what to paste into an issue or hand to an agent. `keystoneui theme <code>` prints the decoded settings, the command that installs the code's URL as it is and a link back into the builder. For a `k1_` code, that command sets `--font-sans` in `:root` rather than adding the font item. Its `--only` flag takes the same parts as the URL, such as `--only density`, and prints the partial command.
 
 ## Check your theme's contrast
 

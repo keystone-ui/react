@@ -74,7 +74,10 @@ export function CodePanel({ state, isVisible, onClose }: CodePanelProps) {
       {/* Install by code: the code is the whole theme, served as a registry
           item that brings its font items */}
       <div className="flex items-center gap-2 border-border border-b bg-muted/40 px-4 py-2">
-        <code className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground text-xs">
+        <code
+          className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground text-xs"
+          data-slot="theme-install-command"
+        >
           {installCommand}
         </code>
         <CopyButton
@@ -90,7 +93,10 @@ export function CodePanel({ state, isVisible, onClose }: CodePanelProps) {
         <span className="shrink-0 text-muted-foreground text-xs">
           Fonts for the CSS below
         </span>
-        <code className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground text-xs">
+        <code
+          className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground text-xs"
+          data-slot="theme-font-install-command"
+        >
           {fontsCommand}
         </code>
         <CopyButton
