@@ -9,6 +9,7 @@ import {
   type GrammarState,
   type Highlighter,
   loadHighlighter,
+  resolveLanguage,
   stripAnsi,
 } from "./code-highlight";
 
@@ -104,7 +105,9 @@ export function useHighlightedCode(
       const plain = code.split("\n");
       // Terminal output shows its text, not its colour codes, until Shiki
       // loads, and for good if it fails to.
-      return language === "ansi" ? plain.map(stripAnsi) : plain;
+      return resolveLanguage(language) === "ansi"
+        ? plain.map(stripAnsi)
+        : plain;
     }
     return [...next.lines, highlighter.highlight(tail, next.state).lines[0]];
   }, [code, highlighter, language, next, tail]);

@@ -115,6 +115,9 @@ describe("useHighlightedCode", () => {
     // The first render, which is also the server render.
     expect(result.current).toEqual(["✓ src/format.test.ts", "fail"]);
     await waitFor(() => expect(isHighlighted(result.current)).toBe(true));
+    // The name resolves as Shiki's does, whatever its case.
+    const upper = renderHook(() => useHighlightedCode(output, "ANSI"));
+    expect(upper.result.current).toEqual(["✓ src/format.test.ts", "fail"]);
   });
 
   it("keeps escape-like text in other languages as written", async () => {
