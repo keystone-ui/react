@@ -112,11 +112,22 @@ function ModelSelectorPrompt({
                     <DropdownMenuGroup>
                       <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
                       {group.models.map((item) => (
-                        <DropdownMenuRadioItem key={item.id} value={item.id}>
-                          {item.name}
-                          <span className="ms-auto ps-3 text-muted-foreground text-xs">
-                            {item.description}
-                          </span>
+                        // The name over what it is for: both read in full,
+                        // since a model's id can be one long word and its
+                        // description a translated sentence.
+                        <DropdownMenuRadioItem
+                          className="h-auto min-h-8 py-1.5"
+                          key={item.id}
+                          value={item.id}
+                        >
+                          <div className="flex min-w-0 flex-col">
+                            <span className="wrap-anywhere">{item.name}</span>
+                            {item.description ? (
+                              <span className="text-muted-foreground text-xs">
+                                {item.description}
+                              </span>
+                            ) : null}
+                          </div>
                         </DropdownMenuRadioItem>
                       ))}
                     </DropdownMenuGroup>
@@ -167,16 +178,26 @@ export default function ModelSelector01({
   // `groups` and `defaultModel` replace the sample models, for the stories'
   // worst-case tests.
   const [sent, setSent] = useState<string | null>(null);
+  const names = new Map(
+    (groups ?? modelGroups).flatMap((group) =>
+      group.models.map((item) => [item.id, item.name] as const)
+    )
+  );
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-3 p-4">
       <ModelSelectorPrompt
         defaultModel={defaultModel}
         groups={groups}
         onSubmit={({ effort, model, text }) =>
-          setSent(`Sent “${text}” to ${model} at ${effort} effort.`)
+          setSent(
+            `Sent “${text}” to ${names.get(model) ?? model} at ${effort} effort.`
+          )
         }
       />
-      <p className="min-h-5 text-muted-foreground text-xs" role="status">
+      <p
+        className="wrap-anywhere min-h-5 text-muted-foreground text-xs"
+        role="status"
+      >
         {sent}
       </p>
     </div>

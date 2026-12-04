@@ -8,7 +8,7 @@
 import { Collapsible, CollapsibleContent } from "@keystoneui/react/collapsible";
 import { cn } from "@keystoneui/react/utils";
 import { ChevronRight, File, Folder, FolderOpen } from "lucide-react";
-import { type KeyboardEvent, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useId, useMemo, useRef, useState } from "react";
 
 type FileChange = "added" | "modified" | "deleted";
 
@@ -27,6 +27,90 @@ const CHANGE_TEXT: Record<FileChange, string> = {
   modified: "text-(--warning-text,var(--warning))",
   deleted: "text-destructive",
 };
+
+// The copy is English, so counts are too: "1,284 added" everywhere.
+const countFormat = new Intl.NumberFormat("en");
+
+/**
+ * How many characters at the end of a name stay in view when the row is
+ * too narrow: the extension and what comes just before it, where names in
+ * one folder usually differ ("-v2", ".test.tsx").
+ */
+const NAME_TAIL = 10;
+
+/**
+ * A file or folder name that gives way from its middle, keeping its end
+ * (the extension, the last folder) in view. Its `title` is the full path.
+ */
+function NodeName({
+  className,
+  id,
+  name,
+  path,
+}: {
+  className?: string;
+  id?: string;
+  name: string;
+  path: string;
+}) {
+  const chars = Array.from(name);
+  if (chars.length <= NAME_TAIL + 2) {
+    return (
+      <span className={cn("min-w-0 truncate", className)} id={id} title={path}>
+        {name}
+      </span>
+    );
+  }
+  // The start gives way first, down to room for its ellipsis (1em); the
+  // end is cut only when the row is narrower than the end itself.
+  // `whitespace-pre` keeps a space at the cut. Assistive tech reads the
+  // whole name once, not the two halves as two words.
+  return (
+    <span
+      className={cn("flex min-w-0", className)}
+      dir="auto"
+      id={id}
+      title={path}
+    >
+      <span className="sr-only">{name}</span>
+      <span
+        aria-hidden="true"
+        className="min-w-[min(1em,100%)] truncate whitespace-pre"
+      >
+        {chars.slice(0, -NAME_TAIL).join("")}
+      </span>
+      <span
+        aria-hidden="true"
+        className="max-w-[max(0px,calc(100%-1em))] shrink-0 truncate whitespace-pre"
+      >
+        {chars.slice(-NAME_TAIL).join("")}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Folders that hold only one folder merge into one row, "packages/ui/src",
+ * as code editors show them, so a deep path does not indent its files out
+ * of the row.
+ */
+function compactFolders(nodes: FileNode[]): FileNode[] {
+  return nodes.map((node) => {
+    if (node.type !== "folder") {
+      return node;
+    }
+    let folder = node;
+    let name = node.name;
+    while (
+      folder.children.length === 1 &&
+      folder.children[0].type === "folder"
+    ) {
+      folder = folder.children[0];
+      name = `${name}/${folder.name}`;
+    }
+    return { ...folder, children: compactFolders(folder.children), name };
+  });
+}
 
 /** The rows a reader can reach right now: closed folders hide their files. */
 function visibleRows(
@@ -126,8 +210,10 @@ function treeAction(
   }
 }
 
+// A row is one line of 32px. When the name would get narrower than 6em,
+// the change word drops under it, as it does at 200% text on a phone.
 const ROW = cn(
-  "flex h-8 w-full min-w-0 cursor-pointer select-none items-center gap-1.5 rounded-md px-2 text-sm",
+  "flex min-h-8 w-full min-w-0 cursor-pointer select-none flex-wrap items-center gap-x-1.5 rounded-md px-2 py-1 text-sm",
   "transition-[background-color,color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
   "hover:bg-muted aria-selected:bg-accent aria-selected:text-accent-foreground",
   "focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:-outline-offset-2",
@@ -183,14 +269,14 @@ function FileTreeNode({
       >
         <span aria-hidden="true" className="size-4 shrink-0" />
         <File aria-hidden="true" className="text-muted-foreground" />
-        <span
+        <NodeName
           className={cn(
-            "min-w-0 truncate",
+            "grow basis-[6em]",
             node.change === "deleted" && "text-muted-foreground line-through"
           )}
-        >
-          {node.name}
-        </span>
+          name={node.name}
+          path={node.path}
+        />
         <span
           className={cn(
             "ms-auto shrink-0 ps-2 text-xs",
@@ -228,12 +314,12 @@ function FileTreeNode({
         ) : (
           <Folder aria-hidden="true" className="text-muted-foreground" />
         )}
-        <span className="min-w-0 truncate" id={nameId}>
-          {node.name}
-        </span>
+        <NodeName id={nameId} name={node.name} path={node.path} />
       </div>
       <CollapsibleContent id={groupId} role="group">
-        <div className="ms-4 border-s ps-1">
+        {/* Each level indents 1rem, or 8% of the width when that is less,
+            so deep folders at 200% text keep room for their names. */}
+        <div className="ms-[min(1rem,8%)] border-s ps-[min(0.25rem,2%)]">
           {node.children.map((child, childIndex) => (
             <FileTreeNode
               context={context}
@@ -256,10 +342,10 @@ function FileTreeNode({
  * each file says whether it was added, modified or deleted. The tree is one
  * tab stop: the arrow keys move between rows and open and close folders,
  * Home and End jump to the first and last row, and Enter or Space selects
- * a file.
+ * a file. A folder that holds only one folder shares its row.
  */
 function FileTree({
-  files,
+  files: changedFiles,
   label = "Changed files",
   onSelect,
 }: {
@@ -267,6 +353,7 @@ function FileTree({
   label?: string;
   onSelect?: (path: string) => void;
 }) {
+  const files = useMemo(() => compactFolders(changedFiles), [changedFiles]);
   const labelId = useId();
   const [expanded, setExpanded] = useState(
     () =>
@@ -357,29 +444,33 @@ function FileTree({
         <span className="font-medium text-sm" id={labelId}>
           {label}
         </span>
-        <span className="flex gap-2 text-xs">
+        <span className="flex flex-wrap gap-x-2 text-xs">
           {(Object.keys(counts) as FileChange[])
             .filter((change) => counts[change] > 0)
             .map((change) => (
               <span className={CHANGE_TEXT[change]} key={change}>
-                {counts[change]} {change}
+                {countFormat.format(counts[change])} {change}
               </span>
             ))}
         </span>
       </div>
-      <div aria-labelledby={labelId} className="flex flex-col" role="tree">
-        {files.map((node, index) => (
-          <FileTreeNode
-            context={context}
-            index={index}
-            key={node.path}
-            level={1}
-            node={node}
-            parent={null}
-            siblings={files.length}
-          />
-        ))}
-      </div>
+      {files.length === 0 ? (
+        <p className="px-2 text-muted-foreground text-sm">No changed files</p>
+      ) : (
+        <div aria-labelledby={labelId} className="flex flex-col" role="tree">
+          {files.map((node, index) => (
+            <FileTreeNode
+              context={context}
+              index={index}
+              key={node.path}
+              level={1}
+              node={node}
+              parent={null}
+              siblings={files.length}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
