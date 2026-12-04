@@ -169,8 +169,8 @@ function entries(out: string): string[] {
 }
 
 describe("type filter", () => {
-  it("accepts kit, hook, style, theme and item, and still rejects widget", () => {
-    for (const type of ["kit", "hook", "style", "theme", "item"]) {
+  it("accepts kit, hook, style, theme, font and item, and still rejects widget", () => {
+    for (const type of ["kit", "hook", "style", "theme", "font", "item"]) {
       expect(listComponentsSchema.safeParse({ type }).success, type).toBe(true);
       expect(
         searchComponentsSchema.safeParse({ query: "x", type }).success,
@@ -193,8 +193,11 @@ describe("type filter", () => {
         type: "registry:hook",
         title: "useMediaQuery",
       },
+      { name: "font-inter", type: "registry:font", title: "Inter" },
     ]);
-    const names = async (type: "kit" | "hook" | "style" | "theme" | "item") =>
+    const names = async (
+      type: "kit" | "hook" | "style" | "theme" | "font" | "item"
+    ) =>
       [
         ...(
           await listComponentsTool(CONFIG, { limit: 100, offset: 0, type })
@@ -209,7 +212,57 @@ describe("type filter", () => {
     expect(await names("hook")).toEqual(["use-media-query"]);
     expect(await names("style")).toEqual(["default"]);
     expect(await names("theme")).toEqual(["themes/zinc"]);
+    expect(await names("font")).toEqual(["font-inter"]);
     expect(await names("item")).toEqual(["density/compact"]);
+  });
+
+  it("lists the registry's 14 font items under font", async () => {
+    const registry = JSON.parse(
+      readFileSync(
+        join(import.meta.dirname, "../../../../registry.json"),
+        "utf-8"
+      )
+    ) as { items: RegistryItem[] };
+    serveIndex(registry.items);
+    const out = await listComponentsTool(CONFIG, {
+      limit: 100,
+      offset: 0,
+      type: "font",
+    });
+    const fonts = [
+      "inter",
+      "geist",
+      "dm-sans",
+      "figtree",
+      "public-sans",
+      "jetbrains-mono",
+      "source-serif",
+    ];
+    expect([...out.matchAll(ENTRY_NAME)].map((m) => m[1]).sort()).toEqual(
+      fonts.flatMap((font) => [`font-${font}`, `font-heading-${font}`]).sort()
+    );
+    expect(out).toContain("Showing 14 of 14 items.");
+  });
+
+  it("search filters by font", async () => {
+    serveIndex([
+      ...ITEMS,
+      { name: "font-inter", type: "registry:font", title: "Inter" },
+      {
+        name: "font-heading-inter",
+        type: "registry:font",
+        title: "Inter (heading)",
+      },
+    ]);
+    const out = await searchComponentsTool(CONFIG, {
+      limit: 10,
+      query: "inter",
+      type: "font",
+    });
+    expect([...out.matchAll(ENTRY_NAME)].map((m) => m[1]).sort()).toEqual([
+      "font-heading-inter",
+      "font-inter",
+    ]);
   });
 
   it("search filters by kit", async () => {

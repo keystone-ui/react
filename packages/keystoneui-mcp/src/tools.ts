@@ -85,7 +85,8 @@ function formatItemDetail(item: RegistryItem, docsUrl: string): string {
 /**
  * `type` values and the registry type each selects. `kit` names
  * `registry:component`: `component` already means the components docs
- * section in get_docs.
+ * section in get_docs. `font` selects the `registry:font` items, a body
+ * (`font-<id>`) and a heading (`font-heading-<id>`) item per font.
  */
 const ITEM_TYPES = [
   "ui",
@@ -95,6 +96,7 @@ const ITEM_TYPES = [
   "hook",
   "style",
   "theme",
+  "font",
   "item",
 ] as const;
 
@@ -128,7 +130,7 @@ export const listComponentsSchema = z.object({
     .enum(ITEM_TYPES)
     .optional()
     .describe(
-      "Filter by item type: 'ui' for components, 'block' for full-page blocks, 'example' for named demo variants like 'table-with-pagination', 'kit' for pieces taken from a block and installable on their own (such as 'sidebar' or 'filter-pills'), 'hook' for React hooks such as 'use-media-query', and 'style' | 'theme' | 'item' for those registry types"
+      "Filter by item type: 'ui' for components, 'block' for full-page blocks, 'example' for named demo variants like 'table-with-pagination', 'kit' for pieces taken from a block and installable on their own (such as 'sidebar' or 'filter-pills'), 'hook' for React hooks such as 'use-media-query', 'font' for font items such as 'font-inter' (body font) and 'font-heading-inter' (heading font), and 'style' | 'theme' | 'item' for those registry types"
     ),
   category: z
     .string()
@@ -169,7 +171,7 @@ export const searchComponentsSchema = z.object({
     .enum(ITEM_TYPES)
     .optional()
     .describe(
-      "Filter by item type: 'ui' for components, 'block' for full-page blocks, 'example' for named demo variants, 'kit' for pieces taken from a block and installable on their own, 'hook' for React hooks, and 'style' | 'theme' | 'item' for those registry types"
+      "Filter by item type: 'ui' for components, 'block' for full-page blocks, 'example' for named demo variants, 'kit' for pieces taken from a block and installable on their own, 'hook' for React hooks, 'font' for font items, and 'style' | 'theme' | 'item' for those registry types"
     ),
   category: z
     .string()

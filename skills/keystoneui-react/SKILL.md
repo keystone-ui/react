@@ -340,7 +340,7 @@ the keystone monorepo.
 
 1. **Discover** — MCP `search_components` / `list_components`, or the CLI:
    `keystoneui search "table pagination"`, `keystoneui list --type block`.
-   Filter with `--type ui|block|example|kit|hook|style|theme|item` and `--category`.
+   Filter with `--type ui|block|example|kit|hook|style|theme|font|item` and `--category`.
 2. **Find an example** — for "X with Y" patterns ("table with pagination",
    "card with image"), use `get_examples({ name: "table" })` over MCP or
    `keystoneui examples table`. Both return every demo file for that name as a

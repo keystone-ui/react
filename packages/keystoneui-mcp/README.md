@@ -54,7 +54,7 @@ npx @keystoneui/mcp theme k1_slate_0.55_0.2_262.5_large_inter
 |---|---|
 | `init [--client <name>]` | Configure MCP client |
 | `search <query> [--type T] [--limit N]` | Fuzzy search components, blocks, kits, named examples |
-| `list [--type T] [--limit N] [--offset N]` | List items (`T` = `ui` \| `block` \| `example` \| `kit` \| `hook` \| `style` \| `theme` \| `item`) |
+| `list [--type T] [--limit N] [--offset N]` | List items (`T` = `ui` \| `block` \| `example` \| `kit` \| `hook` \| `style` \| `theme` \| `font` \| `item`) |
 | `view <name> [<name>...]` | Show the source of components, blocks, kits or package flavours |
 | `examples <name>` | All demo files for a component or block |
 | `docs <name> [--type component\|block]` | Fetch the LLM-resolved MDX page (`/llms.mdx/docs/{components\|blocks}/<name>`); a kit or package flavour resolves to the section that documents it |
