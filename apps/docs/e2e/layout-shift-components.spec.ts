@@ -209,6 +209,32 @@ test("relative-time-numeric: the grid in the server HTML is as tall as the hydra
   ).toBe(true);
 });
 
+for (const name of ["relative-time-default", "relative-time-future"]) {
+  test(`${name}: the time in the server HTML is as wide as the hydrated time`, async ({
+    browser,
+  }) => {
+    // Inside a sentence, a time that gets its text at hydration widens the
+    // line: a centered sentence re-centres and the words after it move.
+    const { server, hydrated } = await serverAndHydrated(
+      browser,
+      name,
+      '[data-slot="relative-time"]',
+      async (page) => {
+        await expect(
+          page.locator('[data-slot="relative-time"][data-pending]')
+        ).toHaveCount(0);
+      }
+    );
+    expect(server).toHaveLength(1);
+    expect(server[0].width).toBeGreaterThan(20);
+    expect(
+      within1(server[0].x, hydrated[0].x) &&
+        within1(server[0].width, hydrated[0].width),
+      `server ${JSON.stringify(server[0])}, hydrated ${JSON.stringify(hydrated[0])}`
+    ).toBe(true);
+  });
+}
+
 /** Every box in `locators`, in order. */
 function boxesOf(locators: Locator[]) {
   return Promise.all(locators.map(box));
