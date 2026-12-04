@@ -55,6 +55,9 @@ const SHADCN_VERSION = process.env.SMOKE_SHADCN_VERSION || "4.23.1";
  * pulls in about thirty items plus recharts (admin-01). shadcn writes a
  * registry:page only into a Next app, so admin-01's app/admin/page.tsx is
  * skipped here; its components, which the page only renders, are checked.
+ * chat-01 and agent-01 pull in every chat and agent component, including
+ * MessageScroller and Questionnaire, whose runtime dependency on
+ * @shadcn/react must resolve in a project that never installed it.
  */
 const DEFAULT_ITEMS = [
   "button",
@@ -62,6 +65,8 @@ const DEFAULT_ITEMS = [
   "selection-bar",
   "table",
   "admin-01",
+  "chat-01",
+  "agent-01",
 ];
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
