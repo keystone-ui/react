@@ -1866,17 +1866,26 @@ function splitName(name: string) {
  * of a file usually differ.
  */
 const NAME_TAIL = 8;
+/**
+ * The fewest graphemes the start keeps for the name to be split. The start
+ * holds at least an ellipsis (1em) when cut, and five graphemes are about
+ * that wide, so a short start never leaves a gap before the tail.
+ */
+const NAME_HEAD_MIN = 5;
 const graphemes =
   typeof Intl.Segmenter === "function"
     ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
     : null;
 
-/** `text` split before its last `NAME_TAIL` graphemes, or null when shorter. */
+/**
+ * `text` split before its last `NAME_TAIL` graphemes, or null when the start
+ * would keep fewer than `NAME_HEAD_MIN`.
+ */
 function splitTail(text: string) {
   const parts = graphemes
     ? Array.from(graphemes.segment(text), (part) => part.segment)
     : Array.from(text);
-  if (parts.length <= NAME_TAIL) {
+  if (parts.length < NAME_TAIL + NAME_HEAD_MIN) {
     return null;
   }
   return {
@@ -1907,14 +1916,15 @@ function FileUploadItemName({ className, ...props }: FileUploadItemNameProps) {
       {...props}
     >
       {cut ? (
-        // The tail is capped at the base's width, so it adds no minimum
-        // width of its own. `whitespace-pre` keeps a space at the cut,
-        // which each span would otherwise drop at its edge.
+        // The start keeps room for its ellipsis (1em), so a squeezed start
+        // never shows a sliver of a letter; the tail is capped at the rest,
+        // so the two add no minimum width. `whitespace-pre` keeps a space at
+        // the cut, which each span would otherwise drop at its edge.
         <span className="flex min-w-0">
-          <span className="min-w-0 overflow-hidden text-ellipsis whitespace-pre">
+          <span className="min-w-[min(1em,100%)] overflow-hidden text-ellipsis whitespace-pre">
             {cut.head}
           </span>
-          <span className="max-w-full shrink-0 overflow-hidden text-ellipsis whitespace-pre">
+          <span className="max-w-[max(0px,calc(100%-1em))] shrink-0 overflow-hidden text-ellipsis whitespace-pre">
             {cut.tail}
           </span>
         </span>

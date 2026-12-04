@@ -106,8 +106,15 @@ describe("AttachmentTitle", () => {
     // Cut in the middle: the start gives way, the last 8 graphemes of the
     // base and the extension stay whole.
     const head = screen.getByText("IMG_20250914_183022_HDR_portrai");
-    expect(head).toHaveClass("min-w-0", "text-ellipsis", "whitespace-pre");
-    expect(screen.getByText("t_edited")).toHaveClass("shrink-0", "max-w-full");
+    expect(head).toHaveClass(
+      "min-w-[min(1em,100%)]",
+      "text-ellipsis",
+      "whitespace-pre"
+    );
+    expect(screen.getByText("t_edited")).toHaveClass(
+      "shrink-0",
+      "max-w-[max(0px,calc(100%-1em))]"
+    );
     expect(screen.getByText(".HEIC")).toHaveClass("shrink-0");
     // The name keeps its own direction inside an RTL message.
     expect(head.parentElement?.parentElement).toHaveAttribute("dir", "auto");

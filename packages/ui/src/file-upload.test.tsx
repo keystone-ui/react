@@ -2501,7 +2501,7 @@ describe("row parts", () => {
     ],
     ["Q3 deck FINAL v12.pdf", ["Q3 deck F", "INAL v12"]],
     // Graphemes, so an emoji or a combining mark is never split in half.
-    ["trip 👨‍👩‍👧 photo.jpg", ["trip", " 👨‍👩‍👧 photo"]],
+    ["family trip 👨‍👩‍👧 photo.jpg", ["family trip", " 👨‍👩‍👧 photo"]],
     // No extension: the tail comes from the whole name.
     ["Makefile.verylongextension", ["Makefile.verylonge", "xtension"]],
   ])("cuts %s in the middle", (name, [head, tail]) => {
@@ -2514,14 +2514,27 @@ describe("row parts", () => {
       ":scope > span:first-child > span"
     );
     expect(start.textContent).toBe(head);
-    expect(start).toHaveClass("min-w-0", "text-ellipsis", "whitespace-pre");
+    // The start keeps room for its ellipsis, so it never shows a sliver.
+    expect(start).toHaveClass(
+      "min-w-[min(1em,100%)]",
+      "text-ellipsis",
+      "whitespace-pre"
+    );
     expect(end.textContent).toBe(tail);
     // The end stays whole until the start is gone, and never adds width.
-    expect(end).toHaveClass("shrink-0", "max-w-full", "whitespace-pre");
+    expect(end).toHaveClass(
+      "shrink-0",
+      "max-w-[max(0px,calc(100%-1em))]",
+      "whitespace-pre"
+    );
   });
 
-  it("keeps a short name in one run", () => {
-    const { container } = render(<Row name="IMG_1234.HEIC" />);
+  it.each([
+    "IMG_1234.HEIC",
+    // 12 graphemes: the start would keep 4, narrower than its ellipsis.
+    "DSC_01234567.jpg",
+  ])("keeps the short name %s in one run", (name) => {
+    const { container } = render(<Row name={name} />);
     const el = container.querySelector<HTMLElement>(
       '[data-slot="file-upload-item-name"]'
     ) as HTMLElement;
