@@ -120,11 +120,25 @@ export const CatchesEachOverflow: Story = {
           {LABELS.longStatus}
         </div>
       </WorstCaseFrame>
+      {/* The same failures right to left, where they spill to the left. */}
+      <WorstCaseFrame dir="rtl">
+        <p data-testid="rtl-unbreakable" style={{ width: 200 }}>
+          {EMAILS.long}
+        </p>
+      </WorstCaseFrame>
+      <WorstCaseFrame dir="rtl">
+        <div className="flex items-center gap-2" data-testid="rtl-row">
+          <span className="shrink-0 whitespace-nowrap" data-testid="rtl-rigid">
+            {EMAILS.long}
+          </span>
+        </div>
+      </WorstCaseFrame>
     </div>
   ),
   play: async ({ canvasElement }) => {
     await layoutSettled();
-    const [unbreakable, clipped, rigid, bleed] = worstCaseRoots(canvasElement);
+    const [unbreakable, clipped, rigid, bleed, rtlUnbreakable, rtlRigid] =
+      worstCaseRoots(canvasElement);
 
     const kinds = (root: HTMLElement) =>
       findOverflow(root).map((failure) => ({
@@ -160,6 +174,29 @@ export const CatchesEachOverflow: Story = {
     await expect(() => expectNoOverflow(bleed)).toThrow(
       /div\[data-testid="bleed"\].*sticks out 24px past the root's left edge/
     );
+
+    await expect(kinds(rtlUnbreakable)).toEqual([
+      { kind: "own-box", testId: "rtl-unbreakable" },
+    ]);
+    await expect(() => expectNoOverflow(rtlUnbreakable)).toThrow(
+      /p\[data-testid="rtl-unbreakable"\].*past its left edge/
+    );
+    await expect(kinds(rtlRigid)).toEqual([
+      { kind: "own-box", testId: "rtl-row" },
+      { kind: "outside-root", testId: "rtl-rigid" },
+    ]);
+    await expect(() => expectNoOverflow(rtlRigid)).toThrow(
+      /span\[data-testid="rtl-rigid"\].*past the root's left edge/
+    );
+
+    // `ignore` leaves an element out everywhere: its own box, and as the
+    // reason its row overflows.
+    await expect(
+      findOverflow(clipped, { ignore: '[data-testid="clipped"]' })
+    ).toEqual([]);
+    await expect(
+      findOverflow(rigid, { ignore: '[data-testid="rigid"]' })
+    ).toEqual([]);
   },
 };
 
@@ -203,5 +240,39 @@ export const FrameConditions: Story = {
     );
     await waitFor(() => expect(getComputedStyle(html).fontSize).toBe("16px"));
     await expect(html.style.fontSize).toBe("");
+  },
+};
+
+/**
+ * Ends with a 200% frame still mounted, in the dark theme. The story after
+ * it checks that neither reaches the next story (a file's stories share one
+ * page and run in export order).
+ */
+export const LeavesScaledTextMounted: Story = {
+  ...DARK,
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <p>{LABELS.longStatus}</p>
+    </WorstCaseFrame>
+  ),
+  play: async () => {
+    const html = document.documentElement;
+    await expect(getComputedStyle(html).fontSize).toBe("32px");
+    await expect(html.classList.contains("dark")).toBe(true);
+  },
+};
+
+/** Starts at the default text size and the light theme. */
+export const NextStoryStartsClean: Story = {
+  render: () => (
+    <WorstCaseFrame>
+      <p>{LABELS.longStatus}</p>
+    </WorstCaseFrame>
+  ),
+  play: async () => {
+    const html = document.documentElement;
+    await expect(getComputedStyle(html).fontSize).toBe("16px");
+    await expect(html.style.fontSize).toBe("");
+    await expect(html.classList.contains("dark")).toBe(false);
   },
 };

@@ -110,56 +110,62 @@ const isPast = (box: DOMRect, edges: Edges, tolerance: number) =>
   box.width > 0 &&
   (box.right > edges.right + tolerance || box.left < edges.left - tolerance);
 
-function textPast(node: Node, edges: Edges, tolerance: number) {
+/** What every measurement shares: the slack and the elements left out. */
+interface Scan {
+  ignore?: string;
+  tolerance: number;
+}
+
+const ignored = (element: Element, scan: Scan) =>
+  scan.ignore !== undefined && element.matches(scan.ignore);
+
+function textPast(node: Node, edges: Edges, scan: Scan) {
   if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) {
     return null;
   }
   const range = document.createRange();
   range.selectNodeContents(node);
   const box = range.getBoundingClientRect();
-  return isPast(box, edges, tolerance) ? { node, box } : null;
+  return isPast(box, edges, scan.tolerance) ? { node, box } : null;
 }
 
 function elementPast(
   element: Element,
   edges: Edges,
-  tolerance: number
+  scan: Scan
 ): FoundBox | null {
   const style = getComputedStyle(element);
-  if (style.display === "none") {
+  if (ignored(element, scan) || style.display === "none") {
     return null;
   }
   if (style.display === "contents") {
-    return boxPast(element, edges, tolerance);
+    return boxPast(element, edges, scan);
   }
   const box = element.getBoundingClientRect();
   if (visuallyHidden(style, box)) {
     return null;
   }
-  if (isPast(box, edges, tolerance)) {
+  if (isPast(box, edges, scan.tolerance)) {
     return { node: element, box };
   }
   // A clipping box hides what overflows it, and an SVG's parts are drawing.
   if (style.overflowX !== "visible" || element instanceof SVGElement) {
     return null;
   }
-  return boxPast(element, edges, tolerance);
+  return boxPast(element, edges, scan);
 }
 
 /**
  * The first real box (an element, or a run of text) under `parent` that
- * reaches past `edges`, skipping what a nested clipping box hides.
+ * reaches past `edges`, skipping what a nested clipping box hides and what
+ * `scan.ignore` leaves out.
  */
-function boxPast(
-  parent: Element,
-  edges: Edges,
-  tolerance: number
-): FoundBox | null {
+function boxPast(parent: Element, edges: Edges, scan: Scan): FoundBox | null {
   for (const node of parent.childNodes) {
     const found =
       node instanceof Element
-        ? elementPast(node, edges, tolerance)
-        : textPast(node, edges, tolerance);
+        ? elementPast(node, edges, scan)
+        : textPast(node, edges, scan);
     if (found) {
       return found;
     }
@@ -170,8 +176,9 @@ function boxPast(
 function ownBoxFailure(
   element: Element,
   style: CSSStyleDeclaration,
-  tolerance: number
+  scan: Scan
 ): OverflowFailure | null {
+  const { tolerance } = scan;
   if (
     !(element instanceof HTMLElement) ||
     style.display === "inline" ||
@@ -182,7 +189,7 @@ function ownBoxFailure(
   }
   const left = element.getBoundingClientRect().left + element.clientLeft;
   const edges = { left, right: left + element.clientWidth };
-  const found = boxPast(element, edges, tolerance);
+  const found = boxPast(element, edges, scan);
   if (!found) {
     return null;
   }
@@ -230,18 +237,16 @@ function oneLinePerCause(failures: OverflowFailure[], outer: boolean) {
   );
 }
 
-interface Walk {
-  ignore?: string;
+interface Walk extends Scan {
   outside: OverflowFailure[];
   ownBox: OverflowFailure[];
   rootRect: DOMRect;
-  tolerance: number;
 }
 
 /** Checks every element under `parent`; `clipped` once inside a clipping box. */
 function walk(parent: Element, clipped: boolean, state: Walk) {
   for (const child of parent.children) {
-    if (state.ignore && child.matches(state.ignore)) {
+    if (ignored(child, state)) {
       continue;
     }
     const style = getComputedStyle(child);
@@ -262,7 +267,7 @@ function walk(parent: Element, clipped: boolean, state: Walk) {
     if (child instanceof SVGElement || NATIVE_SCROLLERS.has(child.tagName)) {
       continue;
     }
-    const ownBox = ownBoxFailure(child, style, state.tolerance);
+    const ownBox = ownBoxFailure(child, style, state);
     if (ownBox) {
       state.ownBox.push(ownBox);
     }
@@ -275,15 +280,14 @@ export function findOverflow(
   root: HTMLElement,
   options: OverflowOptions = {}
 ): OverflowFailure[] {
-  const tolerance = options.tolerance ?? 1;
   const state: Walk = {
     ignore: options.ignore,
     outside: [],
     ownBox: [],
     rootRect: root.getBoundingClientRect(),
-    tolerance,
+    tolerance: options.tolerance ?? 1,
   };
-  const rootFailure = ownBoxFailure(root, getComputedStyle(root), tolerance);
+  const rootFailure = ownBoxFailure(root, getComputedStyle(root), state);
   if (rootFailure) {
     state.ownBox.push(rootFailure);
   }
