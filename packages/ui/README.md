@@ -58,7 +58,8 @@ To swap the gray scale afterwards, add a theme instead of re-running the style:
 npx shadcn@latest add https://keystoneui.io/r/themes/slate.json
 ```
 
-Available themes: `default`, `zinc`, `slate`, `stone`, `gray`, `neutral`. See
+Available themes: `default`, `zinc`, `slate`, `stone`, `gray`, `neutral`,
+`mauve`, `olive`, `mist`, `taupe`. See
 [Theme tokens](https://keystoneui.io/docs/reference/theme-tokens) to write the tokens by hand.
 
 Dark mode is class-based. The registry style installs

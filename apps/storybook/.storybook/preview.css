@@ -122,7 +122,7 @@
   --skeleton-shimmer: oklch(1 0 0 / 0.06);
 
   /* Status tones. Theme-independent, exactly as --destructive is: these hues
-   * mean the same thing in every theme, so the six theme items do not carry
+   * mean the same thing in every theme, so the theme items do not carry
    * them.
    *
    * --warning-foreground is deliberately DARK, unlike the near-white
@@ -164,7 +164,7 @@
   /* Categorical chart ramp. Five slots, not twelve: a dashboard stacks four or
    * five channels plus an "Other", and crowding more hues into the same space
    * measurably worsens the colour-blind separation floor. Theme-independent,
-   * so the six theme items do not carry these -- see
+   * so the theme items do not carry these -- see
    * apps/docs/tests/palette.test.ts, which measures every claim here. */
   --chart-1: oklch(0.55 0.16 258);
   --chart-2: oklch(0.68 0.14 150);

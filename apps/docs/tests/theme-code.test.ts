@@ -8,7 +8,11 @@
 import { registryItemSchema } from "shadcn/schema";
 import { describe, expect, it } from "vitest";
 import { fontIds, radiusIds } from "@/app/(home)/theme-builder/constants";
-import { baseColorIds } from "@/app/(home)/theme-builder/theme-data";
+import {
+  type BaseColorTokens,
+  baseColorIds,
+  baseColors,
+} from "@/app/(home)/theme-builder/theme-data";
 import {
   decodeThemeCode,
   encodeThemeCode,
@@ -50,6 +54,13 @@ describe("theme codes", () => {
       radius: "large",
     };
     expect(decodeThemeCode(encodeThemeCode(custom))).toEqual(custom);
+  });
+
+  it.each(baseColorIds)("round-trips the %s base", (base) => {
+    const settings: ThemeSettings = { ...DEFAULT, base };
+    const code = encodeThemeCode(settings);
+    expect(code).toContain(`_${base}_`);
+    expect(decodeThemeCode(code)).toEqual(settings);
   });
 
   it("trims colour-picker float noise", () => {
@@ -123,6 +134,40 @@ describe("GET /r/theme/[code]", () => {
     expect(Object.keys(font.cssVars.light)).toEqual(["font-sans"]);
     expect(font.cssVars.dark).toEqual({});
   });
+
+  // The route knows a base only through baseColorIds, so a base added there
+  // is served without a change to the route.
+  it.each(["mauve", "olive", "mist", "taupe"] as const)(
+    "serves a k1_%s code with that base's surfaces",
+    async (base) => {
+      // Built with the encoder, so the test follows the code format.
+      const code = encodeThemeCode({
+        ...DEFAULT,
+        base,
+        primaryC: 0.2,
+        primaryH: 262.5,
+        primaryL: 0.55,
+      });
+      expect(code).toContain(`_${base}_`);
+      const res = await call(`${code}.json?only=theme`);
+      expect(res.status).toBe(200);
+      const item = await res.json();
+      expect(registryItemSchema.safeParse(item).success).toBe(true);
+      expect(item.title).toContain(base);
+      for (const mode of ["light", "dark"] as const) {
+        for (const token of ["foreground", "muted-foreground", "border"]) {
+          expect(item.cssVars[mode][token], `${mode}.${token}`).toBe(
+            baseColors[base][mode][`--${token}` as keyof BaseColorTokens]
+          );
+        }
+      }
+      // Not zinc's surfaces under another name.
+      expect(item.cssVars.light.foreground).not.toBe(
+        baseColors.zinc.light["--foreground"]
+      );
+      expect(item.cssVars.light.primary).toBe("oklch(0.55 0.2 262.5)");
+    }
+  );
 
   it("answers 404 for a malformed code", async () => {
     const res = await call("k1_purple_0.21_0.006_285.885_default_geist.json");
