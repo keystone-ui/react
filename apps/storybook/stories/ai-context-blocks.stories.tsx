@@ -445,7 +445,7 @@ export const ModelSelector: Story = {
     await userEvent.type(canvas.getByRole("textbox"), "Add a dark mode");
     await userEvent.click(canvas.getByRole("button", named("Send")));
     await expect(await canvas.findByRole("status")).toHaveTextContent(
-      "Sent “Add a dark mode” to large at high effort."
+      "Sent “Add a dark mode” to Large at high effort."
     );
   },
 };

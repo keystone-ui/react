@@ -26,8 +26,11 @@ import { useState } from "react";
 
 /** Token counts for the conversation so far. */
 interface ContextUsageData {
-  /** Input tokens read back from the prompt cache. */
-  cached: number;
+  /**
+   * Input tokens read back from the prompt cache. Some providers leave it
+   * out; a missing count adds nothing.
+   */
+  cached?: number;
   input: number;
   /** The model's context window. Your provider's docs list it. */
   limit: number;
@@ -46,6 +49,13 @@ function formatTokens(value: number) {
   return tokenFormat.format(value);
 }
 
+/** A count as a number of tokens: a missing or negative one is 0. */
+function tokens(value: number | undefined) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? value
+    : 0;
+}
+
 const LEVEL_TEXT: Record<ContextLevel, string> = {
   ok: "text-muted-foreground",
   warning: "text-(--warning-text,var(--warning))",
@@ -61,12 +71,16 @@ const LEVEL_PROGRESS = {
 const RING_RADIUS = 6;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
-/** A 16px ring filled to `ratio` (0 to 1), in the current text color. */
+/**
+ * A 16px ring filled to `ratio` (0 to 1), in the current text color. In a
+ * toolbar too narrow for the trigger (200% text on a phone), the ring
+ * shrinks before the percentage is cut.
+ */
 function UsageRing({ ratio }: { ratio: number }) {
   return (
     <svg
       aria-hidden="true"
-      className="size-4 shrink-0 -rotate-90"
+      className="size-4 min-w-0 shrink -rotate-90"
       fill="none"
       viewBox="0 0 16 16"
     >
@@ -110,8 +124,12 @@ function ContextUsage({
   /** The share (0 to 1) from which the context is filling up. @default 0.7 */
   warningAt?: number;
 }) {
-  const used = usage.input + usage.cached + usage.output;
-  const ratio = usage.limit > 0 ? Math.min(used / usage.limit, 1) : 0;
+  const input = tokens(usage.input);
+  const output = tokens(usage.output);
+  const cached = tokens(usage.cached);
+  const limit = tokens(usage.limit);
+  const used = input + cached + output;
+  const ratio = limit > 0 ? Math.min(used / limit, 1) : 0;
   const percent = Math.round(ratio * 100);
   let level: ContextLevel = "ok";
   if (ratio >= criticalAt) {
@@ -124,11 +142,11 @@ function ContextUsage({
     warning: "Filling up",
     critical: "Almost full",
   }[level];
-  const total = `${formatTokens(used)} of ${formatTokens(usage.limit)} tokens`;
+  const total = `${formatTokens(used)} of ${formatTokens(limit)} tokens`;
   const rows = [
-    { label: "Input", value: usage.input },
-    { label: "Output", value: usage.output },
-    { label: "Cached", value: usage.cached },
+    { label: "Input", value: input },
+    { label: "Output", value: output },
+    { label: "Cached", value: cached },
   ];
 
   return (
@@ -138,7 +156,10 @@ function ContextUsage({
         delay={300}
         render={
           <InputGroupButton
-            className={cn("gap-1.5 tabular-nums", LEVEL_TEXT[level])}
+            className={cn(
+              "min-w-0 shrink gap-1.5 tabular-nums",
+              LEVEL_TEXT[level]
+            )}
             size="sm"
           />
         }
@@ -155,7 +176,7 @@ function ContextUsage({
         <div className="flex items-baseline justify-between gap-3">
           <span className="font-medium">Context window</span>
           <span className="text-muted-foreground text-xs tabular-nums">
-            {formatTokens(used)} / {formatTokens(usage.limit)} tokens
+            {formatTokens(used)} / {formatTokens(limit)} tokens
           </span>
         </div>
         <Progress
@@ -185,9 +206,14 @@ function ContextUsage({
   );
 }
 
-export default function Context01() {
+export default function Context01({
+  samples,
+}: {
+  samples?: Record<ContextLevel, ContextUsageData>;
+}) {
   // Three fixed conversations, one per level, so the preview shows each.
-  const samples: Record<ContextLevel, ContextUsageData> = {
+  // `samples` replaces them, for the stories' worst-case tests.
+  const levels = samples ?? {
     ok: { cached: 31_200, input: 18_400, limit: 128_000, output: 4200 },
     warning: { cached: 62_000, input: 31_500, limit: 128_000, output: 9800 },
     critical: { cached: 81_000, input: 30_200, limit: 128_000, output: 9400 },
@@ -195,6 +221,7 @@ export default function Context01() {
   const [level, setLevel] = useState<ContextLevel>("ok");
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-4 p-4">
+      {/* Spaced items wrap at 200% text instead of running off a phone. */}
       <ToggleGroup
         aria-label="Sample conversation"
         className="self-center"
@@ -204,6 +231,7 @@ export default function Context01() {
           }
         }}
         size="sm"
+        spacing={1}
         value={[level]}
         variant="outline"
       >
@@ -216,7 +244,7 @@ export default function Context01() {
         <PromptInputToolbar>
           <PromptInputTools>
             <PromptInputAttachButton />
-            <ContextUsage usage={samples[level]} />
+            <ContextUsage usage={levels[level]} />
           </PromptInputTools>
           <PromptInputSubmit />
         </PromptInputToolbar>

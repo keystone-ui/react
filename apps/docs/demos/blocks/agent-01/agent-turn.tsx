@@ -43,7 +43,9 @@ export function AgentUserTurn({ entry }: { entry: AgentUserEntry }) {
             <time className="font-normal">{entry.time}</time>
           </MessageHeader>
           <Bubble variant="muted">
-            <BubbleContent>{entry.text}</BubbleContent>
+            <BubbleContent className="whitespace-pre-wrap">
+              {entry.text}
+            </BubbleContent>
           </Bubble>
         </MessageContent>
       </Message>
@@ -112,7 +114,9 @@ export function AgentReplyTurn({
     if (part.kind === "text") {
       blocks.push(
         <Bubble key={part.id} variant="ghost">
-          <BubbleContent>{part.text}</BubbleContent>
+          <BubbleContent className="whitespace-pre-wrap">
+            {part.text}
+          </BubbleContent>
         </Bubble>
       );
     } else if (part.kind === "approval") {
@@ -133,7 +137,11 @@ export function AgentReplyTurn({
   return (
     <MessageScrollerItem messageId={entry.id}>
       <Message>
-        <MessageAvatar className="self-start">
+        {/* When the thread is narrower than 16rem of text, as on a phone
+            with large text, the avatar gives its column to the steps and
+            the approval, whose Approve would not fit beside it. The header
+            still names the agent. */}
+        <MessageAvatar className="@max-[16rem]/thread:hidden self-start">
           <Avatar>
             <AvatarFallback className="bg-primary text-primary-foreground">
               <BotIcon aria-hidden="true" className="size-4" />

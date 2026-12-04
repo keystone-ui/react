@@ -114,7 +114,9 @@ export default function BlocksGalleryPage() {
                   key={block.name}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <span className="font-medium text-sm">{block.title}</span>
+                    <span className="min-w-0 font-medium text-sm">
+                      {block.title}
+                    </span>
                     <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                   </div>
                   {block.description && (

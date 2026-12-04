@@ -186,6 +186,47 @@ export const AGENT_SESSION_START: AgentSessionState = {
   ],
 };
 
+/** Counts as the screen writes them. The copy is English: "1,284". */
+export const agentCount = new Intl.NumberFormat("en");
+
+/**
+ * A duration as it shows and as it is read aloud. Under a minute it keeps
+ * up to `fractionDigits` decimals, so a quick command still reads "2.4s"
+ * ("2.4 seconds") and a measured float such as 2.4000000000000004 reads the
+ * same. From a minute up it rolls up to whole units: 754.3 is "12m 34s"
+ * ("12 minutes 34 seconds"), 3720 is "1h 2m".
+ */
+export function agentDuration(seconds: number, fractionDigits = 0) {
+  const value = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
+  if (value < 60) {
+    const shown = new Intl.NumberFormat("en", {
+      maximumFractionDigits: fractionDigits,
+    }).format(value);
+    return {
+      long: `${shown} ${shown === "1" ? "second" : "seconds"}`,
+      short: `${shown}s`,
+    };
+  }
+  const total = Math.round(value);
+  const units: [number, string, string][] = [
+    [Math.floor(total / 3600), "h", "hour"],
+    [Math.floor((total % 3600) / 60), "m", "minute"],
+    [total % 60, "s", "second"],
+  ];
+  // The largest unit that is not zero, and the next one when it is not zero
+  // either: "1h 2m", "12m 34s", "2m".
+  const first = units.findIndex(([amount]) => amount > 0);
+  const shown = units
+    .slice(first, first + 2)
+    .filter(([amount], index) => index === 0 || amount > 0);
+  return {
+    long: shown
+      .map(([amount, , word]) => `${amount} ${word}${amount === 1 ? "" : "s"}`)
+      .join(" "),
+    short: shown.map(([amount, unit]) => `${amount}${unit}`).join(" "),
+  };
+}
+
 /** `HH:MM`, the same shape as the seeded times. */
 export function agentTimeNow(date = new Date()): string {
   const pad = (value: number) => String(value).padStart(2, "0");

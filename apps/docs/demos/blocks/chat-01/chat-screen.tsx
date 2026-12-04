@@ -56,13 +56,22 @@ export function ChatScreen() {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background text-foreground">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
+      {/* With large text on a phone, New chat moves under the name rather
+          than push past the edge; the name and role keep their text as a
+          title where they cut. */}
+      <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-3 border-b px-4 py-2">
         <ChatAssistantAvatar />
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate font-medium text-sm">
+        <div className="min-w-24 flex-1 basis-0">
+          <h1
+            className="truncate font-medium text-sm"
+            title={CHAT_ASSISTANT.name}
+          >
             {CHAT_ASSISTANT.name}
           </h1>
-          <p className="truncate text-muted-foreground text-xs">
+          <p
+            className="truncate text-muted-foreground text-xs"
+            title={CHAT_ASSISTANT.role}
+          >
             {CHAT_ASSISTANT.role}
           </p>
         </div>

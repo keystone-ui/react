@@ -51,6 +51,18 @@ function linkableHref(url: string) {
   }
 }
 
+// The copy is English, so counts are too: "1,284 sources" on server and client.
+const countFormat = new Intl.NumberFormat("en");
+
+/**
+ * The first character as a reader sees it: a whole emoji or accented
+ * letter, never half of one.
+ */
+function firstLetter(text: string) {
+  const segments = new Intl.Segmenter().segment(text.trim());
+  return segments[Symbol.iterator]().next().value?.segment ?? "";
+}
+
 /** One line per page: an agent often cites the same page more than once. */
 function uniqueByUrl(sources: Source[]) {
   const seen = new Set<string>();
@@ -90,7 +102,8 @@ function Sources({
               <Globe />
             </TraceIcon>
             <TraceTitle>
-              Used {unique.length} {unique.length === 1 ? "source" : "sources"}
+              Used {countFormat.format(unique.length)}{" "}
+              {unique.length === 1 ? "source" : "sources"}
             </TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>
@@ -99,7 +112,10 @@ function Sources({
             {unique.map((source) => {
               const domain = domainOf(source.url);
               const href = linkableHref(source.url);
-              const title = source.title ?? (domain || source.url);
+              // A page the model gave an empty or blank title is named by
+              // its domain, or else its URL.
+              const ownTitle = source.title?.trim();
+              const title = ownTitle || domain || source.url;
               const details = (
                 <>
                   <TraceIcon>
@@ -107,12 +123,17 @@ function Sources({
                       className="flex size-4 items-center justify-center rounded-sm bg-muted font-medium text-[0.625rem] text-muted-foreground uppercase leading-none"
                       data-slot="source-favicon"
                     >
-                      {(domain || title).charAt(0)}
+                      {firstLetter(domain || title)}
                     </span>
                   </TraceIcon>
                   <TraceTitle>{title}</TraceTitle>
-                  {source.title && domain ? (
-                    <TraceDescription>{domain}</TraceDescription>
+                  {ownTitle && domain ? (
+                    // The title comes first: a host takes at most 40% of
+                    // the line and gives way with the title when the line
+                    // is short; its full name is its `title`.
+                    <TraceDescription className="max-w-[40%] shrink">
+                      {domain}
+                    </TraceDescription>
                   ) : null}
                 </>
               );

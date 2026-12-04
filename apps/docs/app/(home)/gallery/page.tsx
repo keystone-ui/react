@@ -388,11 +388,11 @@ export default function GalleryPage() {
                   href={`/docs/components/${component.slug}`}
                   key={component.slug}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium text-sm">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="min-w-0 font-medium text-sm">
                       {component.name}
                     </span>
-                    <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                    <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                   </div>
                   <p className="mt-1 text-muted-foreground text-xs">
                     {component.description}

@@ -48,7 +48,9 @@ export function ChatAssistantAvatar() {
 
 function ChatFileCard({ file }: { file: ChatFile }) {
   return (
-    <Attachment className="max-w-64" size="sm">
+    // At most 16rem, and never wider than the message: with large text,
+    // 16rem alone is wider than a phone.
+    <Attachment className="max-w-[min(16rem,100%)]" size="sm">
       <AttachmentMedia>
         <AttachmentFileIcon file={file} />
       </AttachmentMedia>
@@ -60,6 +62,22 @@ function ChatFileCard({ file }: { file: ChatFile }) {
       </AttachmentContent>
     </Attachment>
   );
+}
+
+/**
+ * Each file with a key that stays unique when two share a name, as two
+ * pasted screenshots, both "image.png", do.
+ */
+function keyedFiles(files: ChatFile[]) {
+  const seen = new Map<string, number>();
+  return files.map((file) => {
+    const times = seen.get(file.name) ?? 0;
+    seen.set(file.name, times + 1);
+    return {
+      file,
+      key: times === 0 ? file.name : `${file.name} (${times + 1})`,
+    };
+  });
 }
 
 interface ChatTurnProps {
@@ -103,8 +121,8 @@ export function ChatTurn({
           </MessageHeader>
           {turn.files ? (
             <div className="flex max-w-full flex-wrap gap-2 group-data-[align=end]/message:justify-end">
-              {turn.files.map((file) => (
-                <ChatFileCard file={file} key={file.name} />
+              {keyedFiles(turn.files).map(({ file, key }) => (
+                <ChatFileCard file={file} key={key} />
               ))}
             </div>
           ) : null}
@@ -148,7 +166,8 @@ function ChatReplyActions({
   turn,
 }: ChatTurnProps) {
   return (
-    <MessageFooter className="gap-0.5 px-1">
+    // "Stopped" wraps under the actions when large text leaves no room.
+    <MessageFooter className="flex-wrap gap-0.5 px-1">
       {turn.state === "streaming" ? null : (
         <>
           <CopyButton

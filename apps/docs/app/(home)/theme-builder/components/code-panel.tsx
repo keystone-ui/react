@@ -77,6 +77,7 @@ export function CodePanel({ state, isVisible, onClose }: CodePanelProps) {
         <code
           className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground text-xs"
           data-slot="theme-install-command"
+          title={installCommand}
         >
           {installCommand}
         </code>
@@ -96,6 +97,7 @@ export function CodePanel({ state, isVisible, onClose }: CodePanelProps) {
         <code
           className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground text-xs"
           data-slot="theme-font-install-command"
+          title={fontsCommand}
         >
           {fontsCommand}
         </code>

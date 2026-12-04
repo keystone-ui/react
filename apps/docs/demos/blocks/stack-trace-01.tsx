@@ -89,48 +89,134 @@ const REPLY =
 const STEP_MS = 900;
 const LAST = 2;
 
-const FRAME = /^at (.+) \((.+):(\d+):(\d+)\)$/;
+// "at name (file:line:column)", or "at file:line:column" for an anonymous
+// function, either one after "async ". A runtime frame such as
+// "at async Promise.all (index 0)" has no location and matches neither.
+const FRAME = /^at (?:async )?(?:(.+) \((.+):(\d+):(\d+)\)|(.+):(\d+):(\d+))$/;
+
+// The error's class before its colon, as in "TypeError: …" or Node's
+// "Error [ERR_MODULE_NOT_FOUND]: …". A bare message has none.
+const ERROR_NAME = /^([A-Za-z_$][\w$]*)(?: \[\w+\])?:/;
 
 interface Frame {
-  column?: string;
+  column?: number;
   file?: string;
-  /** A frame from a dependency or the runtime, not your own code. */
+  /**
+   * A frame from a dependency or the runtime, or one with no location: not
+   * your own code.
+   */
   internal: boolean;
   line?: number;
+  /** The function's name. An anonymous function has none. */
   name?: string;
   text: string;
 }
 
 function parseFrame(text: string): Frame {
   const match = FRAME.exec(text);
+  const file = match?.[2] ?? match?.[5];
   return {
     text,
     name: match?.[1],
-    file: match?.[2],
-    line: match ? Number(match[3]) : undefined,
-    column: match?.[4],
-    internal: text.includes("node_modules") || text.includes("node:"),
+    file,
+    line: match ? Number(match[3] ?? match[6]) : undefined,
+    column: match ? Number(match[4] ?? match[7]) : undefined,
+    internal:
+      !file || file.includes("node_modules") || file.startsWith("node:"),
   };
 }
 
 /**
- * A frame in your own code. It opens on the source around the line, with the
- * line highlighted. The frame that threw comes first, starts open and reads
- * as the error.
+ * The error message and the frames under it. The message runs until the
+ * first "at" line, so a message that spans lines stays whole.
  */
-function FrameRow({ frame, threw }: { frame: Frame; threw: boolean }) {
+function parseStack(stack: string) {
+  const lines = stack.split("\n");
+  const first = lines.findIndex((line) => line.trim().startsWith("at "));
+  const end = first === -1 ? lines.length : first;
+  return {
+    message: lines.slice(0, end).join("\n").trim(),
+    frames: lines
+      .slice(end)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map(parseFrame),
+  };
+}
+
+/**
+ * A key for each frame that stays unique when recursion repeats a frame
+ * word for word.
+ */
+function frameKeys(frames: Frame[]) {
+  const seen = new Map<string, number>();
+  return frames.map((frame) => {
+    const count = seen.get(frame.text) ?? 0;
+    seen.set(frame.text, count + 1);
+    return count === 0 ? frame.text : `${frame.text} (${count + 1})`;
+  });
+}
+
+/** A location longer than this may not fit a row, so it is cut in the middle. */
+const LONG_PATH = 32;
+
+/** How much of a long location's end stays in view: its file, line, column. */
+const PATH_TAIL = 16;
+
+/**
+ * Where a frame is. A long path gives way from its middle, keeping the end
+ * of its file name, the line and the column in view; the row's description
+ * carries the whole location as its title.
+ */
+function LocationText({ location }: { location: string }) {
+  const chars = Array.from(location);
+  if (chars.length <= LONG_PATH) {
+    return location;
+  }
+  // The start gives way first, down to room for its ellipsis (1em).
+  return (
+    <span className="flex min-w-0" dir="auto">
+      <span className="min-w-[min(1em,100%)] truncate whitespace-pre">
+        {chars.slice(0, -PATH_TAIL).join("")}
+      </span>
+      <span className="max-w-[max(0px,calc(100%-1em))] shrink-0 truncate whitespace-pre">
+        {chars.slice(-PATH_TAIL).join("")}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * A frame in your own code. It opens on the source around the line, with the
+ * line highlighted. The top frame of your own code starts open; when it is
+ * also the top of the stack, it threw, and reads as the error.
+ */
+function FrameRow({
+  frame,
+  open,
+  threw,
+}: {
+  frame: Frame;
+  open: boolean;
+  threw: boolean;
+}) {
   const location = `${frame.file}:${frame.line}`;
+  const full = `${location}:${frame.column}`;
   const snippet = SOURCES[location];
   const lines = useHighlightedCode(snippet?.source ?? "", "ts");
-  const title = threw ? `Threw in ${frame.name}` : `Called from ${frame.name}`;
+  const name = frame.name ?? "an anonymous function";
+  const title = threw ? `Threw in ${name}` : `Called from ${name}`;
   const line = (
     <TraceLine status={threw ? "error" : undefined}>
       <TraceIcon>
         <FileCodeIcon />
       </TraceIcon>
       <TraceTitle>{title}</TraceTitle>
-      <TraceDescription>
-        {location}:{frame.column}
+      <TraceDescription
+        className={Array.from(full).length > LONG_PATH ? "flex" : undefined}
+        title={full}
+      >
+        <LocationText location={full} />
       </TraceDescription>
     </TraceLine>
   );
@@ -140,7 +226,7 @@ function FrameRow({ frame, threw }: { frame: Frame; threw: boolean }) {
   }
 
   return (
-    <TraceCollapsible defaultOpen={threw}>
+    <TraceCollapsible defaultOpen={open}>
       <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
       <TraceCollapsibleContent>
         <CodeBlock
@@ -161,12 +247,20 @@ function FrameRow({ frame, threw }: { frame: Frame; threw: boolean }) {
  * A failed call: the full error, your own frames as rows that open on their
  * source, and the framework frames folded into one row.
  */
-function FailedCall({ command, stack }: { command: string; stack: string }) {
-  const [error, ...rest] = stack.split("\n").map((line) => line.trim());
-  const frames = rest.map(parseFrame);
-  const ownFrames = frames.filter((frame) => !frame.internal);
+export function FailedCall({
+  command,
+  stack,
+}: {
+  command: string;
+  stack: string;
+}) {
+  const { message, frames } = parseStack(stack);
+  const keys = frameKeys(frames);
+  const own = frames.flatMap((frame, index) =>
+    frame.internal ? [] : [{ frame, key: keys[index] }]
+  );
   const internalFrames = frames.filter((frame) => frame.internal);
-  const [errorName] = error.split(":");
+  const errorName = ERROR_NAME.exec(message)?.[1];
 
   return (
     <TraceCollapsible defaultOpen>
@@ -176,14 +270,15 @@ function FailedCall({ command, stack }: { command: string; stack: string }) {
             <TerminalIcon />
           </TraceIcon>
           <TraceTitle>Failed to run {command}</TraceTitle>
-          <TraceDescription>{errorName}</TraceDescription>
+          {errorName ? <TraceDescription>{errorName}</TraceDescription> : null}
         </TraceLine>
       </TraceCollapsibleTrigger>
       <TraceCollapsibleContent className="flex flex-col gap-2">
-        {/* The title truncates, so the full error leads the detail. */}
+        {/* The title truncates, so the full error leads the detail, every
+            line of it, with a long path or URL broken to fit. */}
         <div className="flex items-start gap-2">
-          <p className="min-w-0 flex-1 py-0.5 font-mono text-destructive text-xs">
-            {error}
+          <p className="wrap-anywhere min-w-0 flex-1 whitespace-pre-wrap py-0.5 font-mono text-destructive text-xs">
+            {message}
           </p>
           <CopyButton
             aria-label="Copy stack trace"
@@ -193,8 +288,13 @@ function FailedCall({ command, stack }: { command: string; stack: string }) {
           />
         </div>
         <Trace>
-          {ownFrames.map((frame, index) => (
-            <FrameRow frame={frame} key={frame.text} threw={index === 0} />
+          {own.map(({ frame, key }, index) => (
+            <FrameRow
+              frame={frame}
+              key={key}
+              open={index === 0}
+              threw={frame === frames[0]}
+            />
           ))}
           {internalFrames.length > 0 && (
             <TraceCollapsible>
@@ -204,7 +304,9 @@ function FailedCall({ command, stack }: { command: string; stack: string }) {
                     <LayersIcon />
                   </TraceIcon>
                   <TraceTitle>
-                    {internalFrames.length} framework frames
+                    {internalFrames.length === 1
+                      ? "1 framework frame"
+                      : `${internalFrames.length} framework frames`}
                   </TraceTitle>
                 </TraceLine>
               </TraceCollapsibleTrigger>

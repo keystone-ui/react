@@ -136,10 +136,17 @@ test("the selects set the k2 settings and clear them again", async ({
   );
 });
 
-/** The command truncates; its row, copy button included, never overflows. */
+/**
+ * The command truncates, with the whole command as its title; its row, copy
+ * button included, never overflows.
+ */
 async function expectRowFits(page: Page, slot: string) {
   const command = page.locator(`[data-slot="${slot}"]`);
   await expect(command).toBeVisible();
+  await expect(command).toHaveAttribute(
+    "title",
+    (await command.textContent()) ?? ""
+  );
   const row = command.locator("..");
   const overflow = await row.evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(overflow, slot).toBeLessThanOrEqual(0);

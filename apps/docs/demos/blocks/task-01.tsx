@@ -135,17 +135,58 @@ function usePlayback(length: number, interval: number): number {
   return reduceMotion ? length : step;
 }
 
+// The copy is English, so counts are too: "+12,450" everywhere.
+const countFormat = new Intl.NumberFormat("en");
+
 function DiffStat({ added, removed }: { added: number; removed: number }) {
+  const plus = `+${countFormat.format(added)}`;
+  const minus = `−${countFormat.format(removed)}`;
   return (
-    <TraceDescription>
+    // The numbers sit in elements, so the title is passed whole.
+    <TraceDescription title={`${plus} ${minus}`}>
       <span aria-hidden="true">
-        <span className="text-(--success-text,var(--success))">+{added}</span>{" "}
-        <span className="text-destructive">−{removed}</span>
+        <span className="text-(--success-text,var(--success))">{plus}</span>{" "}
+        <span className="text-destructive">{minus}</span>
       </span>
       <span className="sr-only">
-        , {added} {added === 1 ? "line" : "lines"} added, {removed} removed
+        , {countFormat.format(added)} {added === 1 ? "line" : "lines"} added,{" "}
+        {countFormat.format(removed)} removed
       </span>
     </TraceDescription>
+  );
+}
+
+/** A path longer than this may not fit a row, so it is cut in the middle. */
+const LONG_PATH = 24;
+
+/** How much of a long path's end stays in view: up to its file name. */
+const PATH_TAIL = 16;
+
+/**
+ * A step's sentence. When it ends with a long path to the step's file, the
+ * path gives way from its middle and keeps the file name in view, the part
+ * that tells two steps apart; the full sentence is its title.
+ */
+function StepTitle({ file, title }: { file?: string; title: string }) {
+  const lead = file && title.endsWith(file) ? title.slice(0, -file.length) : "";
+  const slash = file ? file.lastIndexOf("/") : -1;
+  if (!(file && lead && slash > 0 && file.length > LONG_PATH)) {
+    return <TraceTitle>{title}</TraceTitle>;
+  }
+  const chars = Array.from(file);
+  const tail = Math.min(Array.from(file.slice(slash)).length, PATH_TAIL);
+  return (
+    <TraceTitle className="flex" title={title}>
+      <span className="shrink-0 whitespace-pre">{lead}</span>
+      <span className="flex min-w-0" dir="auto">
+        <span className="min-w-[min(1em,100%)] truncate whitespace-pre">
+          {chars.slice(0, -tail).join("")}
+        </span>
+        <span className="max-w-[max(0px,calc(100%-1em))] shrink-0 truncate whitespace-pre">
+          {chars.slice(-tail).join("")}
+        </span>
+      </span>
+    </TraceTitle>
   );
 }
 
@@ -190,7 +231,7 @@ export function AgentTask({ steps, title }: AgentTaskProps) {
           <TraceTitle>{title}</TraceTitle>
           {files > 0 ? (
             <TraceDescription>
-              {files} {files === 1 ? "file" : "files"}
+              {countFormat.format(files)} {files === 1 ? "file" : "files"}
             </TraceDescription>
           ) : null}
         </TraceLine>
@@ -207,7 +248,7 @@ export function AgentTask({ steps, title }: AgentTaskProps) {
                 <TraceIcon>
                   <Icon />
                 </TraceIcon>
-                <TraceTitle>{step.title}</TraceTitle>
+                <StepTitle file={step.file} title={step.title} />
                 {step.diff ? <DiffStat {...step.diff} /> : null}
               </TraceLine>
             );

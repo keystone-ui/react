@@ -48,6 +48,15 @@ function linkableHref(url: string) {
 }
 
 /**
+ * The first character as a reader sees it: a whole emoji or accented
+ * letter, never half of one.
+ */
+function firstLetter(text: string) {
+  const segments = new Intl.Segmenter().segment(text.trim());
+  return segments[Symbol.iterator]().next().value?.segment ?? "";
+}
+
+/**
  * A numbered source chip inside a sentence of a reply. It is a link to the
  * source, so it can sit inside a `<p>`; resting the pointer on it, or
  * focusing it with the keyboard, opens a card with the source's title, a
@@ -64,6 +73,9 @@ export function InlineCitation({
 }) {
   const domain = domainOf(source.url);
   const href = linkableHref(source.url);
+  // A page the model gave an empty or blank title is named by its domain,
+  // or else its URL.
+  const title = source.title.trim() || domain || source.url;
   // A link when the URL is safe to follow; otherwise a button, which still
   // takes the focus that opens the card and is phrasing content too.
   const triggerProps = href
@@ -86,7 +98,7 @@ export function InlineCitation({
             new tab)". The visible number alone would read as "1". */}
         <span aria-hidden="true">{index}</span>
         <span className="sr-only">
-          Source {index}: {source.title}
+          Source {index}: {title}
           {href ? " (opens in a new tab)" : null}
         </span>
       </HoverCardTrigger>
@@ -97,15 +109,19 @@ export function InlineCitation({
               aria-hidden="true"
               className="flex size-4 shrink-0 items-center justify-center rounded-sm bg-muted font-medium text-[0.625rem] uppercase leading-none"
             >
-              {domain.charAt(0)}
+              {firstLetter(domain)}
             </span>
-            <span className="truncate">{domain}</span>
+            <span className="truncate" title={domain}>
+              {domain}
+            </span>
           </span>
         ) : null}
-        <span className="font-medium leading-snug">{source.title}</span>
-        <span className="line-clamp-3 text-muted-foreground leading-relaxed">
-          {source.snippet}
-        </span>
+        <span className="font-medium leading-snug">{title}</span>
+        {source.snippet ? (
+          <span className="line-clamp-3 text-muted-foreground leading-relaxed">
+            {source.snippet}
+          </span>
+        ) : null}
         {href ? (
           <a
             className="inline-flex w-fit cursor-pointer items-center gap-1 rounded-sm font-medium text-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"

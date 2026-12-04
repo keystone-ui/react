@@ -158,6 +158,54 @@ function linkableHref(url: string) {
   }
 }
 
+// The copy is English, so counts are too: "1,284 steps" everywhere.
+const countFormat = new Intl.NumberFormat("en");
+
+/** Each value once: a search often finds the same page or file twice. */
+function unique<T>(items: T[], keyOf: (item: T) => string) {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const key = keyOf(item);
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+
+/** A path longer than this may not fit a phone's row, so it is cut. */
+const LONG_PATH = 32;
+
+/** How much of a long path's end stays in view: up to its file name. */
+const PATH_TAIL = 16;
+
+/**
+ * A long path that gives way from its middle, keeping the end of its file
+ * name in view, the part that tells two paths apart.
+ */
+function PathText({ path }: { path: string }) {
+  const chars = Array.from(path);
+  const slash = path.lastIndexOf("/");
+  const name = slash >= 0 ? Array.from(path.slice(slash)).length : PATH_TAIL;
+  const tail = Math.min(name, PATH_TAIL);
+  if (chars.length <= LONG_PATH) {
+    return <span className="min-w-0 truncate">{path}</span>;
+  }
+  // The start gives way first, down to room for its ellipsis (1em); the
+  // file name is cut only when the row is narrower than the name itself.
+  return (
+    <span className="flex min-w-0" dir="auto">
+      <span className="min-w-[min(1em,100%)] truncate whitespace-pre">
+        {chars.slice(0, -tail).join("")}
+      </span>
+      <span className="max-w-[max(0px,calc(100%-1em))] shrink-0 truncate whitespace-pre">
+        {chars.slice(-tail).join("")}
+      </span>
+    </span>
+  );
+}
+
 function StepResultView({ result }: { result: StepResult }) {
   if (result.type === "log") {
     return (
@@ -169,7 +217,7 @@ function StepResultView({ result }: { result: StepResult }) {
   if (result.type === "links") {
     return (
       <Trace>
-        {result.links.map((link) => {
+        {unique(result.links, (link) => link.href).map((link) => {
           const href = linkableHref(link.href);
           if (!href) {
             // Not a web URL: show what was found, without a link.
@@ -205,9 +253,14 @@ function StepResultView({ result }: { result: StepResult }) {
   if (result.type === "files") {
     return (
       <div className="flex flex-wrap gap-1.5">
-        {result.files.map((file) => (
-          <Badge className="font-mono" key={file} variant="secondary">
-            {file}
+        {unique(result.files, (file) => file).map((file) => (
+          <Badge
+            className="max-w-full font-mono"
+            key={file}
+            title={file}
+            variant="secondary"
+          >
+            <PathText path={file} />
           </Badge>
         ))}
       </div>
@@ -265,9 +318,9 @@ export function ChainOfThought({ running, steps }: ChainOfThoughtProps) {
 
   let summary = "Researching";
   if (!running) {
-    summary = `Researched in ${steps.length} ${steps.length === 1 ? "step" : "steps"}`;
+    summary = `Researched in ${countFormat.format(steps.length)} ${steps.length === 1 ? "step" : "steps"}`;
     if (failed > 0) {
-      summary += `, ${failed} failed`;
+      summary += `, ${countFormat.format(failed)} failed`;
     }
   }
 

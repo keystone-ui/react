@@ -71,6 +71,22 @@ function usePlayback(length: number, interval: number): number {
   return reduceMotion ? length : step;
 }
 
+// The copy is English, so counts are too: "2 of 1,284 done" everywhere.
+const countFormat = new Intl.NumberFormat("en");
+
+/**
+ * A key for each step that stays unique when two steps share a title, as
+ * "Run the type checker" before and after a change does.
+ */
+function stepKeys(steps: PlanStep[]) {
+  const seen = new Map<string, number>();
+  return steps.map((step) => {
+    const count = seen.get(step.title) ?? 0;
+    seen.set(step.title, count + 1);
+    return count === 0 ? step.title : `${step.title} (${count + 1})`;
+  });
+}
+
 function StepIcon({ status }: { status: PlanStep["status"] }) {
   if (status === "done") {
     return <CircleCheck className="text-(--success-text,var(--success))" />;
@@ -99,7 +115,8 @@ export function AgentPlan({
   title,
 }: AgentPlanProps) {
   const done = steps.filter((step) => step.status === "done").length;
-  const progress = `${done} of ${steps.length} done`;
+  const progress = `${countFormat.format(done)} of ${countFormat.format(steps.length)} done`;
+  const keys = stepKeys(steps);
 
   return (
     <Trace>
@@ -121,9 +138,9 @@ export function AgentPlan({
             value={steps.length > 0 ? (done / steps.length) * 100 : 0}
           />
           <Trace>
-            {steps.map((step) => (
+            {steps.map((step, index) => (
               <TraceLine
-                key={step.title}
+                key={keys[index]}
                 status={step.status === "done" ? undefined : step.status}
               >
                 <TraceIcon>
