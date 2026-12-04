@@ -9,7 +9,7 @@ Tables, rows, pills and chat parts hold up under worst-case data: long names, em
 **File names and paths keep the part that tells them apart.**
 
 - `AttachmentTitle` and `FileUploadItemName` cut a long name in the middle. The start gives way first, while the last eight characters before the extension and the extension itself stay whole, so `IMG_2025…t_edited.HEIC` and `IMG_2025…d_edited.HEIC` read as two files.
-- `AttachmentTitle` now renders the name as separate spans. In tests, find a file name with `getByTitle` instead of `getByText`.
+- `AttachmentTitle` now renders the name as separate spans, and so does `FileUploadItemName` for a name longer than eight characters before its extension. In tests, find a file name with `getByTitle` instead of `getByText`.
 - `CodeBlockTitle` cuts a path such as `apps/web/src/features/billing/route.ts` in its directories, so the file name stays in view.
 
 **Counts and wording.**
