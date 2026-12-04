@@ -54,7 +54,7 @@ import { AdminUsersToolbar } from "./admin-users-toolbar";
 import { downloadCsv } from "./csv";
 import { FilteredEmpty } from "./filtered-empty";
 import { statusLabels, type User } from "./mock-users";
-import { ResultSummary } from "./result-summary";
+import { formatCount, ResultSummary } from "./result-summary";
 import { SkeletonRows } from "./skeleton-rows";
 import {
   AFTER_CHECKBOX,
@@ -108,11 +108,15 @@ const COLUMNS: readonly UserColumn[] = [
       // table's rung instead of growing to fit a name stacked over an email.
       // On a phone the column is pinned and stops at 40% of the screen, so
       // the email goes (the record page has it) and a long name ends in an
-      // ellipsis.
-      <div className="flex min-w-0 items-baseline gap-1.5 max-md:max-w-[40vw]">
+      // ellipsis. Wider, the cell stops at 28rem: the name keeps up to 15rem
+      // and the email ends in an ellipsis, rather than one long address
+      // widening the column and pushing Role, Status and the row menu out of
+      // view.
+      <div className="flex min-w-0 max-w-md items-baseline gap-1.5 max-md:max-w-[40vw]">
         <button
-          className="shrink-0 cursor-pointer rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 max-md:min-w-0 max-md:shrink max-md:truncate"
+          className="min-w-0 shrink-0 cursor-pointer truncate rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 max-md:shrink md:max-w-60"
           onClick={() => onOpenUser(row.id)}
+          title={row.name}
           type="button"
         >
           {row.name}
@@ -120,7 +124,10 @@ const COLUMNS: readonly UserColumn[] = [
         <span aria-hidden className="text-muted-foreground max-md:hidden">
           ·
         </span>
-        <span className="truncate text-muted-foreground max-md:hidden">
+        <span
+          className="truncate text-muted-foreground max-md:hidden"
+          title={row.email}
+        >
           {row.email}
         </span>
       </div>
@@ -403,7 +410,8 @@ function UserSelectionBar({
       <SelectionBarClose />
       <SelectionBarGroup>
         <SelectionBarLabel>
-          {selected.size} {selected.size === 1 ? "user" : "users"} selected
+          {formatCount(selected.size)} {selected.size === 1 ? "user" : "users"}{" "}
+          selected
         </SelectionBarLabel>
       </SelectionBarGroup>
       <SelectionBarButton

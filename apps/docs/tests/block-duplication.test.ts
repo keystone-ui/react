@@ -58,6 +58,13 @@ const DUPLICATED_ON_PURPOSE: Record<string, string> = {
   // would be four props to delete four lines from demos. Each block's copy is
   // shared within that block.
   ResultSummary: "trivial arithmetic; `TablePaginationInfo` takes children",
+  // Module constants, not components: the capitalised-name rule catches
+  // them too. `sync:blocks` installs each block alone, so a block that
+  // groups counts (COUNT, an Intl.NumberFormat) or derives initials from a
+  // name (NAME_SUFFIXES, WHITESPACE) carries its own copy of the few lines.
+  COUNT: "an Intl.NumberFormat per block; blocks install alone",
+  NAME_SUFFIXES: "per-block initials routine; blocks install alone",
+  WHITESPACE: "per-block name splitting; blocks install alone",
 };
 
 /** Top-level declarations whose name is capitalised — React's own convention. */

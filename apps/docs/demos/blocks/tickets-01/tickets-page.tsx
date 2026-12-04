@@ -73,6 +73,8 @@ import {
 
 const ALL_COLUMN_IDS = ticketColumns.map((c) => c.id);
 
+const count = new Intl.NumberFormat("en-US");
+
 const PRIORITY_RANK: Record<TicketPriority, number> = {
   urgent: 0,
   high: 1,
@@ -111,16 +113,25 @@ function sortByPreset(tickets: Ticket[], preset: SortPreset): Ticket[] {
       return [...tickets].sort(
         (a, b) =>
           STATUS_RANK[a.status] - STATUS_RANK[b.status] ||
-          a.ticketNumber.localeCompare(b.ticketNumber)
+          TICKET_NUMBER.compare(a.ticketNumber, b.ticketNumber)
       );
   }
 }
 
-function applyColumnSort(tickets: Ticket[], sort: SortState): Ticket[] {
+/**
+ * Ticket numbers compare by their digits, so `#-999` comes before `#-1000`
+ * once a queue passes the three digits the numbers are padded to.
+ */
+const TICKET_NUMBER = new Intl.Collator("en", { numeric: true });
+
+export function applyColumnSort(tickets: Ticket[], sort: SortState): Ticket[] {
   const direction = sort.direction === "desc" ? -1 : 1;
   return [...tickets].sort((a, b) => {
     const av = compareValueFor(a, sort.columnId);
     const bv = compareValueFor(b, sort.columnId);
+    if (sort.columnId === "ticketNumber") {
+      return TICKET_NUMBER.compare(av, bv) * direction;
+    }
     if (av === bv) {
       return 0;
     }
@@ -442,14 +453,14 @@ export function TicketsPage() {
         <SelectionBarClose />
         <SelectionBarGroup>
           <SelectionBarLabel>
-            {selectedCount} {selectedCount === 1 ? "ticket" : "tickets"}{" "}
-            selected
+            {count.format(selectedCount)}{" "}
+            {selectedCount === 1 ? "ticket" : "tickets"} selected
           </SelectionBarLabel>
           {showSelectAllVisibleAction ? (
             <>
               <SelectionBarBullet />
               <SelectionBarLink onClick={handleSelectAllFiltered}>
-                Select all {visibleTickets.length}
+                Select all {count.format(visibleTickets.length)}
               </SelectionBarLink>
             </>
           ) : null}
@@ -617,7 +628,7 @@ export function TicketsPage() {
  * question: `Page 2 of 2` reads the same whether that page holds ten rows or
  * the three left over.
  */
-function ResultSummary({
+export function ResultSummary({
   pageIndex,
   pageSize,
   rowCount,
@@ -637,8 +648,8 @@ function ResultSummary({
 
   return (
     <>
-      Showing {first}–{last} of {totalCount}{" "}
-      {totalCount === 1 ? "ticket" : "tickets"}
+      Showing {count.format(first)}–{count.format(last)} of{" "}
+      {count.format(totalCount)} {totalCount === 1 ? "ticket" : "tickets"}
     </>
   );
 }

@@ -2,7 +2,11 @@
 
 import { EllipsisIcon, EyeIcon, EyeOffIcon, PlusIcon } from "lucide-react";
 import { Fragment, useState } from "react";
-import { SettingsPageHeader, settingsRowId } from "@/components/settings-parts";
+import {
+  formatCount,
+  SettingsPageHeader,
+  settingsRowId,
+} from "@/components/settings-parts";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -53,7 +57,8 @@ import { cn } from "@/lib/utils";
 const dotStyle = (color: string) =>
   ({ "--badge-dot": color }) as React.CSSProperties;
 
-const plural = (n: number) => `${n} ${n === 1 ? "record" : "records"}`;
+const plural = (n: number) =>
+  `${formatCount(n)} ${n === 1 ? "record" : "records"}`;
 
 export function TagsPage({
   description,
@@ -122,7 +127,9 @@ export function TagsPage({
                     <BadgeDot style={dotStyle(tag.color)} />
                     {tag.name}
                   </Badge>
-                  <span className="w-24 text-end text-muted-foreground text-sm tabular-nums">
+                  {/* A floor, not a width: "12,345 records" is wider than
+                      the 6rem that lines up the usual counts. */}
+                  <span className="min-w-24 whitespace-nowrap text-end text-muted-foreground text-sm tabular-nums">
                     {plural(tag.count)}
                   </span>
                   <Button

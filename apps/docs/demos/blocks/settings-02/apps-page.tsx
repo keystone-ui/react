@@ -59,6 +59,7 @@ import {
   Search as SearchIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { firstGrapheme } from "./account-model";
 import { APP_COLOR_LOGOS, APP_LOGOS } from "./app-logos";
 import {
   type Agent,
@@ -230,9 +231,12 @@ export function AppsPage({
                   {section.description}
                 </span>
               </h2>
-              <ul className="grid @2xl/apps:grid-cols-3 @md/apps:grid-cols-2 gap-3">
+              {/* `grid-cols-1` below @md: with no columns declared, the one
+                  implicit track sized to the widest app name and pushed the
+                  card past the pane. */}
+              <ul className="grid @2xl/apps:grid-cols-3 @md/apps:grid-cols-2 grid-cols-1 gap-3">
                 {section.apps.map((app) => (
-                  <li key={app.id}>
+                  <li className="min-w-0" key={app.id}>
                     <AppCard
                       app={app}
                       connection={connectionFor(app)}
@@ -344,7 +348,7 @@ function AppTile({ app }: { app: App }) {
           <path d={logo} />
         </svg>
       ) : (
-        app.name.charAt(0)
+        firstGrapheme(app.name)
       )}
     </span>
   );
@@ -370,7 +374,9 @@ function AppCard({
         <AppTile app={app} />
         <div className="flex min-w-0 flex-col">
           <h3 className="flex min-w-0 items-center gap-2 font-medium text-sm">
-            <span className="truncate">{app.name}</span>
+            <span className="truncate" title={app.name}>
+              {app.name}
+            </span>
             {app.badge ? <Badge variant="outline">{app.badge}</Badge> : null}
           </h3>
           <p className="truncate text-muted-foreground text-xs">

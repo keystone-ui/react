@@ -19,7 +19,7 @@ import {
   usersFromParams,
   usersToParams,
 } from "@/demos/blocks/admin-01/admin-filters";
-import { type CsvColumn, toCsv } from "@/demos/blocks/admin-01/csv";
+import { type CsvColumn, csvBlob, toCsv } from "@/demos/blocks/admin-01/csv";
 import { type User, users } from "@/demos/blocks/admin-01/mock-users";
 import {
   DEFAULT_SORT as PAYMENTS_DEFAULT_SORT,
@@ -194,6 +194,14 @@ describe("toCsv", () => {
       "-5",
       "ada@example.com",
     ]);
+  });
+
+  it("starts the file with a UTF-8 byte order mark, so Excel reads non-Latin names", async () => {
+    const bytes = new Uint8Array(
+      await csvBlob(toCsv(columns, [{ a: "王秀英" }])).arrayBuffer()
+    );
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    expect(new TextDecoder().decode(bytes)).toBe('"A, quoted"\r\n王秀英\r\n');
   });
 
   it("writes the users export with raw values", () => {

@@ -74,6 +74,7 @@ import {
   USAGE,
 } from "./mock-settings";
 import {
+  formatCount,
   SettingsPageHeader,
   SettingsRow,
   SettingsSection,
@@ -209,7 +210,7 @@ export function BillingPage({
             <ItemContent>
               <ItemTitle>{plan.name}</ItemTitle>
               <ItemDescription>
-                {yearly ? "Yearly" : "Monthly"} · {seats}{" "}
+                {yearly ? "Yearly" : "Monthly"} · {formatCount(seats)}{" "}
                 {seats === 1 ? "seat" : "seats"} ·{" "}
                 {yearly && plan.perSeatMonthly > 0 ? (
                   <>
@@ -240,7 +241,7 @@ export function BillingPage({
         <dl className="flex flex-col text-sm">
           <div className="flex items-baseline justify-between gap-4 pb-3">
             <dt className="text-muted-foreground">
-              {plan.name} plan · {seats} ×{" "}
+              {plan.name} plan · {formatCount(seats)} ×{" "}
               {money(yearly ? plan.perSeatYearly : plan.perSeatMonthly)}
             </dt>
             <dd className="tabular-nums">{money(bill)}</dd>
@@ -262,7 +263,7 @@ export function BillingPage({
             <p className="text-sm">
               <span className="font-medium">Seats</span>{" "}
               <span className="text-muted-foreground tabular-nums">
-                {seats} on a plan with no limit
+                {formatCount(seats)} on a plan with no limit
               </span>
             </p>
           ) : (
@@ -495,8 +496,8 @@ function PlanModal({
         <ModalHeader>
           <ModalTitle>Change plan</ModalTitle>
           <ModalDescription>
-            You're on {from.name}, billed {current.cycle}, for {seats}{" "}
-            {seats === 1 ? "seat" : "seats"}.
+            You're on {from.name}, billed {current.cycle}, for{" "}
+            {formatCount(seats)} {seats === 1 ? "seat" : "seats"}.
           </ModalDescription>
         </ModalHeader>
         <div className="flex flex-col gap-4">

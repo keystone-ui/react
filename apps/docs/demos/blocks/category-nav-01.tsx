@@ -83,9 +83,9 @@ function CategoryNav({
   );
 }
 
-export default function CategoryNav01() {
+export default function CategoryNav01({ items }: { items?: Category[] } = {}) {
   // The preview stays on this page: a click marks the link current instead
-  // of navigating.
+  // of navigating. `items` replaces the sample, for the worst-case stories.
   const [currentHref, setCurrentHref] = useState("/browse");
   const onClickCapture = (event: MouseEvent<HTMLDivElement>) => {
     const link = (event.target as Element).closest("a");
@@ -99,7 +99,7 @@ export default function CategoryNav01() {
       className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4"
       onClickCapture={onClickCapture}
     >
-      <CategoryNav currentHref={currentHref} />
+      <CategoryNav currentHref={currentHref} items={items} />
     </div>
   );
 }

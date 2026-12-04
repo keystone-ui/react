@@ -54,7 +54,7 @@ import {
   OwnerFact,
   WebsiteFact,
 } from "@/components/lead-fact";
-import { money, STAGE } from "@/components/lead-format";
+import { money, STAGE, seats } from "@/components/lead-format";
 import {
   CustomFieldsSection,
   PipelineSection,
@@ -418,7 +418,7 @@ export function LeadDetail({
               {record.plan}
               <span className="text-muted-foreground">
                 {" "}
-                · {record.seats} seats
+                · {seats(record.seats)}
               </span>
             </Fact>
             <Fact icon={ProbabilityIcon} label="Probability">
@@ -506,11 +506,13 @@ export function LeadDetail({
 
   const activityColumn = (
     <Tabs
-      className="flex flex-col gap-0 lg:h-full lg:min-h-0 lg:overflow-y-auto"
+      className="@container/activity flex flex-col gap-0 lg:h-full lg:min-h-0 lg:overflow-y-auto"
       defaultValue="overview"
     >
       <div className="border-b px-5">
-        <TabsList className="w-auto justify-start" variant="line">
+        {/* Scrollable: six tabs with counts need about 630px, and on a phone
+            the row ran past the screen. */}
+        <TabsList className="w-auto justify-start" scrollable variant="line">
           <TabsTrigger className="flex-none" value="overview">
             <OverviewIcon aria-hidden />
             Overview
@@ -564,9 +566,12 @@ export function LeadDetail({
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        {/* Four up only when this column, not the window, has the room: the
+            details panel beside it takes 300 to 560px, and at 1280px four
+            tiles left a $1,250,000 deal about 100px, so it broke in two. */}
+        <div className="grid @3xl/activity:grid-cols-4 grid-cols-2 gap-4">
           <Tile
-            caption={`${record.plan} · ${record.seats} seats`}
+            caption={`${record.plan} · ${seats(record.seats)}`}
             label="Value"
             value={money.format(lead.value)}
           />
@@ -815,11 +820,21 @@ function SentEmails({
                 {email.at}
               </span>
             </div>
-            <span className="truncate text-muted-foreground text-xs">
-              To {[...email.to, ...email.cc].join(", ")}
-              {email.attachments.length > 0
-                ? ` · ${email.attachments.length} attached`
-                : ""}
+            {/* The recipients end in an ellipsis, with all of them in the
+                title; the attachment count sits outside the cut so a long
+                address cannot hide it. */}
+            <span className="flex min-w-0 gap-1 text-muted-foreground text-xs">
+              <span
+                className="truncate"
+                title={[...email.to, ...email.cc].join(", ")}
+              >
+                To {[...email.to, ...email.cc].join(", ")}
+              </span>
+              {email.attachments.length > 0 ? (
+                <span className="shrink-0">
+                  · {email.attachments.length} attached
+                </span>
+              ) : null}
             </span>
             {email.body ? (
               <p className="line-clamp-2 text-muted-foreground text-sm">
@@ -995,13 +1010,17 @@ function StageStepper({
                     : "bg-muted group-hover:bg-muted-foreground/40"
                 )}
               />
+              {/* Ends in an ellipsis: on a phone a fifth of the card is
+                  about 57px, narrower than "Negotiation", and a label that
+                  ran into the next one read as a single word. */}
               <span
                 className={cn(
-                  "text-xs",
+                  "truncate text-xs",
                   isCurrent
                     ? "text-foreground"
                     : "text-muted-foreground group-hover:text-foreground"
                 )}
+                title={STAGE[step].label}
               >
                 {STAGE[step].label}
               </span>

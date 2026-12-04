@@ -106,24 +106,40 @@ function BottomNav({
                   )}
                   href={item.href}
                 >
-                  <span className="relative flex h-7 w-12 max-w-full items-center justify-center rounded-full transition-[background-color] duration-(--duration-fast) ease-(--ease-ks-out) group-aria-[current=page]:bg-secondary">
-                    <span
-                      aria-hidden="true"
-                      className="flex [&_svg]:size-5 [&_svg]:shrink-0"
-                    >
-                      {item.icon}
+                  {/* The icon's row spans the link's padding box, so a count
+                    badge can reach past the pill but never out of its own
+                    link. */}
+                  <span className="relative -mx-1 flex justify-center self-stretch">
+                    <span className="flex h-7 w-12 max-w-[calc(100%-0.5rem)] items-center justify-center rounded-full transition-[background-color] duration-(--duration-fast) ease-(--ease-ks-out) group-aria-[current=page]:bg-secondary">
+                      <span
+                        aria-hidden="true"
+                        className="flex [&_svg]:size-5 [&_svg]:shrink-0"
+                      >
+                        {item.icon}
+                      </span>
                     </span>
                     {hasCount ? (
-                      <Badge
+                      // The badge starts just past the icon's middle, on its
+                      // inline-end corner, whatever the count's width. The
+                      // spacer gives way when a wide count would leave the
+                      // link, sliding the badge back over the icon instead.
+                      <span
                         aria-hidden="true"
-                        className="absolute end-0 -top-1 min-w-4 tabular-nums"
-                        size="sm"
+                        className="absolute inset-x-0 -top-1 flex"
                       >
-                        {(item.count ?? 0) > 99 ? "99+" : item.count}
-                      </Badge>
+                        <span className="w-[calc(50%+0.125rem)] min-w-0 shrink" />
+                        {/* px-1: at 320px, 99+ then fits the half cell
+                          beside the icon's middle. */}
+                        <Badge
+                          className="min-w-4 shrink-0 px-1 tabular-nums"
+                          size="sm"
+                        >
+                          {(item.count ?? 0) > 99 ? "99+" : item.count}
+                        </Badge>
+                      </span>
                     ) : null}
                   </span>
-                  <span className="max-w-full truncate">
+                  <span className="max-w-full truncate" title={item.label}>
                     {item.label}
                     {hasCount ? (
                       <span className="sr-only">
@@ -141,9 +157,14 @@ function BottomNav({
   );
 }
 
-export default function BottomNav01() {
+export default function BottomNav01({
+  items,
+}: {
+  items?: BottomNavItem[];
+} = {}) {
   // The preview stays on this page: a click on the bar marks the link
-  // current instead of navigating, and a message row goes nowhere.
+  // current instead of navigating, and a message row goes nowhere. `items`
+  // replaces the sample, for the worst-case stories.
   const [currentHref, setCurrentHref] = useState("/home");
   const onClickCapture = (event: MouseEvent<HTMLDivElement>) => {
     const link = (event.target as Element).closest("a");
@@ -188,7 +209,7 @@ export default function BottomNav01() {
           </ul>
         </div>
       </main>
-      <BottomNav currentHref={currentHref} />
+      <BottomNav currentHref={currentHref} items={items} />
     </div>
   );
 }

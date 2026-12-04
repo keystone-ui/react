@@ -11,6 +11,8 @@ import {
   AlertDialogTitle,
 } from "@keystoneui/react/alert-dialog";
 
+const NUMBER = new Intl.NumberFormat("en-US");
+
 interface DeleteTicketsDialogProps {
   count: number;
   onConfirm: () => void;
@@ -29,7 +31,7 @@ export function DeleteTicketsDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            Delete {count} {count === 1 ? "ticket" : "tickets"}?
+            Delete {NUMBER.format(count)} {count === 1 ? "ticket" : "tickets"}?
           </AlertDialogTitle>
           <AlertDialogDescription>
             This permanently removes the selected{" "}

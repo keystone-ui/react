@@ -156,7 +156,9 @@ export function SecurityPage({
             <TableRow>
               <TableHead>Device</TableHead>
               <TableHead className="hidden sm:table-cell">Location</TableHead>
-              <TableHead>Last active</TableHead>
+              <TableHead className="hidden sm:table-cell">
+                Last active
+              </TableHead>
               <TableHead className="w-0">
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -165,18 +167,29 @@ export function SecurityPage({
           <TableBody>
             {sessions.map((s) => (
               <TableRow key={s.id}>
-                <TableCell className="font-medium">
+                {/* On a phone the device wraps and its location and last
+                    activity sit under it, rather than three one-line columns
+                    pushing Sign out behind a sideways scroll. */}
+                <TableCell className="font-medium" wrap>
                   {s.device}
                   {s.current ? (
                     <Badge className="ms-2" variant="secondary">
                       This device
                     </Badge>
                   ) : null}
+                  <span className="block font-normal text-muted-foreground text-xs sm:hidden">
+                    {s.location} ·{" "}
+                    <RelativeTime
+                      date={s.lastActiveAt}
+                      live={false}
+                      now={DEMO_NOW_MS}
+                    />
+                  </span>
                 </TableCell>
                 <TableCell className="hidden text-muted-foreground sm:table-cell">
                   {s.location}
                 </TableCell>
-                <TableCell className="text-muted-foreground">
+                <TableCell className="hidden text-muted-foreground sm:table-cell">
                   <RelativeTime
                     date={s.lastActiveAt}
                     live={false}

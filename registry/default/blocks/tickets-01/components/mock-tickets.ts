@@ -47,6 +47,9 @@ export const ticketAssignees: TicketAssignee[] = [
   { name: "Bao Truong" },
 ];
 
+/** The assignee Select's value for "no one": a name can never take it. */
+export const UNASSIGNED = "__unassigned";
+
 export const statusLabels: Record<TicketStatus, string> = {
   open: "Open",
   pending: "Pending",

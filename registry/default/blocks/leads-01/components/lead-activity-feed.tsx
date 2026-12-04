@@ -95,7 +95,9 @@ export function ActivityFeed({ extra = [], lead }: ActivityFeedProps) {
 
   return (
     <section aria-label="Activity" className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
+      {/* Wraps: on a 320px phone the heading and both buttons are 27px
+          wider than the column. */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium text-sm">Activity</h3>
         <div className="flex items-center gap-2">
           <DropdownMenu>

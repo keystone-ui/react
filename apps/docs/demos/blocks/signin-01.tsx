@@ -60,8 +60,19 @@ function SignInForm({ className, ...props }: React.ComponentProps<"div">) {
                 />
               </Field>
               <Field className="gap-3">
-                <Button type="submit">Sign in</Button>
-                <Button type="button" variant="outline">
+                {/* A label that outgrows its button (200% text on a phone, a
+                    longer translation) wraps instead of being cut off. */}
+                <Button
+                  className="wrap-anywhere h-auto min-h-(--ks-control-md,2.5rem) whitespace-normal px-2 text-center"
+                  type="submit"
+                >
+                  Sign in
+                </Button>
+                <Button
+                  className="wrap-anywhere h-auto min-h-(--ks-control-md,2.5rem) whitespace-normal px-2 text-center"
+                  type="button"
+                  variant="outline"
+                >
                   Sign in with Google
                 </Button>
                 <FieldDescription className="text-center">

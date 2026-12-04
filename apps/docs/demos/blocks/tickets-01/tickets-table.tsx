@@ -149,6 +149,42 @@ export const ticketColumns: ColumnDef[] = [
   },
 ];
 
+const count = new Intl.NumberFormat("en-US");
+
+const NAME_SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv"]);
+const WHITESPACE = /\s+/;
+const graphemes =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter("en", { granularity: "grapheme" })
+    : null;
+
+/** The first user-perceived character: a whole emoji, never half of one. */
+function firstGrapheme(word: string): string {
+  if (graphemes) {
+    for (const { segment } of graphemes.segment(word)) {
+      return segment;
+    }
+  }
+  return Array.from(word)[0] ?? "";
+}
+
+/**
+ * Avatar initials: the first and last word, skipping a suffix, so
+ * "Christopher Alexander Montgomery III" is "CM". A script without capitals
+ * (CJK, Arabic) or an emoji takes one character, as people write them.
+ */
+function nameInitials(name: string): string {
+  const words = name
+    .trim()
+    .split(WHITESPACE)
+    .filter((word) => !NAME_SUFFIXES.has(word.toLowerCase().replace(".", "")));
+  const first = firstGrapheme(words[0] ?? "");
+  if (first.toUpperCase() === first.toLowerCase() || words.length < 2) {
+    return first.toUpperCase();
+  }
+  return `${first}${firstGrapheme(words.at(-1) ?? "")}`.toUpperCase();
+}
+
 function UserDot({ className }: { className?: string }) {
   return (
     <svg
@@ -591,8 +627,11 @@ function renderCell({
           />
         );
       }
+      // Capped at every width: a subject pasted from an email would otherwise
+      // widen its column until the row's actions scroll out of view. The
+      // full text is in the title, the inline editor and the drawer.
       return (
-        <div className="flex items-center justify-between gap-2 max-md:max-w-[40vw]">
+        <div className="flex max-w-md items-center justify-between gap-2 max-md:max-w-[40vw]">
           <button
             className="min-w-0 flex-1 cursor-text truncate rounded-md py-1 text-left text-sm hover:bg-muted/60"
             onClick={() =>
@@ -601,6 +640,7 @@ function renderCell({
                 ticket.subject
               )
             }
+            title={ticket.subject}
             type="button"
           >
             {ticket.subject}
@@ -815,15 +855,15 @@ function renderSummary(
 ) {
   switch (columnId) {
     case "subject":
-      return `${totalCount} ${totalCount === 1 ? "ticket" : "tickets"}`;
+      return `${count.format(totalCount)} ${totalCount === 1 ? "ticket" : "tickets"}`;
     case "status":
-      return `${summary.openCount} open`;
+      return `${count.format(summary.openCount)} open`;
     case "priority":
-      return `${summary.urgentCount} urgent`;
+      return `${count.format(summary.urgentCount)} urgent`;
     case "assignee":
-      return `${summary.unassignedCount} unassigned`;
+      return `${count.format(summary.unassignedCount)} unassigned`;
     case "health":
-      return `${summary.breachedCount} breached`;
+      return `${count.format(summary.breachedCount)} breached`;
     default:
       return null;
   }
@@ -839,12 +879,7 @@ function AssigneeDisplay({ assignee }: { assignee?: TicketAssignee }) {
     );
   }
 
-  const initials = assignee.name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = nameInitials(assignee.name);
 
   return (
     <span className="inline-flex items-center gap-2 text-sm">

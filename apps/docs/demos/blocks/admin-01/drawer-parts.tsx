@@ -321,14 +321,18 @@ export function AppliedRow({
         <OperatorBadge dimension={label} inGroup operator={operator} />
       ) : null}
       {value === null ? null : (
+        // `shrink` because Button is `shrink-0`: a typed Player email beside
+        // its badge would otherwise push the ✕ out of the box, which clips it.
         <Button
           aria-label={`${label}: ${value}`}
-          className={`min-w-0 justify-start ${BADGE} ${IN_GROUP}`}
+          className={`min-w-0 shrink justify-start ${BADGE} ${IN_GROUP}`}
           onClick={onEdit}
           size="xs"
           variant="secondary"
         >
-          <span className="min-w-0 truncate">{value}</span>
+          <span className="min-w-0 truncate" title={value}>
+            {value}
+          </span>
         </Button>
       )}
       <Button
@@ -571,6 +575,12 @@ export interface DrawerView<C extends string> {
 }
 
 /**
+ * Export's row count, grouped: 12,840 rows. Its own formatter rather than
+ * `result-summary`'s, because the filter-pills kit ships this file alone.
+ */
+const ROW_COUNT = new Intl.NumberFormat("en-US");
+
+/**
  * The menu's last section: how the rows are shown, not which — Sort, Columns,
  * Export — apart from the filters, as the desktop keeps them apart.
  */
@@ -601,7 +611,7 @@ export function ViewSection<C extends string>({
           disabled={view.exportDisabled}
           label="Export"
           onClick={view.onExport}
-          value={`${view.rowCount} ${view.rowCount === 1 ? "row" : "rows"}`}
+          value={`${ROW_COUNT.format(view.rowCount)} ${view.rowCount === 1 ? "row" : "rows"}`}
         />
       </DrilldownList>
     </DrawerSection>

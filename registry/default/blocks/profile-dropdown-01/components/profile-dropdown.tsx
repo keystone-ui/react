@@ -32,7 +32,25 @@ import {
 } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 
-export function ProfileDropdown() {
+interface ProfileUser {
+  /** Shown while the avatar image loads, or when it fails. */
+  initials: string;
+  name: string;
+  /** Unread notifications, on the trigger; 0 shows nothing. */
+  notifications: number;
+}
+
+const defaultUser: ProfileUser = {
+  initials: "JD",
+  name: "John Doe",
+  notifications: 7,
+};
+
+export function ProfileDropdown({
+  user = defaultUser,
+}: {
+  user?: ProfileUser;
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="relative cursor-pointer">
@@ -44,11 +62,15 @@ export function ProfileDropdown() {
               alt="User"
               src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=80&h=80&fit=crop&crop=face"
             />
-            <AvatarFallback>JD</AvatarFallback>
+            <AvatarFallback>{user.initials}</AvatarFallback>
           </Avatar>
-          <span className="absolute right-0 bottom-0 z-10 inline-flex size-5 items-center justify-center rounded-full bg-primary font-bold text-[10px] text-primary-foreground ring-2 ring-background">
-            7
-          </span>
+          {user.notifications > 0 ? (
+            // A 20px circle that widens into a pill past one digit; 99+
+            // above 99, as in bottom-nav-01.
+            <span className="absolute right-0 bottom-0 z-10 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 font-bold text-[10px] text-primary-foreground tabular-nums ring-2 ring-background">
+              {user.notifications > 99 ? "99+" : user.notifications}
+            </span>
+          ) : null}
         </CircularProgress>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-88 p-3">
@@ -59,12 +81,15 @@ export function ProfileDropdown() {
                 alt="User"
                 src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=80&h=80&fit=crop&crop=face"
               />
-              <AvatarFallback>JD</AvatarFallback>
+              <AvatarFallback>{user.initials}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="min-w-0 truncate font-semibold text-base">
-                  John Doe
+                <span
+                  className="min-w-0 truncate font-semibold text-base"
+                  title={user.name}
+                >
+                  {user.name}
                 </span>
                 <Badge size="sm" variant="default">
                   Pro

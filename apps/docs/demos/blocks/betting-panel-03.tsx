@@ -24,6 +24,23 @@ const BALANCE = 1000;
 const PRESETS = [0.1, 1, 5, 10, 50, BALANCE];
 const ROW_OPTIONS = [8, 9, 10, 11, 12, 13, 14, 15, 16];
 
+const money = new Intl.NumberFormat("en-US", {
+  currency: "USD",
+  style: "currency",
+});
+const wholeMoney = new Intl.NumberFormat("en-US", {
+  currency: "USD",
+  maximumFractionDigits: 0,
+  minimumFractionDigits: 0,
+  style: "currency",
+});
+/**
+ * A preset is short: "$5", but "$0.10", never "$0.1". Picked by hand rather
+ * than with `trailingZeroDisplay`, which older TypeScript `Intl` libs lack.
+ */
+const presetMoney = (value: number) =>
+  (Number.isInteger(value) ? wholeMoney : money).format(value);
+
 function BettingPanel({ className, ...props }: React.ComponentProps<"div">) {
   const [betAmount, setBetAmount] = useState(1);
   const [risk, setRisk] = useState<string[]>(["medium"]);
@@ -48,7 +65,7 @@ function BettingPanel({ className, ...props }: React.ComponentProps<"div">) {
             <div className="flex items-center justify-between rounded-md bg-muted/50 px-4 py-3">
               <span className="text-muted-foreground text-sm">Balance</span>
               <span className="font-semibold text-base">
-                ${BALANCE.toFixed(2)}
+                {money.format(BALANCE)}
               </span>
             </div>
 
@@ -68,7 +85,9 @@ function BettingPanel({ className, ...props }: React.ComponentProps<"div">) {
                   value={betAmount}
                 />
               </InputGroup>
-              <div className="grid grid-cols-6 gap-2">
+              {/* Two rows of three: six in a row leave a phone about 16px
+                  of text per button, which cuts "$0.10" and "Max". */}
+              <div className="grid grid-cols-3 gap-2">
                 {PRESETS.map((preset) => (
                   <Button
                     key={preset}
@@ -76,7 +95,7 @@ function BettingPanel({ className, ...props }: React.ComponentProps<"div">) {
                     size="sm"
                     variant={betAmount === preset ? "default" : "secondary"}
                   >
-                    {preset === BALANCE ? "Max" : `$${preset}`}
+                    {preset === BALANCE ? "Max" : presetMoney(preset)}
                   </Button>
                 ))}
               </div>

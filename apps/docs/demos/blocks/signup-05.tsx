@@ -49,11 +49,22 @@ function SignupForm({ className, ...props }: React.ComponentProps<"div">) {
             />
           </Field>
           <Field>
-            <Button type="submit">Create Account</Button>
+            {/* A label that outgrows its button (200% text on a phone, a
+                longer translation) wraps instead of being cut off. */}
+            <Button
+              className="wrap-anywhere h-auto min-h-(--ks-control-md,2.5rem) whitespace-normal px-2 text-center"
+              type="submit"
+            >
+              Create Account
+            </Button>
           </Field>
           <FieldSeparator>Or</FieldSeparator>
           <Field className="grid gap-4 sm:grid-cols-2">
-            <Button type="button" variant="outline">
+            <Button
+              className="wrap-anywhere h-auto min-h-(--ks-control-md,2.5rem) whitespace-normal px-2 text-center"
+              type="button"
+              variant="outline"
+            >
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
@@ -66,7 +77,11 @@ function SignupForm({ className, ...props }: React.ComponentProps<"div">) {
               </svg>
               Continue with Apple
             </Button>
-            <Button type="button" variant="outline">
+            <Button
+              className="wrap-anywhere h-auto min-h-(--ks-control-md,2.5rem) whitespace-normal px-2 text-center"
+              type="button"
+              variant="outline"
+            >
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"

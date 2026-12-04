@@ -71,12 +71,17 @@ import {
   toggleDataSource,
 } from "./integrations-model";
 import {
+  formatCount,
   SettingsPageHeader,
   SettingsRow,
   SettingsSection,
   settingsLabelId,
   settingsRowId,
 } from "./settings-parts";
+
+/** "1 saved conversation", "12,840 saved conversations". */
+const savedConversations = (n: number) =>
+  `${formatCount(n)} saved ${n === 1 ? "conversation" : "conversations"}`;
 
 /** Each kind of agent gets its own hue: the icon in it, on a wash of it. */
 const ICONS: Record<AgentIcon, { color: string; icon: LucideIcon }> = {
@@ -189,7 +194,7 @@ export function AiAgentsPage({
         <SettingsRow
           description={
             memory.conversations > 0
-              ? `${memory.conversations} saved conversations, for everyone in the workspace.`
+              ? `${savedConversations(memory.conversations)}, for everyone in the workspace.`
               : "No saved conversations."
           }
           id="ai-agents-clear-history"
@@ -250,7 +255,7 @@ export function AiAgentsPage({
           <AlertDialogHeader>
             <AlertDialogTitle>Clear conversation history?</AlertDialogTitle>
             <AlertDialogDescription>
-              This deletes {memory.conversations} saved conversations for
+              This deletes {savedConversations(memory.conversations)} for
               everyone in the workspace. You can't undo it.
             </AlertDialogDescription>
           </AlertDialogHeader>
