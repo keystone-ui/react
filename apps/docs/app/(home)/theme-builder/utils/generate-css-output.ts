@@ -1,4 +1,9 @@
-import { fontMap, radiusCssMap } from "../constants";
+import {
+  compactDensityVars,
+  type FontConfig,
+  fontMap,
+  radiusCssMap,
+} from "../constants";
 import {
   baseColors,
   calculatePrimaryForeground,
@@ -8,6 +13,7 @@ import {
   sidebarTokens,
   statusTokens,
 } from "../theme-data";
+import { fontInstallCommand } from "./install-command";
 import type { ThemeSettings } from "./theme-code";
 
 const DEFAULT_RADIUS = "0.625rem";
@@ -44,9 +50,22 @@ function resolveDarkPrimary(
   };
 }
 
-/** The `:root` and `.dark` custom properties a theme resolves to. */
+/** A font as the family stack `--font-sans` and `--font-heading` take. */
+function familyStack(font: FontConfig): string {
+  return `"${font.label}", ${font.generic}`;
+}
+
+/**
+ * The `:root` and `.dark` custom properties a theme resolves to.
+ *
+ * `--font-heading` appears only when the heading font differs from the body
+ * font, and the `--ks-control-*` ladder only for compact density, both in
+ * `:root` alone. A theme with neither resolves to exactly what a k1 code
+ * always has.
+ */
 export function resolveThemeVars(settings: ThemeSettings) {
-  const { base, primaryL, primaryC, primaryH, radius, font } = settings;
+  const { base, primaryL, primaryC, primaryH, radius, font, heading, density } =
+    settings;
 
   const baseColor = baseColors[base];
 
@@ -58,6 +77,7 @@ export function resolveThemeVars(settings: ThemeSettings) {
   const darkPrimaryFg = calculatePrimaryForeground(dark.l, dark.c, dark.h);
 
   const fontConfig = fontMap[font as keyof typeof fontMap] ?? fontMap.inter;
+  const headingConfig = heading === font ? null : fontMap[heading];
 
   const radiusValue =
     radius === "default"
@@ -72,8 +92,10 @@ export function resolveThemeVars(settings: ThemeSettings) {
     ...destructiveTokens.light,
     ...statusTokens.light,
     ...sidebarTokens.light,
-    "--font-sans": `"${fontConfig.label}", ${fontConfig.generic}`,
+    "--font-sans": familyStack(fontConfig),
+    ...(headingConfig ? { "--font-heading": familyStack(headingConfig) } : {}),
     "--radius": radiusValue,
+    ...(density === "compact" ? compactDensityVars : {}),
   };
 
   const darkVars: Record<string, string> = {
@@ -86,17 +108,75 @@ export function resolveThemeVars(settings: ThemeSettings) {
     ...sidebarTokens.dark,
   };
 
-  return { darkVars, fontConfig, lightVars };
+  return { darkVars, fontConfig, headingConfig, lightVars };
 }
+
+/** The font variables, which this file leaves to whatever loads the fonts. */
+const FONT_VARS = new Set(["--font-sans", "--font-heading"]);
+
+/**
+ * Where the fonts come from. The file doesn't declare `--font-sans` or
+ * `--font-heading`: a `:root` value would override the variable a font item
+ * or next/font sets on <html>, and outside Next.js it would name a family
+ * Fontsource doesn't register.
+ */
+function fontComment(state: ThemeSettings, body: FontConfig): string {
+  const heading = state.heading === state.font ? null : fontMap[state.heading];
+  const loaded = heading ? [body, heading] : [body];
+  const fontsLine = heading
+    ? `Fonts: ${body.label} (body, --font-sans) and ${heading.label} (headings,
+ * --font-heading, read by Card, Modal, Drawer, AlertDialog, Empty and
+ * Questionnaire titles and ks-typeset h1-h4).`
+    : `Font: ${body.label} (--font-sans).`;
+  const imports = loaded.map((f) => f.nextFontImport).join(", ");
+  const nextConsts = [
+    `const font = ${body.nextFontImport}({ subsets: ["latin"], variable: "--font-sans" });`,
+    ...(heading
+      ? [
+          `const heading = ${heading.nextFontImport}({ subsets: ["latin"], variable: "--font-heading" });`,
+        ]
+      : []),
+  ];
+  const htmlClass = heading
+    ? // biome-ignore lint/suspicious/noTemplateCurlyInString: JSX for the reader to copy
+      "{`${font.variable} ${heading.variable}`}"
+    : "{font.variable}";
+  const links = loaded.map(
+    (f) => ` *     <link href="${f.cdnUrl}" rel="stylesheet">`
+  );
+  const rootVars = [
+    ` *     --font-sans: ${familyStack(body)};`,
+    ...(heading ? [` *     --font-heading: ${familyStack(heading)};`] : []),
+  ];
+
+  return ` * ${fontsLine}
+ * - shadcn CLI: install the font items. Each loads its font, with next/font
+ *   in a Next.js app and Fontsource anywhere else, and sets its variable:
+ *     ${fontInstallCommand(state)}
+ * - Next.js by hand: load each font on its variable and put it on <html>
+ *     import { ${imports} } from "next/font/google";
+${nextConsts.map((line) => ` *     ${line}`).join("\n")}
+ *     <html className=${htmlClass}>
+ * - Other: link the font in your <head> and set the variable in :root
+${links.join("\n")}
+${rootVars.join("\n")}`;
+}
+
+const COMPACT_DENSITY_COMMENT = `
+ *
+ * Density: compact. The --ks-control-* values in :root are the ones the
+ * density/compact registry item sets, so install one or the other.`;
 
 /**
  * Generate copy-pasteable CSS that users add to their global.css.
  */
 export function generateCssOutput(state: ThemeSettings): string {
   const { darkVars, fontConfig, lightVars } = resolveThemeVars(state);
+  const notes = state.density === "compact" ? COMPACT_DENSITY_COMMENT : "";
 
   const indent = "  ";
   const lightBlock = Object.entries(lightVars)
+    .filter(([k]) => !FONT_VARS.has(k))
     .map(([k, v]) => `${indent}${k}: ${v};`)
     .join("\n");
 
@@ -108,13 +188,7 @@ export function generateCssOutput(state: ThemeSettings): string {
  * Keystone UI Theme
  * Replace your global.css with this file.
  *
- * Font: ${fontConfig.label}
- * - Next.js: load via next/font/google and apply the CSS variable to <html>
- *     import { ${fontConfig.nextFontImport} } from "next/font/google";
- *     const font = ${fontConfig.nextFontImport}({ subsets: ["latin"], variable: "${fontConfig.variable}" });
- *     <html className={font.variable}>
- * - Other: add to your <head>:
- *     <link href="${fontConfig.cdnUrl}" rel="stylesheet">
+${fontComment(state, fontConfig)}${notes}
  */
 
 @import "tailwindcss";

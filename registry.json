@@ -315,6 +315,132 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "themes/mauve",
+      "type": "registry:theme",
+      "title": "Mauve",
+      "description": "Mauve gray scale for structural tokens, with a faint purple cast.",
+      "cssVars": {
+        "light": {
+          "background": "oklch(1 0 0)",
+          "foreground": "oklch(0.145 0.008 326)",
+          "card": "oklch(1 0 0)",
+          "card-foreground": "oklch(0.145 0.008 326)",
+          "popover": "oklch(1 0 0)",
+          "popover-foreground": "oklch(0.145 0.008 326)",
+          "primary": "oklch(0.212 0.019 322.12)",
+          "primary-foreground": "oklch(0.985 0 0)",
+          "secondary": "oklch(0.96 0.003 325.6)",
+          "secondary-hover": "color-mix(in oklch, var(--secondary) 97%, black)",
+          "secondary-foreground": "oklch(0.212 0.019 322.12)",
+          "muted": "oklch(0.96 0.003 325.6)",
+          "muted-foreground": "oklch(0.542 0.034 322.5)",
+          "accent": "oklch(0.96 0.003 325.6)",
+          "accent-foreground": "oklch(0.212 0.019 322.12)",
+          "destructive": "oklch(0.54 0.245 27.325)",
+          "destructive-foreground": "oklch(0.971 0.013 17.38)",
+          "border": "oklch(0.922 0.005 325.62)",
+          "border-muted": "oklch(0.922 0.005 325.62 / 0.5)",
+          "popup-ring": "oklch(0.922 0.005 325.62 / 0.1)",
+          "input": "oklch(0.922 0.005 325.62)",
+          "input-bg": "transparent",
+          "ring": "oklch(0.711 0.019 323.02)",
+          "skeleton-shimmer": "oklch(1 0 0 / 0.06)",
+          "radius": "0.625rem"
+        },
+        "dark": {
+          "background": "oklch(0.145 0.008 326)",
+          "foreground": "oklch(0.985 0 0)",
+          "card": "oklch(0.212 0.019 322.12)",
+          "card-foreground": "oklch(0.985 0 0)",
+          "popover": "oklch(0.212 0.019 322.12)",
+          "popover-foreground": "oklch(0.985 0 0)",
+          "primary": "oklch(0.922 0.005 325.62)",
+          "primary-foreground": "oklch(0.212 0.019 322.12)",
+          "secondary": "oklch(0.263 0.024 320.12)",
+          "secondary-hover": "color-mix(in oklch, var(--secondary) 97%, white)",
+          "secondary-foreground": "oklch(0.985 0 0)",
+          "muted": "oklch(0.263 0.024 320.12)",
+          "muted-foreground": "oklch(0.711 0.019 323.02)",
+          "accent": "oklch(0.263 0.024 320.12)",
+          "accent-foreground": "oklch(0.985 0 0)",
+          "destructive": "oklch(0.704 0.191 22.216)",
+          "destructive-foreground": "oklch(0.258 0.092 26.042)",
+          "border": "oklch(1 0 0 / 10%)",
+          "border-muted": "oklch(1 0 0 / 5%)",
+          "popup-ring": "oklch(1 0 0 / 3%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
+          "ring": "oklch(0.542 0.034 322.5)",
+          "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
+          "radius": "0.625rem"
+        }
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "themes/mist",
+      "type": "registry:theme",
+      "title": "Mist",
+      "description": "Mist gray scale for structural tokens, with a faint blue-green cast.",
+      "cssVars": {
+        "light": {
+          "background": "oklch(1 0 0)",
+          "foreground": "oklch(0.148 0.004 228.8)",
+          "card": "oklch(1 0 0)",
+          "card-foreground": "oklch(0.148 0.004 228.8)",
+          "popover": "oklch(1 0 0)",
+          "popover-foreground": "oklch(0.148 0.004 228.8)",
+          "primary": "oklch(0.218 0.008 223.9)",
+          "primary-foreground": "oklch(0.987 0.002 197.1)",
+          "secondary": "oklch(0.963 0.002 197.1)",
+          "secondary-hover": "color-mix(in oklch, var(--secondary) 97%, black)",
+          "secondary-foreground": "oklch(0.218 0.008 223.9)",
+          "muted": "oklch(0.963 0.002 197.1)",
+          "muted-foreground": "oklch(0.56 0.021 213.5)",
+          "accent": "oklch(0.963 0.002 197.1)",
+          "accent-foreground": "oklch(0.218 0.008 223.9)",
+          "destructive": "oklch(0.54 0.245 27.325)",
+          "destructive-foreground": "oklch(0.971 0.013 17.38)",
+          "border": "oklch(0.925 0.005 214.3)",
+          "border-muted": "oklch(0.925 0.005 214.3 / 0.5)",
+          "popup-ring": "oklch(0.925 0.005 214.3 / 0.1)",
+          "input": "oklch(0.925 0.005 214.3)",
+          "input-bg": "transparent",
+          "ring": "oklch(0.723 0.014 214.4)",
+          "skeleton-shimmer": "oklch(1 0 0 / 0.06)",
+          "radius": "0.625rem"
+        },
+        "dark": {
+          "background": "oklch(0.148 0.004 228.8)",
+          "foreground": "oklch(0.987 0.002 197.1)",
+          "card": "oklch(0.218 0.008 223.9)",
+          "card-foreground": "oklch(0.987 0.002 197.1)",
+          "popover": "oklch(0.218 0.008 223.9)",
+          "popover-foreground": "oklch(0.987 0.002 197.1)",
+          "primary": "oklch(0.925 0.005 214.3)",
+          "primary-foreground": "oklch(0.218 0.008 223.9)",
+          "secondary": "oklch(0.275 0.011 216.9)",
+          "secondary-hover": "color-mix(in oklch, var(--secondary) 97%, white)",
+          "secondary-foreground": "oklch(0.987 0.002 197.1)",
+          "muted": "oklch(0.275 0.011 216.9)",
+          "muted-foreground": "oklch(0.723 0.014 214.4)",
+          "accent": "oklch(0.275 0.011 216.9)",
+          "accent-foreground": "oklch(0.987 0.002 197.1)",
+          "destructive": "oklch(0.704 0.191 22.216)",
+          "destructive-foreground": "oklch(0.258 0.092 26.042)",
+          "border": "oklch(1 0 0 / 10%)",
+          "border-muted": "oklch(1 0 0 / 5%)",
+          "popup-ring": "oklch(1 0 0 / 3%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
+          "ring": "oklch(0.56 0.021 213.5)",
+          "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
+          "radius": "0.625rem"
+        }
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "themes/neutral",
       "type": "registry:theme",
       "title": "Neutral",
@@ -371,6 +497,69 @@
           "input": "oklch(1 0 0 / 10%)",
           "input-bg": "oklch(1 0 0 / 3%)",
           "ring": "oklch(0.556 0 0)",
+          "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
+          "radius": "0.625rem"
+        }
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "themes/olive",
+      "type": "registry:theme",
+      "title": "Olive",
+      "description": "Olive gray scale for structural tokens, with a faint yellow-green cast.",
+      "cssVars": {
+        "light": {
+          "background": "oklch(1 0 0)",
+          "foreground": "oklch(0.153 0.006 107.1)",
+          "card": "oklch(1 0 0)",
+          "card-foreground": "oklch(0.153 0.006 107.1)",
+          "popover": "oklch(1 0 0)",
+          "popover-foreground": "oklch(0.153 0.006 107.1)",
+          "primary": "oklch(0.228 0.013 107.4)",
+          "primary-foreground": "oklch(0.988 0.003 106.5)",
+          "secondary": "oklch(0.966 0.005 106.5)",
+          "secondary-hover": "color-mix(in oklch, var(--secondary) 97%, black)",
+          "secondary-foreground": "oklch(0.228 0.013 107.4)",
+          "muted": "oklch(0.966 0.005 106.5)",
+          "muted-foreground": "oklch(0.56 0.031 107.3)",
+          "accent": "oklch(0.966 0.005 106.5)",
+          "accent-foreground": "oklch(0.228 0.013 107.4)",
+          "destructive": "oklch(0.54 0.245 27.325)",
+          "destructive-foreground": "oklch(0.971 0.013 17.38)",
+          "border": "oklch(0.93 0.007 106.5)",
+          "border-muted": "oklch(0.93 0.007 106.5 / 0.5)",
+          "popup-ring": "oklch(0.93 0.007 106.5 / 0.1)",
+          "input": "oklch(0.93 0.007 106.5)",
+          "input-bg": "transparent",
+          "ring": "oklch(0.737 0.021 106.9)",
+          "skeleton-shimmer": "oklch(1 0 0 / 0.06)",
+          "radius": "0.625rem"
+        },
+        "dark": {
+          "background": "oklch(0.153 0.006 107.1)",
+          "foreground": "oklch(0.988 0.003 106.5)",
+          "card": "oklch(0.228 0.013 107.4)",
+          "card-foreground": "oklch(0.988 0.003 106.5)",
+          "popover": "oklch(0.228 0.013 107.4)",
+          "popover-foreground": "oklch(0.988 0.003 106.5)",
+          "primary": "oklch(0.93 0.007 106.5)",
+          "primary-foreground": "oklch(0.228 0.013 107.4)",
+          "secondary": "oklch(0.274 0.016 107.4)",
+          "secondary-hover": "color-mix(in oklch, var(--secondary) 97%, white)",
+          "secondary-foreground": "oklch(0.988 0.003 106.5)",
+          "muted": "oklch(0.274 0.016 107.4)",
+          "muted-foreground": "oklch(0.737 0.021 106.9)",
+          "accent": "oklch(0.274 0.016 107.4)",
+          "accent-foreground": "oklch(0.988 0.003 106.5)",
+          "destructive": "oklch(0.704 0.191 22.216)",
+          "destructive-foreground": "oklch(0.258 0.092 26.042)",
+          "border": "oklch(1 0 0 / 10%)",
+          "border-muted": "oklch(1 0 0 / 5%)",
+          "popup-ring": "oklch(1 0 0 / 3%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
+          "ring": "oklch(0.58 0.031 107.3)",
           "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
           "radius": "0.625rem"
         }
@@ -504,6 +693,69 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "themes/taupe",
+      "type": "registry:theme",
+      "title": "Taupe",
+      "description": "Taupe gray scale for structural tokens, with a faint brown cast.",
+      "cssVars": {
+        "light": {
+          "background": "oklch(1 0 0)",
+          "foreground": "oklch(0.147 0.004 49.3)",
+          "card": "oklch(1 0 0)",
+          "card-foreground": "oklch(0.147 0.004 49.3)",
+          "popover": "oklch(1 0 0)",
+          "popover-foreground": "oklch(0.147 0.004 49.3)",
+          "primary": "oklch(0.214 0.009 43.1)",
+          "primary-foreground": "oklch(0.986 0.002 67.8)",
+          "secondary": "oklch(0.96 0.002 17.2)",
+          "secondary-hover": "color-mix(in oklch, var(--secondary) 97%, black)",
+          "secondary-foreground": "oklch(0.214 0.009 43.1)",
+          "muted": "oklch(0.96 0.002 17.2)",
+          "muted-foreground": "oklch(0.547 0.021 43.1)",
+          "accent": "oklch(0.96 0.002 17.2)",
+          "accent-foreground": "oklch(0.214 0.009 43.1)",
+          "destructive": "oklch(0.54 0.245 27.325)",
+          "destructive-foreground": "oklch(0.971 0.013 17.38)",
+          "border": "oklch(0.922 0.005 34.3)",
+          "border-muted": "oklch(0.922 0.005 34.3 / 0.5)",
+          "popup-ring": "oklch(0.922 0.005 34.3 / 0.1)",
+          "input": "oklch(0.922 0.005 34.3)",
+          "input-bg": "transparent",
+          "ring": "oklch(0.714 0.014 41.2)",
+          "skeleton-shimmer": "oklch(1 0 0 / 0.06)",
+          "radius": "0.625rem"
+        },
+        "dark": {
+          "background": "oklch(0.147 0.004 49.3)",
+          "foreground": "oklch(0.986 0.002 67.8)",
+          "card": "oklch(0.214 0.009 43.1)",
+          "card-foreground": "oklch(0.986 0.002 67.8)",
+          "popover": "oklch(0.214 0.009 43.1)",
+          "popover-foreground": "oklch(0.986 0.002 67.8)",
+          "primary": "oklch(0.922 0.005 34.3)",
+          "primary-foreground": "oklch(0.214 0.009 43.1)",
+          "secondary": "oklch(0.268 0.011 36.5)",
+          "secondary-hover": "color-mix(in oklch, var(--secondary) 97%, white)",
+          "secondary-foreground": "oklch(0.986 0.002 67.8)",
+          "muted": "oklch(0.268 0.011 36.5)",
+          "muted-foreground": "oklch(0.714 0.014 41.2)",
+          "accent": "oklch(0.268 0.011 36.5)",
+          "accent-foreground": "oklch(0.986 0.002 67.8)",
+          "destructive": "oklch(0.704 0.191 22.216)",
+          "destructive-foreground": "oklch(0.258 0.092 26.042)",
+          "border": "oklch(1 0 0 / 10%)",
+          "border-muted": "oklch(1 0 0 / 5%)",
+          "popup-ring": "oklch(1 0 0 / 3%)",
+          "input": "oklch(1 0 0 / 10%)",
+          "input-bg": "oklch(1 0 0 / 3%)",
+          "ring": "oklch(0.547 0.021 43.1)",
+          "skeleton-shimmer": "oklch(1 0 0 / 0.1)",
+          "radius": "0.625rem"
+        }
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "themes/zinc",
       "type": "registry:theme",
       "title": "Zinc",
@@ -578,6 +830,244 @@
           "ks-control-md": "calc(var(--spacing) * 8)",
           "ks-control-lg": "calc(var(--spacing) * 10)"
         }
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-dm-sans",
+      "type": "registry:font",
+      "title": "DM Sans",
+      "description": "DM Sans as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/dm-sans.",
+      "font": {
+        "family": "'DM Sans Variable', sans-serif",
+        "provider": "google",
+        "import": "DM_Sans",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/dm-sans"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-figtree",
+      "type": "registry:font",
+      "title": "Figtree",
+      "description": "Figtree as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/figtree.",
+      "font": {
+        "family": "'Figtree Variable', sans-serif",
+        "provider": "google",
+        "import": "Figtree",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/figtree"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-geist",
+      "type": "registry:font",
+      "title": "Geist",
+      "description": "Geist as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/geist.",
+      "font": {
+        "family": "'Geist Variable', sans-serif",
+        "provider": "google",
+        "import": "Geist",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/geist"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-dm-sans",
+      "type": "registry:font",
+      "title": "DM Sans (heading)",
+      "description": "DM Sans as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/dm-sans.",
+      "font": {
+        "family": "'DM Sans Variable', sans-serif",
+        "provider": "google",
+        "import": "DM_Sans",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/dm-sans"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-figtree",
+      "type": "registry:font",
+      "title": "Figtree (heading)",
+      "description": "Figtree as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/figtree.",
+      "font": {
+        "family": "'Figtree Variable', sans-serif",
+        "provider": "google",
+        "import": "Figtree",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/figtree"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-geist",
+      "type": "registry:font",
+      "title": "Geist (heading)",
+      "description": "Geist as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/geist.",
+      "font": {
+        "family": "'Geist Variable', sans-serif",
+        "provider": "google",
+        "import": "Geist",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/geist"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-inter",
+      "type": "registry:font",
+      "title": "Inter (heading)",
+      "description": "Inter as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/inter.",
+      "font": {
+        "family": "'Inter Variable', sans-serif",
+        "provider": "google",
+        "import": "Inter",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/inter"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-jetbrains-mono",
+      "type": "registry:font",
+      "title": "JetBrains Mono (heading)",
+      "description": "JetBrains Mono as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/jetbrains-mono.",
+      "font": {
+        "family": "'JetBrains Mono Variable', monospace",
+        "provider": "google",
+        "import": "JetBrains_Mono",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/jetbrains-mono"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-public-sans",
+      "type": "registry:font",
+      "title": "Public Sans (heading)",
+      "description": "Public Sans as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/public-sans.",
+      "font": {
+        "family": "'Public Sans Variable', sans-serif",
+        "provider": "google",
+        "import": "Public_Sans",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/public-sans"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-heading-source-serif",
+      "type": "registry:font",
+      "title": "Source Serif 4 (heading)",
+      "description": "Source Serif 4 as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/source-serif-4.",
+      "font": {
+        "family": "'Source Serif 4 Variable', serif",
+        "provider": "google",
+        "import": "Source_Serif_4",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/source-serif-4"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-inter",
+      "type": "registry:font",
+      "title": "Inter",
+      "description": "Inter as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/inter.",
+      "font": {
+        "family": "'Inter Variable', sans-serif",
+        "provider": "google",
+        "import": "Inter",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/inter"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-jetbrains-mono",
+      "type": "registry:font",
+      "title": "JetBrains Mono",
+      "description": "JetBrains Mono as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/jetbrains-mono.",
+      "font": {
+        "family": "'JetBrains Mono Variable', monospace",
+        "provider": "google",
+        "import": "JetBrains_Mono",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/jetbrains-mono"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-public-sans",
+      "type": "registry:font",
+      "title": "Public Sans",
+      "description": "Public Sans as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/public-sans.",
+      "font": {
+        "family": "'Public Sans Variable', sans-serif",
+        "provider": "google",
+        "import": "Public_Sans",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/public-sans"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "font-source-serif",
+      "type": "registry:font",
+      "title": "Source Serif 4",
+      "description": "Source Serif 4 as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/source-serif-4.",
+      "font": {
+        "family": "'Source Serif 4 Variable', serif",
+        "provider": "google",
+        "import": "Source_Serif_4",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin"
+        ],
+        "dependency": "@fontsource-variable/source-serif-4"
       }
     },
     {

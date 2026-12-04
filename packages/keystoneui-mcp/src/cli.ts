@@ -155,8 +155,9 @@ function printUsage(): void {
   console.log(
     "  blocks [<filter>] [--category C]     List or filter full-page blocks; an exact block name views it (kits: list --type kit)"
   );
+  console.log("  theme <code> [--only theme,font,density]");
   console.log(
-    "  theme <code> [--only theme,font]     Install a theme-builder code via shadcn"
+    "                                       Install a theme-builder code via shadcn"
   );
   console.log("");
   console.log("Without a verb, launches the MCP stdio server.");
@@ -371,7 +372,7 @@ function runTheme(args: string[]): void {
   const fields = code ? parseThemeCode(code) : null;
   if (!(code && fields)) {
     console.error(
-      "Usage: keystoneui theme <code> [--only theme,font]\n" +
+      "Usage: keystoneui theme <code> [--only theme,font,density]\n" +
         "Copy a code from https://keystoneui.io/theme-builder (Code panel)."
     );
     process.exitCode = 1;
@@ -379,9 +380,14 @@ function runTheme(args: string[]): void {
   }
   const siteUrl = process.env.KEYSTONEUI_URL ?? "https://keystoneui.io";
   const only = parseThemeParts(flags.only);
+  // A k1 code's line is unchanged; a k2 code's names what it adds.
+  const heading =
+    fields.heading === fields.font ? "" : ` · heading ${fields.heading}`;
+  const density =
+    fields.density === "default" ? "" : ` · density ${fields.density}`;
   console.log(`Theme ${code}`);
   console.log(
-    `  base ${fields.base} · primary ${fields.primary} · radius ${fields.radius} · font ${fields.font}`
+    `  base ${fields.base} · primary ${fields.primary} · radius ${fields.radius} · font ${fields.font}${heading}${density}`
   );
   console.log("");
   console.log("Install (writes the tokens into your global CSS):");

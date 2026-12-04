@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "font-geist",
+  "type": "registry:font",
+  "title": "Geist",
+  "description": "Geist as the body font (--font-sans). In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/geist.",
+  "font": {
+    "family": "'Geist Variable', sans-serif",
+    "provider": "google",
+    "import": "Geist",
+    "variable": "--font-sans",
+    "subsets": ["latin"],
+    "dependency": "@fontsource-variable/geist"
+  }
+}

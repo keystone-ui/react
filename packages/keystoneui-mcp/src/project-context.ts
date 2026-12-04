@@ -19,8 +19,9 @@ import { inlineCode, shown, tableCell } from "./render.js";
  *   - `resolvedPaths` -- needs alias resolution through tsconfig `extends`
  *     chains. `aliases` is the honest half of it.
  *   - `installedComponents` -- depends on `resolvedPaths`.
- *   - `theme` -- the six themes differ only by OKLCH values, so detecting one
- *     means fingerprinting token sets, and any customization breaks the match.
+ *   - `theme` -- the registry themes differ only by OKLCH values, so detecting
+ *     one means fingerprinting token sets, and any customization breaks the
+ *     match.
  *
  * A field is `null` when it cannot be read. Null means "unknown, ask or look",
  * never "absent" -- the distinction matters to the caller.

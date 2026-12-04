@@ -9,7 +9,7 @@
  * to claim compliance.
  *
  * It reads the real sources a consumer installs -- `apps/docs/app/global.css`
- * for the app tokens and `packages/ui/registry/themes/*.json` for the six
+ * for the app tokens and `packages/ui/registry/themes/*.json` for the
  * themes -- never a second copy of the values in TypeScript. A test that
  * asserts against its own duplicate of the data is the drift it exists to
  * catch.
@@ -19,7 +19,7 @@
  * set, by design.
  */
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -38,9 +38,21 @@ import { MODES, type Mode, tokenSource } from "./css-tokens";
 import { REPO_ROOT, type RegistryItem, readJson } from "./registry-paths";
 
 const GLOBAL_CSS = join(REPO_ROOT, "apps", "docs", "app", "global.css");
-const THEME_NAMES = ["default", "gray", "neutral", "slate", "stone", "zinc"];
+const THEME_NAMES = [
+  "default",
+  "gray",
+  "mauve",
+  "mist",
+  "neutral",
+  "olive",
+  "slate",
+  "stone",
+  "taupe",
+  "zinc",
+];
 
 const RESOLVABLE_RE = /^(oklch|rgb|hsl|#)/;
+const JSON_EXT_RE = /\.json$/;
 const THEME_INLINE_RE = /@theme inline\s*\{([\s\S]*?)\n\}/;
 
 const css = readFileSync(GLOBAL_CSS, "utf-8");
@@ -333,6 +345,18 @@ describe("theme legibility", () => {
     MODES.map((mode) => [name, mode] as const)
   );
 
+  // Guards the list: a theme file added without a name here would ship
+  // without a single contrast check.
+  it("measures every theme in packages/ui/registry/themes", () => {
+    const files = readdirSync(
+      join(REPO_ROOT, "packages", "ui", "registry", "themes")
+    )
+      .filter((file) => JSON_EXT_RE.test(file))
+      .map((file) => file.replace(JSON_EXT_RE, ""))
+      .sort();
+    expect([...THEME_NAMES].sort()).toEqual(files);
+  });
+
   // Never measured before this test existed. AA for normal text is 4.5;
   // muted-foreground is body-adjacent copy, so it has to clear it.
   it.each(cases)(
@@ -375,8 +399,8 @@ describe("theme legibility", () => {
   // Status tones are style-only (the theme items do not carry them), so a
   // consumer's tokens are the style item's with the theme's surfaces on top.
   // Light surfaces are white in every theme, so light matches the figures
-  // above. Dark minimum as painted, on stone's card: success 7.68, warning
-  // 10.19, info 6.63, destructive 6.05.
+  // above. Dark minimum as painted, on olive's card: success 7.44, warning
+  // 9.87, info 6.43, destructive 5.86.
   it.each(cases)("%s/%s: status text clears AA", (name, mode) => {
     const tokens = { ...styleTokens[mode], ...themeTokens(name)[mode] };
     expect(statusTextFailures(tokens)).toEqual([]);
@@ -439,7 +463,9 @@ describe("theme builder status colour", () => {
     (base, mode) => {
       const { darkVars, lightVars } = resolveThemeVars({
         base,
+        density: "default",
         font: "geist",
+        heading: "geist",
         primaryC: 0.006,
         primaryH: 285.885,
         primaryL: 0.21,

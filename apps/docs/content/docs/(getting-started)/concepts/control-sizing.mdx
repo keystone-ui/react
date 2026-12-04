@@ -113,6 +113,9 @@ item sets them app-wide:
 | `--ks-control-md` | 40px | 32px |
 | `--ks-control-lg` | 48px | 40px |
 
+A [theme builder](/theme-builder) code with compact density sets the same
+values, so an app installs that code or the `density/compact` item, not both.
+
 The same variables work on one container, which gives a dense data screen
 inside an otherwise default app:
 
@@ -150,8 +153,8 @@ variables.
   control out of density.
 - Leave popup content at its default, 32px rows, on any screen. Use
   `size="compact"` only for a long list that needs tighter rows.
-- Change density with the `--ks-control-*` variables or the
-  `density/compact` item, as described in
+- Change density with the `--ks-control-*` variables, the
+  `density/compact` item or a compact theme code, as described in
   [Customize the theme](/docs/guides/customize-the-theme#change-the-control-density).
 
 ## Related

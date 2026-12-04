@@ -1,10 +1,22 @@
 ---
-date: "2026-12-03"
+date: "2026-12-04"
 description: "What's coming in the next release"
-excerpt: "5 changes queued for the next release."
+excerpt: "7 changes queued for the next release."
 ---
 
 ## Minor changes
+
+### New Mauve, Olive, Mist and Taupe registry themes
+
+Four more registry themes, ported from shadcn's new base colors. Like the existing themes, each one swaps only the structural grays (backgrounds, borders and text):
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/themes/mauve.json
+```
+
+The theme builder offers the four as base colors too, so a theme code from it can pair one with your own primary, radius and font. Two Olive steps are a little darker than shadcn's, so muted text on the page and a soft Badge on a selected table row keep 4.5:1 contrast.
+
+---
 
 ### New `Message`, `Bubble` and `MessageScroller` components for chat screens.
 
@@ -35,6 +47,12 @@ excerpt: "5 changes queued for the next release."
 - `CodeBlockContent` now sets `dir="ltr"`, so code reads left to right on a right-to-left page.
 - New `@keystoneui/react/use-highlighted-code` (`useHighlightedCode`) and `@keystoneui/react/code-highlight` (`highlightCode` for Server Components, `stripAnsi`) highlight with Shiki's JavaScript engine: no WASM, 13 languages that load on first use, and `"ansi"` for terminal colours. Colours come from your theme's tokens in light and dark, and while code streams only the new lines are tokenized. Shiki is an optional peer dependency: install `shiki` to use these two subpaths. `@keystoneui/react/code-block` does not import it.
 - Existing `CodeBlock` usage is unchanged.
+
+---
+
+### Titles use `--font-heading` when you set it
+
+Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles, and the `h1` to `h4` headings inside `ks-typeset`, read `--font-heading`, the variable shadcn/ui presets set, as `var(--font-heading, inherit)`. Until you set it, titles and headings keep whatever font they inherit, so nothing changes for an app that doesn't set it.
 
 ---
 

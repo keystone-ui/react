@@ -60,7 +60,7 @@ npx @keystoneui/mcp theme k1_slate_0.55_0.2_262.5_large_inter
 | `docs <name> [--type component\|block]` | Fetch the LLM-resolved MDX page (`/llms.mdx/docs/{components\|blocks}/<name>`); a kit or package flavour resolves to the section that documents it |
 | `audit [--theme [css]] [--strict]` | Print the post-install checklist, or measure every text/surface token pair in your theme against WCAG AA |
 | `blocks [<filter>]` | List or filter full-page blocks; an exact block name views it. Kits are listed with `list --type kit` |
-| `theme <code> [--only theme,font]` | Decode a theme-builder code and print its `shadcn add` command |
+| `theme <code> [--only theme,font,density]` | Decode a theme-builder code (`k1_…`, or `k2_…` with a heading font or compact density) and print its `shadcn add` command, optionally for some parts only |
 
 Run `keystoneui help` for the full list. Without any verb the binary launches the MCP stdio server.
 

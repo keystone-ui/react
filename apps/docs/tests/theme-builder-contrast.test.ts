@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-
+import { baseColorIds } from "@/app/(home)/theme-builder/theme-data";
 import {
   TEXT_FALLBACKS,
   TEXT_PAIRS,
@@ -21,7 +21,9 @@ import {
 
 const DEFAULT: ThemeSettings = {
   base: "zinc",
+  density: "default",
   font: "geist",
+  heading: "geist",
   primaryC: 0.006,
   primaryH: 285.885,
   primaryL: 0.21,
@@ -40,10 +42,26 @@ describe("theme builder contrast", () => {
     expect(themeContrast(DEFAULT)).toHaveLength(26);
   });
 
+  // Every base, with the default primary: what the builder shows when you
+  // only change the base. muted-foreground on the page is the pair a gray
+  // scale decides; olive's shadcn value measured 4.26 here.
+  it.each(baseColorIds)("passes every pair on the %s base", (base) => {
+    const failures = themeContrast({ ...DEFAULT, base })
+      .filter((r) => !r.pass)
+      .map((r) => `${r.mode} ${r.pair}: ${r.ratio.toFixed(2)}`);
+    expect(failures).toEqual([]);
+  });
+
   it.each([
     DEFAULT,
     { ...DEFAULT, base: "slate", primaryC: 0.2, primaryH: 262, primaryL: 0.55 },
     { ...DEFAULT, base: "stone", primaryC: 0.15, primaryH: 140, primaryL: 0.7 },
+    { ...DEFAULT, base: "mauve", primaryC: 0.2, primaryH: 262, primaryL: 0.55 },
+    { ...DEFAULT, base: "olive", primaryC: 0.15, primaryH: 140, primaryL: 0.7 },
+    { ...DEFAULT, base: "mist", primaryC: 0.2, primaryH: 262, primaryL: 0.55 },
+    { ...DEFAULT, base: "taupe", primaryC: 0.15, primaryH: 140, primaryL: 0.7 },
+    // A k2 theme: the heading font and density lines don't trip the parser.
+    { ...DEFAULT, base: "slate", heading: "source-serif", density: "compact" },
   ] as ThemeSettings[])(
     "agrees with the CLI on the CSS it exports ($base, L=$primaryL)",
     (settings) => {

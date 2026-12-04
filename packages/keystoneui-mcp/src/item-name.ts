@@ -18,8 +18,8 @@ const ENCODED_DOT = /%2e/gi;
 const TRAILING_SPACES = / +$/;
 const ONLY_PARAM = /^(.*?)\?only=([^&#]*)/s;
 const THEME_CODE = /^theme\/(.+)$/s;
-/** The `--only` values the `theme` verb takes. */
-const THEME_PARTS = new Set(["theme", "font", "theme,font", "font,theme"]);
+/** The `--only` values the `theme` verb takes: its parts, comma-separated. */
+const THEME_PARTS = /^(?:theme|font|density)(?:,(?:theme|font|density)){0,2}$/;
 
 /** The name as printed in a message (see render.ts). */
 export function shownName(name: string): string {
@@ -78,7 +78,7 @@ function onlyMessage(name: string): string | null {
   // takes, each a safe literal word; otherwise the guidance alone.
   const code = THEME_CODE.exec(base)?.[1];
   const cli =
-    code && parseThemeCode(code) && THEME_PARTS.has(only)
+    code && parseThemeCode(code) && THEME_PARTS.test(only)
       ? ` (CLI: keystoneui theme ${shellWord(code)} --only ${shellWord(only)})`
       : "";
   return `**${shown(name)}**: ?only is not part of a name: get the command for ${shown(base)}, then append ?only=${shown(only)} to the printed URL${cli}.`;
