@@ -7,7 +7,12 @@
 
 import { registryItemSchema } from "shadcn/schema";
 import { describe, expect, it } from "vitest";
-import { fontIds, radiusIds } from "@/app/(home)/theme-builder/constants";
+import {
+  compactDensityVars,
+  densityIds,
+  fontIds,
+  radiusIds,
+} from "@/app/(home)/theme-builder/constants";
 import {
   type BaseColorTokens,
   baseColorIds,
@@ -20,10 +25,13 @@ import {
 } from "@/app/(home)/theme-builder/utils/theme-code";
 import { GET } from "@/app/r/theme/[code]/route";
 import { parseThemeCode } from "../../../packages/keystoneui-mcp/src/theme";
+import { readRegistry } from "./registry-paths";
 
 const DEFAULT: ThemeSettings = {
   base: "zinc",
+  density: "default",
   font: "geist",
+  heading: "geist",
   primaryC: 0.006,
   primaryH: 285.885,
   primaryL: 0.21,
@@ -69,8 +77,72 @@ describe("theme codes", () => {
     ).toContain("_0.21_");
   });
 
+  it.each(fontIds)(
+    "emits k1 while headings use the body font (%s) and density is default",
+    (font) => {
+      const code = encodeThemeCode({ ...DEFAULT, font, heading: font });
+      expect(code).toBe(`k1_zinc_0.21_0.006_285.885_default_${font}`);
+    }
+  );
+
   it.each([
-    ["wrong version", "k2_zinc_0.21_0.006_285.885_default_geist"],
+    [{ heading: "source-serif" }, "geist_source-serif_default"],
+    [{ density: "compact" }, "geist_geist_compact"],
+    [{ heading: "inter", density: "compact" }, "geist_inter_compact"],
+  ] as const)("emits and round-trips k2 for %o", (change, tail) => {
+    const settings: ThemeSettings = { ...DEFAULT, ...change };
+    const code = encodeThemeCode(settings);
+    expect(code).toBe(`k2_zinc_0.21_0.006_285.885_default_${tail}`);
+    expect(decodeThemeCode(code)).toEqual(settings);
+  });
+
+  it("decodes a k1 code to the body font for headings and default density", () => {
+    expect(
+      decodeThemeCode("k1_slate_0.55_0.2_262.5_large_inter")
+    ).toMatchObject({ density: "default", font: "inter", heading: "inter" });
+  });
+
+  // Well-formed, just longer than it needs to be: it describes the same
+  // theme as the k1 code, which is what the builder writes back.
+  it("accepts a k2 code that sets neither new field, and re-encodes it as k1", () => {
+    const settings = decodeThemeCode(
+      "k2_zinc_0.21_0.006_285.885_default_geist_geist_default"
+    );
+    expect(settings).toEqual(DEFAULT);
+    expect(settings && encodeThemeCode(settings)).toBe(
+      "k1_zinc_0.21_0.006_285.885_default_geist"
+    );
+  });
+
+  it.each([
+    [
+      "k2 prefix with k1's field count",
+      "k2_zinc_0.21_0.006_285.885_default_geist",
+    ],
+    [
+      "k1 prefix with k2's field count",
+      "k1_zinc_0.21_0.006_285.885_default_geist_inter_compact",
+    ],
+    ["k2 without a density", "k2_zinc_0.21_0.006_285.885_default_geist_inter"],
+    [
+      "k2 with an extra field",
+      "k2_zinc_0.21_0.006_285.885_default_geist_inter_compact_x",
+    ],
+    [
+      "unknown heading font",
+      "k2_zinc_0.21_0.006_285.885_default_geist_comic_compact",
+    ],
+    ["empty heading font", "k2_zinc_0.21_0.006_285.885_default_geist__compact"],
+    ["unknown density", "k2_zinc_0.21_0.006_285.885_default_geist_inter_cozy"],
+    ["empty density", "k2_zinc_0.21_0.006_285.885_default_geist_inter_"],
+    [
+      "unknown body font in a k2",
+      "k2_zinc_0.21_0.006_285.885_default_comic_inter_compact",
+    ],
+    [
+      "unknown version",
+      "k3_zinc_0.21_0.006_285.885_default_geist_inter_compact",
+    ],
     ["unknown base", "k1_purple_0.21_0.006_285.885_default_geist"],
     ["unknown font", "k1_zinc_0.21_0.006_285.885_default_comic"],
     ["unknown radius", "k1_zinc_0.21_0.006_285.885_huge_geist"],
@@ -92,9 +164,21 @@ describe("the keystoneui CLI", () => {
     for (const base of baseColorIds) {
       for (const radius of radiusIds) {
         for (const font of fontIds) {
-          const code = encodeThemeCode({ ...DEFAULT, base, font, radius });
-          if (!parseThemeCode(code)) {
-            rejected.push(code);
+          for (const heading of fontIds) {
+            for (const density of densityIds) {
+              const code = encodeThemeCode({
+                ...DEFAULT,
+                base,
+                density,
+                font,
+                heading,
+                radius,
+              });
+              const parsed = parseThemeCode(code);
+              if (parsed?.heading !== heading || parsed.density !== density) {
+                rejected.push(code);
+              }
+            }
           }
         }
       }
@@ -172,6 +256,131 @@ describe("GET /r/theme/[code]", () => {
   it("answers 404 for a malformed code", async () => {
     const res = await call("k1_purple_0.21_0.006_285.885_default_geist.json");
     expect(res.status).toBe(404);
+  });
+
+  it("answers 404 for a malformed k2 code", async () => {
+    for (const code of [
+      "k2_zinc_0.21_0.006_285.885_default_geist",
+      "k2_zinc_0.21_0.006_285.885_default_geist_comic_compact",
+      "k2_zinc_0.21_0.006_285.885_default_geist_inter_cozy",
+    ]) {
+      // biome-ignore lint/performance/noAwaitInLoops: a handful of calls, read in order
+      expect((await call(`${code}.json`)).status, code).toBe(404);
+    }
+  });
+});
+
+describe("k2 codes on /r/theme", () => {
+  const HEADING =
+    "k2_zinc_0.21_0.006_285.885_default_geist_source-serif_default";
+  const COMPACT = "k2_zinc_0.21_0.006_285.885_default_geist_geist_compact";
+  const BOTH = "k2_slate_0.55_0.2_262.5_large_inter_source-serif_compact";
+  const RUNGS = Object.keys(compactDensityVars).map((v) => v.slice(2));
+
+  const item = async (path: string) => {
+    const res = await call(path);
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(registryItemSchema.safeParse(json).success).toBe(true);
+    return json;
+  };
+  const isDensity = (name: string) => name.startsWith("ks-control-");
+  const isFont = (name: string) => name.startsWith("font-");
+
+  it("adds --font-heading, as a family stack, only for a heading font", async () => {
+    const heading = await item(`${HEADING}.json`);
+    expect(heading.cssVars.light["font-heading"]).toBe(
+      '"Source Serif 4", serif'
+    );
+    expect(heading.cssVars.light["font-sans"]).toBe('"Geist", sans-serif');
+    expect(heading.cssVars.dark["font-heading"]).toBeUndefined();
+    expect(Object.keys(heading.cssVars.light).some(isDensity)).toBe(false);
+    expect(heading.title).toBe(
+      "Keystone theme (zinc, Geist, Source Serif 4 headings)"
+    );
+
+    const compact = await item(`${COMPACT}.json`);
+    expect(compact.cssVars.light["font-heading"]).toBeUndefined();
+  });
+
+  it("adds the density/compact ladder to :root only for compact density", async () => {
+    const compact = await item(`${COMPACT}.json`);
+    const light = Object.keys(compact.cssVars.light).filter(isDensity);
+    expect(light).toEqual(RUNGS);
+    for (const rung of RUNGS) {
+      expect(compact.cssVars.light[rung]).toBe(compactDensityVars[`--${rung}`]);
+    }
+    expect(Object.keys(compact.cssVars.dark).some(isDensity)).toBe(false);
+    expect(compact.title).toBe("Keystone theme (zinc, Geist, compact density)");
+
+    const heading = await item(`${HEADING}.json`);
+    expect(Object.keys(heading.cssVars.light).some(isDensity)).toBe(false);
+  });
+
+  it("splits a k2 code into theme, font and density parts", async () => {
+    const all = await item(`${BOTH}.json`);
+    const font = await item(`${BOTH}.json?only=font`);
+    const density = await item(`${BOTH}.json?only=density`);
+    const theme = await item(`${BOTH}.json?only=theme`);
+
+    expect(Object.keys(font.cssVars.light)).toEqual([
+      "font-sans",
+      "font-heading",
+    ]);
+    expect(font.cssVars.dark).toEqual({});
+
+    expect(Object.keys(density.cssVars.light)).toEqual(RUNGS);
+    expect(density.cssVars.dark).toEqual({});
+
+    const themeKeys = Object.keys(theme.cssVars.light);
+    expect(themeKeys.some((k) => isFont(k) || isDensity(k))).toBe(false);
+    expect(theme.cssVars.light.primary).toBe("oklch(0.55 0.2 262.5)");
+    expect(theme.cssVars.dark).toEqual(all.cssVars.dark);
+
+    // The three parts make up the whole item, and nothing is in two.
+    expect({
+      ...theme.cssVars.light,
+      ...font.cssVars.light,
+      ...density.cssVars.light,
+    }).toEqual(all.cssVars.light);
+    expect(
+      themeKeys.length +
+        Object.keys(font.cssVars.light).length +
+        Object.keys(density.cssVars.light).length
+    ).toBe(Object.keys(all.cssVars.light).length);
+
+    const fontAndDensity = await item(`${BOTH}.json?only=density,font`);
+    expect(Object.keys(fontAndDensity.cssVars.light).sort()).toEqual(
+      ["font-sans", "font-heading", ...RUNGS].sort()
+    );
+  });
+
+  // The one k1 URL whose body changed: before k2, `density` was an unknown
+  // part and fell back to the whole theme. A k1 code has no density to give.
+  it("serves a k1 code's density part as empty", async () => {
+    const k1 = await item(
+      "k1_zinc_0.21_0.006_285.885_default_geist.json?only=density"
+    );
+    expect(k1.cssVars).toEqual({ light: {}, dark: {} });
+  });
+});
+
+describe("compact density", () => {
+  // The builder and /r/theme import the built item (no filesystem on the
+  // Worker); this reads registry.json to prove the import is the shipped one.
+  it("uses the values the density/compact registry item ships", () => {
+    const shipped = readRegistry().items.find(
+      (i) => i.name === "density/compact"
+    );
+    expect(shipped?.cssVars?.light).toBeDefined();
+    expect(compactDensityVars).toEqual(
+      Object.fromEntries(
+        Object.entries(shipped?.cssVars?.light ?? {}).map(([k, v]) => [
+          `--${k}`,
+          v,
+        ])
+      )
+    );
   });
 });
 

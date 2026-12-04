@@ -21,7 +21,9 @@ import {
 
 const DEFAULT: ThemeSettings = {
   base: "zinc",
+  density: "default",
   font: "geist",
+  heading: "geist",
   primaryC: 0.006,
   primaryH: 285.885,
   primaryL: 0.21,
@@ -58,6 +60,8 @@ describe("theme builder contrast", () => {
     { ...DEFAULT, base: "olive", primaryC: 0.15, primaryH: 140, primaryL: 0.7 },
     { ...DEFAULT, base: "mist", primaryC: 0.2, primaryH: 262, primaryL: 0.55 },
     { ...DEFAULT, base: "taupe", primaryC: 0.15, primaryH: 140, primaryL: 0.7 },
+    // A k2 theme: the heading font and density lines don't trip the parser.
+    { ...DEFAULT, base: "slate", heading: "source-serif", density: "compact" },
   ] as ThemeSettings[])(
     "agrees with the CLI on the CSS it exports ($base, L=$primaryL)",
     (settings) => {

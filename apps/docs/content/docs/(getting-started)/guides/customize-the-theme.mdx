@@ -12,7 +12,7 @@ You need Keystone UI installed with its theme CSS in your project ([Installation
 
 ## Start from the theme builder
 
-The [theme builder](/theme-builder) turns your choices into a short code (base color, primary, radius and font) and serves that code as a registry theme.
+The [theme builder](/theme-builder) turns your choices into a short code (base color, primary, radius, body font, heading font and density) and serves that code as a registry theme.
 
 <Steps>
 
@@ -28,9 +28,19 @@ npx shadcn@latest add https://keystoneui.io/r/theme/k1_slate_0.55_0.2_262.5_larg
 
 </Steps>
 
-Add `?only=theme` to the URL to take only the colors and radius, or `?only=font` to take only the font, when you want to keep the rest of your setup.
+A theme that leaves headings on the body font and density at its default gets a `k1_` code. Pick a heading font or compact density and the code starts with `k2_` and carries both settings, such as `k2_slate_0.55_0.2_262.5_large_inter_source-serif_compact`. Codes you already shared keep working and keep installing the same theme.
 
-The code is the whole theme, so it's also what to paste into an issue or hand to an agent. `keystoneui theme <code>` prints the decoded settings, this command and a link back into the builder.
+To keep the rest of your setup, add `?only=` to the URL with one or more parts, separated by commas:
+
+| Part | What it installs |
+| --- | --- |
+| `theme` | The colors and radius |
+| `font` | `--font-sans`, and `--font-heading` when the heading font differs from the body font |
+| `density` | The `--ks-control-*` heights of a compact theme. A `k1_` code has no density to install |
+
+The theme sets `--font-heading` and the compact heights in `:root` only, and only when you change them in the builder. A theme without them leaves both at the values your CSS already has. The heading font still needs loading, as [Change the heading font](#change-the-heading-font) shows.
+
+The code is the whole theme, so it's also what to paste into an issue or hand to an agent. `keystoneui theme <code>` prints the decoded settings, this command and a link back into the builder. Its `--only` flag takes the same parts as the URL, such as `--only density`, and prints the partial command.
 
 ## Check your theme's contrast
 
@@ -92,6 +102,8 @@ Install the compact ladder app-wide:
 ```bash
 npx shadcn@latest add https://keystoneui.io/r/density/compact.json
 ```
+
+A theme-builder code with compact density sets the same 4 variables to the same values, so install one or the other. To take only the density from a code, add `?only=density` to its URL.
 
 Or set the variables on one container, such as a dense data screen inside an otherwise default app:
 
@@ -190,6 +202,8 @@ The [theme tokens reference](/docs/reference/theme-tokens#fonts) lists the fonts
 ## Change the heading font
 
 Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles read their font family from `--font-heading`, and so do the `h1` to `h4` headings inside `ks-typeset`. Keystone UI doesn't set the variable, so until you do, titles and headings keep the font they inherit from the page or their container. shadcn/ui presets set the same variable, so a preset's heading font reaches these titles too.
+
+The [theme builder](/theme-builder) previews a heading font, and its code sets `--font-heading` for you. You still load the font yourself, with the first step below.
 
 <Steps>
 

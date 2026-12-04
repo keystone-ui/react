@@ -1,4 +1,11 @@
-import { type FontId, fontIds, type RadiusId, radiusIds } from "../constants";
+import {
+  type DensityId,
+  densityIds,
+  type FontId,
+  fontIds,
+  type RadiusId,
+  radiusIds,
+} from "../constants";
 import { type BaseColorId, baseColorIds } from "../theme-data";
 
 /**
@@ -9,22 +16,31 @@ import { type BaseColorId, baseColorIds } from "../theme-data";
  *   │  └ base colour             └ radius
  *   └ format version
  *
+ *   k2_zinc_0.21_0.006_285.885_default_geist_source-serif_compact
+ *                                            └ heading    └ density
+ *
  * The code is the whole theme, so `/r/theme/<code>.json` can serve it as a
  * shadcn `registry:theme` item with no storage behind it, and a code pasted
- * into an issue says what it is. `k1` versions the format: a change to the
- * fields gets a new prefix rather than reinterpreting old codes.
+ * into an issue says what it is. The prefix versions the format: a change to
+ * the fields gets a new prefix rather than reinterpreting old codes.
+ *
+ * k2 adds a heading font and a density. A theme that leaves both at their
+ * defaults (heading = body font, default density) still encodes as k1, so
+ * every code shared before k2 existed round-trips to the same string.
  */
 
 export interface ThemeSettings {
   base: BaseColorId;
+  density: DensityId;
   font: FontId;
+  /** The heading font; equal to `font` when headings use the body font. */
+  heading: FontId;
   primaryC: number;
   primaryH: number;
   primaryL: number;
   radius: RadiusId;
 }
 
-const VERSION = "k1";
 const SEPARATOR = "_";
 const NUMBER_RE = /^\d+(?:\.\d{1,4})?$/;
 
@@ -34,15 +50,18 @@ function short(value: number): string {
 }
 
 export function encodeThemeCode(settings: ThemeSettings): string {
-  return [
-    VERSION,
+  const k1 = [
     settings.base,
     short(settings.primaryL),
     short(settings.primaryC),
     short(settings.primaryH),
     settings.radius,
     settings.font,
-  ].join(SEPARATOR);
+  ];
+  if (settings.heading === settings.font && settings.density === "default") {
+    return ["k1", ...k1].join(SEPARATOR);
+  }
+  return ["k2", ...k1, settings.heading, settings.density].join(SEPARATOR);
 }
 
 function inRange(raw: string, min: number, max: number): number | null {
@@ -60,21 +79,37 @@ function isOneOf<T extends string>(
   return (list as readonly string[]).includes(value);
 }
 
+/** The fields after the prefix, split by version; null for a wrong count. */
+function fieldsOf(code: string) {
+  const [version, ...fields] = code.split(SEPARATOR);
+  if (version === "k1" && fields.length === 6) {
+    const [base, l, c, h, radius, font] = fields;
+    return { base, l, c, h, radius, font, heading: font, density: "default" };
+  }
+  if (version === "k2" && fields.length === 8) {
+    const [base, l, c, h, radius, font, heading, density] = fields;
+    return { base, l, c, h, radius, font, heading, density };
+  }
+  return null;
+}
+
 /** The settings a code describes, or null for anything malformed. */
 export function decodeThemeCode(code: string): ThemeSettings | null {
-  const parts = code.split(SEPARATOR);
-  if (parts.length !== 7 || parts[0] !== VERSION) {
+  const fields = fieldsOf(code);
+  if (!fields) {
     return null;
   }
-  const [, base, l, c, h, radius, font] = parts;
-  const primaryL = inRange(l, 0, 1);
-  const primaryC = inRange(c, 0, 0.4);
-  const primaryH = inRange(h, 0, 360);
+  const { base, radius, font, heading, density } = fields;
+  const primaryL = inRange(fields.l, 0, 1);
+  const primaryC = inRange(fields.c, 0, 0.4);
+  const primaryH = inRange(fields.h, 0, 360);
   if (
     !(
       isOneOf(baseColorIds, base) &&
       isOneOf(radiusIds, radius) &&
-      isOneOf(fontIds, font)
+      isOneOf(fontIds, font) &&
+      isOneOf(fontIds, heading) &&
+      isOneOf(densityIds, density)
     ) ||
     primaryL === null ||
     primaryC === null ||
@@ -82,5 +117,14 @@ export function decodeThemeCode(code: string): ThemeSettings | null {
   ) {
     return null;
   }
-  return { base, font, primaryC, primaryH, primaryL, radius };
+  return {
+    base,
+    density,
+    font,
+    heading,
+    primaryC,
+    primaryH,
+    primaryL,
+    radius,
+  };
 }
