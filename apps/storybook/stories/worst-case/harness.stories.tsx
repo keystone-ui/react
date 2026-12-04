@@ -254,10 +254,12 @@ export const CatchesEachOverflow: Story = {
 };
 
 /**
- * Pauses an indeterminate bar where its slide starts, about a bar's width
- * before the track's start edge.
+ * Holds an indeterminate bar where its slide starts, a whole bar's width
+ * before the track's start edge. Inline, because the indicator's own
+ * `animate-…` class sets the `animation` shorthand, which would put a
+ * play-state class back to running.
  */
-const FIRST_FRAME = "[animation-play-state:paused]";
+const FIRST_FRAME: CSSProperties = { animationPlayState: "paused" };
 
 /**
  * `expectNotClipped` leaves out the bar of an indeterminate Progress, which
@@ -271,7 +273,7 @@ export const NotClippedLeavesOutTheSlidingBar: Story = {
       <WorstCaseFrame>
         <Progress aria-label="Loading" value={null}>
           <ProgressTrack>
-            <ProgressIndicator className={FIRST_FRAME} data-testid="sliding" />
+            <ProgressIndicator data-testid="sliding" style={FIRST_FRAME} />
           </ProgressTrack>
         </Progress>
       </WorstCaseFrame>
@@ -282,7 +284,7 @@ export const NotClippedLeavesOutTheSlidingBar: Story = {
             <ProgressLabel className="block w-max">{EMAILS.long}</ProgressLabel>
           </div>
           <ProgressTrack>
-            <ProgressIndicator className={FIRST_FRAME} />
+            <ProgressIndicator style={FIRST_FRAME} />
           </ProgressTrack>
         </Progress>
       </WorstCaseFrame>
@@ -299,15 +301,15 @@ export const NotClippedLeavesOutTheSlidingBar: Story = {
     await layoutSettled();
     const [sliding, label, pushed] = worstCaseRoots(canvasElement);
 
-    // Positive control: the bar really reaches past its track (by most of
-    // its own width), and Base UI marks it indeterminate.
+    // Positive control: Base UI marks the bar indeterminate, it is held
+    // still, and it sits wholly before its track's start edge.
     const bar = byTestId(sliding, "sliding");
     const track = bar.parentElement as HTMLElement;
-    const barBox = bar.getBoundingClientRect();
     await expect(bar).toHaveAttribute("data-indeterminate");
-    await expect(
-      track.getBoundingClientRect().left - barBox.left
-    ).toBeGreaterThan(barBox.width / 2);
+    await expect(getComputedStyle(bar).animationPlayState).toBe("paused");
+    await expect(bar.getBoundingClientRect().right).toBeLessThanOrEqual(
+      track.getBoundingClientRect().left + 1
+    );
     await expect(findClipped(sliding)).toEqual([]);
     expectNotClipped(sliding);
 
