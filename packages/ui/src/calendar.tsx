@@ -11,6 +11,7 @@ import {
   type DayButton,
   DayPicker,
   type Dropdown,
+  defaultDateLib,
   getDefaultClassNames,
   type Root,
   type WeekNumber,
@@ -129,9 +130,15 @@ function Calendar({
         className
       )}
       classNames={{
-        root: cn("w-fit", defaultClassNames.root),
+        // Seven rem-sized columns need ~468px at 200% text: wider than a
+        // 320px phone. The calendar stays inside its container and scrolls
+        // sideways there, so every day stays reachable; at 100% text it is
+        // never wider than its content. `min-w-max` keeps the caption as
+        // wide as the grid it scrolls with, so the month and year selects
+        // are not squeezed past the nav buttons.
+        root: cn("w-fit max-w-full overflow-x-auto", defaultClassNames.root),
         months: cn(
-          "relative flex flex-col gap-4 md:flex-row",
+          "relative flex min-w-max flex-col gap-4 md:flex-row",
           defaultClassNames.months
         ),
         month: cn("flex w-full flex-col gap-4", defaultClassNames.month),
@@ -218,8 +225,12 @@ function Calendar({
         ...components,
       }}
       formatters={{
-        formatMonthDropdown: (date) =>
-          date.toLocaleString("default", { month: "short" }),
+        // The short month in the calendar's own `locale` (react-day-picker
+        // passes its date library). The runtime's default locale put
+        // "Sep" beside French weekdays, and differed between server and
+        // browser.
+        formatMonthDropdown: (date, dateLib = defaultDateLib) =>
+          dateLib.format(date, "LLL"),
         ...formatters,
       }}
       showOutsideDays={showOutsideDays}

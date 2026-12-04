@@ -3,7 +3,15 @@
 import { Command as CommandPrimitive } from "cmdk";
 import { Check as CheckIcon, Search as SearchIcon } from "lucide-react";
 import type * as React from "react";
-import { Children, useCallback, useEffect, useRef } from "react";
+import {
+  Children,
+  cloneElement,
+  Fragment,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useRef,
+} from "react";
 import { InputGroup, InputGroupAddon } from "./input-group";
 import {
   Modal,
@@ -14,11 +22,39 @@ import {
 } from "./modal";
 import { cn, POPUP_ITEM_HEIGHT } from "./utils";
 
+/** The text a node shows, for a `title`: icons and other elements add none. */
+function textOf(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(textOf).join("");
+  }
+  if (isValidElement<{ children?: React.ReactNode }>(node)) {
+    return textOf(node.props.children);
+  }
+  return "";
+}
+
+const titleOf = (node: React.ReactNode) =>
+  textOf(node).replace(/\s+/g, " ").trim() || undefined;
+
+interface LabelSpanProps {
+  "aria-hidden"?: boolean | "true" | "false";
+  children?: React.ReactNode;
+  className?: string;
+  "data-slot"?: string;
+  title?: string;
+}
+
 /**
  * Wraps bare text children in a span that can ellipsize. A flex row cannot
  * ellipsize its own text — it sits in an anonymous flex item — and a
  * fixed-height row has nowhere to wrap it to. Adjacent strings and numbers
- * (`{count} items`) share one span; elements pass through untouched.
+ * (`{count} items`) share one span. A plain `<span>` label beside an icon
+ * (no `data-slot`, not `aria-hidden`) can ellipsize too, without growing,
+ * and a fragment's children are treated as the row's own. Each label carries
+ * its text as a `title`, so a cut one stays readable.
  */
 function wrapText(
   children: React.ReactNode,
@@ -29,7 +65,11 @@ function wrapText(
   const flush = () => {
     if (text) {
       out.push(
-        <span className={className} key={`text-${out.length}`}>
+        <span
+          className={className}
+          key={`text-${out.length}`}
+          title={titleOf(text)}
+        >
           {text}
         </span>
       );
@@ -39,13 +79,42 @@ function wrapText(
   for (const child of Children.toArray(children)) {
     if (typeof child === "string" || typeof child === "number") {
       text += child;
-    } else {
-      flush();
-      out.push(child);
+      continue;
     }
+    flush();
+    out.push(wrapElement(child, className));
   }
   flush();
   return out;
+}
+
+/** A fragment's children and a plain `<span>` label; anything else as is. */
+function wrapElement(
+  child: React.ReactNode,
+  className: string
+): React.ReactNode {
+  if (!isValidElement<LabelSpanProps>(child)) {
+    return child;
+  }
+  if (child.type === Fragment) {
+    return (
+      <Fragment key={child.key}>
+        {wrapText(child.props.children, className)}
+      </Fragment>
+    );
+  }
+  if (child.type !== "span") {
+    return child;
+  }
+  const { "aria-hidden": hidden, "data-slot": slot, title } = child.props;
+  const label = titleOf(child.props.children);
+  if (slot || hidden === true || hidden === "true" || !label) {
+    return child;
+  }
+  return cloneElement(child, {
+    className: cn("min-w-0 truncate", child.props.className),
+    title: title ?? label,
+  });
 }
 
 // =============================================================================
@@ -138,7 +207,9 @@ function CommandInput({
         <CommandPrimitive.Input
           className={cn(
             // Fills the group, so the group's size alone sets the height.
-            "flex h-full flex-1 rounded-none border-0 bg-transparent px-3 py-1 pointer-fine:text-sm text-base shadow-none outline-hidden dark:bg-transparent",
+            // min-w-0: an input's own minimum width (its size attribute)
+            // doubles under 200% text and pushed the group wider than a phone.
+            "flex h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-3 py-1 pointer-fine:text-sm text-base shadow-none outline-hidden dark:bg-transparent",
             "placeholder:text-muted-foreground/70",
             "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
             className

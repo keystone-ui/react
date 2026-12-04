@@ -78,10 +78,10 @@ export default function ComboboxMultiWithCreate() {
                 {isCreate && <ComboboxSeparator className="first:hidden" />}
                 <ComboboxItem value={item}>
                   {isCreate ? (
-                    <span className="inline-flex items-center gap-1.5">
+                    <>
                       <PlusIcon className="size-3.5" />
-                      Add &quot;{item}&quot;
-                    </span>
+                      <span>Add &quot;{item}&quot;</span>
+                    </>
                   ) : (
                     item
                   )}

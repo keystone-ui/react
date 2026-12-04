@@ -234,6 +234,27 @@ export function parseIconPickerValue(
   return { emoji: text, type: "emoji" };
 }
 
+// A pictograph, a flag's regional indicators or a keycap's combining mark.
+const EMOJI_RE = /\p{Extended_Pictographic}|\p{Regional_Indicator}|⃣/u;
+const SPACE_RE = /\s/;
+const graphemes =
+  typeof Intl === "object" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+/** One emoji, skin tones and zero-width joins included: "👩🏽‍💻", "🇫🇷". */
+function isOneEmoji(text: string) {
+  if (!EMOJI_RE.test(text)) {
+    return false;
+  }
+  if (graphemes) {
+    const segments = graphemes.segment(text)[Symbol.iterator]();
+    segments.next();
+    return Boolean(segments.next().done);
+  }
+  return !SPACE_RE.test(text);
+}
+
 // =============================================================================
 // IconPickerValue
 // =============================================================================
@@ -257,7 +278,10 @@ function IconPickerValue({
   ...props
 }: IconPickerValueProps) {
   const parsed = parseIconPickerValue(value, icons);
-  if (!parsed) {
+  // A stored icon the set no longer has (renamed, or dropped from a custom
+  // set) reads as an "emoji" too; drawing "rocket-launch red" in a 16px box
+  // spilled over its neighbours, so anything but one emoji is no icon.
+  if (!parsed || (parsed.type === "emoji" && !isOneEmoji(parsed.emoji))) {
     return fallback;
   }
   if (parsed.type === "emoji") {
@@ -397,7 +421,9 @@ function IconPicker({
       value={tab}
       {...props}
     >
-      <div className="flex items-center gap-1 border-b px-3">
+      {/* flex-wrap: at 200% text Remove drops under the tabs instead of
+          running past the picker's edge. */}
+      <div className="flex flex-wrap items-center gap-1 border-b px-3">
         <TabsList
           // Two short labels: 16px apart rather than the line tabs' 24px.
           className="group-data-[orientation=horizontal]/tabs:not-data-[morphing]:gap-4"
@@ -502,9 +528,13 @@ function moveInGrid(event: React.KeyboardEvent<HTMLElement>) {
  * at low strength, so a green icon sits on a green tint when it is hovered or
  * picked. The fill changes at once, as the emoji grid's does: a fade trails
  * a tint behind the pointer as it sweeps across the grid.
+ *
+ * A cell fills its column, which is 28px at most and narrower when the
+ * picker is (a popover on a phone, a sidebar): the grid keeps its eleven
+ * columns, which the arrow keys count on.
  */
 const CELL =
-  "flex size-7 cursor-pointer items-center justify-center rounded-full border border-transparent bg-clip-padding outline-none hover:bg-current/15 focus-visible:bg-current/15 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-current/20";
+  "flex aspect-square w-full cursor-pointer items-center justify-center rounded-full border border-transparent bg-clip-padding outline-none hover:bg-current/15 focus-visible:bg-current/15 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-current/20";
 
 function IconsPanel({
   current,
@@ -614,7 +644,7 @@ function IconsPanel({
         tabIndex={(focused ?? firstKey) === key ? 0 : -1}
         type="button"
       >
-        <Icon aria-hidden className="size-4" />
+        <Icon aria-hidden className="size-4 max-h-full max-w-full" />
       </button>
     );
   };
@@ -704,7 +734,7 @@ function IconsPanel({
               Recent
             </span>
             <div
-              className="grid grid-cols-[repeat(11,1.75rem)]"
+              className="grid grid-cols-[repeat(11,minmax(0,1.75rem))]"
               data-slot="icon-picker-grid"
             >
               {recent.map(cell("recent"))}
@@ -716,13 +746,14 @@ function IconsPanel({
         </span>
         {shown.length > 0 ? (
           <div
-            className="grid grid-cols-[repeat(11,1.75rem)]"
+            className="grid grid-cols-[repeat(11,minmax(0,1.75rem))]"
             data-slot="icon-picker-grid"
           >
             {shown.map(cell("all"))}
           </div>
         ) : (
-          <p className="m-0 px-1.5 py-1.5 text-muted-foreground text-sm">
+          // wrap-anywhere: the query is whatever was typed or pasted.
+          <p className="wrap-anywhere m-0 px-1.5 py-1.5 text-muted-foreground text-sm">
             No icons match “{query.trim()}”.
           </p>
         )}

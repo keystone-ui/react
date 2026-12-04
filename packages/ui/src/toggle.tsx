@@ -2,6 +2,7 @@
 
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Children, type ReactNode } from "react";
 
 import { cn, mergeClassName } from "./utils";
 
@@ -20,7 +21,7 @@ import { cn, mergeClassName } from "./utils";
 // they outranked the pressed fill and left a pressed toggle looking off. Secondary keeps its solid
 // foreground fill in both themes.
 const toggleVariants = cva(
-  "group/toggle inline-flex shrink-0 cursor-pointer touch-manipulation select-none items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-md bg-transparent font-medium text-muted-foreground text-sm transition-[scale,color,background-color,border-color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) [-webkit-tap-highlight-color:transparent] hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:scale-[0.97] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:bg-[color-mix(in_oklab,var(--foreground)_var(--ks-toggle-on,8%),transparent)] aria-pressed:text-foreground dark:[--ks-toggle-on:10%] [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/toggle inline-flex max-w-full shrink-0 cursor-pointer touch-manipulation select-none items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-md bg-transparent font-medium text-muted-foreground text-sm transition-[scale,color,background-color,border-color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) [-webkit-tap-highlight-color:transparent] hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:scale-[0.97] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:bg-[color-mix(in_oklab,var(--foreground)_var(--ks-toggle-on,8%),transparent)] aria-pressed:text-foreground dark:[--ks-toggle-on:10%] [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -167,6 +168,41 @@ function ToggleIndicator({ kind }: { kind: "check" | "checkbox" }) {
   return kind === "check" ? <ToggleCheck /> : <ToggleCheckbox />;
 }
 
+/**
+ * Bare text in a span that can ellipsize, with its text as a `title`: a
+ * toggle is one nowrap line capped at its row's width (`max-w-full`), so a
+ * source or channel name wider than the row ends in an ellipsis inside the
+ * toggle instead of running past it.
+ */
+function wrapText(children: ReactNode): ReactNode {
+  const out: ReactNode[] = [];
+  let text = "";
+  const flush = () => {
+    if (text) {
+      out.push(
+        <span
+          className="min-w-0 truncate"
+          key={`text-${out.length}`}
+          title={text.trim() || undefined}
+        >
+          {text}
+        </span>
+      );
+      text = "";
+    }
+  };
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+    } else {
+      flush();
+      out.push(child);
+    }
+  }
+  flush();
+  return out;
+}
+
 function Toggle({
   children,
   className,
@@ -187,10 +223,10 @@ function Toggle({
       {indicator ? (
         <>
           <ToggleIndicator kind={indicator} />
-          {children}
+          {wrapText(children)}
         </>
       ) : (
-        children
+        wrapText(children)
       )}
     </TogglePrimitive>
   );
