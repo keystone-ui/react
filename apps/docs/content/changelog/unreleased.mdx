@@ -67,7 +67,7 @@ Long unbreakable text (an email, a file name, a URL), 200% text, RTL, huge count
 - `Suggestion` pills are at most 80% of the row.
 - `MessageHeader` wraps an unbreakable name, so a `MessageScroller` no longer scrolls sideways. `MessageTyping` keeps the names and "is typing" on one line.
 - `QuestionnaireChoices` keeps a long label inside the card. Below 14rem a choice hides its shortcut key, which still works.
-- `BubbleReactions` sits in the flow under the bubble. When the reactions are wider than the bubble, they wrap onto another row, and each count stays beside its emoji. `BubbleContent` scrolls a code block sideways instead of clipping it.
+- `BubbleReactions` sits in the flow under the bubble. When the reactions are wider than the bubble, they wrap onto another row, and each count stays beside its emoji. The bubble makes room for the extra rows, so the pill never hangs further past the bubble than one row does. `BubbleContent` scrolls a code block sideways instead of clipping it.
 - `Attachment` cards keep their 10rem floor only while it fits. `AttachmentDescription` wraps an error reason in full, and progress that is not a number shows as an upload of unknown length.
 - `PromptInput` scrolls its attachment chips after about two and a half rows. A chip shows a file icon when an image fails to decode. The toolbar wraps, so the send button stays in view.
 - `FileUploadItemError` wraps an error that names the file or carries a request ID.

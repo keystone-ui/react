@@ -91,8 +91,10 @@ function Turn({
 /**
  * Nothing spills or is clipped, and every reaction keeps its count on the
  * line of its emoji. A pill wider than its bubble wraps whole reactions onto
- * another row, so whether it takes one row or two depends on the emoji font
- * (Apple Color Emoji on macOS, Noto Color Emoji on Linux); neither may spill.
+ * another row (how many rows depends on the emoji font: Apple Color Emoji on
+ * macOS, Noto Color Emoji on Linux). Its extra rows take height in the
+ * bubble, so however many rows it has, it hangs past the bubble no further
+ * than one row's three quarters, and cannot cover the next turn.
  */
 async function expectReadableBubbles(root: HTMLElement) {
   await layoutSettled();
@@ -109,6 +111,19 @@ async function expectReadableBubbles(root: HTMLElement) {
       )
       .map((reaction) => reaction.textContent)
   ).toEqual([]);
+  const hangs = [
+    ...root.querySelectorAll<HTMLElement>('[data-slot="bubble-reactions"]'),
+  ].map((pill) => {
+    const style = getComputedStyle(pill);
+    const oneRow =
+      (pill.firstElementChild?.getBoundingClientRect().height ?? 0) +
+      Number.parseFloat(style.paddingTop) +
+      Number.parseFloat(style.paddingBottom);
+    const bubble = pill.parentElement?.getBoundingClientRect();
+    const hang = pill.getBoundingClientRect().bottom - (bubble?.bottom ?? 0);
+    return hang - oneRow * 0.75;
+  });
+  await expect(hangs.filter((excess) => excess > 1)).toEqual([]);
   expectNotClipped(root);
   expectNoOverflow(root);
 }
@@ -218,7 +233,8 @@ export const WorstCaseLargeText: Story = {
         <Turn>
           <Bubble>
             <BubbleContent>ok</BubbleContent>
-            <Reactions items={REACTIONS.slice(0, 2)} />
+            {/* All four, so the pill must wrap on every emoji font. */}
+            <Reactions items={REACTIONS} />
           </Bubble>
         </Turn>
       </div>
