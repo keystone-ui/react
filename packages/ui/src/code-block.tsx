@@ -5,7 +5,13 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
-import { Children, createContext, useContext, useMemo } from "react";
+import {
+  Children,
+  createContext,
+  isValidElement,
+  useContext,
+  useMemo,
+} from "react";
 
 import { CopyButton, type CopyButtonProps } from "./copy-button";
 import { cn } from "./utils";
@@ -153,16 +159,96 @@ function CodeBlockHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function CodeBlockTitle({ className, ...props }: React.ComponentProps<"div">) {
+const WHITESPACE = /\s+/g;
+
+/**
+ * The text a `title` can repeat: the string and number children, joined,
+ * with whitespace collapsed. Elements are skipped.
+ */
+function textOf(children: React.ReactNode): string | undefined {
+  let text = "";
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+    }
+  }
+  return text.replace(WHITESPACE, " ").trim() || undefined;
+}
+
+/**
+ * A title whose text is a path, split after its last `/` or `\`. Leading
+ * elements (an icon) are kept. Null when the title is not a path, or has an
+ * element after its text.
+ */
+function splitPath(children: React.ReactNode) {
+  const nodes = Children.toArray(children);
+  let start = 0;
+  while (start < nodes.length && isValidElement(nodes[start])) {
+    start++;
+  }
+  const rest = nodes.slice(start);
+  if (
+    rest.length === 0 ||
+    !rest.every((node) => typeof node === "string" || typeof node === "number")
+  ) {
+    return null;
+  }
+  const text = rest.join("").replace(WHITESPACE, " ").trim();
+  const cut = Math.max(text.lastIndexOf("/"), text.lastIndexOf("\\")) + 1;
+  if (cut === 0 || cut === text.length) {
+    return null;
+  }
+  return {
+    directory: text.slice(0, cut),
+    file: text.slice(cut),
+    lead: nodes.slice(0, start),
+  };
+}
+
+/**
+ * The file name or label, on one line, with its text as the `title`. A path
+ * is cut in its directories, so "apps/…/route.ts" still names the file.
+ */
+function CodeBlockTitle({
+  children,
+  className,
+  title,
+  ...props
+}: React.ComponentProps<"div">) {
+  const path = splitPath(children);
   return (
     <div
       className={cn(
-        "min-w-0 flex-1 truncate font-medium font-mono text-muted-foreground text-xs group-data-[variant=destructive]/code-block:text-destructive [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:pointer-events-none [&_svg]:me-1.5 [&_svg]:inline-block [&_svg]:align-[-0.2em]",
+        "min-w-0 flex-1 font-medium font-mono text-muted-foreground text-xs group-data-[variant=destructive]/code-block:text-destructive [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:pointer-events-none [&_svg]:me-1.5 [&_svg]:inline-block [&_svg]:shrink-0 [&_svg]:align-[-0.2em]",
+        path ? "flex items-center overflow-hidden" : "truncate",
         className
       )}
       data-slot="code-block-title"
+      title={title ?? textOf(children)}
       {...props}
-    />
+    >
+      {path ? (
+        <>
+          {path.lead}
+          {/* The path keeps its own direction, so a Latin path on a
+              right-to-left page still reads directories then file. The
+              directories give way first; the file name is cut only when the
+              header is narrower than the file name itself. `whitespace-pre`
+              keeps a space beside the separator, which each span would
+              otherwise drop at its edge. */}
+          <span className="flex min-w-0" dir="auto">
+            <span className="min-w-0 overflow-hidden text-ellipsis whitespace-pre">
+              {path.directory}
+            </span>
+            <span className="max-w-full shrink-0 overflow-hidden text-ellipsis whitespace-pre">
+              {path.file}
+            </span>
+          </span>
+        </>
+      ) : (
+        children
+      )}
+    </div>
   );
 }
 
@@ -201,12 +287,16 @@ function CodeBlockCopyButton({
 // Footer
 // ---------------------------------------------------------------------------
 
-/** A row below the content, for a Show more toggle, a status or actions. */
+/**
+ * A row below the content, for a Show more toggle, a status or actions. A
+ * status breaks anywhere (`wrap-anywhere` lowers the text's min-content in
+ * the flex row), so a URL or path in it wraps instead of spilling.
+ */
 function CodeBlockFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex min-h-10 items-center gap-2 border-border border-t py-1 ps-(--code-block-pad) pe-1.5 text-muted-foreground text-xs group-data-[size=sm]/code-block:min-h-8 group-data-[variant=destructive]/code-block:border-destructive/20",
+        "wrap-anywhere flex min-h-10 items-center gap-2 border-border border-t py-1 ps-(--code-block-pad) pe-1.5 text-muted-foreground text-xs group-data-[size=sm]/code-block:min-h-8 group-data-[variant=destructive]/code-block:border-destructive/20",
         className
       )}
       data-slot="code-block-footer"
