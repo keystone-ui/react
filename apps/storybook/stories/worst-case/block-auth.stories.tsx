@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentType } from "react";
+import { expect } from "storybook/test";
 
 import Signin01 from "../../../docs/demos/blocks/signin-01";
 import Signin02 from "../../../docs/demos/blocks/signin-02";
@@ -113,7 +114,21 @@ const PHONE = { height: 720, width: 320 };
 
 export const Phone: Story = {
   render: () => <Blocks />,
-  play: ({ canvasElement }) => expectAllFit(canvasElement, PHONE),
+  play: async ({ canvasElement }) => {
+    await expectAllFit(canvasElement, PHONE);
+    // The form buttons may grow when a label wraps, but at 100% text every
+    // one stays on the default 40px rung of the control ladder.
+    await atViewport(PHONE.width, PHONE.height, async () => {
+      await layoutSettled();
+      const heights = [
+        ...canvasElement.querySelectorAll<HTMLElement>('[data-slot="button"]'),
+      ]
+        .filter((button) => !button.closest(INPUT_GROUP))
+        .map((button) => Math.round(button.getBoundingClientRect().height));
+      expect(heights.length).toBeGreaterThan(9);
+      expect(new Set(heights)).toEqual(new Set([40]));
+    });
+  },
 };
 
 export const PhoneRtl: Story = {
@@ -131,4 +146,92 @@ export const LargeText: Story = {
   render: () => <Blocks textScale={2} width="wide" />,
   play: ({ canvasElement }) =>
     expectAllFit(canvasElement, { height: 900, width: 1280 }),
+};
+
+/** Where `inner` pokes out of `outer`, by more than a pixel. */
+function spill(inner: DOMRect, outer: DOMRect): string | null {
+  const past = [
+    inner.left < outer.left - 1
+      ? `${Math.round(outer.left - inner.left)}px left`
+      : null,
+    inner.right > outer.right + 1
+      ? `${Math.round(inner.right - outer.right)}px right`
+      : null,
+    inner.bottom > outer.bottom + 1
+      ? `${Math.round(inner.bottom - outer.bottom)}px below`
+      : null,
+  ].filter(Boolean);
+  return past.length > 0 ? past.join(", ") : null;
+}
+
+/**
+ * The blocks' own buttons and "Or continue with" separators: every label
+ * fits its button, every button stays inside its row and the frame, and the
+ * separator's text stays inside the separator, below it included, so it
+ * cannot run over the buttons under it.
+ */
+function controlsSpill(root: HTMLElement, name: string): string[] {
+  const frame = root.getBoundingClientRect();
+  const failures: string[] = [];
+  for (const button of root.querySelectorAll<HTMLElement>(
+    '[data-slot="button"]'
+  )) {
+    const label = button.textContent?.trim() || button.ariaLabel || "button";
+    if (button.scrollWidth > button.clientWidth + 1) {
+      failures.push(
+        `  - ${name}: "${label}" is ${button.scrollWidth - button.clientWidth}px wider than its button`
+      );
+    }
+    const box = button.getBoundingClientRect();
+    const out =
+      spill(box, frame) ??
+      (button.parentElement
+        ? spill(box, button.parentElement.getBoundingClientRect())
+        : null);
+    if (out) {
+      failures.push(`  - ${name}: "${label}" leaves its row: ${out}`);
+    }
+  }
+  for (const separator of root.querySelectorAll<HTMLElement>(
+    '[data-slot="field-separator"]'
+  )) {
+    const content = separator.querySelector(
+      '[data-slot="field-separator-content"]'
+    );
+    const out = content
+      ? spill(
+          content.getBoundingClientRect(),
+          separator.getBoundingClientRect()
+        )
+      : null;
+    if (out) {
+      failures.push(
+        `  - ${name}: "${content?.textContent}" leaves its separator: ${out}`
+      );
+    }
+  }
+  return failures;
+}
+
+/**
+ * 200% text on a 320px phone, where page and card padding leave the form a
+ * 128px column. Only the blocks' buttons and separators are held to it: a
+ * heading word, the "Forgot your password?" row and signup-03/04's
+ * two-column password fields are left to the mobile pass.
+ */
+export const PhoneLargeText: Story = {
+  render: () => <Blocks textScale={2} />,
+  play: async ({ canvasElement }) => {
+    await atViewport(PHONE.width, PHONE.height, async () => {
+      await layoutSettled();
+      const roots = worstCaseRoots(canvasElement);
+      expect(roots).toHaveLength(BLOCKS.length);
+      const failures = roots.flatMap((root, index) =>
+        controlsSpill(root, BLOCKS[index]?.[0] ?? String(index))
+      );
+      if (failures.length > 0) {
+        throw new Error(`buttons and separators:\n${failures.join("\n")}`);
+      }
+    });
+  },
 };

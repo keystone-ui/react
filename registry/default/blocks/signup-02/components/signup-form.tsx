@@ -75,11 +75,25 @@ export function SignupForm({
           <FieldDescription>Please confirm your password.</FieldDescription>
         </Field>
         <Field>
-          <Button type="submit">Create Account</Button>
+          {/* A label that outgrows its button (200% text on a phone, a
+              longer translation) wraps instead of being cut off. */}
+          <Button
+            className="wrap-anywhere h-auto min-h-(--ks-control-md,2.5rem) whitespace-normal px-2 text-center"
+            type="submit"
+          >
+            Create Account
+          </Button>
         </Field>
-        <FieldSeparator>Or continue with</FieldSeparator>
+        {/* The separator grows with its text when that wraps. */}
+        <FieldSeparator className="*:data-[slot=field-separator-content]:wrap-anywhere h-auto">
+          Or continue with
+        </FieldSeparator>
         <Field className="gap-3">
-          <Button type="button" variant="outline">
+          <Button
+            className="wrap-anywhere h-auto min-h-(--ks-control-md,2.5rem) whitespace-normal px-2 text-center"
+            type="button"
+            variant="outline"
+          >
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"

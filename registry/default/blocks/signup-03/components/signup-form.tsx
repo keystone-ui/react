@@ -85,7 +85,14 @@ export function SignupForm({
                 </FieldDescription>
               </Field>
               <Field className="gap-3">
-                <Button type="submit">Create Account</Button>
+                {/* A label that outgrows its button (200% text on a phone,
+                    a longer translation) wraps instead of being cut off. */}
+                <Button
+                  className="wrap-anywhere h-auto min-h-(--ks-control-md,2.5rem) whitespace-normal px-2 text-center"
+                  type="submit"
+                >
+                  Create Account
+                </Button>
                 <FieldDescription className="text-center">
                   Already have an account?{" "}
                   {/* biome-ignore lint/a11y/useValidAnchor: demo placeholder link */}
