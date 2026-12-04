@@ -48,9 +48,11 @@ export async function expectFullTitles(root: HTMLElement): Promise<void> {
 }
 
 /**
- * Resolves once every finite animation and transition under `root` has
- * finished. A running row shimmers forever, so infinite ones are left out
- * (`animationsFinished` would wait for them).
+ * Resolves once every finite, time-based animation and transition under
+ * `root` has finished. A running row shimmers forever, so infinite ones are
+ * left out (`animationsFinished` would wait for them), and so are
+ * scroll-driven ones, such as a scroller's edge fade, which finish only when
+ * the scroller reaches its end.
  */
 export async function motionSettled(root: Element): Promise<void> {
   await Promise.all(
@@ -58,8 +60,9 @@ export async function motionSettled(root: Element): Promise<void> {
       .getAnimations({ subtree: true })
       .filter(
         (animation) =>
+          animation.timeline === document.timeline &&
           animation.effect?.getComputedTiming().iterations !==
-          Number.POSITIVE_INFINITY
+            Number.POSITIVE_INFINITY
       )
       .map((animation) => animation.finished.catch(() => undefined))
   );

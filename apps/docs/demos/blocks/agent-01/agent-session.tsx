@@ -34,6 +34,7 @@ import {
   AGENT_SESSION_START,
   AGENT_SESSION_TITLE,
   type AgentSessionState,
+  agentCount,
 } from "./agent-session-data";
 import { AgentEventMarker, AgentReplyTurn, AgentUserTurn } from "./agent-turn";
 import { type AgentActivity, useAgentSession } from "./use-agent-session";
@@ -70,12 +71,22 @@ export function AgentSession({
   return (
     <div className="flex h-full min-h-0 bg-background text-foreground">
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate font-medium text-sm">
+        {/* On a phone the title and status share the row with Plan and
+            Restart, so they cut, each keeping its text as a title; with
+            large text, the buttons move under them rather than push past
+            the edge. */}
+        <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b px-4 py-2">
+          <div className="min-w-24 flex-1 basis-0">
+            <h1
+              className="truncate font-medium text-sm"
+              title={AGENT_SESSION_TITLE}
+            >
               {AGENT_SESSION_TITLE}
             </h1>
-            <p className="truncate text-muted-foreground text-xs">
+            <p
+              className="truncate text-muted-foreground text-xs"
+              title={AGENT_ACTIVITY_TEXT[agent.activity]}
+            >
               {AGENT_ACTIVITY_TEXT[agent.activity]}
             </p>
           </div>
@@ -88,7 +99,7 @@ export function AgentSession({
               <ListChecksIcon aria-hidden="true" />
               Plan{" "}
               <span className="text-muted-foreground tabular-nums">
-                {done}/{total}
+                {agentCount.format(done)}/{agentCount.format(total)}
               </span>
             </DrawerTrigger>
             <DrawerContent>
@@ -113,7 +124,7 @@ export function AgentSession({
               <MessageScrollerViewport aria-label="Agent session">
                 <MessageScrollerContent
                   aria-busy={agent.busy}
-                  className="mx-auto w-full max-w-3xl gap-6 px-4 pt-4 pb-6"
+                  className="@container/thread mx-auto w-full max-w-3xl gap-6 px-4 pt-4 pb-6"
                 >
                   {agent.session.entries.map((entry) => {
                     if (entry.kind === "event") {
