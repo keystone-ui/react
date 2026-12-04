@@ -1042,9 +1042,11 @@ function TabsIndicator({
           // `left` relaid out the list on every frame.
           "absolute top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top)",
           // Sliding animation, between tabs only (reduced motion handled
-          // globally by base.css). The duration is gated too: with a duration
-          // and no property list, every property would transition.
-          "data-sliding:transition-[translate,width,height] data-sliding:duration-(--duration-base,180ms) data-sliding:ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
+          // globally by base.css). Only the property list is gated, so a
+          // `duration-*` or `ease-*` in `className` still replaces the
+          // default; `transition-none` keeps that duration from applying to
+          // every property between slides.
+          "transition-none duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) data-sliding:transition-[translate,width,height]",
           // Default variant: pill/card sliding behind active tab
           "group-data-[variant=default]/tabs-list:rounded-md group-data-[variant=default]/tabs-list:bg-background group-data-[variant=default]/tabs-list:shadow-sm",
           "group-data-[variant=default]/tabs-list:group-data-[shape=pill]/tabs-list:rounded-full",

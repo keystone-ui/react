@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import {
   Tabs,
   TabsContent,
+  TabsIndicator,
   TabsList,
   type TabsProps,
   TabsTrigger,
@@ -184,6 +185,33 @@ describe("TabsList", () => {
     );
 
     expect(screen.getByRole("tablist")).toHaveClass("custom-list-class");
+  });
+});
+
+// =============================================================================
+// TabsIndicator
+// =============================================================================
+describe("TabsIndicator", () => {
+  // The indicator slides only while `data-sliding` is set, but only its
+  // property list is gated: a duration or easing gated the same way would
+  // outrank a consumer's `duration-*` for the whole slide.
+  it("lets className replace its duration and easing", () => {
+    render(
+      <Tabs defaultValue="tab1">
+        <TabsList>
+          <TabsTrigger value="tab1">Tab 1</TabsTrigger>
+          <TabsIndicator
+            className="duration-300 ease-linear"
+            data-testid="custom-indicator"
+          />
+        </TabsList>
+      </Tabs>
+    );
+
+    const indicator = screen.getByTestId("custom-indicator");
+    expect(indicator).toHaveClass("duration-300", "ease-linear");
+    expect(indicator.className).not.toContain("--duration-base");
+    expect(indicator.className).not.toContain("--ease-ks-out");
   });
 });
 
