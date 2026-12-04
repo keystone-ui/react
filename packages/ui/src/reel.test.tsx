@@ -89,4 +89,9 @@ describe("Reel", () => {
     renderReel({ className: "max-w-sm" });
     expect(root()).toHaveClass("relative", "max-w-sm");
   });
+
+  it("can shrink as a flex item, so it scrolls instead of widening a toolbar", () => {
+    renderReel();
+    expect(root()).toHaveClass("min-w-0");
+  });
 });

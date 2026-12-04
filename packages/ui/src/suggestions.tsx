@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, type ReactNode, useContext } from "react";
+import { Children, createContext, type ReactNode, useContext } from "react";
 import { Button, type ButtonProps } from "./button";
 import { Reel } from "./reel";
 import { cn, mergeClassName } from "./utils";
@@ -30,7 +30,10 @@ interface SuggestionsProps {
   onSelect?: (suggestion: string) => void;
 }
 
-/** The row: a labelled group in a Reel. */
+/**
+ * The row: a labelled group in a Reel. It fills its container, which is
+ * what a long suggestion is measured against.
+ */
 function Suggestions({
   "aria-label": ariaLabel = "Suggestions",
   children,
@@ -39,7 +42,7 @@ function Suggestions({
 }: SuggestionsProps) {
   return (
     <SuggestionsContext.Provider value={{ onSelect }}>
-      <Reel className={cn("w-full", className)}>
+      <Reel className={cn("@container/suggestions w-full", className)}>
         {/* biome-ignore lint/a11y/useSemanticElements: a group of buttons, not a fieldset */}
         <div
           aria-label={ariaLabel}
@@ -61,7 +64,49 @@ interface SuggestionProps extends Omit<ButtonProps, "onSelect"> {
   suggestion: string;
 }
 
-/** One suggested prompt: an outline button on the 32px rung. */
+/**
+ * Puts each run of bare text (adjacent strings and numbers) in a span that can
+ * cut itself with an ellipsis, with the run as its `title`. A button cannot
+ * ellipsize its own text, which sits in an anonymous flex item. Elements, and
+ * runs of only whitespace, pass through untouched.
+ */
+function ellipsizeText(children: ReactNode): ReactNode {
+  const out: ReactNode[] = [];
+  let text = "";
+  const flush = () => {
+    const title = text.replace(/\s+/g, " ").trim();
+    if (title) {
+      out.push(
+        <span
+          className="min-w-0 truncate"
+          key={`text-${out.length}`}
+          title={title}
+        >
+          {text}
+        </span>
+      );
+    } else if (text) {
+      out.push(text);
+    }
+    text = "";
+  };
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+    } else {
+      flush();
+      out.push(child);
+    }
+  }
+  flush();
+  return out;
+}
+
+/**
+ * One suggested prompt: an outline button on the 32px rung. A prompt wider
+ * than four fifths of the row is cut with an ellipsis, so the next one
+ * still peeks in; its full text stays the button's name and its `title`.
+ */
 function Suggestion({
   children,
   className,
@@ -75,7 +120,10 @@ function Suggestion({
   const row = useContext(SuggestionsContext);
   return (
     <Button
-      className={mergeClassName("shrink-0 rounded-full", className)}
+      className={mergeClassName(
+        "max-w-[80cqi] shrink-0 rounded-full",
+        className
+      )}
       data-slot="suggestion"
       onClick={(event) => {
         onClick?.(event);
@@ -89,7 +137,7 @@ function Suggestion({
       variant={variant}
       {...props}
     >
-      {children ?? suggestion}
+      {ellipsizeText(children ?? suggestion)}
     </Button>
   );
 }

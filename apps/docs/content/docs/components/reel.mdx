@@ -83,7 +83,7 @@ The Reel takes exactly one child, the row, and adds no semantics of its own. The
 
 ### Styling hooks
 
-`data-slot="reel"`, `data-arrows` and `data-arrow-variant` on the root, `data-slot="reel-viewport"` on the scroller, and `data-slot="reel-arrow"` with `data-side="start"` or `"end"` on each arrow's picture: an inert button for the default style, a `span` around the chevron for the plain one. Each picture sits inside a plain `span` (with the same `data-side`) that takes the press, so no arrow can receive focus, even by script. `className` goes on the root, which is `position: relative`.
+`data-slot="reel"`, `data-arrows` and `data-arrow-variant` on the root, `data-slot="reel-viewport"` on the scroller, and `data-slot="reel-arrow"` with `data-side="start"` or `"end"` on each arrow's picture: an inert button for the default style, a `span` around the chevron for the plain one. Each picture sits inside a plain `span` (with the same `data-side`) that takes the press, so no arrow can receive focus, even by script. `className` goes on the root, which is `position: relative` and `min-width: 0`, so beside a button in a flex toolbar the Reel shrinks and scrolls instead of widening the row. Add `flex-1` to give it the room the button leaves.
 
 ## Composition
 

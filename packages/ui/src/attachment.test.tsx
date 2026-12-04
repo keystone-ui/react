@@ -199,4 +199,35 @@ describe("Suggestions", () => {
     expect(ownSelect).toHaveBeenCalledWith("Track my order");
     expect(rowSelect).toHaveBeenCalledWith("Track my order");
   });
+
+  it("caps a suggestion to the row and keeps its full text readable", () => {
+    const prompt =
+      "Summarize the last three incidents and draft a status page update";
+    render(
+      <Suggestions>
+        <Suggestion suggestion={prompt} />
+        <Suggestion suggestion="Hi">
+          <svg data-testid="icon" />
+          Say hi
+        </Suggestion>
+      </Suggestions>
+    );
+    const button = screen.getByRole("button", { name: prompt });
+    expect(button).toHaveClass("max-w-[80cqi]");
+    const label = screen.getByText(prompt);
+    expect(label.tagName).toBe("SPAN");
+    expect(label).toHaveClass("min-w-0", "truncate");
+    expect(label).toHaveAttribute("title", prompt);
+    // Children: the text is wrapped, the icon stays a direct child.
+    expect(screen.getByText("Say hi")).toHaveAttribute("title", "Say hi");
+    expect(screen.getByTestId("icon").parentElement).toHaveAttribute(
+      "data-slot",
+      "suggestion"
+    );
+    expect(
+      screen
+        .getByRole("group", { name: "Suggestions" })
+        .closest("[data-slot=reel]")
+    ).toHaveClass("@container/suggestions");
+  });
 });
