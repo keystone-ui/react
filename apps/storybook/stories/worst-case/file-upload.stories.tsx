@@ -128,9 +128,9 @@ const names = (root: HTMLElement) => [
 async function expectRows(root: HTMLElement) {
   await layoutSettled();
   expectNoOverflow(root);
-  // An indeterminate bar slides its indicator through the track, which
-  // clips it on purpose.
-  expectNotClipped(root, ':not([data-slot="progress-indicator"])');
+  // The harness leaves out an indeterminate bar, which slides through its
+  // track; a determinate one is held to its track.
+  expectNotClipped(root);
   expectReadableEllipsis(root);
   const hidden = names(root)
     .filter((name) => !endIsVisible(name))

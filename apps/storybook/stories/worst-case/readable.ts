@@ -8,7 +8,8 @@
  * - **Clipping hides a spill.** A box under an `overflow: hidden` ancestor
  *   (a Collapsible panel, a Card) is never "outside the root", so
  *   `expectNotClipped` checks that each one fits inside every clipping
- *   ancestor up to the root.
+ *   ancestor up to the root. The bar of an indeterminate Progress slides
+ *   through its track, which clips it on purpose, so it is left out.
  * - **Rows the play cannot see.** A deliberate scroller passes
  *   `expectNoOverflow`; `scrollsSideways` says whether one actually holds
  *   more than it shows.
@@ -101,12 +102,19 @@ export function expectReadableEllipsis(root: HTMLElement): void {
 
 const CLIPS = new Set(["hidden", "clip"]);
 const SCROLLS = new Set(["auto", "scroll"]);
+/**
+ * Clipped on purpose: an indeterminate Progress bar slides through its
+ * track. Only the bar: Base UI marks every part of an indeterminate
+ * Progress, label and track included, with `data-indeterminate`.
+ */
+const SLIDES_THROUGH_TRACK =
+  '[data-slot="progress-indicator"][data-indeterminate]';
 
 /**
  * Elements under `root` (matching `selector`, default every element) whose
  * box reaches past an ancestor inside `root` that clips it
  * (`overflow-x: hidden | clip`). Scrollers are not clippers: what they hide
- * can be scrolled to.
+ * can be scrolled to. An indeterminate Progress bar is left out.
  */
 export function findClipped(
   root: HTMLElement,
@@ -115,6 +123,9 @@ export function findClipped(
 ): string[] {
   const failures: string[] = [];
   for (const element of root.querySelectorAll(selector)) {
+    if (element.matches(SLIDES_THROUGH_TRACK)) {
+      continue;
+    }
     const box = element.getBoundingClientRect();
     if (box.width === 0 && box.height === 0) {
       continue;
