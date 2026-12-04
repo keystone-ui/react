@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
 import { fontMap } from "@/app/(home)/theme-builder/constants";
-import {
-  codeInstallsFonts,
-  themeFontItemUrls,
-} from "@/app/(home)/theme-builder/utils/font-items";
+import { themeFontItemUrls } from "@/app/(home)/theme-builder/utils/font-items";
 import { resolveThemeVars } from "@/app/(home)/theme-builder/utils/generate-css-output";
 import {
   decodeThemeCode,
@@ -16,10 +13,9 @@ const FONT_VARS = new Set(["font-sans", "font-heading"]);
 const DENSITY_PREFIX = "ks-control-";
 
 /**
- * `?only=theme` (colours + radius), `?only=font` (body and heading fonts: the
- * font items for a k2 code, the family stacks for a k1 code) or
- * `?only=density` (the control-height ladder), comma-separated; omitted,
- * empty or all unknown means every part.
+ * `?only=theme` (colours + radius), `?only=font` (the font items for the body
+ * and heading fonts) or `?only=density` (the control-height ladder),
+ * comma-separated; omitted, empty or all unknown means every part.
  */
 type Part = "density" | "font" | "theme";
 const PARTS: readonly Part[] = ["theme", "font", "density"];
@@ -31,10 +27,8 @@ function parseOnly(value: string | null): Set<Part> {
   return new Set(parts.length > 0 ? parts : PARTS);
 }
 
-function partOf(name: string): Part {
-  if (FONT_VARS.has(name)) {
-    return "font";
-  }
+/** The part a variable belongs to; font variables are never served. */
+function partOf(name: string): Exclude<Part, "font"> {
   return name.startsWith(DENSITY_PREFIX) ? "density" : "theme";
 }
 
@@ -70,17 +64,12 @@ function buildThemeItem(
   only: Set<Part>
 ) {
   const { darkVars, lightVars } = resolveThemeVars(settings);
-  // The font part of a k2 code is its font items, not variables: a theme
+  // The font part of a code is its font items, never variables: a theme
   // item's `:root` value would override the `@theme inline` variable a font
-  // item sets, and outside Next.js it names a family Fontsource doesn't
-  // register (Fontsource registers `Inter Variable`, not `Inter`). A k1 code
-  // keeps its pinned body, family stack included.
-  const fontItems =
-    only.has("font") && codeInstallsFonts(code)
-      ? themeFontItemUrls(settings)
-      : [];
-  const keep = (name: string) =>
-    only.has(partOf(name)) && !(fontItems.length > 0 && FONT_VARS.has(name));
+  // item sets, and it names a family neither Fontsource (`Inter Variable`)
+  // nor next/font (`Inter` with an `Inter Fallback`) registers as written.
+  const fontItems = only.has("font") ? themeFontItemUrls(settings) : [];
+  const keep = (name: string) => !FONT_VARS.has(name) && only.has(partOf(name));
   return {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: `theme-${code}`,
@@ -102,8 +91,8 @@ function buildThemeItem(
  *
  * The code is the whole theme, so this computes rather than reads — no
  * filesystem, which the Worker does not have — and the response is
- * immutable: a code always describes the same theme. A k2 code's fonts come
- * as `registryDependencies` on the `font-<id>` and `font-heading-<id>` items,
+ * immutable: a code always describes the same theme. Its fonts come as
+ * `registryDependencies` on the `font-<id>` and `font-heading-<id>` items,
  * which shadcn installs with the theme.
  *
  * Both versions are frozen: tests/theme-route-k1.test.ts and

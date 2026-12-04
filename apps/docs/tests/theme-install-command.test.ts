@@ -1,9 +1,7 @@
 /**
- * The builder's install command brings a theme's fonts for every code. A k2
- * code's item depends on its font items; a k1 item is frozen with the family
- * stack in `:root` (theme-route-k1.test.ts), which would override the
- * variable a font item sets, so a k1 command takes the item's `?only=theme`
- * part and adds the font items beside it.
+ * The builder's install command is the bare theme URL for every code: a k1
+ * or k2 item depends on its font items itself and sets no font variable, so
+ * one command installs the theme and its fonts.
  */
 
 import { describe, expect, it } from "vitest";
@@ -37,23 +35,23 @@ describe("theme install command", () => {
     );
   });
 
-  it("adds the font item beside a k1 code's theme part", async () => {
+  it("is the bare theme URL for a k1 code, whose item brings the font", async () => {
+    const code = "k1_zinc_0.21_0.006_285.885_default_geist";
     expect(themeInstallCommand(DEFAULT)).toBe(
-      `npx shadcn@latest add "${R}/theme/k1_zinc_0.21_0.006_285.885_default_geist.json?only=theme" ${R}/font-geist.json`
+      `npx shadcn@latest add ${R}/theme/${code}.json`
     );
-    // The part it takes sets no font variable to fight the item's.
-    const url = new URL(
-      "http://localhost/r/theme/k1_zinc_0.21_0.006_285.885_default_geist.json?only=theme"
+    const res = await GET(
+      new Request(new URL(`http://localhost/r/theme/${code}.json`)),
+      { params: Promise.resolve({ code: `${code}.json` }) }
     );
-    const res = await GET(new Request(url), {
-      params: Promise.resolve({
-        code: "k1_zinc_0.21_0.006_285.885_default_geist.json",
-      }),
-    });
     const item = await res.json();
-    expect(
-      Object.keys(item.cssVars.light).some((k) => k.startsWith("font-"))
-    ).toBe(false);
+    expect(item.registryDependencies).toEqual([`${R}/font-geist.json`]);
+    // No font variable to fight the one the font item sets.
+    for (const mode of ["light", "dark"] as const) {
+      expect(
+        Object.keys(item.cssVars[mode]).some((k) => k.startsWith("font-"))
+      ).toBe(false);
+    }
   });
 });
 

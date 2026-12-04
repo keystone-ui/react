@@ -1,9 +1,16 @@
 /**
- * Every k1 code anyone has shared must keep installing exactly what it did.
- * The fixture holds the route's response bodies for a spread of k1 codes,
- * captured from main before k2 codes existed; the route must reproduce them
- * byte for byte, for every `?only` that existed then. Never regenerate it:
- * a diff here is a k1 code changing meaning.
+ * Every k1 code anyone has shared must keep installing exactly what it does
+ * now. The fixture holds the route's response bodies for a spread of k1
+ * codes, and the route must reproduce them byte for byte, for every `?only`.
+ * Never regenerate it: a diff here is a k1 code changing meaning.
+ *
+ * The `theme` bodies date from before k2 codes existed. The `all` and `font`
+ * bodies changed once, deliberately: they used to set `font-sans` to a bare
+ * family name (`"Geist", sans-serif`) that neither Fontsource (`Geist
+ * Variable`) nor next/font (`Geist` with a `Geist Fallback`) registers as
+ * written, so a k1 install rendered the fallback font. They now depend on the
+ * body font's item instead, like a k2 code. The `density` bodies are what
+ * the route served a k1 code before that change: a k1 code has no density.
  */
 
 import { describe, expect, it } from "vitest";
@@ -22,8 +29,8 @@ const QUERIES: [string, Body][] = [
   ["?only=colors", "all"],
   ["?only=theme", "theme"],
   ["?only=font", "font"],
-  // `density` was an unknown part before k2 and was dropped; a k1 code still
-  // has no density, so these keep serving just the other part.
+  // A k1 code has no density, so asking for it adds nothing.
+  ["?only=density", "density"],
   ["?only=theme,density", "theme"],
   ["?only=font,density", "font"],
 ];
