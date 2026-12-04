@@ -16,6 +16,42 @@ import {
   DescriptionListTerm,
 } from "@/components/ui/description-list";
 
+const NAME_SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv"]);
+const WHITESPACE = /\s+/;
+const graphemes =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter("en", { granularity: "grapheme" })
+    : null;
+
+/** A word's first character as the reader sees it: a whole emoji or accent. */
+function firstGrapheme(word: string): string {
+  if (graphemes) {
+    for (const { segment } of graphemes.segment(word)) {
+      return segment;
+    }
+  }
+  return Array.from(word)[0] ?? "";
+}
+
+/**
+ * The avatar's letters: first and last name, skipping a suffix, so
+ * "Christopher Alexander Montgomery III" is CM rather than CAMI and "María
+ * José de la Cruz y Fernández" is MF rather than seven letters spilling out
+ * of the circle. A script without case (CJK, Arabic) or an emoji gets its
+ * first character alone.
+ */
+function nameInitials(name: string): string {
+  const words = name
+    .trim()
+    .split(WHITESPACE)
+    .filter((word) => !NAME_SUFFIXES.has(word.toLowerCase().replace(".", "")));
+  const first = firstGrapheme(words[0] ?? "");
+  if (first.toUpperCase() === first.toLowerCase() || words.length < 2) {
+    return first.toUpperCase();
+  }
+  return `${first}${firstGrapheme(words.at(-1) ?? "")}`.toUpperCase();
+}
+
 interface AdminUserDetailProps {
   /** The user who sent the invite, resolved from `user.invitedBy`. */
   inviter: User | null;
@@ -43,10 +79,7 @@ export function AdminUserDetail({
   onOpenUser,
   user,
 }: AdminUserDetailProps) {
-  const initials = user.name
-    .split(" ")
-    .map((part) => part[0])
-    .join("");
+  const initials = nameInitials(user.name);
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -186,10 +219,15 @@ export function Pair({
   );
 }
 
+/**
+ * An id or email in full, wrapping anywhere rather than ending in an
+ * ellipsis: the record is where the value is read and copied, and the table
+ * already cuts it short.
+ */
 export function Mono({ value }: { value: string }) {
   return (
-    <span className="flex min-w-0 items-center gap-1">
-      <span className="truncate font-mono">{value}</span>
+    <span className="flex min-w-0 items-start gap-1">
+      <span className="wrap-anywhere min-w-0 py-1.5 font-mono">{value}</span>
       <CopyButton value={value} />
     </span>
   );

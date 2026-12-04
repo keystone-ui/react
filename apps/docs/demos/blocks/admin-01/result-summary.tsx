@@ -1,3 +1,10 @@
+const COUNT = new Intl.NumberFormat("en-US");
+
+/** A count grouped the way the rest of the block prints numbers: 1,284. */
+export function formatCount(value: number): string {
+  return COUNT.format(value);
+}
+
 /**
  * How much of the result set is on screen.
  *
@@ -35,8 +42,8 @@ export function ResultSummary({
 
   return (
     <>
-      Showing {first}–{last} of {totalCount}{" "}
-      {totalCount === 1 ? noun[0] : noun[1]}
+      Showing {formatCount(first)}–{formatCount(last)} of{" "}
+      {formatCount(totalCount)} {totalCount === 1 ? noun[0] : noun[1]}
     </>
   );
 }

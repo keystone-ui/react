@@ -61,7 +61,7 @@ import {
   type PaymentSortKey,
   toPaymentsCsv,
 } from "./payment-filters";
-import { ResultSummary } from "./result-summary";
+import { formatCount, ResultSummary } from "./result-summary";
 import { SkeletonRows } from "./skeleton-rows";
 import {
   AFTER_CHECKBOX,
@@ -374,8 +374,8 @@ function PaymentSelectionBar({
       <SelectionBarClose />
       <SelectionBarGroup>
         <SelectionBarLabel>
-          {selected.size} {selected.size === 1 ? "payment" : "payments"}{" "}
-          selected
+          {formatCount(selected.size)}{" "}
+          {selected.size === 1 ? "payment" : "payments"} selected
         </SelectionBarLabel>
       </SelectionBarGroup>
       <SelectionBarButton
