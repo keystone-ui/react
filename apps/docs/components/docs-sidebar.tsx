@@ -161,8 +161,17 @@ function Views({ root }: { root: { children: PageTree.Node[] } }) {
               onClick={back}
               type="button"
             >
-              <ChevronLeft aria-hidden className="size-4 rtl:rotate-180" />
-              <span className="truncate">
+              <ChevronLeft
+                aria-hidden
+                className="size-4 shrink-0 rtl:rotate-180"
+              />
+              {/* A long section name ellipsizes; its title keeps it whole. */}
+              <span
+                className="truncate"
+                title={
+                  typeof section.name === "string" ? section.name : undefined
+                }
+              >
                 <span className="sr-only">Back from </span>
                 {section.name}
               </span>

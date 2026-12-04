@@ -15,10 +15,14 @@ export const metadata: Metadata = {
   openGraph: { url: "/changelog" },
 };
 
+// A release date is a date-only string, which parses as UTC midnight, so it
+// is formatted in UTC: in any zone west of UTC the local day is the one
+// before ("2026-10-11" read "October 10, 2026").
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
   month: "long",
   day: "numeric",
+  timeZone: "UTC",
 });
 
 function toDate(value: string | Date) {

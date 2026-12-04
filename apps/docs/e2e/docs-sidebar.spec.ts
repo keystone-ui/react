@@ -44,6 +44,8 @@ test.describe("docs sidebar back row", () => {
     // The name starts just after the chevron, not centered in the row.
     expect(textStart - chevronEnd).toBeLessThan(16);
     expect(textStart - rowStart).toBeLessThan(rowWidth / 3);
+    // A name too long for the row ellipsizes; its title keeps it whole.
+    await expect(back.locator("span[title]")).toHaveAttribute("title", "Forms");
   });
 });
 
