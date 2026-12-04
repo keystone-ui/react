@@ -1,5 +1,79 @@
 # @keystoneui/react
 
+## 1.0.0-beta.23
+
+### Patch Changes
+
+- ee0b7e5: `FieldSeparator` grows with text that wraps
+  
+  Before, the separator was a fixed 20px tall, so text that wrapped ran over the field or button below it. Text wraps at 200% text on a phone, with a long translation of "Or continue with", or in a narrow column. Now the separator grows with its text and breaks a word wider than the column. The line stays on the middle of the text, and each wrapped line is centered. One line of text, or none, still gives a 20px separator. If you added `h-auto` to work around this, you can leave it in.
+- 49184a3: Popups, forms and pickers hold up under worst-case data
+  
+  Long unbreakable text (an email, a URL, a German compound), translated labels, 200% text, RTL and a 320px phone no longer push labels out of their box, popups off the screen or controls out of their row.
+  
+  - `SelectItem`, `ComboboxItem`, `CommandItem` and `DropdownMenuItem` ellipsize a long text label and carry the full text as a `title`, including a label passed as an icon plus a `<span>`. `ComboboxContent` is never wider than the screen, `CommandInput` shrinks at large text and `DropdownMenuLabel` wraps a long value.
+  - `PopoverContent` and `HoverCardContent` scroll when their content is taller than the room beside the trigger, and wrap a long email, URL or file name. A popover with a `PopoverArrow`, or a `className` that sets its own `overflow`, keeps the old uncapped box. `Tooltip` is never wider than the screen.
+  - `InputGroupAddon` no longer sits 7px outside the group, and a long text addon takes at most half the group with an ellipsis and a `title`.
+  - `Field` has `min-w-0`, so Fields side by side share their row. A horizontal Field's label takes at most half the row beside an input, select or slider; a checkbox, radio or switch sits beside the label's first line; a row of only buttons (Cancel and Submit) wraps. `FieldSet` and `FieldContent` shrink to their container. `FieldLabel`, `FieldDescription`, `FieldError`, `Description` and `ErrorMessage` wrap a long word, and `Label` breaks a word wider than its box. `Form`, `FieldGroup` in `label` and `RadioGroup` use a column that can shrink.
+  - A spaced `ToggleGroup` and nested `ButtonGroup`s wrap. `Toggle` and `ToggleGroupItem` are capped at the row's width and ellipsize a text label with a `title`. `ButtonGroupText` ellipsizes with a `title`. `KbdGroup` wraps its keys.
+  - `Calendar` names months in its `locale` in the month dropdown, and at 200% text scrolls sideways inside a phone instead of running past it.
+  - `ColorPicker` is never wider than its container and its swatches wrap. `IconPicker`'s icon grid shrinks with the picker, and `IconPickerValue` shows the fallback for an icon the set no longer has. `EmojiPicker` shows the highlighted emoji's name on two lines with a `title`, and is never wider than its container.
+  - `InputOTP` slots narrow to fit a dialog on a phone. `SliderValue` stays on one line. A checked `Switch` thumb moves the right way in RTL.
+- 857b5bd: Surfaces, overlays and values hold up under worst-case data
+  
+  Long unbreakable text (an email, a file name, a URL), 200% text, RTL, huge counts and a 320px phone no longer push text out of its box or under its controls.
+  
+  - Card, Item, Alert, Empty and DescriptionList text wraps inside its surface. `ItemContent` keeps a minimum width, so `ItemActions` wrap below the text instead of squeezing it. `ItemTitle` no longer carries a `line-clamp-1` that never applied; add `truncate` or `line-clamp-1` with `className` for one line. `AlertAction` takes its own row when the alert is narrower than 16rem. DescriptionList puts details at the end of the row in RTL.
+  - `ModalTitle` leaves room for the corner close button, which sits at the inline end in RTL. AlertDialog keeps a margin from the viewport and scrolls when it is taller than the screen. Modal, AlertDialog and Drawer titles and descriptions wrap.
+  - Toast aligns its icon and close button with the first line, wraps its title, and moves its actions to a row of their own when it is narrower than 22rem.
+  - `StatValue` wraps its `StatDelta` under a long figure instead of past the tile's edge, and a delta with a unit stays on one line.
+  - A labelled `Countdown` wraps between units when it is wider than its container.
+  - `AvatarGroupCount` grows into a pill for a count wider than its circle.
+  - `ProgressLabel` wraps beside a `ProgressValue` that stays on one line, with enough line height that wrapped lines don't overlap.
+  - `CircularProgressLabel` wraps inside the ring instead of painting over it. A `CircularProgress` whose `min` equals `max` reads full at that value instead of drawing a broken ring.
+  - `AccordionTrigger` wraps a long title, keeps its chevron on the first line and aligns the title to the start in RTL.
+  - Timeline moves the time under the event when the timeline is narrower than 16rem, and its content wraps. Timeline is now `w-full`, so in a flex row or another parent that sizes it from its content it takes the full width; set a width with `className` to size it otherwise.
+  - The default `BreadcrumbSeparator` chevron points the reading direction in RTL.
+  - `CarouselDots` wrap onto a second row instead of squeezing every dot when there are many slides.
+- 2ca597f: Tables, rows, pills and chat parts hold up under worst-case data: long names, emails, URLs and paths, large counts, 320px screens, right-to-left layouts and 200% text.
+  
+  **Cut values stay readable.** A part that cuts its text with an ellipsis now carries the full text as its `title`, and a `title` you pass still wins. This covers `TraceTitle`, `TraceDescription`, `Tag`, `TagGroupItem`, `FilterChip`, `Suggestion`, `CodeBlockTitle`, `AttachmentTitle`, `AttachmentDescription`, `MessageFooter` text and `PromptInputButton` labels.
+  
+  **File names and paths keep the part that tells them apart.**
+  
+  - `AttachmentTitle` and `FileUploadItemName` cut a long name in the middle. The start gives way first, while the last eight characters before the extension and the extension itself stay whole, so `IMG_2025…t_edited.HEIC` and `IMG_2025…d_edited.HEIC` read as two files.
+  - `AttachmentTitle` now renders the name as separate spans, and so does `FileUploadItemName` for a long name. In tests, find a file name with `getByTitle` instead of `getByText`.
+  - `CodeBlockTitle` cuts a path such as `apps/web/src/features/billing/route.ts` in its directories, so the file name stays in view.
+  
+  **Counts and wording.**
+  
+  - `TablePagination`'s default text reads "3 of 1,284 rows selected." and "Page 2 of 54". It formats counts as en-US and picks "row" or "rows" by count. It no longer shows "row(s)", and it says "3 rows selected." when there is no total. The page number is clamped to the page count.
+  - `FilterChips` groups counts with en-US separators ("1,284") when no `formatCount` is given.
+  
+  **Layout.**
+  
+  - `TablePagination` lays itself out by its own width: below 42rem it hides the page-size select and the first and last page buttons, and puts the selection text on its own line. A footer in a narrow card on a wide screen no longer spills.
+  - `TableCell` with `wrap` breaks a URL or ID anywhere, but keeps a minimum width of 8rem so ordinary words are not split. Set `--ks-table-wrap-min-width` to change it. Under `layout="fixed"`, a `TableHead` cuts a long label with an ellipsis instead of painting over the next column.
+  - `Pagination` wraps a window of four-digit pages onto a second centered row instead of running out of its container.
+  - `SelectionBar` scrolls its actions inside a new `selection-bar-viewport` part that fades the edge which has more to show.
+  - `FilterChip` is never wider than its row. Its label is cut, and its count stays whole.
+  - A vertical `TabsList` takes at most half its row. A vertical `TabsTrigger` wraps a long label onto more lines and grows taller than 32px, and its label stays the tab's own text. `TabsContent` wraps a long token.
+  - `Reel` can shrink beside other items in a flex row.
+  - `Suggestion` pills are at most 80% of the row.
+  - `MessageHeader` wraps an unbreakable name, so a `MessageScroller` no longer scrolls sideways. `MessageTyping` keeps the names and "is typing" on one line.
+  - `QuestionnaireChoices` keeps a long label inside the card. Below 14rem a choice hides its shortcut key, which still works.
+  - `BubbleReactions` sits in the flow under the bubble. When the reactions are wider than the bubble, they wrap onto another row, and each count stays beside its emoji. The bubble makes room for the extra rows, so the pill never hangs further past the bubble than one row does. `BubbleContent` scrolls a code block sideways instead of clipping it.
+  - `Attachment` cards keep their 10rem floor only while it fits. `AttachmentDescription` wraps an error reason in full, and progress that is not a number shows as an upload of unknown length.
+  - `PromptInput` scrolls its attachment chips after about two and a half rows. A chip shows a file icon when an image fails to decode. The toolbar wraps, so the send button stays in view.
+  - `FileUploadItemError` wraps an error that names the file or carries a request ID.
+  - `MarkerIcon` stays beside the first line of a label that wraps.
+  - `CodeBlockFooter` text breaks anywhere, so a URL in a status wraps.
+  
+  **Terminal output.** `useHighlightedCode` strips ANSI color codes from the plain lines it returns for `"ansi"` before Shiki loads, so the escape sequences never show.
+- 3459474: Nested `Trace` detail keeps its width on narrow screens
+  
+  Before, each `TraceCollapsibleContent` indented by 1.75rem, so the indent doubled with the text. At 200% text on a 320px phone, three levels of nesting took 168px. In test-results-01, a failure three levels deep kept 24px, and its code block clipped its own header. Now the indent grows with the text only in a row at least 20rem wide. In a narrower row it stops growing with the text: it takes 8.75% of the row, but never less than its 28px at the default text size. The same failure now gets 108px and shows its whole header. At the default text size, Trace looks the same as before at every width.
+
 ## 1.0.0-beta.22
 
 ### Minor Changes
