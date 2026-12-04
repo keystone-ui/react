@@ -78,9 +78,9 @@ export const RightToLeft: Story = {
 
 /**
  * 200% text in the slip's own container (`max-w-sm`, so 48rem here). Its
- * boxes are sized in rem and grow with the text; on a 320px phone the
- * slip's own padding doubles as well, which leaves a 224px card that no
- * part of it is laid out for.
+ * boxes are sized in rem and grow with the text. On a 320px phone the
+ * slip's own padding doubles as well, which leaves a 224px card: see
+ * PhoneLargeText.
  */
 export const LargeText: Story = {
   render: () => (
@@ -93,6 +93,44 @@ export const LargeText: Story = {
       await typeThousand(canvasElement);
       await layoutSettled();
       expectNoOverflow(worstCaseRoot(canvasElement));
+    });
+  },
+};
+
+/**
+ * 200% text on a 320px phone, a 224px card: the tabs scroll, the odds and
+ * the remove button wrap below a pick, each stake input takes its row with
+ * the returns under it, each total wraps below its label, and the button's
+ * label wraps. The title keeps its words whole beside "Clear" and the count.
+ */
+export const PhoneLargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <BetSlip liveOdds={false} />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await atViewport(320, 1800, async () => {
+      await typeThousand(canvasElement);
+      await layoutSettled();
+      const root = worstCaseRoot(canvasElement);
+      expectNoOverflow(root);
+      const title = root.querySelector('[data-slot="card-title"]') as Element;
+      const words = [...title.childNodes].find(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()
+      ) as Text;
+      const range = document.createRange();
+      range.selectNodeContents(words);
+      // "Bet slip" on at most two lines, never "B / et / sl / ip".
+      await expect(range.getClientRects().length).toBeLessThanOrEqual(2);
+
+      // The accumulator's own stake row, with its "3-fold @" odds.
+      await userEvent.click(
+        within(canvasElement).getByRole("tab", { name: "Accumulator" })
+      );
+      await expect(within(canvasElement).getByText(/3-fold @/)).toBeVisible();
+      await layoutSettled();
+      expectNoOverflow(root);
     });
   },
 };

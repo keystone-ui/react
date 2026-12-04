@@ -50,6 +50,10 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useOddsFeed } from "@/components/use-odds-feed";
 
+/** A full-width button whose label wraps instead of running past it. */
+const WRAPPING_BUTTON =
+  "wrap-anywhere h-auto min-h-(--ks-control-md,2.5rem) w-full whitespace-normal px-2 text-center";
+
 const BUTTON_LABEL: Record<BlockReason, string> = {
   empty: "Add a selection",
   "no-stake": "Enter a stake",
@@ -87,7 +91,9 @@ function StakeInput({
   value: string;
 }) {
   return (
-    <InputGroup size="sm">
+    // At least 8rem beside what follows it; with less room (large text, a
+    // narrow card) that wraps below and the input takes the row.
+    <InputGroup className="flex-[1_1_8rem]" size="sm">
       <InputGroupAddon>
         <InputGroupText>€</InputGroupText>
       </InputGroupAddon>
@@ -178,7 +184,8 @@ export function BetSlip({ liveOdds = true }: { liveOdds?: boolean }) {
   return (
     <Card className="w-full max-w-sm" data-slot="bet-slip">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+        {/* The count wraps below the title rather than squeeze it. */}
+        <CardTitle className="flex flex-wrap items-center gap-2">
           Bet slip
           <Badge variant="secondary">{selections.length}</Badge>
         </CardTitle>
@@ -196,7 +203,8 @@ export function BetSlip({ liveOdds = true }: { liveOdds?: boolean }) {
           onValueChange={(value) => setMode(value as SlipMode)}
           value={activeMode}
         >
-          <TabsList className="w-full">
+          {/* Fills the row; scrolls when large text makes it wider. */}
+          <TabsList className="min-w-full" scrollable>
             <TabsTrigger value="singles">Singles</TabsTrigger>
             <TabsTrigger disabled={selections.length < 2} value="accumulator">
               Accumulator
@@ -217,14 +225,16 @@ export function BetSlip({ liveOdds = true }: { liveOdds?: boolean }) {
           <ul className="flex flex-col divide-y divide-border">
             {selections.map((s) => (
               <li className="flex flex-col gap-2 py-3 first:pt-0" key={s.id}>
-                <div className="flex items-start gap-2">
-                  <div className="min-w-0 flex-1">
+                {/* The pick keeps 8rem beside its odds; with less room the
+                    odds and the remove button wrap below it, at the end. */}
+                <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
+                  <div className="wrap-break-word min-w-0 flex-[1_1_8rem]">
                     <p className="font-medium text-sm">{s.pick}</p>
                     <p className="text-muted-foreground text-xs">
                       {s.market} · {s.event}
                     </p>
                   </div>
-                  <span className="flex items-center gap-1 font-semibold text-sm tabular-nums">
+                  <span className="ms-auto flex items-center gap-1 font-semibold text-sm tabular-nums">
                     <OddsMovement selection={s} />
                     {formatOdds(s.odds)}
                   </span>
@@ -238,7 +248,7 @@ export function BetSlip({ liveOdds = true }: { liveOdds?: boolean }) {
                   </Button>
                 </div>
                 {activeMode === "singles" && (
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <StakeInput
                       label={`Stake on ${s.pick}`}
                       onChange={(value) =>
@@ -258,7 +268,7 @@ export function BetSlip({ liveOdds = true }: { liveOdds?: boolean }) {
         )}
 
         {activeMode === "accumulator" && (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <StakeInput
               label="Accumulator stake"
               onChange={setAccumulatorInput}
@@ -295,21 +305,30 @@ export function BetSlip({ liveOdds = true }: { liveOdds?: boolean }) {
       </CardContent>
 
       <CardFooter className="flex flex-col gap-3">
-        <dl className="grid w-full grid-cols-2 gap-y-1 text-sm">
-          <dt className="text-muted-foreground">Total stake</dt>
-          <dd className="text-end tabular-nums">{formatMoney(totals.stake)}</dd>
-          <dt className="text-muted-foreground">Potential return</dt>
-          <dd className="text-end font-semibold tabular-nums">
-            {formatMoney(totals.potentialReturn)}
-          </dd>
+        {/* Each amount sits at the end of its label's line, or wraps to
+            the end of the next one when both do not fit. */}
+        <dl className="flex w-full flex-col gap-1 text-sm">
+          <div className="flex flex-wrap justify-between gap-x-3">
+            <dt className="text-muted-foreground">Total stake</dt>
+            <dd className="ms-auto tabular-nums">
+              {formatMoney(totals.stake)}
+            </dd>
+          </div>
+          <div className="flex flex-wrap justify-between gap-x-3">
+            <dt className="text-muted-foreground">Potential return</dt>
+            <dd className="ms-auto font-semibold tabular-nums">
+              {formatMoney(totals.potentialReturn)}
+            </dd>
+          </div>
         </dl>
+        {/* The label wraps rather than leave the button at large text. */}
         {reason === "odds-changed" ? (
-          <Button className="w-full" onClick={acceptChanges}>
+          <Button className={WRAPPING_BUTTON} onClick={acceptChanges}>
             Accept odds changes
           </Button>
         ) : (
           <Button
-            className="w-full"
+            className={WRAPPING_BUTTON}
             disabled={reason !== null}
             onClick={() => setPlaced(true)}
           >
