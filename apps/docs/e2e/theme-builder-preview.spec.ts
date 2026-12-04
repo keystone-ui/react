@@ -10,6 +10,8 @@ import { expect, type Page, test } from "@playwright/test";
 
 const PREVIEW = "#theme-preview";
 const TITLE = `${PREVIEW} [data-slot="card-title"]`;
+// THEME_STYLE_ID in theme-builder/constants.ts.
+const THEME_STYLE = "style#theme-builder-css";
 const SOURCE_SERIF = /Source Serif 4/;
 const DEFAULT_K1 = "k1_zinc_0.21_0.006_285.885_default_geist";
 const K2 = "k2_zinc_0.21_0.006_285.885_default_geist_source-serif_compact";
@@ -58,6 +60,10 @@ test("titles inherit the body font until a heading font is set", async ({
   await page.goto("/theme-builder");
   const { title } = preview(page);
   await expect(title).toBeVisible();
+  // The builder injects the theme (and its font variables) in an effect
+  // after hydration. On a slow runner the title is visible before that, and
+  // a body font read then is the site's, not the theme's.
+  await expect(page.locator(THEME_STYLE)).toBeAttached();
   const body = await fontFamily(page, PREVIEW);
   await expect
     .poll(() => title.evaluate((el) => getComputedStyle(el).fontFamily))
