@@ -85,13 +85,13 @@ The `filter-pills` kit has per-dimension triggers (`Status: All`) that open a me
 `count` draws a pill after the label. It must be a non-negative safe integer; anything else (negative, fractional, `NaN`, infinite, unsafe) draws no pill and logs a warning in development.
 
 - **Zero rule**: an unselected chip with `count={0}` is disabled. The rule never disables the selected chip, so a row whose counts all drop to 0 keeps its current choice reachable. `disableEmpty={false}` on the row turns the rule off; `disabled={false}` on a chip doesn't re-enable it. With nothing selected, a row whose every count is 0 has no Tab stop.
-- **Printing**: by default the pill shows plain digits (`String(count)`), the same on the server and the client. `formatCount` on the row formats every pill, for example `1.2K` or `999+`. Make it deterministic (a fixed locale), or server and client text will differ. The zero rule and `data-empty` always read the raw number. Digits are monospaced with tabular numbers, so counts with the same number of digits stay aligned.
+- **Printing**: by default the pill groups the digits in English, "1,284", the same on the server and the client. `formatCount` on the row formats every pill, for example `1.2K`, `999+` or the reader's own grouping. A count wider than the row, such as a 16-digit count at 200% text on a phone, overflows it, so print large counts compactly. Make it deterministic (a fixed locale), or server and client text will differ. The zero rule and `data-empty` always read the raw number. Digits are monospaced with tabular numbers, so counts with the same number of digits stay aligned.
 - **Name**: a screen reader reads a chip as its label, a space, then the printed count: "Typography 3". For other wording pass `aria-label`, and include the count in it. The row adds no live region, so announce result updates yourself if they matter.
 - **`All`**: it has no special meaning. Pass its count like any other chip.
 
 ### Layout
 
-Chips wrap with an 8px gap between them; a chip's label never wraps. A label wider than the row overflows it, so shorten the label or give the row more room. The focus outline reaches 4px outside a chip, and the row adds no padding of its own, so give a clipping (`overflow`) container at least 4px of padding (`p-1`).
+Chips wrap with an 8px gap between them; a chip's label never wraps. A chip is never wider than its row: a text label too long for it is cut with an ellipsis, and the full label is its `title`. The count is never cut. In a [Reel](/docs/components/reel) the row is as wide as its chips, so no label is cut there. The focus outline reaches 4px outside a chip, and the row adds no padding of its own, so give a clipping (`overflow`) container at least 4px of padding (`p-1`).
 
 For one line that scrolls sideways instead of wrapping, put the row in a [Reel](/docs/components/reel). Inside a Reel the row stays on one line by itself, and the Reel brings the selected chip into view.
 
