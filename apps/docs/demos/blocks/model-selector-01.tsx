@@ -157,11 +157,21 @@ function ModelSelectorPrompt({
   );
 }
 
-export default function ModelSelector01() {
+export default function ModelSelector01({
+  defaultModel,
+  groups,
+}: {
+  defaultModel?: string;
+  groups?: ModelGroup[];
+}) {
+  // `groups` and `defaultModel` replace the sample models, for the stories'
+  // worst-case tests.
   const [sent, setSent] = useState<string | null>(null);
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-3 p-4">
       <ModelSelectorPrompt
+        defaultModel={defaultModel}
+        groups={groups}
         onSubmit={({ effort, model, text }) =>
           setSent(`Sent “${text}” to ${model} at ${effort} effort.`)
         }

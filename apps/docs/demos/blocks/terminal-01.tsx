@@ -106,7 +106,7 @@ const STEP_MS = 140;
  * visible while it streams, and a command that failed stays open. Once the
  * reader opens or closes the row, their choice wins.
  */
-function CommandRow({
+export function CommandRow({
   command,
   revealed,
   running,

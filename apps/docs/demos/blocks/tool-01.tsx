@@ -145,7 +145,7 @@ const TITLE_VERB: Record<ToolState, string> = {
  * open. The line keeps the same element from running to done, so focus on it
  * survives the change.
  */
-function ToolLine({
+export function ToolLine({
   call,
   lineRef,
 }: {
@@ -199,14 +199,17 @@ function ToolLine({
  * took, so it sits outside the Trace. It says what will run, then offers Deny
  * and Approve, with the primary action last.
  */
-function Confirmation({
+export function Confirmation({
   onAnswer,
+  request = CLEAN,
 }: {
   onAnswer: (decision: Decision) => void;
+  /** The command waiting for approval, the question and what it does. */
+  request?: { command: string; description: string; question: string };
 }) {
   const titleId = useId();
   const descriptionId = useId();
-  const lines = useHighlightedCode(CLEAN.command, "bash");
+  const lines = useHighlightedCode(request.command, "bash");
 
   return (
     <Item
@@ -220,12 +223,12 @@ function Confirmation({
         <TerminalIcon />
       </ItemMedia>
       <ItemContent>
-        <ItemTitle id={titleId}>{CLEAN.question}</ItemTitle>
+        <ItemTitle id={titleId}>{request.question}</ItemTitle>
         <ItemDescription id={descriptionId}>
-          {CLEAN.description}
+          {request.description}
         </ItemDescription>
       </ItemContent>
-      <CodeBlock className="basis-full" code={CLEAN.command} size="sm">
+      <CodeBlock className="basis-full" code={request.command} size="sm">
         <CodeBlockContent lines={lines} />
       </CodeBlock>
       <ItemActions className="basis-full justify-end">

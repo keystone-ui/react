@@ -384,8 +384,9 @@ function FileTree({
   );
 }
 
-export default function FileTree01() {
-  const files: FileNode[] = [
+export default function FileTree01({ files }: { files?: FileNode[] }) {
+  // `files` replaces the sample, for the stories' worst-case tests.
+  const sample: FileNode[] = [
     {
       children: [
         {
@@ -460,7 +461,7 @@ export default function FileTree01() {
   return (
     <div className="mx-auto w-full max-w-xs p-4">
       <div className="rounded-lg border p-2">
-        <FileTree files={files} />
+        <FileTree files={files ?? sample} />
       </div>
     </div>
   );

@@ -196,7 +196,20 @@ function TestRow({ file, test }: { file: string; test: Test }) {
  * The run loads finished. With `animate`, it shows the run in progress
  * first, or finishes at once under reduced motion.
  */
-function TestResults({ animate = false }: { animate?: boolean }) {
+function TestResults({
+  animate = false,
+  command = COMMAND,
+  duration = DURATION,
+  suites = SUITES,
+}: {
+  animate?: boolean;
+  /** The command the agent ran. */
+  command?: string;
+  /** How long the run took, formatted. */
+  duration?: string;
+  /** The test files and their tests, as your test tool reports them. */
+  suites?: Suite[];
+}) {
   const reducedMotion = useReducedMotion();
   const [running, setRunning] = useState(animate);
 
@@ -219,13 +232,13 @@ function TestResults({ animate = false }: { animate?: boolean }) {
           <TraceIcon>
             <FlaskConicalIcon />
           </TraceIcon>
-          <TraceTitle>Running {COMMAND}</TraceTitle>
+          <TraceTitle>Running {command}</TraceTitle>
         </TraceLine>
       </Trace>
     );
   }
 
-  const summary = count(SUITES.flatMap((suite) => suite.tests));
+  const summary = count(suites.flatMap((suite) => suite.tests));
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -239,12 +252,12 @@ function TestResults({ animate = false }: { animate?: boolean }) {
               <TraceTitle>
                 Ran {summary.total} tests, {formatCounts(summary)}
               </TraceTitle>
-              <TraceDescription>{DURATION}</TraceDescription>
+              <TraceDescription>{duration}</TraceDescription>
             </TraceLine>
           </TraceCollapsibleTrigger>
           <TraceCollapsibleContent>
             <Trace>
-              {SUITES.map((suite) => {
+              {suites.map((suite) => {
                 const counts = count(suite.tests);
                 return (
                   <TraceCollapsible

@@ -153,7 +153,13 @@ function FrameRow({ frame, threw }: { frame: Frame; threw: boolean }) {
  * A failed call: the full error, your own frames as rows that open on their
  * source, and the framework frames folded into one row.
  */
-function FailedCall({ command, stack }: { command: string; stack: string }) {
+export function FailedCall({
+  command,
+  stack,
+}: {
+  command: string;
+  stack: string;
+}) {
   const [error, ...rest] = stack.split("\n").map((line) => line.trim());
   const frames = rest.map(parseFrame);
   const ownFrames = frames.filter((frame) => !frame.internal);

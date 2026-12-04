@@ -185,9 +185,14 @@ function ContextUsage({
   );
 }
 
-export default function Context01() {
+export default function Context01({
+  samples,
+}: {
+  samples?: Record<ContextLevel, ContextUsageData>;
+}) {
   // Three fixed conversations, one per level, so the preview shows each.
-  const samples: Record<ContextLevel, ContextUsageData> = {
+  // `samples` replaces them, for the stories' worst-case tests.
+  const levels = samples ?? {
     ok: { cached: 31_200, input: 18_400, limit: 128_000, output: 4200 },
     warning: { cached: 62_000, input: 31_500, limit: 128_000, output: 9800 },
     critical: { cached: 81_000, input: 30_200, limit: 128_000, output: 9400 },
@@ -216,7 +221,7 @@ export default function Context01() {
         <PromptInputToolbar>
           <PromptInputTools>
             <PromptInputAttachButton />
-            <ContextUsage usage={samples[level]} />
+            <ContextUsage usage={levels[level]} />
           </PromptInputTools>
           <PromptInputSubmit />
         </PromptInputToolbar>
