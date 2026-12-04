@@ -26,7 +26,7 @@ import { expectNotClipped } from "./readable";
  * | ------------ | ------------------------------ | --------------------------- |
  * | message text | `BubbleContent` children       | none found; 80% of the row  |
  * | code         | a `pre` a markdown reply holds | none found                  |
- * | reactions    | `BubbleReactions` children     | none found; absolute pill   |
+ * | reactions    | `BubbleReactions` children     | none found; own grid row    |
  *
  * Stories: Demo, WorstCase (320px, RTL, 200% text), One.
  */

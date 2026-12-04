@@ -7,9 +7,11 @@ import {
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BarChart3, Bell, FileText, Settings, Users } from "lucide-react";
 import { expect } from "storybook/test";
+import TabsAnimatedIndicator from "../../../docs/demos/tabs/animated-indicator";
 import { expectNoOverflow, layoutSettled } from "./assertions";
 import { LABELS, URLS } from "./fixtures";
 import { type FrameWidth, WorstCaseFrame, worstCaseRoot } from "./frame";
+import { animationsFinished } from "./geometry";
 import { expectReadableEllipsis, isCut, scrollsSideways } from "./readable";
 
 /**
@@ -24,7 +26,8 @@ import { expectReadableEllipsis, isCut, scrollsSideways } from "./readable";
  * | number of tabs | the triggers you render   | none: `scrollable` for many    |
  * | panel content  | `TabsContent` children    | none found                     |
  *
- * Stories: Demo, WorstCase (320px, RTL, 200% text), Vertical, One.
+ * Stories: Demo, WorstCase (320px, RTL, 200% text), Vertical, One,
+ * AnimatedIndicatorDemo (the docs demo file, at 100% and 200% text).
  */
 const meta = {
   title: "Testing/Worst case/Tabs",
@@ -210,5 +213,81 @@ export const One: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expectReadableTabs(worstCaseRoot(canvasElement));
+  },
+};
+
+/**
+ * A docs demo in the box the docs preview gives it: a centring flex row
+ * with the preview's padding, which clips what is wider than it. The demo's
+ * root is sized by its content there, so a list that cannot scroll pushes
+ * the whole demo past the preview.
+ */
+function InDocsPreview({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-center overflow-hidden p-6">
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Every list (default, pill and line) holds: nothing spills or is clipped,
+ * and each indicator sits under its active tab.
+ */
+async function expectEveryListHolds(root: HTMLElement) {
+  await layoutSettled();
+  // Each indicator at rest. Only the indicators: a scrollable list's fade is
+  // a scroll-driven animation, which never finishes.
+  await Promise.all(
+    [...root.querySelectorAll('[data-slot="tabs-indicator"]')].map(
+      animationsFinished
+    )
+  );
+  expectNoOverflow(root);
+  expectReadableEllipsis(root);
+  const lists = [...root.querySelectorAll('[data-slot="tabs-list"]')];
+  await expect(lists).toHaveLength(3);
+  const adrift = lists.flatMap((list) => {
+    const name = `${list.getAttribute("data-variant")}/${list.getAttribute("data-shape")}`;
+    const tab = list.querySelector('[role="tab"][aria-selected="true"]');
+    const indicator = list.querySelector('[data-slot="tabs-indicator"]');
+    if (!(tab && indicator)) {
+      return [`${name}: no active tab or no indicator`];
+    }
+    const a = tab.getBoundingClientRect();
+    const b = indicator.getBoundingClientRect();
+    return Math.abs(a.left - b.left) > 1 || Math.abs(a.width - b.width) > 1
+      ? [
+          `${name}: indicator ${Math.round(b.left)}–${Math.round(b.right)}px, tab ${Math.round(a.left)}–${Math.round(a.right)}px`,
+        ]
+      : [];
+  });
+  await expect(adrift).toEqual([]);
+}
+
+/** The docs' animated-indicator demo: three lists of four tabs each. */
+export const AnimatedIndicatorDemo: Story = {
+  render: () => (
+    <WorstCaseFrame>
+      <InDocsPreview>
+        <TabsAnimatedIndicator />
+      </InDocsPreview>
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await expectEveryListHolds(worstCaseRoot(canvasElement));
+  },
+};
+
+export const AnimatedIndicatorDemoLargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <InDocsPreview>
+        <TabsAnimatedIndicator />
+      </InDocsPreview>
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await expectEveryListHolds(worstCaseRoot(canvasElement));
   },
 };

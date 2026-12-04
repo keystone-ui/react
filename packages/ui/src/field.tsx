@@ -221,6 +221,13 @@ export interface FieldSeparatorProps extends React.ComponentProps<"div"> {
   children?: React.ReactNode;
 }
 
+/**
+ * A line across the group, with optional text over its middle. One line of
+ * text (or none) keeps it 20px tall; text that wraps (large text, a long
+ * translation, a narrow column) makes it grow, breaking a word wider than
+ * the column, so it never runs over what comes next. The line stays on the
+ * middle of the text and each wrapped line is centred.
+ */
 export function FieldSeparator({
   children,
   className,
@@ -229,7 +236,7 @@ export function FieldSeparator({
   return (
     <div
       className={cn(
-        "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
+        "relative -my-2 min-h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
         className
       )}
       data-content={!!children}
@@ -239,7 +246,7 @@ export function FieldSeparator({
       <Separator className="absolute inset-0 top-1/2" />
       {children && (
         <span
-          className="relative mx-auto block w-fit bg-background px-2 text-muted-foreground"
+          className="wrap-anywhere relative mx-auto block w-fit bg-background px-2 text-center text-muted-foreground"
           data-slot="field-separator-content"
         >
           {children}

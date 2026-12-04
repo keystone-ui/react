@@ -1,6 +1,14 @@
 import { Checkbox } from "@keystoneui/react/checkbox";
+import {
+  Progress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+} from "@keystoneui/react/progress";
+import { Spinner } from "@keystoneui/react/spinner";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { LoaderCircle } from "lucide-react";
+import { type CSSProperties, useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { expectNoOverflow, findOverflow, layoutSettled } from "./assertions";
 import { EMAILS, LABELS, URLS } from "./fixtures";
@@ -11,11 +19,13 @@ import {
   worstCaseRoot,
   worstCaseRoots,
 } from "./frame";
+import { expectNotClipped, findClipped } from "./readable";
 
 /**
  * Tests of the worst-case harness itself: `expectNoOverflow` passes what is
- * deliberate and fails each kind of overflow, and `WorstCaseFrame` applies
- * and undoes its conditions.
+ * deliberate and fails each kind of overflow, `expectNotClipped` leaves out
+ * only the bar an indeterminate Progress slides through its track, and
+ * `WorstCaseFrame` applies and undoes its conditions.
  */
 const meta = {
   title: "Testing/Worst case/Harness",
@@ -30,9 +40,20 @@ const byTestId = (root: HTMLElement, id: string) =>
   root.querySelector(`[data-testid="${id}"]`) as HTMLElement;
 
 /**
+ * A turning icon held an eighth of a turn in (45°), where its measured box
+ * is widest: `animate-spin` is one turn a second, started 125ms ago and
+ * paused there.
+ */
+const MID_TURN: CSSProperties = {
+  animationDelay: "-125ms",
+  animationPlayState: "paused",
+};
+
+/**
  * Deliberate overflow is not a failure: a scroller that really scrolls, an
  * email that really truncates, an input holding a long URL, a screen-reader
- * label, and a Checkbox whose invisible hit area reaches past the row.
+ * label, a Checkbox whose invisible hit area reaches past the row, and a
+ * Spinner mid-turn, whose rotated box is wider than the spinner.
  */
 export const PassesDeliberateOverflow: Story = {
   render: () => (
@@ -66,6 +87,9 @@ export const PassesDeliberateOverflow: Story = {
           Email me about {LABELS.germanCompound}
           <Checkbox />
         </label>
+        <div className="flex justify-end" data-testid="spinner-row">
+          <Spinner style={MID_TURN} />
+        </div>
       </div>
     </WorstCaseFrame>
   ),
@@ -75,7 +99,13 @@ export const PassesDeliberateOverflow: Story = {
 
     // Positive controls: each exemption is really exercised, so a pass below
     // means the helper let real overflow through, not that there was none.
-    const controls = ["scroller", "truncated", "input", "hit-area-row"];
+    const controls = [
+      "scroller",
+      "truncated",
+      "input",
+      "hit-area-row",
+      "spinner-row",
+    ];
     const overflows = (id: string) => {
       const el = byTestId(root, id);
       return el.scrollWidth > el.clientWidth + 1;
@@ -133,12 +163,30 @@ export const CatchesEachOverflow: Story = {
           </span>
         </div>
       </WorstCaseFrame>
+      <WorstCaseFrame>
+        {/* Only a Spinner is left out for turning: the same icon, turning
+            without the Spinner's slot, is still caught at the edge. */}
+        <div className="flex justify-end" data-testid="icon-row">
+          <LoaderCircle
+            className="size-4 animate-spin"
+            data-testid="turning-icon"
+            style={MID_TURN}
+          />
+        </div>
+      </WorstCaseFrame>
     </div>
   ),
   play: async ({ canvasElement }) => {
     await layoutSettled();
-    const [unbreakable, clipped, rigid, bleed, rtlUnbreakable, rtlRigid] =
-      worstCaseRoots(canvasElement);
+    const [
+      unbreakable,
+      clipped,
+      rigid,
+      bleed,
+      rtlUnbreakable,
+      rtlRigid,
+      turning,
+    ] = worstCaseRoots(canvasElement);
 
     const kinds = (root: HTMLElement) =>
       findOverflow(root).map((failure) => ({
@@ -189,6 +237,11 @@ export const CatchesEachOverflow: Story = {
       /span\[data-testid="rtl-rigid"\].*past the root's left edge/
     );
 
+    await expect(kinds(turning)).toEqual([
+      { kind: "own-box", testId: "icon-row" },
+      { kind: "outside-root", testId: "turning-icon" },
+    ]);
+
     // `ignore` leaves an element out everywhere: its own box, and as the
     // reason its row overflows.
     await expect(
@@ -197,6 +250,82 @@ export const CatchesEachOverflow: Story = {
     await expect(
       findOverflow(rigid, { ignore: '[data-testid="rigid"]' })
     ).toEqual([]);
+  },
+};
+
+/**
+ * Holds an indeterminate bar where its slide starts, a whole bar's width
+ * before the track's start edge. Inline, because the indicator's own
+ * `animate-…` class sets the `animation` shorthand, which would put a
+ * play-state class back to running.
+ */
+const FIRST_FRAME: CSSProperties = { animationPlayState: "paused" };
+
+/**
+ * `expectNotClipped` leaves out the bar of an indeterminate Progress, which
+ * slides through its track and is clipped by it on purpose, and nothing
+ * else: a clipped label in the same indeterminate Progress, and a
+ * determinate bar pushed out of its track, still fail.
+ */
+export const NotClippedLeavesOutTheSlidingBar: Story = {
+  render: () => (
+    <div className="flex flex-col">
+      <WorstCaseFrame>
+        <Progress aria-label="Loading" value={null}>
+          <ProgressTrack>
+            <ProgressIndicator data-testid="sliding" style={FIRST_FRAME} />
+          </ProgressTrack>
+        </Progress>
+      </WorstCaseFrame>
+      <WorstCaseFrame>
+        {/* A box clips a label wider than the frame. */}
+        <Progress value={null}>
+          <div className="overflow-hidden">
+            <ProgressLabel className="block w-max">{EMAILS.long}</ProgressLabel>
+          </div>
+          <ProgressTrack>
+            <ProgressIndicator style={FIRST_FRAME} />
+          </ProgressTrack>
+        </Progress>
+      </WorstCaseFrame>
+      <WorstCaseFrame>
+        <Progress aria-label="Uploaded" value={40}>
+          <ProgressTrack>
+            <ProgressIndicator className="-translate-x-full" />
+          </ProgressTrack>
+        </Progress>
+      </WorstCaseFrame>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await layoutSettled();
+    const [sliding, label, pushed] = worstCaseRoots(canvasElement);
+
+    // Positive control: Base UI marks the bar indeterminate, it is held
+    // still, and it sits wholly before its track's start edge.
+    const bar = byTestId(sliding, "sliding");
+    const track = bar.parentElement as HTMLElement;
+    await expect(bar).toHaveAttribute("data-indeterminate");
+    await expect(getComputedStyle(bar).animationPlayState).toBe("paused");
+    await expect(bar.getBoundingClientRect().right).toBeLessThanOrEqual(
+      track.getBoundingClientRect().left + 1
+    );
+    await expect(findClipped(sliding)).toEqual([]);
+    expectNotClipped(sliding);
+
+    const labelPart = label.querySelector('[data-slot="progress-label"]');
+    await expect(labelPart).toHaveAttribute("data-indeterminate");
+    await expect(findClipped(label)).toEqual([
+      expect.stringMatching(/^progress-label ".+" is clipped [\d.]+px by div$/),
+    ]);
+    await expect(findClipped(pushed)).toEqual([
+      expect.stringMatching(
+        /^progress-indicator "" is clipped [\d.]+px by progress-track$/
+      ),
+    ]);
+    await expect(() => expectNotClipped(pushed)).toThrow(
+      /1 clipped element\(s\)/
+    );
   },
 };
 

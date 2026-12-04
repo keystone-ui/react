@@ -33,9 +33,10 @@ function Spinners() {
 }
 
 async function expectSpinnersHold(root: HTMLElement) {
-  // A spinning icon's box is the rotated square's, up to 41% wider than the
-  // round glyph it paints; the glyph itself stays in place.
-  expectNoOverflow(root, { ignore: '[data-slot="spinner"]' });
+  // The harness leaves the spinner itself out: its box is the rotated
+  // square's, up to 41% wider than the round glyph it paints. What sits
+  // around it (the button's label) is still measured.
+  expectNoOverflow(root);
   const names = [...root.querySelectorAll('[data-slot="spinner"]')].map(
     (spinner) => spinner.getAttribute("aria-label")
   );

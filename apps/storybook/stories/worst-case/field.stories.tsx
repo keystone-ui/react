@@ -8,6 +8,7 @@ import {
   FieldGroup,
   FieldLabel,
   FieldLegend,
+  FieldSeparator,
   FieldSet,
 } from "@keystoneui/react/field";
 import { Input } from "@keystoneui/react/input";
@@ -33,6 +34,7 @@ import FieldWithSwitch from "../../../docs/demos/field/with-switch";
 import { expectNoOverflow, layoutSettled } from "./assertions";
 import { EMAILS, LABELS, NAMES, URLS } from "./fixtures";
 import { WorstCaseFrame, worstCaseRoot } from "./frame";
+import { expectNoOverlap } from "./geometry";
 
 /**
  * Field under worst-case data, in a 320px frame.
@@ -43,11 +45,13 @@ import { WorstCaseFrame, worstCaseRoot } from "./frame";
  * | description  | `FieldDescription` children    | none found |
  * | error        | `FieldError` children / errors | none found |
  * | legend       | `FieldLegend` children         | none found |
+ * | separator    | `FieldSeparator` children      | none found |
  *
  * Stories: Demo (three docs demos), WorstCase (LTR, RTL, 200% text),
  * HorizontalInput (an unbreakable label and a short one beside an input, at
  * 100% and 200% text), ActionRow (German Cancel and Submit at 200% text,
- * LTR and RTL).
+ * LTR and RTL), Separator (one line at 100% text; a long translation and a
+ * narrow column at 200% text).
  */
 const meta = {
   title: "Testing/Worst case/Field",
@@ -427,5 +431,122 @@ export const ActionRowRtl: Story = {
   ),
   play: async ({ canvasElement }) => {
     await checkActionRow(worstCaseRoot(canvasElement));
+  },
+};
+
+/**
+ * A separator between two actions, as the sign-in blocks place "Or continue
+ * with": a bare `FieldSeparator`, no `className`.
+ */
+function SeparatorBetween({ label }: { label?: string }) {
+  return (
+    <FieldGroup>
+      <Field>
+        <Button type="submit">Log in</Button>
+      </Field>
+      <FieldSeparator>{label}</FieldSeparator>
+      <Field>
+        <Button type="button" variant="outline">
+          Google
+        </Button>
+      </Field>
+    </FieldGroup>
+  );
+}
+
+/**
+ * Every separator holds its text: the text stays inside the separator's
+ * box, below included, so it never runs under the action after it; the
+ * line runs through the middle of the text block; and wrapped lines stay
+ * centred. Returns each separator's height.
+ */
+async function checkSeparators(root: HTMLElement): Promise<number[]> {
+  await layoutSettled();
+  const failures: string[] = [];
+  const heights: number[] = [];
+  const contents: HTMLElement[] = [];
+  for (const separator of root.querySelectorAll<HTMLElement>(
+    '[data-slot="field-separator"]'
+  )) {
+    const box = separator.getBoundingClientRect();
+    heights.push(box.height);
+    const content = separator.querySelector<HTMLElement>(
+      '[data-slot="field-separator-content"]'
+    );
+    if (!content) {
+      continue;
+    }
+    contents.push(content);
+    const name = `"${content.textContent?.slice(0, 30)}"`;
+    const text = content.getBoundingClientRect();
+    if (text.bottom > box.bottom + 1 || text.top < box.top - 1) {
+      const by = Math.max(text.bottom - box.bottom, box.top - text.top);
+      failures.push(`${name} runs ${Math.round(by)}px past its separator`);
+    }
+    const line = (
+      separator.querySelector('[data-slot="separator"]') as Element
+    ).getBoundingClientRect();
+    const off = line.top + line.height / 2 - (text.top + text.height / 2);
+    if (Math.abs(off) > 1) {
+      failures.push(`${name}: the line is ${Math.round(off)}px off its centre`);
+    }
+    const range = document.createRange();
+    range.selectNodeContents(content);
+    const centre = text.left + text.width / 2;
+    for (const row of range.getClientRects()) {
+      if (Math.abs(row.left + row.width / 2 - centre) > 1) {
+        failures.push(`${name}: a wrapped line is not centred`);
+        break;
+      }
+    }
+  }
+  await expect(failures).toEqual([]);
+  expectNoOverflow(root);
+  const buttons = [...root.querySelectorAll('[data-slot="button"]')];
+  for (const content of contents) {
+    expectNoOverlap(content, buttons);
+  }
+  return heights;
+}
+
+/**
+ * One line at 100% text keeps the separator's 20px, and so does a
+ * separator with no text.
+ */
+export const SeparatorOneLine: Story = {
+  render: () => (
+    <WorstCaseFrame>
+      <div className="flex flex-col gap-6">
+        <SeparatorBetween label="Or continue with" />
+        <SeparatorBetween />
+      </div>
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const heights = await checkSeparators(worstCaseRoot(canvasElement));
+    await expect(heights).toEqual([20, 20]);
+  },
+};
+
+/**
+ * 200% text on a phone: a long German translation across the frame, and
+ * "Or continue with" in the 128px column a sign-in card leaves its form
+ * there, where "continue" alone is wider than the column.
+ */
+export const SeparatorLargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <div className="flex flex-col gap-6">
+        <SeparatorBetween label="Oder fahren Sie mit einem dieser Konten fort" />
+        <div style={{ width: 128 }}>
+          <SeparatorBetween label="Or continue with" />
+        </div>
+      </div>
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const heights = await checkSeparators(worstCaseRoot(canvasElement));
+    // Both wrap, so both grew past one 40px line.
+    await expect(heights.every((height) => height > 40)).toBe(true);
   },
 };
