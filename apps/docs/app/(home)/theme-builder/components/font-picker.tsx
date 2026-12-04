@@ -11,6 +11,8 @@ import {
 import { type FontId, fonts } from "../constants";
 import type { SetThemeState, ThemeState } from "../hooks/use-theme-state";
 
+import { SteadyLabel } from "./steady-label";
+
 interface FontPickerProps {
   setState: SetThemeState;
   state: ThemeState;
@@ -29,7 +31,9 @@ export function FontPicker({ state, setState }: FontPickerProps) {
         value={state.font}
       >
         <SelectTrigger size="sm">
-          <SelectValue />
+          <SteadyLabel labels={Object.values(items)}>
+            <SelectValue />
+          </SteadyLabel>
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>

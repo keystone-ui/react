@@ -11,6 +11,8 @@ import {
 import { type RadiusId, radiusOptions } from "../constants";
 import type { SetThemeState, ThemeState } from "../hooks/use-theme-state";
 
+import { SteadyLabel } from "./steady-label";
+
 interface RadiusPickerProps {
   setState: SetThemeState;
   state: ThemeState;
@@ -29,7 +31,9 @@ export function RadiusPicker({ state, setState }: RadiusPickerProps) {
         value={state.radius}
       >
         <SelectTrigger size="sm">
-          <SelectValue />
+          <SteadyLabel labels={Object.values(items)}>
+            <SelectValue />
+          </SteadyLabel>
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>

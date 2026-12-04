@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
 import { changelog } from "@/.source/server";
-import {
-  GitHubActivityGraph,
-  GitHubActivityGraphSkeleton,
-} from "@/components/github-activity-graph";
+import { GitHubActivityGraph } from "@/components/github-activity-graph";
 import { getMDXComponents } from "@/mdx-components";
 
 export const metadata: Metadata = {
@@ -50,9 +46,10 @@ export default function ChangelogPage() {
   return (
     <main className="py-16">
       <div className="mx-auto max-w-[100rem] px-6">
-        <Suspense fallback={<GitHubActivityGraphSkeleton />}>
-          <GitHubActivityGraph />
-        </Suspense>
+        {/* No Suspense: the stats are cached for a year, so the header is in
+            the prerendered page. Behind a boundary it streamed in after every
+            release note, and the notes dropped when it arrived. */}
+        <GitHubActivityGraph />
       </div>
 
       <div className="mx-auto max-w-5xl px-6">

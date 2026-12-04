@@ -83,7 +83,11 @@ export function PrimaryColorPicker({
             className="size-4 shrink-0 rounded-full border border-border"
             style={{ backgroundColor: currentColor }}
           />
-          <span className="text-muted-foreground">{hex.toUpperCase()}</span>
+          {/* Monospace, so dragging through colors doesn't resize the
+              trigger and slide the controls after it. */}
+          <span className="font-mono text-muted-foreground">
+            {hex.toUpperCase()}
+          </span>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-64 p-3">
           <div className="flex flex-col gap-3">

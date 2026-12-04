@@ -55,6 +55,9 @@
       "esbuild",
       "msw",
       "workerd"
-    ]
+    ],
+    "patchedDependencies": {
+      "fumadocs-ui@16.17.8": "patches/fumadocs-ui@16.17.8.patch"
+    }
   }
 }

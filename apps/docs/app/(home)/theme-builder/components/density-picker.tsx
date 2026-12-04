@@ -11,6 +11,8 @@ import {
 import { type DensityId, densityOptions } from "../constants";
 import type { SetThemeState, ThemeState } from "../hooks/use-theme-state";
 
+import { SteadyLabel } from "./steady-label";
+
 interface DensityPickerProps {
   setState: SetThemeState;
   state: ThemeState;
@@ -30,7 +32,9 @@ export function DensityPicker({ state, setState }: DensityPickerProps) {
         value={state.density}
       >
         <SelectTrigger size="sm">
-          <SelectValue />
+          <SteadyLabel labels={Object.values(items)}>
+            <SelectValue />
+          </SteadyLabel>
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>

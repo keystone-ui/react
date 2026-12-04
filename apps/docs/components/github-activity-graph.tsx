@@ -1,4 +1,3 @@
-import { Skeleton } from "@keystoneui/react/skeleton";
 import { cacheLife } from "next/cache";
 
 import { cn } from "@/lib/cn";
@@ -79,25 +78,6 @@ function ActivityCell({
         weekTotal === 1 ? "" : "s"
       }`}
     />
-  );
-}
-
-export function GitHubActivityGraphSkeleton() {
-  return (
-    <div className="flex flex-col gap-6 pt-3 pb-12">
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-7 w-32" />
-        <Skeleton className="h-5 w-72" />
-      </div>
-      <div className="grid w-full grid-flow-col grid-cols-52 grid-rows-7 gap-0.5">
-        {Array.from({ length: 52 * 7 }).map((_, i) => (
-          <div
-            className="aspect-square w-full animate-pulse bg-accent"
-            key={`activity-skeleton-${i.toString()}`}
-          />
-        ))}
-      </div>
-    </div>
   );
 }
 
