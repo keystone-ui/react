@@ -118,10 +118,17 @@ function ProgressIndicator({ className, ...props }: ProgressIndicatorProps) {
 // ProgressLabel
 // ---------------------------------------------------------------------------
 
+/**
+ * Wraps, breaking an unbreakable file name where it must, so the value
+ * beside it stays in the row; `leading-snug` keeps the wrapped lines apart.
+ */
 function ProgressLabel({ className, ...props }: ProgressLabelProps) {
   return (
     <ProgressPrimitive.Label
-      className={mergeClassName("font-medium text-sm leading-none", className)}
+      className={mergeClassName(
+        "wrap-anywhere font-medium text-sm leading-snug",
+        className
+      )}
       data-slot="progress-label"
       {...props}
     />
@@ -136,7 +143,8 @@ function ProgressValue({ className, ...props }: ProgressValueProps) {
   return (
     <ProgressPrimitive.Value
       className={mergeClassName(
-        "text-muted-foreground text-sm tabular-nums",
+        // A label beside it wraps; the value keeps its width and one line.
+        "shrink-0 whitespace-nowrap text-muted-foreground text-sm tabular-nums",
         className
       )}
       data-slot="progress-value"

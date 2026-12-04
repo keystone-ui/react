@@ -572,12 +572,15 @@ function Countdown({
       </span>
       {/* Clock order never flips: the run is left to right and isolated,
           while the root and each label keep the page direction. Compact is
-          inline, not flex, so copying it gives its text on one line. */}
+          inline, not flex, so copying it gives its text on one line. The
+          labelled run wraps between units when it is wider than its
+          container (lg on a phone, 200% text): every value keeps its label,
+          so a wrapped clock still reads, where an unwrapped one is cut off. */}
       <span
         aria-hidden="true"
         className={
           labelled
-            ? "inline-flex items-end gap-x-[0.75em] [unicode-bidi:isolate]"
+            ? "inline-flex flex-wrap items-end gap-x-[0.75em] gap-y-2 [unicode-bidi:isolate]"
             : "inline whitespace-nowrap [unicode-bidi:isolate]"
         }
         dir="ltr"

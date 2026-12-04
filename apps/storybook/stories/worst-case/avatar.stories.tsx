@@ -18,7 +18,7 @@ import {
   WORST_CASE_PEOPLE,
   type WorstCasePerson,
 } from "./fixtures";
-import { WorstCaseFrame, worstCaseRoot } from "./frame";
+import { WorstCaseFrame, worstCaseRoot, worstCaseRoots } from "./frame";
 
 /**
  * Avatar under worst-case data, at 320px.
@@ -34,7 +34,8 @@ import { WorstCaseFrame, worstCaseRoot } from "./frame";
  * | members not shown | `AvatarGroupCount` text | none found      |
  *
  * Stories: Demo (kind data), WorstCase, Empty (no members), One (one member,
- * and a count of exactly 1).
+ * and a count of exactly 1), Huge (a four-digit count at every group size,
+ * in RTL and at 200% text).
  */
 const meta = {
   title: "Testing/Worst case/Avatar",
@@ -48,9 +49,15 @@ type Story = StoryObj<typeof meta>;
 const COUNT = new Intl.NumberFormat("en-US");
 const SIZES: NonNullable<AvatarProps["size"]>[] = ["xs", "sm", "default", "lg"];
 
-function PersonAvatar({ person }: { person: WorstCasePerson }) {
+function PersonAvatar({
+  person,
+  size,
+}: {
+  person: WorstCasePerson;
+  size?: AvatarProps["size"];
+}) {
   return (
-    <Avatar>
+    <Avatar size={size}>
       {person.avatarUrl ? (
         <AvatarImage alt={person.name ?? person.email} src={person.avatarUrl} />
       ) : null}
@@ -62,16 +69,18 @@ function PersonAvatar({ person }: { person: WorstCasePerson }) {
 /** A workspace's member stack: the first few faces and a count of the rest. */
 function MemberStack({
   people,
+  size,
   total,
 }: {
   people: readonly WorstCasePerson[];
+  size?: AvatarProps["size"];
   total: number;
 }) {
   const rest = total - people.length;
   return (
     <AvatarGroup data-testid="members">
       {people.map((person) => (
-        <PersonAvatar key={person.id} person={person} />
+        <PersonAvatar key={person.id} person={person} size={size} />
       ))}
       {rest > 0 ? (
         <AvatarGroupCount>+{COUNT.format(rest)}</AvatarGroupCount>
@@ -80,18 +89,35 @@ function MemberStack({
   );
 }
 
-/** Every avatar and count under `root` is still a circle: none squished. */
+/**
+ * Every avatar under `root` is still a circle, none squished. A count is
+ * the height of its group's avatars and at least as wide: a circle, or a
+ * pill for a long count.
+ */
 async function expectRound(root: HTMLElement) {
-  const parts = [
-    ...root.querySelectorAll(
-      '[data-slot="avatar"], [data-slot="avatar-group-count"]'
-    ),
-  ];
-  const squished = parts
+  const avatars = [...root.querySelectorAll('[data-slot="avatar"]')];
+  const squished = avatars
     .map((part) => ({ part, box: part.getBoundingClientRect() }))
     .filter(({ box }) => Math.abs(box.width - box.height) >= 0.5)
     .map(({ part, box }) => `${part.textContent}: ${box.width}×${box.height}`);
   await expect(squished).toEqual([]);
+  const counts = [...root.querySelectorAll('[data-slot="avatar-group-count"]')];
+  const misfit = counts
+    .map((count) => {
+      const box = count.getBoundingClientRect();
+      const avatar = count.parentElement?.querySelector('[data-slot="avatar"]');
+      const height = avatar?.getBoundingClientRect().height ?? box.height;
+      return { count, box, height };
+    })
+    .filter(
+      ({ box, height }) =>
+        Math.abs(box.height - height) >= 0.5 || box.width < box.height - 0.5
+    )
+    .map(
+      ({ count, box, height }) =>
+        `${count.textContent}: ${box.width}×${box.height}, avatars ${height}px`
+    );
+  await expect(misfit).toEqual([]);
 }
 
 /** A loaded image is its fixture's size, cropped into a square box. */
@@ -139,13 +165,6 @@ export const Demo: Story = {
  * widest Latin initials at every size, and initials in other scripts.
  */
 export const WorstCase: Story = {
-  // Skipped in the test run until AvatarGroupCount is fixed: it is a fixed
-  // 32px circle, so "+1,279" (14px text, about 40px wide) spills about 4px
-  // past both sides of it, and expectNoOverflow fails on
-  // div[data-slot="avatar-group-count"]. Every other check here passes. The
-  // story still renders in Storybook; whoever fixes the count drops this tag
-  // and watches the play go green.
-  tags: ["!test"],
   render: () => (
     <WorstCaseFrame>
       <div className="flex flex-col gap-4">
@@ -252,5 +271,60 @@ export const One: Story = {
     ).toHaveTextContent(/^\+1$/);
     await expectRound(root);
     expectNoOverflow(root);
+  },
+};
+
+function Stacks() {
+  return (
+    <div className="flex flex-col gap-4">
+      {(["sm", "default", "lg"] as const).map((size) => (
+        <MemberStack
+          key={size}
+          people={DEMO_PEOPLE.slice(0, 3)}
+          size={size}
+          total={NUMBERS.thousands}
+        />
+      ))}
+      <MemberStack people={DEMO_PEOPLE.slice(0, 3)} total={5} />
+    </div>
+  );
+}
+
+/**
+ * "+1,281" at every group size, in RTL and at 200% text, then "+2": a long
+ * count is a pill the avatars' height, a short one stays a circle.
+ */
+export const Huge: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-start">
+      <WorstCaseFrame>
+        <Stacks />
+      </WorstCaseFrame>
+      <WorstCaseFrame dir="rtl">
+        <Stacks />
+      </WorstCaseFrame>
+      <WorstCaseFrame textScale={2}>
+        <Stacks />
+      </WorstCaseFrame>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await layoutSettled();
+    for (const root of worstCaseRoots(canvasElement)) {
+      // biome-ignore lint/performance/noAwaitInLoops: one frame at a time
+      await expectRound(root);
+      expectNoOverflow(root);
+      const counts = [
+        ...root.querySelectorAll('[data-slot="avatar-group-count"]'),
+      ];
+      await expect(counts.map((count) => count.textContent)).toEqual([
+        "+1,281",
+        "+1,281",
+        "+1,281",
+        "+2",
+      ]);
+      const short = (counts.at(-1) as Element).getBoundingClientRect();
+      await expect(short.width).toBeCloseTo(short.height, 0);
+    }
   },
 };
