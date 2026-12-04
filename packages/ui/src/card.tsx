@@ -124,7 +124,7 @@ export const CardTitle = ({
 }: CardTitleProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "font-(family-name:--font-heading,var(--font-sans)) font-medium text-base leading-snug group-data-[size=xs]/card:text-sm",
+      "font-(family-name:--font-heading,inherit) font-medium text-base leading-snug group-data-[size=xs]/card:text-sm",
       className
     )}
     data-slot="card-title"

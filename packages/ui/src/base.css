@@ -627,10 +627,10 @@
  * No rule reads :last-child or a following sibling, so content streamed in
  * at the end never restyles what is already on screen.
  *
- * Headings take `--font-heading` when the app sets it, like the component
- * titles. Unset, they inherit rather than fall back to `--font-sans` as the
- * titles do: prose often sets its own family on the container (a serif
- * article), and its headings should stay in it.
+ * Headings read `var(--font-heading, inherit)`, like the component titles:
+ * they take `--font-heading` when the app sets it, and with it unset they
+ * keep whatever font they inherit, so a serif article keeps serif headings.
+ * Nothing here declares `--font-heading`, so the app's value always wins.
  *
  * An @utility rather than a plain class: Tailwind emits it only for apps that
  * use it, and it takes variants (`md:ks-typeset`).

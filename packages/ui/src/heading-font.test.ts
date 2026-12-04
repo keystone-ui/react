@@ -1,24 +1,26 @@
 // @vitest-environment node
 
 /**
- * Titles take their family from `--font-heading`, the token shadcn presets
- * set, so a preset's or an app's heading font reaches Keystone titles too.
+ * Titles and `ks-typeset` headings take their family from `--font-heading`,
+ * the token shadcn presets set, so a preset's or an app's heading font
+ * reaches Keystone titles too.
  *
- * Keystone declares no default for the token. Each title part carries
- * `font-(family-name:--font-heading,var(--font-sans))`, so with nothing set
- * the title keeps the sans font, and an app's `:root { --font-heading: … }`
- * wins with nothing to beat. The fallback is inline on purpose: a part
- * installed from the registry still works against an older `base.css`.
+ * The contract: titles and typeset headings read
+ * `var(--font-heading, inherit)`; with the token unset they keep whatever
+ * font they inherit, exactly as before the token existed. Each title part
+ * carries `font-(family-name:--font-heading,inherit)`, and Keystone declares
+ * no default, so an app's `:root { --font-heading: … }` wins with nothing to
+ * beat.
  *
- * Two near misses compile to the wrong thing without any error:
+ * Near misses this pins against:
  *  - `font-(--font-heading,…)` without the `family-name:` hint is read as a
- *    font *weight* by Tailwind, so the title keeps its old family;
- *  - `font-(family-name:--font-heading)` without the fallback leaves the
- *    title inheriting whatever its container sets instead of the sans font.
- *
- * The `h1` to `h4` headings inside `ks-typeset` fall back to `inherit`, not
- * `--font-sans`: prose often sets its own family on the container, and a
- * heading that jumped to the sans font there would be a regression.
+ *    font *weight* by Tailwind, so the token would never reach the family;
+ *  - a `var(--font-sans)` fallback moves every title of an app that sets its
+ *    font with `font-family` alone (next/font's `className` does, and never
+ *    sets `--font-sans`) onto Tailwind's default sans stack;
+ *  - `font-(family-name:--font-heading)` with no fallback behaves the same in
+ *    a browser (an unset variable makes an inherited property inherit), but
+ *    one explicit spelling keeps the contract readable in the source.
  */
 
 import { readFileSync } from "node:fs";
@@ -29,7 +31,7 @@ import { describe, expect, it } from "vitest";
 import { cn } from "./utils";
 
 const SRC_DIR = import.meta.dirname;
-const HEADING_FONT = "font-(family-name:--font-heading,var(--font-sans))";
+const HEADING_FONT = "font-(family-name:--font-heading,inherit)";
 const WHITESPACE = /\s+/;
 
 /**
@@ -121,10 +123,11 @@ describe("heading font", () => {
     }
   );
 
-  it("only accepts the hinted class with the sans fallback", () => {
+  it("only accepts the hinted class with the inherit fallback", () => {
     // Guards the check itself: each near miss must fail the equality above.
     for (const nearMiss of [
-      "font-(--font-heading,var(--font-sans))",
+      "font-(--font-heading,inherit)",
+      "font-(family-name:--font-heading,var(--font-sans))",
       "font-(family-name:--font-heading)",
       "font-[family-name:var(--font-heading)]",
     ]) {

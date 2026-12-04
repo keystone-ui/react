@@ -189,7 +189,7 @@ The [theme tokens reference](/docs/reference/theme-tokens#fonts) lists the fonts
 
 ## Change the heading font
 
-Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles read their font family from `--font-heading`, and so do the `h1` to `h4` headings inside `ks-typeset`. Keystone UI doesn't set the variable, so titles use `--font-sans` until you do. shadcn/ui presets set the same variable, so a preset's heading font reaches these titles too.
+Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles read their font family from `--font-heading`, and so do the `h1` to `h4` headings inside `ks-typeset`. Keystone UI doesn't set the variable, so until you do, titles and headings keep the font they inherit from the page or their container. shadcn/ui presets set the same variable, so a preset's heading font reaches these titles too.
 
 <Steps>
 
@@ -209,12 +209,10 @@ Point the heading font at the variable you loaded:
 
 </Steps>
 
-Without `--font-heading`, a title uses `--font-sans` even inside a container that sets another font. Headings inside `ks-typeset` keep their container's font instead, so an article set in its own font keeps its headings in that font.
-
-To use the heading font on a heading of your own, add the class the titles use:
+To use the heading font on a heading of your own, add the class the titles use. Like the titles, the heading keeps its inherited font while `--font-heading` is unset:
 
 ```tsx
-<h2 className="font-(family-name:--font-heading,var(--font-sans))">Billing</h2>
+<h2 className="font-(family-name:--font-heading,inherit)">Billing</h2>
 ```
 
 ## Check that it works

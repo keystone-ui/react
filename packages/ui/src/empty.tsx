@@ -105,7 +105,7 @@ const EmptyTitle = ({
 }: EmptyTitleProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "font-(family-name:--font-heading,var(--font-sans)) font-medium text-sm tracking-tight",
+      "font-(family-name:--font-heading,inherit) font-medium text-sm tracking-tight",
       className
     )}
     data-slot="empty-title"

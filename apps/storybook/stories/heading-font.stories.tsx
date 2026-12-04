@@ -26,14 +26,15 @@ import { expect, waitFor } from "storybook/test";
 import QuestionnaireDefault from "../../docs/demos/questionnaire/default";
 
 /**
- * Titles read `--font-heading`, the token shadcn presets set. Keystone
- * declares no default for it.
+ * Titles and `ks-typeset` headings read `var(--font-heading, inherit)`:
+ * `--font-heading` is the token shadcn presets set, and Keystone declares no
+ * default for it.
  *
- * With nothing set, a title part falls back to `--font-sans`, the body font,
- * even inside a container that sets another family: the inline parts here sit
- * in a `font-mono` container, and their titles still compute to the body font.
- * The headings inside `ks-typeset` fall back to `inherit` instead, so prose
- * keeps its container's font: the article's headings stay mono.
+ * With nothing set, every title and heading keeps the font it inherits, as it
+ * did before the token existed: the inline parts here sit in a `font-mono`
+ * container and stay mono, and the portaled titles take their surface's font.
+ * A `var(--font-sans)` fallback would break apps that set their font with
+ * `font-family` alone (next/font's `className` does), so it is not used.
  *
  * An app's `:root { --font-heading: … }` switches all of them. Modal, Drawer
  * and AlertDialog render their titles in a portal on `<body>`, outside any
@@ -62,14 +63,11 @@ const realCommands = () =>
 
 const SERIF = '"Iowan Old Style", Georgia, serif';
 
-const TITLE_SLOTS = [
-  "card-title",
-  "empty-title",
-  "questionnaire-title",
-  "modal-title",
-  "drawer-title",
-  "alert-dialog-title",
-];
+/** Titles rendered in place, inside the `font-mono` container. */
+const INLINE_SLOTS = ["card-title", "empty-title", "questionnaire-title"];
+/** Titles rendered in a portal on `<body>`. */
+const PORTALED_SLOTS = ["modal-title", "drawer-title", "alert-dialog-title"];
+const TITLE_SLOTS = [...INLINE_SLOTS, ...PORTALED_SLOTS];
 
 const TYPESET_HEADINGS = ["h1", "h2", "h3", "h4"];
 
@@ -170,10 +168,11 @@ function families(canvasElement: HTMLElement) {
 }
 
 /**
- * With `--font-heading` unset, every title computes to the body font, even
- * inside the mono container, while the typeset headings stay mono.
+ * With `--font-heading` unset, every title and typeset heading keeps the font
+ * it inherits: the inline titles and the headings stay mono inside the mono
+ * container, and each portaled title takes its surface's font.
  */
-export const TitlesKeepTheBodyFont: Story = {
+export const TitlesKeepTheInheritedFont: Story = {
   render: () => <Titles />,
   play: async ({ canvasElement }) => {
     // The shared mouse may rest over a part; a resting style is checked here.
@@ -184,11 +183,25 @@ export const TitlesKeepTheBodyFont: Story = {
     const mono = family(
       canvasElement.querySelector('[data-testid="mono"]') as Element
     );
-    // Otherwise the checks below could not tell the fallback from inherit.
+    // Otherwise the checks below could not tell inherit from a sans fallback.
     await expect(mono).not.toBe(body);
 
+    // What each portaled title inherits: the family of its parent part.
+    const surfaces = Object.fromEntries(
+      PORTALED_SLOTS.map((slot) => [
+        slot,
+        family(
+          document.querySelector(`[data-slot="${slot}"]`)
+            ?.parentElement as Element
+        ),
+      ])
+    );
+
     const unset = families(canvasElement);
-    await expect(unset.titles).toEqual(every(TITLE_SLOTS, body));
+    await expect(unset.titles).toEqual({
+      ...every(INLINE_SLOTS, mono),
+      ...surfaces,
+    });
     await expect(unset.headings).toEqual(every(TYPESET_HEADINGS, mono));
   },
 };
