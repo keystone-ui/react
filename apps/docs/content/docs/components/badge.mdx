@@ -149,9 +149,11 @@ Add a Spinner to a badge for a status that is still loading.
 
 ### Removable
 
-Add a remove button inside the badge.
+Add a remove button inside the badge, named after its tag ("Remove React"), so several remove buttons don't all read "Remove".
 
 <ComponentPreview name="badge-removable" />
+
+A Badge is as wide as its label and never wraps. When the label comes from the user, cap the Badge with `max-w-full`, put the label in a span with `min-w-0 truncate`, and pass the full label as the span's `title`. A long tag is then cut with an ellipsis and its remove button stays inside the row. The text has to be in its own span because a flex item can't cut its own bare text.
 
 ### Custom colors
 
