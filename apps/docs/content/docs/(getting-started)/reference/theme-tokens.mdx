@@ -254,7 +254,7 @@ shadcn defines 8 `--sidebar-*` tokens for its sidebar, and the theme declares al
 
 ## Fonts
 
-Keystone UI reads the base font family from `--font-sans`. Load the font and set the variable in your theme, as [Customize the theme](/docs/guides/customize-the-theme#set-the-font) shows. The [theme builder](/theme-builder) previews these fonts:
+Keystone UI reads the base font family from `--font-sans`. Load the font and set the variable in your theme, as [Customize the theme](/docs/guides/customize-the-theme#set-the-font) shows. Titles and `ks-typeset` headings read `--font-heading`, which Keystone UI leaves unset, so they inherit the base font until you [set a heading font](/docs/guides/customize-the-theme#change-the-heading-font). The [theme builder](/theme-builder) previews these fonts, as the body font or the heading font:
 
 | Font | next/font import | CSS variable |
 | --- | --- | --- |
@@ -264,6 +264,7 @@ Keystone UI reads the base font family from `--font-sans`. Load the font and set
 | Figtree | `Figtree` | `--font-figtree` |
 | Public Sans | `Public_Sans` | `--font-public-sans` |
 | JetBrains Mono | `JetBrains_Mono` | `--font-jetbrains-mono` |
+| Source Serif 4 | `Source_Serif_4` | `--font-source-serif` |
 
 ## Related
 

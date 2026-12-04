@@ -29,7 +29,8 @@ npx shadcn@latest add https://keystoneui.io/r/table-with-pagination.json
 keystoneui audit                   # post-install checklist
 keystoneui audit --theme           # WCAG contrast of the theme tokens in your CSS (--strict exits 1)
 
-# Theme — a code from the theme builder's Code panel
+# Theme — a code from the theme builder's Code panel (k1_…, or k2_… with a
+# heading font or compact density); --only takes theme, font and/or density
 keystoneui theme k1_slate_0.55_0.2_262.5_large_inter --only theme
 
 # Configure MCP client
