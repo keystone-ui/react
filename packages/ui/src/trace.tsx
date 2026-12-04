@@ -244,6 +244,8 @@ export interface TraceCollapsibleContentProps
 /**
  * The detail of a row that expands. It stays mounted while closed (hidden
  * from the page and assistive tech), so nested rows keep their open state.
+ * Its indent grows with the text only in a row at least 20rem wide, so
+ * nested detail stays readable at large text sizes on a narrow screen.
  */
 function TraceCollapsibleContent({
   className,
@@ -251,6 +253,16 @@ function TraceCollapsibleContent({
   keepMounted = true,
   ...props
 }: TraceCollapsibleContentProps) {
+  // The indent: a guide line under the row's icon (half the icon, less the
+  // 1px line), 1rem before the detail and 0.25rem after it. Each part is
+  // capped at its share of a 20rem row (2.5%, 5%, 1.25%), so in a narrower
+  // row large text stops widening it, and floored at its size at 16px text,
+  // so nothing changes at the default text size. Three levels deep at 200%
+  // text in a 320px row, the detail keeps 236px instead of 152px.
+  // Percentages, not a container query: inline-size containment would
+  // collapse a Trace in a parent that sizes to its content (a w-fit
+  // bubble). The floor matters there too: such a parent counts a percentage
+  // indent as 0, and without the floor would cut nested titles at 100% text.
   return (
     <CollapsibleContent
       className="min-w-0"
@@ -260,7 +272,8 @@ function TraceCollapsibleContent({
     >
       <div
         className={cn(
-          "wrap-break-word ms-[calc(--spacing(2)-1px)] mt-2 mb-1 min-w-0 border-s ps-4 pe-1 text-muted-foreground text-sm leading-relaxed",
+          "wrap-break-word mt-2 mb-1 min-w-0 border-s text-muted-foreground text-sm leading-relaxed",
+          "ms-[calc(min(--spacing(2),max(8px,2.5%))-1px)] ps-[min(--spacing(4),max(16px,5%))] pe-[min(--spacing(1),max(4px,1.25%))]",
           className
         )}
         data-slot="trace-collapsible-content-inner"
