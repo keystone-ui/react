@@ -2139,6 +2139,8 @@ export const Heights: Story = {
 };
 
 const LONG = "An unusually long filter label that keeps going";
+/** The largest count, grouped, as the chip's accessible name reads it. */
+const LARGEST_NAME = "Largest count 9,007,199,254,740,991";
 
 /**
  * Chips wrap with 8px between them on both axes, and every focus outline
@@ -2276,7 +2278,7 @@ export const OversizedLabel: Story = {
     // The largest count keeps every digit, grouped.
     await expect(
       within(box).getByRole("radio", {
-        name: "Largest count 9,007,199,254,740,991",
+        name: LARGEST_NAME,
       })
     ).toBeDefined();
   },
