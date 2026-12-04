@@ -100,9 +100,9 @@ function iconsOffFirstLine(root: HTMLElement): string[] {
 
 async function expectMarkers(root: HTMLElement) {
   await layoutSettled();
-  // A turning Spinner's box is wider than the spinner mid-turn (a rotated
-  // square), which reads as overflow; the circle itself stays in its box.
-  expectNoOverflow(root, { ignore: '[data-slot="spinner"]' });
+  // A turning Spinner is left out by the harness itself (its mid-turn box
+  // is a rotated square's); the circle stays in its box.
+  expectNoOverflow(root);
   await expect(iconsOffFirstLine(root)).toEqual([]);
 }
 

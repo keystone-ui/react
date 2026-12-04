@@ -17,6 +17,10 @@
  * reported, so one cause gives one line, not a line per ancestor. Both checks
  * allow 1px for subpixel rounding.
  *
+ * A Spinner (`[data-slot="spinner"]`) is always left out: it turns, and a
+ * turned box is measured at its angle, up to √2 times as wide as the
+ * spinner, so mid-turn it reads as overflow wherever it sits near an edge.
+ *
  * What it does not see: popups portaled outside the root (check their popup
  * element with a second call), overflow on the inline-start side that stays
  * inside the root, and vertical clipping. `overflow-y: auto` alone makes the
@@ -36,7 +40,8 @@ export interface OverflowFailure {
 export interface OverflowOptions {
   /**
    * A selector for elements to leave out with their subtree, such as a part
-   * that clips on purpose. Say why at the call site.
+   * that clips on purpose. Say why at the call site. A Spinner is always
+   * left out (see the module comment).
    */
   ignore?: string;
   /** Slack in CSS pixels for subpixel rounding. @default 1 */
@@ -116,8 +121,12 @@ interface Scan {
   tolerance: number;
 }
 
+/** Left out of every check: a turning box is measured at its angle. */
+const TURNS = '[data-slot="spinner"]';
+
 const ignored = (element: Element, scan: Scan) =>
-  scan.ignore !== undefined && element.matches(scan.ignore);
+  element.matches(TURNS) ||
+  (scan.ignore !== undefined && element.matches(scan.ignore));
 
 function textPast(node: Node, edges: Edges, scan: Scan) {
   if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) {
