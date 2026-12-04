@@ -11,7 +11,10 @@ import { useDeferredValue, useState } from "react";
 import { type ThemeState, themeSettingsOf } from "../hooks/use-theme-state";
 import { themeContrast } from "../utils/contrast";
 import { generateCssOutput } from "../utils/generate-css-output";
-import { encodeThemeCode } from "../utils/theme-code";
+import {
+  fontInstallCommand,
+  themeInstallCommand,
+} from "../utils/install-command";
 
 interface CodePanelProps {
   isVisible: boolean;
@@ -24,7 +27,8 @@ export function CodePanel({ state, isVisible, onClose }: CodePanelProps) {
   const settings = themeSettingsOf(state);
   const cssCode = generateCssOutput(settings);
   const deferredCss = useDeferredValue(cssCode);
-  const installCommand = `npx shadcn@latest add https://keystoneui.io/r/theme/${encodeThemeCode(settings)}.json`;
+  const installCommand = themeInstallCommand(settings);
+  const fontsCommand = fontInstallCommand(settings);
   const contrast = themeContrast(settings);
   const failing = contrast.filter((r) => !r.pass);
 
@@ -67,7 +71,8 @@ export function CodePanel({ state, isVisible, onClose }: CodePanelProps) {
         </div>
       </div>
 
-      {/* Install by code: the code is the whole theme, served as a registry item */}
+      {/* Install by code: the code is the whole theme, served as a registry
+          item that brings its font items */}
       <div className="flex items-center gap-2 border-border border-b bg-muted/40 px-4 py-2">
         <code className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground text-xs">
           {installCommand}
@@ -76,6 +81,22 @@ export function CodePanel({ state, isVisible, onClose }: CodePanelProps) {
           aria-label="Copy install command"
           size="icon-xs"
           value={installCommand}
+          variant="ghost"
+        />
+      </div>
+
+      {/* Fonts alone, for a setup that pastes the CSS below */}
+      <div className="flex items-center gap-2 border-border border-b px-4 py-2">
+        <span className="shrink-0 text-muted-foreground text-xs">
+          Fonts for the CSS below
+        </span>
+        <code className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground text-xs">
+          {fontsCommand}
+        </code>
+        <CopyButton
+          aria-label="Copy font install command"
+          size="icon-xs"
+          value={fontsCommand}
           variant="ghost"
         />
       </div>

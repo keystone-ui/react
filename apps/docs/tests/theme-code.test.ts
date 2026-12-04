@@ -287,20 +287,59 @@ describe("k2 codes on /r/theme", () => {
   const isDensity = (name: string) => name.startsWith("ks-control-");
   const isFont = (name: string) => name.startsWith("font-");
 
-  it("adds --font-heading, as a family stack, only for a heading font", async () => {
+  it("installs the heading font item only for a heading font", async () => {
     const heading = await item(`${HEADING}.json`);
-    expect(heading.cssVars.light["font-heading"]).toBe(
-      '"Source Serif 4", serif'
-    );
-    expect(heading.cssVars.light["font-sans"]).toBe('"Geist", sans-serif');
-    expect(heading.cssVars.dark["font-heading"]).toBeUndefined();
+    expect(heading.registryDependencies).toEqual([
+      "https://keystoneui.io/r/font-geist.json",
+      "https://keystoneui.io/r/font-heading-source-serif.json",
+    ]);
     expect(Object.keys(heading.cssVars.light).some(isDensity)).toBe(false);
     expect(heading.title).toBe(
       "Keystone theme (zinc, Geist, Source Serif 4 headings)"
     );
 
     const compact = await item(`${COMPACT}.json`);
-    expect(compact.cssVars.light["font-heading"]).toBeUndefined();
+    expect(compact.registryDependencies).toEqual([
+      "https://keystoneui.io/r/font-geist.json",
+    ]);
+  });
+
+  // A theme item's `:root` value would override the `@theme inline`
+  // variable the font item sets: outside Next.js, `"Source Serif 4"` beat
+  // the item's `'Source Serif 4 Variable'` and titles rendered in Times.
+  it("leaves the font variables to the font items", async () => {
+    for (const code of [HEADING, COMPACT, BOTH]) {
+      // biome-ignore lint/performance/noAwaitInLoops: a handful of calls, read in order
+      const all = await item(`${code}.json`);
+      for (const mode of ["light", "dark"] as const) {
+        expect(Object.keys(all.cssVars[mode]).some(isFont), code).toBe(false);
+      }
+    }
+  });
+
+  it("points every font dependency at a font item the registry ships", async () => {
+    const shipped = new Set(
+      readRegistry()
+        .items.filter((i) => i.type === "registry:font")
+        .map((i) => `https://keystoneui.io/r/${i.name}.json`)
+    );
+    for (const font of fontIds) {
+      for (const heading of fontIds) {
+        const code = encodeThemeCode({
+          ...DEFAULT,
+          density: "compact",
+          font,
+          heading,
+        });
+        // biome-ignore lint/performance/noAwaitInLoops: 49 in-process calls, read in order
+        const deps: string[] = (await item(`${code}.json`))
+          .registryDependencies;
+        expect(deps.length, code).toBe(font === heading ? 1 : 2);
+        for (const dep of deps) {
+          expect(shipped.has(dep), `${code} -> ${dep}`).toBe(true);
+        }
+      }
+    }
   });
 
   it("adds the density/compact ladder to :root only for compact density", async () => {
@@ -323,37 +362,51 @@ describe("k2 codes on /r/theme", () => {
     const density = await item(`${BOTH}.json?only=density`);
     const theme = await item(`${BOTH}.json?only=theme`);
 
-    expect(Object.keys(font.cssVars.light)).toEqual([
-      "font-sans",
-      "font-heading",
-    ]);
-    expect(font.cssVars.dark).toEqual({});
+    // The font part is the two font items and no variables.
+    const fontItems = [
+      "https://keystoneui.io/r/font-inter.json",
+      "https://keystoneui.io/r/font-heading-source-serif.json",
+    ];
+    expect(font.registryDependencies).toEqual(fontItems);
+    expect(font.cssVars).toEqual({ light: {}, dark: {} });
+    expect(all.registryDependencies).toEqual(fontItems);
 
     expect(Object.keys(density.cssVars.light)).toEqual(RUNGS);
     expect(density.cssVars.dark).toEqual({});
+    expect(density.registryDependencies).toBeUndefined();
 
     const themeKeys = Object.keys(theme.cssVars.light);
     expect(themeKeys.some((k) => isFont(k) || isDensity(k))).toBe(false);
     expect(theme.cssVars.light.primary).toBe("oklch(0.55 0.2 262.5)");
     expect(theme.cssVars.dark).toEqual(all.cssVars.dark);
+    expect(theme.registryDependencies).toBeUndefined();
 
-    // The three parts make up the whole item, and nothing is in two.
+    // The theme and density parts make up the whole item's variables, and
+    // nothing is in both.
     expect({
       ...theme.cssVars.light,
-      ...font.cssVars.light,
       ...density.cssVars.light,
     }).toEqual(all.cssVars.light);
-    expect(
-      themeKeys.length +
-        Object.keys(font.cssVars.light).length +
-        Object.keys(density.cssVars.light).length
-    ).toBe(Object.keys(all.cssVars.light).length);
+    expect(themeKeys.length + Object.keys(density.cssVars.light).length).toBe(
+      Object.keys(all.cssVars.light).length
+    );
 
     const fontAndDensity = await item(`${BOTH}.json?only=density,font`);
-    expect(Object.keys(fontAndDensity.cssVars.light).sort()).toEqual(
-      ["font-sans", "font-heading", ...RUNGS].sort()
-    );
+    expect(Object.keys(fontAndDensity.cssVars.light)).toEqual(RUNGS);
+    expect(fontAndDensity.registryDependencies).toEqual(fontItems);
   });
+
+  // theme-route-k1.test.ts pins six k1 bodies byte for byte; this states the
+  // rule for every font: a k1 code keeps its family stack and no font item.
+  it.each(fontIds)(
+    "keeps a k1 %s code on its family stack, with no font items",
+    async (font) => {
+      const code = encodeThemeCode({ ...DEFAULT, font, heading: font });
+      const k1 = await item(`${code}.json`);
+      expect(k1.registryDependencies).toBeUndefined();
+      expect(k1.cssVars.light["font-sans"]).toBeDefined();
+    }
+  );
 
   // The one k1 URL whose body changed: before k2, `density` was an unknown
   // part and fell back to the whole theme. A k1 code has no density to give.

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "font-heading-public-sans",
+  "type": "registry:font",
+  "title": "Public Sans (heading)",
+  "description": "Public Sans as the heading font (--font-heading), which Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles and ks-typeset headings read. In a Next.js app it loads through next/font; anywhere else it installs @fontsource-variable/public-sans.",
+  "font": {
+    "family": "'Public Sans Variable', sans-serif",
+    "provider": "google",
+    "import": "Public_Sans",
+    "variable": "--font-heading",
+    "subsets": ["latin"],
+    "dependency": "@fontsource-variable/public-sans"
+  }
+}
