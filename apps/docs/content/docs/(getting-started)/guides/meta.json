@@ -16,6 +16,7 @@
     "keep-content-clear-of-the-bottom-nav",
     "keep-a-filter-in-the-url",
     "show-a-countdown-to-a-deadline",
-    "translate-the-built-in-text"
+    "translate-the-built-in-text",
+    "connect-the-chat-components-to-the-ai-sdk"
   ]
 }
