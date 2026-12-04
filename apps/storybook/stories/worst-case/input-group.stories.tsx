@@ -8,12 +8,13 @@ import {
 } from "@keystoneui/react/input-group";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Search as SearchIcon, X as XIcon } from "lucide-react";
-import { expect } from "storybook/test";
+import { expect, userEvent, waitFor } from "storybook/test";
 import InputGroupPromptForm from "../../../docs/demos/input-group/prompt-form";
 import { expectNoOverflow, layoutSettled } from "./assertions";
 import { expectContained } from "./content-assertions";
 import { EMAILS, LABELS, URLS } from "./fixtures";
 import { WorstCaseFrame, worstCaseRoot } from "./frame";
+import { openPopup } from "./popups";
 
 /**
  * InputGroup under worst-case data, in a 320px frame.
@@ -26,7 +27,7 @@ import { WorstCaseFrame, worstCaseRoot } from "./frame";
  *
  * Stories: Demo, WorstCase (a long unit and a long domain, a typed URL),
  * InScroller (a group inside a Modal-like scrolling body), PromptForm (the
- * docs' mention chips).
+ * docs' prompt form, and with five mention chips at 100% and 200% text).
  */
 const meta = {
   title: "Testing/Worst case/InputGroup",
@@ -161,5 +162,82 @@ export const PromptForm: Story = {
   play: async ({ canvasElement }) => {
     await layoutSettled();
     expectNoOverflow(worstCaseRoot(canvasElement));
+  },
+};
+
+/** The demo's longest page titles and a person, mentioned in turn. */
+const MENTIONS = [
+  "Ideas & Brainstorming",
+  "Calendar & Events",
+  "Goals & Objectives",
+  "Project Dashboard",
+  "evilrabbit",
+];
+
+/** Mentions every page in MENTIONS through the "@" popover. */
+async function mentionAll(root: HTMLElement) {
+  for (const title of MENTIONS) {
+    // The "@" button comes first in the top addon, before any chip.
+    const trigger = root.querySelector<HTMLElement>(
+      "[data-slot=input-group-addon][data-align=block-start] button"
+    ) as HTMLElement;
+    // biome-ignore lint/performance/noAwaitInLoops: each mention reopens the one popover, so the clicks run in order
+    const popup = await openPopup(trigger, "popover-content");
+    const item = [
+      ...popup.querySelectorAll<HTMLElement>("[data-slot=command-item]"),
+    ].find((option) => option.textContent?.endsWith(title)) as HTMLElement;
+    await userEvent.click(item);
+    await waitFor(() =>
+      expect(
+        document.querySelector("[data-slot=popover-content]:not([data-closed])")
+      ).toBe(null)
+    );
+  }
+}
+
+/**
+ * Every mention chip can be seen and removed: none sits past the edge of
+ * the field, where a hidden scrollbar would leave no cue that it is there.
+ */
+async function checkMentions(root: HTMLElement) {
+  await mentionAll(root);
+  await layoutSettled();
+  expectNoOverflow(root);
+  const group = root.querySelector("[data-slot=input-group]") as HTMLElement;
+  const box = group.getBoundingClientRect();
+  const hidden = MENTIONS.flatMap((title) => {
+    const chip = [
+      ...group.querySelectorAll<HTMLElement>("[data-slot=button]"),
+    ].find((button) => button.textContent?.includes(title));
+    if (!chip) {
+      return [`${title}: no chip`];
+    }
+    const rect = chip.getBoundingClientRect();
+    return rect.left < box.left - 0.5 || rect.right > box.right + 0.5
+      ? [`${title}: ${Math.round(rect.left)}-${Math.round(rect.right)}px`]
+      : [];
+  });
+  await expect(hidden).toEqual([]);
+}
+
+export const PromptFormMentions: Story = {
+  render: () => (
+    <WorstCaseFrame>
+      <InputGroupPromptForm />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await checkMentions(worstCaseRoot(canvasElement));
+  },
+};
+
+export const PromptFormMentionsLargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <InputGroupPromptForm />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await checkMentions(worstCaseRoot(canvasElement));
   },
 };

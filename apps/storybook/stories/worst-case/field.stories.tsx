@@ -1,3 +1,4 @@
+import { Button } from "@keystoneui/react/button";
 import { Checkbox } from "@keystoneui/react/checkbox";
 import {
   Field,
@@ -45,7 +46,8 @@ import { WorstCaseFrame, worstCaseRoot } from "./frame";
  *
  * Stories: Demo (three docs demos), WorstCase (LTR, RTL, 200% text),
  * HorizontalInput (an unbreakable label and a short one beside an input, at
- * 100% and 200% text).
+ * 100% and 200% text), ActionRow (German Cancel and Submit at 200% text,
+ * LTR and RTL).
  */
 const meta = {
   title: "Testing/Worst case/Field",
@@ -370,5 +372,60 @@ export const HorizontalControlsLargeText: Story = {
   ),
   play: async ({ canvasElement }) => {
     await checkLabelsBesideControls(worstCaseRoot(canvasElement));
+  },
+};
+
+/**
+ * A form's own action row, the docs' `<Field orientation="horizontal">`
+ * holding Cancel then Save, in German. At 200% text on a phone the two
+ * buttons together are wider than the row, so the row wraps. Each label
+ * still fits a row alone: a Button label is one line by design (see the
+ * Button worst case).
+ */
+function ActionRow() {
+  return (
+    <Field orientation="horizontal">
+      <Button type="button" variant="outline">
+        Abbrechen
+      </Button>
+      <Button type="submit">Speichern</Button>
+    </Field>
+  );
+}
+
+async function checkActionRow(root: HTMLElement) {
+  await layoutSettled();
+  expectNoOverflow(root);
+  const [cancel, submit] = [...root.querySelectorAll("button")].map((button) =>
+    button.getBoundingClientRect()
+  );
+  const rtl = getComputedStyle(root).direction === "rtl";
+  // The primary still comes last: on the next line, or after Cancel on the
+  // same one.
+  const last =
+    submit.top >= cancel.bottom ||
+    (rtl ? submit.right <= cancel.left : submit.left >= cancel.right);
+  await expect(last).toBe(true);
+}
+
+export const ActionRowLargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <ActionRow />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await checkActionRow(worstCaseRoot(canvasElement));
+  },
+};
+
+export const ActionRowRtl: Story = {
+  render: () => (
+    <WorstCaseFrame dir="rtl" textScale={2}>
+      <ActionRow />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await checkActionRow(worstCaseRoot(canvasElement));
   },
 };

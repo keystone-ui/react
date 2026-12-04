@@ -91,8 +91,11 @@ const fieldVariants = cva(
         // never shrinks below its own width and takes at most half the row,
         // so a short label keeps its whole word and a long one wraps instead
         // of squeezing the control. The control after it takes the rest of
-        // the row, so a narrow one still sits at the row's end.
+        // the row, so a narrow one still sits at the row's end. A row of
+        // nothing but buttons (a form's Cancel and Submit) wraps, so large
+        // text on a phone stacks them instead of pushing the last one out.
         horizontal: [
+          "not-has-[>:not([data-slot=button])]:flex-wrap",
           "flex-row items-center has-[>[data-slot=field-content]]:items-start has-[>[role=checkbox],>[role=radio],>[role=switch]]:items-start [&>[data-slot=field-label]]:flex-auto [&>[role=checkbox]]:mt-px [&>[role=radio]]:mt-px",
           "not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]+*]:ms-auto not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]]:max-w-1/2 not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]]:shrink-0",
         ],

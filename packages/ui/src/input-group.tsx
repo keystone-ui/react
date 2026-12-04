@@ -117,10 +117,13 @@ const inputGroupAddonVariants = cva(
           "order-first pl-3 has-[>[data-slot=input-group-text]]:min-w-0 has-[>[data-slot=input-group-text]]:max-w-1/2 has-[>button]:pl-1 has-[>kbd:only-child]:pl-[calc((var(--ks-input-group-h,2.5rem)-1.25rem-2px)/2)]",
         "inline-end":
           "order-last pr-3 has-[>[data-slot=input-group-text]]:min-w-0 has-[>[data-slot=input-group-text]]:max-w-1/2 has-[>button]:pr-1 has-[>kbd:only-child]:pr-[calc((var(--ks-input-group-h,2.5rem)-1.25rem-2px)/2)]",
+        // A row above or below the control (a composer's tools and send
+        // button) wraps when it runs out of room, as a phone at large text
+        // does, instead of pushing its last buttons out of the field.
         "block-start":
-          "order-first w-full justify-start px-3 pt-3 group-has-[[data-slot=input-group-control]]/input-group:pt-2.5",
+          "order-first w-full flex-wrap justify-start px-3 pt-3 group-has-[[data-slot=input-group-control]]/input-group:pt-2.5",
         "block-end":
-          "order-last w-full justify-start px-3 pb-3 group-has-[[data-slot=input-group-control]]/input-group:pb-2.5",
+          "order-last w-full flex-wrap justify-start px-3 pb-3 group-has-[[data-slot=input-group-control]]/input-group:pb-2.5",
       },
     },
     defaultVariants: {

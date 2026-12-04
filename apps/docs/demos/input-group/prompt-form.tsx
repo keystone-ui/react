@@ -204,7 +204,9 @@ export default function InputGroupPromptForm() {
                 </Command>
               </PopoverContent>
             </Popover>
-            <div className="no-scrollbar -m-1.5 flex gap-1 overflow-y-auto p-1.5">
+            {/* Chips wrap beside the "@" button, so every mention stays in
+                sight with its remove button; a long title ellipsizes. */}
+            <div className="flex min-w-0 flex-1 flex-wrap gap-1">
               {mentions.map((mention) => {
                 const item = SAMPLE_DATA.mentionable.find(
                   (i) => i.title === mention
@@ -214,7 +216,7 @@ export default function InputGroupPromptForm() {
                 }
                 return (
                   <InputGroupButton
-                    className="rounded-full pl-2!"
+                    className="max-w-full rounded-full pl-2!"
                     key={mention}
                     onClick={() => {
                       setMentions((prev) => prev.filter((m) => m !== mention));
@@ -223,7 +225,9 @@ export default function InputGroupPromptForm() {
                     variant="secondary"
                   >
                     <MentionableIcon item={item} />
-                    {item.title}
+                    <span className="min-w-0 truncate" title={item.title}>
+                      {item.title}
+                    </span>
                     <XIcon />
                   </InputGroupButton>
                 );
@@ -383,7 +387,7 @@ export default function InputGroupPromptForm() {
             </DropdownMenu>
             <InputGroupButton
               aria-label="Send"
-              className="ml-auto rounded-full"
+              className="ms-auto rounded-full"
               size="icon-sm"
               variant="default"
             >

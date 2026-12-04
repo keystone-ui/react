@@ -122,8 +122,10 @@ function SliderThumb({ className, ...props }: SliderThumbProps) {
 function SliderValue({ className, ...props }: SliderValueProps) {
   return (
     <SliderPrimitive.Value
+      // whitespace-nowrap: a value, or a range such as "1.000 € – 5.000 €",
+      // reads on one line; the label beside it wraps instead.
       className={mergeClassName(
-        "text-muted-foreground text-sm tabular-nums",
+        "whitespace-nowrap text-muted-foreground text-sm tabular-nums",
         className
       )}
       data-slot="slider-value"
