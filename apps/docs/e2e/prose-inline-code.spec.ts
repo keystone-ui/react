@@ -51,3 +51,33 @@ test("inline code in prose stays inside the article at 320px", async ({
     `the page scrolls ${overflow.page}px sideways`
   ).toBeLessThanOrEqual(TOLERANCE);
 });
+
+/**
+ * A props table keeps each name whole. `overflow-wrap: anywhere` also lowers
+ * an element's min-content width, and an auto-layout table sizes its columns
+ * from min-content, so in a table it split `variant` into `vari` / `ant` at
+ * every width. A table scrolls sideways in its own wrapper instead.
+ */
+const WORD = /^[A-Za-z]+$/;
+
+for (const width of [375, 1280]) {
+  test(`inline code in a props table keeps each word whole at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 900, width });
+    await page.goto("/docs/components/button");
+
+    const codes = page.locator("article table code");
+    await expect(codes.first()).toBeAttached();
+
+    const split = await codes.evaluateAll((elements, source) => {
+      const word = new RegExp(source);
+      return elements
+        .filter((element) => word.test(element.textContent ?? ""))
+        .filter((element) => element.getClientRects().length > 1)
+        .map((element) => element.textContent);
+    }, WORD.source);
+
+    expect(split, "words split across lines").toEqual([]);
+  });
+}
