@@ -173,7 +173,7 @@ describe("toast close button", () => {
     expect(classes?.contains("absolute")).toBe(false);
   });
 
-  it("centres row children so a title-only toast is not top-heavy", async () => {
+  it("top-aligns the row and centres its first line on the buttons", async () => {
     render(<Toaster />);
 
     toast("Title only");
@@ -182,10 +182,16 @@ describe("toast close button", () => {
       expect(getClose()).toBeInTheDocument();
     });
 
-    // Without `items-center` the text block stretches to the row height (set by
-    // the close button) and the title hangs at its top edge.
+    // `items-start` keeps the icon and close button on the first line of a
+    // long description instead of adrift at mid-height. Without the text's
+    // `mt-1` (4px), a one-line toast's text would hang 4px above the centre
+    // of the 28px close button and read as top-heavy. The worst-case Toast
+    // story measures the geometry; this pins the contract.
     const content = document.querySelector("[data-slot='toast-content']");
-    expect(content?.classList.contains("items-center")).toBe(true);
+    expect(content?.classList.contains("items-start")).toBe(true);
+    expect(content?.classList.contains("items-center")).toBe(false);
+    const text = document.querySelector("[data-slot='toast-text']");
+    expect(text?.classList.contains("mt-1")).toBe(true);
   });
 
   it("dismisses the toast when clicked", async () => {

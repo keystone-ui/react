@@ -602,6 +602,10 @@ function ToastItem({
         // Painting the background under the border keeps all four edges
         // identical regardless of backdrop.
         "select-none rounded-lg border border-border bg-popover text-popover-foreground shadow-lg",
+        // A size container: a narrow toast moves its actions to a row of
+        // their own (see toast-actions). The root's width is set by the
+        // viewport, never by its content, so containment costs nothing.
+        "@container/toast",
         // Semantic type colors
         typeClass
       )}
@@ -614,23 +618,27 @@ function ToastItem({
         className={cn(
           // Stacking: height clipping + behind/expanded opacity
           TOAST_CONTENT_CLASSES,
-          "flex w-full items-center gap-2 p-3"
+          // Top-aligned, so the icon and close button stay on the first line of
+          // a long description. The icon and text are nudged down to centre
+          // that first line on the 28px buttons, so a one-line toast still
+          // reads as centred.
+          "flex w-full flex-wrap items-start gap-2 p-3"
         )}
         data-slot="toast-content"
       >
         {icon && (
-          <div className="shrink-0" data-slot="toast-icon">
+          <div className="mt-1.5 shrink-0" data-slot="toast-icon">
             {icon}
           </div>
         )}
 
         <div
-          className="flex min-w-0 flex-1 flex-col gap-0.5"
+          className="mt-1 flex min-w-0 flex-1 flex-col gap-0.5"
           data-slot="toast-text"
         >
           {t.title != null && (
             <Toast.Title
-              className="font-medium text-sm leading-snug"
+              className="wrap-anywhere font-medium text-sm leading-snug"
               data-slot="toast-title"
             />
           )}
@@ -645,7 +653,13 @@ function ToastItem({
         {/* Action buttons */}
         {(t.actionProps || data.cancel) && (
           <div
-            className="flex shrink-0 items-center gap-1.5"
+            className={cn(
+              "flex shrink-0 items-center gap-1.5",
+              // Under 22rem (a phone, 200% text) the actions take a row of
+              // their own at the end, after the close button, so the text
+              // keeps the width instead of a few letters per line.
+              "@max-[22rem]/toast:order-last @max-[22rem]/toast:basis-full @max-[22rem]/toast:justify-end"
+            )}
             data-slot="toast-actions"
           >
             {data.cancel && (
@@ -684,8 +698,8 @@ function ToastItem({
           <Toast.Close
             aria-label="Close"
             className={cn(
-              // Inline at the end of the row, vertically centered
-              "relative shrink-0 self-center",
+              // Inline at the end of the first line
+              "relative shrink-0",
               // 28×28 ghost icon button
               "inline-flex size-7 cursor-pointer items-center justify-center rounded-md p-0",
               "text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",

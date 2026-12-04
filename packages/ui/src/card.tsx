@@ -104,7 +104,7 @@ export const CardHeader = ({
 }: CardHeaderProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
+      "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
       className
     )}
     data-slot="card-header"
@@ -124,7 +124,7 @@ export const CardTitle = ({
 }: CardTitleProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "font-(family-name:--font-heading,inherit) font-medium text-base leading-snug group-data-[size=xs]/card:text-sm",
+      "wrap-anywhere font-(family-name:--font-heading,inherit) font-medium text-base leading-snug group-data-[size=xs]/card:text-sm",
       className
     )}
     data-slot="card-title"
@@ -143,7 +143,7 @@ export const CardDescription = ({
   ...props
 }: CardDescriptionProps & React.RefAttributes<HTMLDivElement>) => (
   <div
-    className={cn("text-muted-foreground text-sm", className)}
+    className={cn("wrap-anywhere text-muted-foreground text-sm", className)}
     data-slot="card-description"
     ref={ref}
     {...props}

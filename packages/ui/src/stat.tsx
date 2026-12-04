@@ -67,8 +67,10 @@ export function deltaTone(
  * fallback is inline, not the `text-success-text` utility, so a component
  * installed from the registry onto an older base.css keeps its colour.
  */
+// `whitespace-nowrap`: a delta with a unit ("−3.2 days") stays one line
+// beside its arrow; StatValue wraps the whole delta under the figure instead.
 const statDeltaVariants = cva(
-  "inline-flex items-center gap-0.5 font-medium text-xs tabular-nums [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex items-center gap-0.5 whitespace-nowrap font-medium text-xs tabular-nums [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       tone: {
@@ -94,6 +96,12 @@ export interface StatValueProps extends React.ComponentProps<"div"> {}
  * The headline number. `tabular-nums` is not cosmetic here: with proportional
  * digits a live-updating figure changes width on every tick and the row jitters.
  * Hinted text (common on Linux) can still differ by a pixel per digit.
+ *
+ * The row wraps: in a narrow tile (four up beside a sidebar) a long figure
+ * pushes its StatDelta onto the next line instead of past the tile's edge.
+ * Only a figure wider than the tile on its own (an eight-figure amount at
+ * 200% text on a phone) breaks, because a Card would otherwise clip its last
+ * digits and show a different number. A RollingNumber never breaks.
  */
 export const StatValue = ({
   className,
@@ -102,7 +110,7 @@ export const StatValue = ({
 }: StatValueProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex items-baseline gap-2 font-semibold text-2xl tabular-nums",
+      "wrap-anywhere flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 font-semibold text-2xl tabular-nums",
       className
     )}
     data-slot="stat-value"
