@@ -12,6 +12,7 @@ import {
   AttachmentTitle,
   formatFileSize,
 } from "@keystoneui/react/attachment";
+import { Message, MessageContent } from "@keystoneui/react/message";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { expectNoOverflow, layoutSettled } from "./assertions";
@@ -226,11 +227,21 @@ export const WorstCaseLargeText: Story = {
   render: render("phone", undefined, 2),
 };
 
-/** One file with a one-letter name and a one-byte size. */
+/**
+ * One file with a one-letter name and a one-byte size, also in a sent
+ * message: the card keeps its 10rem floor in both. (In a wrapper that
+ * shrinks to fit, such as `w-fit`, the floor resolves against the wrapper
+ * and the card hugs its content.)
+ */
 export const One: Story = {
   render: () => (
     <WorstCaseFrame>
       <Cards files={[{ name: "a", size: 1, type: "" }]} />
+      <Message align="end">
+        <MessageContent>
+          <FileCard file={{ name: "a.txt", size: 1, type: "text/plain" }} />
+        </MessageContent>
+      </Message>
     </WorstCaseFrame>
   ),
   play: async ({ canvasElement }) => {
@@ -239,5 +250,15 @@ export const One: Story = {
     await expect(
       root.querySelector('[data-slot="attachment-description"]')
     ).toHaveTextContent("1 B");
+    const rem = Number.parseFloat(
+      getComputedStyle(document.documentElement).fontSize
+    );
+    await expect(
+      [
+        ...root.querySelectorAll<HTMLElement>(
+          '[data-slot="attachment"][data-orientation="horizontal"]'
+        ),
+      ].map((card) => card.getBoundingClientRect().width >= 10 * rem - 0.5)
+    ).toEqual([true, true]);
   },
 };
