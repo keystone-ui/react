@@ -6,7 +6,7 @@ const SOURCES = ["Records", "Notes", "Email", "Files", "Calendar"];
 
 export default function ToggleWithCheckbox() {
   return (
-    <fieldset className="flex flex-wrap gap-2">
+    <fieldset className="flex min-w-0 flex-wrap gap-2">
       <legend className="sr-only">Can read</legend>
       {SOURCES.map((source, index) => (
         <Toggle
