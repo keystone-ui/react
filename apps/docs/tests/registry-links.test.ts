@@ -205,6 +205,10 @@ describe("registry link integrity", () => {
       "themes/stone",
       "themes/gray",
       "themes/neutral",
+      "themes/mauve",
+      "themes/olive",
+      "themes/mist",
+      "themes/taupe",
     ]) {
       expect(uniqueItems, `${item} is no longer referenced`).toContain(item);
     }
