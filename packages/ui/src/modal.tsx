@@ -264,7 +264,7 @@ function ModalTitle({ className, ...props }: ModalTitleProps) {
   return (
     <DialogPrimitive.Title
       className={mergeClassName(
-        "font-semibold text-lg leading-none",
+        "font-(family-name:--font-heading,var(--font-sans)) font-semibold text-lg leading-none",
         className
       )}
       data-slot="modal-title"

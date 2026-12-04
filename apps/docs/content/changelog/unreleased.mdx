@@ -1,7 +1,7 @@
 ---
-date: "2026-12-03"
+date: "2026-12-04"
 description: "What's coming in the next release"
-excerpt: "5 changes queued for the next release."
+excerpt: "6 changes queued for the next release."
 ---
 
 ## Minor changes
@@ -35,6 +35,12 @@ excerpt: "5 changes queued for the next release."
 - `CodeBlockContent` now sets `dir="ltr"`, so code reads left to right on a right-to-left page.
 - New `@keystoneui/react/use-highlighted-code` (`useHighlightedCode`) and `@keystoneui/react/code-highlight` (`highlightCode` for Server Components, `stripAnsi`) highlight with Shiki's JavaScript engine: no WASM, 13 languages that load on first use, and `"ansi"` for terminal colours. Colours come from your theme's tokens in light and dark, and while code streams only the new lines are tokenized. Shiki is an optional peer dependency: install `shiki` to use these two subpaths. `@keystoneui/react/code-block` does not import it.
 - Existing `CodeBlock` usage is unchanged.
+
+---
+
+### Titles use `--font-heading` when you set it
+
+Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles, and the `h1` to `h4` headings inside `ks-typeset`, read `--font-heading`, the variable shadcn/ui presets set. Until you set it, titles use `--font-sans` and `ks-typeset` headings keep their container's font.
 
 ---
 

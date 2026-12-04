@@ -228,7 +228,7 @@ function DrawerTitle({ className, ...props }: DrawerTitleProps) {
   return (
     <DrawerPrimitive.Title
       className={mergeClassName(
-        "font-medium text-base text-foreground",
+        "font-(family-name:--font-heading,var(--font-sans)) font-medium text-base text-foreground",
         className
       )}
       data-slot="drawer-title"

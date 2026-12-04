@@ -627,6 +627,11 @@
  * No rule reads :last-child or a following sibling, so content streamed in
  * at the end never restyles what is already on screen.
  *
+ * Headings take `--font-heading` when the app sets it, like the component
+ * titles. Unset, they inherit rather than fall back to `--font-sans` as the
+ * titles do: prose often sets its own family on the container (a serif
+ * article), and its headings should stay in it.
+ *
  * An @utility rather than a plain class: Tailwind emits it only for apps that
  * use it, and it takes variants (`md:ks-typeset`).
  * ========================================================================== */
@@ -644,6 +649,7 @@
   }
 
   & :where(h1, h2, h3, h4) {
+    font-family: var(--font-heading, inherit);
     font-weight: 600;
     color: var(--color-foreground);
     letter-spacing: -0.025em;

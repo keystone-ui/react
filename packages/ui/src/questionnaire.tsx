@@ -138,7 +138,7 @@ function QuestionnaireTitle({ className, ...props }: QuestionnaireTitleProps) {
   return (
     <QuestionnairePrimitive.Title
       className={cn(
-        "mb-1 text-pretty p-0 font-semibold text-base text-foreground leading-snug",
+        "font-(family-name:--font-heading,var(--font-sans)) mb-1 text-pretty p-0 font-semibold text-base text-foreground leading-snug",
         "[&:not(:has(~[data-slot=questionnaire-description]))]:mb-4",
         className
       )}
