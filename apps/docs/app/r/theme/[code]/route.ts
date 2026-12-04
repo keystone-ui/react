@@ -105,6 +105,11 @@ function buildThemeItem(
  * immutable: a code always describes the same theme. A k2 code's fonts come
  * as `registryDependencies` on the `font-<id>` and `font-heading-<id>` items,
  * which shadcn installs with the theme.
+ *
+ * Both versions are frozen: tests/theme-route-k1.test.ts and
+ * tests/theme-route-k2.test.ts pin their bodies byte for byte for every
+ * `?only`. A change to either is a shared code changing meaning; a new
+ * behaviour needs a new code version.
  */
 export async function GET(
   request: Request,
