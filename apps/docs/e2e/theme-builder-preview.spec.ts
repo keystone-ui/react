@@ -109,9 +109,9 @@ test("the selects set the k2 settings and clear them again", async ({
   // names them, so pick the install command by its slot.
   const install = page.locator('[data-slot="theme-install-command"]');
   const fonts = page.locator('[data-slot="theme-font-install-command"]');
-  // A k1 item is frozen, so the command adds the font item beside it.
+  // Every code's item depends on its font items itself.
   await expect(install).toHaveText(
-    `npx shadcn@latest add "https://keystoneui.io/r/theme/${DEFAULT_K1}.json?only=theme" https://keystoneui.io/r/font-geist.json`
+    `npx shadcn@latest add https://keystoneui.io/r/theme/${DEFAULT_K1}.json`
   );
   await expect(fonts).toHaveText(
     "npx shadcn@latest add https://keystoneui.io/r/font-geist.json"
@@ -121,7 +121,6 @@ test("the selects set the k2 settings and clear them again", async ({
   await expect(page).toHaveURL(HEADING_PARAM);
   await choose(page, "Density", "Compact");
   await expect(page).toHaveURL(DENSITY_PARAM);
-  // A k2 item depends on its font items itself.
   await expect(install).toHaveText(
     `npx shadcn@latest add https://keystoneui.io/r/theme/${K2}.json`
   );
@@ -132,7 +131,9 @@ test("the selects set the k2 settings and clear them again", async ({
   await choose(page, "Heading font", "Same as body");
   await choose(page, "Density", "Default");
   await expect(page).not.toHaveURL(ANY_K2_PARAM);
-  await expect(install).toContainText(`/r/theme/${DEFAULT_K1}.json?only=theme`);
+  await expect(install).toHaveText(
+    `npx shadcn@latest add https://keystoneui.io/r/theme/${DEFAULT_K1}.json`
+  );
 });
 
 /** The command truncates; its row, copy button included, never overflows. */

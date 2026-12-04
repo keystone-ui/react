@@ -49,15 +49,3 @@ export function themeFontItemUrls(
   }
   return urls;
 }
-
-/**
- * Whether `/r/theme/<code>.json` installs a code's fonts as font items.
- *
- * Not for a k1 code: every k1 body is pinned byte for byte
- * (theme-route-k1.test.ts), so a k1 code keeps serving its family stack in
- * `:root` and installs no font. The builder installs a k1 theme's fonts
- * beside its `?only=theme` part instead (see `themeInstallCommand`).
- */
-export function codeInstallsFonts(code: string): boolean {
-  return !code.startsWith("k1_");
-}
