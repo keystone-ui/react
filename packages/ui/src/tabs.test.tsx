@@ -17,6 +17,7 @@ import {
 } from "./tabs";
 
 const CURRENT_ITEM_SOURCE = /const CURRENT_ITEM =\s*'([^']+)';/;
+const BARE_MIN_W_0 = /(^|\s)min-w-0(\s|$)/;
 
 // =============================================================================
 // Tabs
@@ -401,6 +402,67 @@ describe("TabsTrigger: Base UI's selection drives the pill (T-AGREE)", () => {
     );
     expectAgreement(["B"]);
     expect(calls).toBe(0);
+  });
+});
+
+describe("Tabs under long labels and wide panels", () => {
+  const label = "Paramètres de confidentialité et de sécurité";
+
+  it("puts a label in a span a vertical tab can cut, with the label as its title", () => {
+    render(
+      <Tabs defaultValue="privacy" orientation="vertical">
+        <TabsList>
+          <TabsTrigger value="privacy">
+            <svg data-testid="icon" />
+            {label}
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    );
+    const tab = screen.getByRole("tab", { name: label });
+    const span = screen.getByText(label);
+    expect(span.tagName).toBe("SPAN");
+    expect(span).toHaveClass("min-w-0", "truncate");
+    expect(span).toHaveAttribute("title", label);
+    expect(screen.getByTestId("icon").parentElement).toBe(tab);
+    expect(tab).toHaveClass("group-data-[orientation=vertical]/tabs:min-w-0");
+    // A horizontal tab keeps min-width auto: flex-1 equal shares rely on it.
+    expect(tab.className).not.toMatch(BARE_MIN_W_0);
+  });
+
+  it("caps a vertical list at half the row and lets the panel shrink and wrap", () => {
+    render(
+      <Tabs defaultValue="a" orientation="vertical">
+        <TabsList data-testid="list">
+          <TabsTrigger value="a">A</TabsTrigger>
+        </TabsList>
+        <TabsContent data-testid="panel" value="a">
+          https://example.com/a/very/long/url
+        </TabsContent>
+      </Tabs>
+    );
+    expect(screen.getByTestId("list")).toHaveClass(
+      "group-data-[orientation=vertical]/tabs:max-w-1/2"
+    );
+    expect(screen.getByTestId("panel")).toHaveClass(
+      "min-w-0",
+      "wrap-break-word"
+    );
+  });
+
+  it("leaves a morphing trigger's children as they are", () => {
+    render(
+      <Tabs defaultValue="a">
+        <TabsList morphing>
+          <TabsTrigger value="a">
+            <svg />
+            <TabsTriggerLabel>Overview</TabsTriggerLabel>
+          </TabsTrigger>
+          <TabsTrigger value="b">Bare</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    );
+    expect(screen.getByText("Bare")).toHaveAttribute("role", "tab");
   });
 });
 

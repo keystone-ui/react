@@ -656,7 +656,7 @@ function PromptInputButton({
       variant={variant}
       {...props}
     >
-      {ellipsizeText(children)}
+      {children == null ? children : ellipsizeText(children)}
     </InputGroupButton>
   );
 }

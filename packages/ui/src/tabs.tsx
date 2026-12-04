@@ -11,9 +11,11 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  Children,
   Component,
   type ComponentProps,
   createContext,
+  type ReactNode,
   useContext,
   useInsertionEffect,
   useLayoutEffect,
@@ -694,8 +696,13 @@ function Tabs({
 // =============================================================================
 // TabsList
 // =============================================================================
+// A horizontal list is as wide as its tabs: no cap, because a list wrapped in
+// your own Reel must stay wider than the Reel to scroll. More tabs than fit
+// take `scrollable`. A vertical list takes at most half the row, so a long
+// label cannot squeeze the panel; its triggers cut their labels (see
+// TabsTrigger).
 const tabsListVariants = cva(
-  "group/tabs-list relative inline-flex w-fit items-center justify-center rounded-lg p-1 text-muted-foreground data-[shape=pill]:rounded-full data-[variant=line]:rounded-none group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
+  "group/tabs-list relative inline-flex w-fit items-center justify-center rounded-lg p-1 text-muted-foreground data-[shape=pill]:rounded-full data-[variant=line]:rounded-none group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:max-w-1/2 group-data-[orientation=vertical]/tabs:flex-col",
   {
     variants: {
       variant: {
@@ -848,6 +855,49 @@ function ScrollableTabsList({
 // =============================================================================
 export interface TabsTriggerProps extends TabsPrimitive.Tab.Props {}
 
+/**
+ * Puts each run of bare text (adjacent strings and numbers) in a span that can
+ * cut itself with an ellipsis, with the run as its `title`. A tab cannot
+ * ellipsize its own text, which sits in an anonymous flex item. Elements, and
+ * runs of only whitespace, pass through untouched.
+ */
+function ellipsizeText(children: ReactNode): ReactNode {
+  const out: ReactNode[] = [];
+  let text = "";
+  const flush = () => {
+    const title = text.replace(/\s+/g, " ").trim();
+    if (title) {
+      out.push(
+        <span
+          className="min-w-0 truncate"
+          key={`text-${out.length}`}
+          title={title}
+        >
+          {text}
+        </span>
+      );
+    } else if (text) {
+      out.push(text);
+    }
+    text = "";
+  };
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+    } else {
+      flush();
+      out.push(child);
+    }
+  }
+  flush();
+  return out;
+}
+
+/**
+ * A tab. In a vertical list, a label wider than the list (at most half the
+ * row) is cut with an ellipsis and keeps its full text as the `title` and
+ * the tab's name.
+ */
 function TabsTrigger({
   className,
   children,
@@ -867,6 +917,10 @@ function TabsTrigger({
           cn(
             // Base styles
             "group/tabs-trigger relative z-[1] inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-0.5 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+            // In a vertical list capped at half the row, a trigger can be
+            // narrower than its label, which it cuts. (Horizontal triggers
+            // keep min-width auto: their flex-1 equal shares rely on it.)
+            "group-data-[orientation=vertical]/tabs:min-w-0",
             // Shape-aware styles
             "group-data-[shape=pill]/tabs-list:rounded-full group-data-[shape=pill]/tabs-list:px-3",
             // Horizontal line tabs: no side padding or side border, so the
@@ -904,7 +958,7 @@ function TabsTrigger({
             )}
           />
         )}
-        {children}
+        {morphing || children == null ? children : ellipsizeText(children)}
       </TabsPrimitive.Tab>
     </TabsTriggerContext.Provider>
   );
@@ -1003,10 +1057,15 @@ function TabsIndicator({ className, ...props }: TabsIndicatorProps) {
 // =============================================================================
 export interface TabsContentProps extends TabsPrimitive.Panel.Props {}
 
+// `min-w-0` and `wrap-break-word`: beside a vertical list, a wide table or a
+// long URL in the panel stays inside the Tabs instead of pushing past it.
 function TabsContent({ className, ...props }: TabsContentProps) {
   return (
     <TabsPrimitive.Panel
-      className={mergeClassName("flex-1 text-sm outline-none", className)}
+      className={mergeClassName(
+        "wrap-break-word min-w-0 flex-1 text-sm outline-none",
+        className
+      )}
       data-slot="tabs-content"
       {...props}
     />

@@ -105,6 +105,8 @@ If a participating tab is disconnected or belongs to another list when the contr
 
 ### Scrollable lists
 
+A horizontal list without `scrollable` is as wide as its tabs and never cuts a label, so a list wrapped in your own Reel stays wider than the Reel and scrolls. On a 320px phone, four short tabs fit; five tabs, or translated labels, do not. Pass `scrollable` whenever the tabs can be wider than their container.
+
 `scrollable` puts the list in a [Reel](/docs/components/reel). It scrolls sideways when the tabs don't fit, on desktop and touch. Each edge fades where there is more to scroll, and a bare chevron at that edge scrolls the list by 80% of its visible width.
 
 The chevrons aren't buttons: they aren't Tab stops and screen readers don't announce them. Tab enters the list at its roving tab stop, and the arrow keys, Home and End reach every tab with as much edge clearance as the scroll range allows. The row is hidden for 5 spacing units (1.25rem with the default spacing scale) under each visible chevron, so it never draws over a tab.
@@ -136,7 +138,7 @@ Tabs
 
 ### Vertical
 
-`orientation="vertical"` stacks the tabs for sidebar-style navigation:
+`orientation="vertical"` stacks the tabs for sidebar-style navigation. The list takes at most half the row, so a long label is cut with an ellipsis, with the full label as its `title`, instead of squeezing the panel. The panel wraps a long URL instead of pushing past the tabs:
 
 <ComponentPreview name="tabs-vertical" />
 
@@ -226,7 +228,7 @@ A scrollable list's fade, arrows and paging mirror as described for [Reel](/docs
 | `variant` | `"default" \| "line"` | `"default"` | Visual style variant |
 | `shape` | `"rounded" \| "pill"` | `"rounded"` | Trigger corner radius |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Tab list orientation |
-| `scrollable` | `boolean` | `false` | Scroll horizontally in a Reel, with edge fades and bare chevrons. |
+| `scrollable` | `boolean` | `false` | Scroll horizontally in a Reel, with edge fades and bare chevrons. Pass it whenever the tabs can be wider than their container. |
 | `morphing` | `boolean` | `false` | Collapse inactive triggers to icon-only; only the active trigger shows its `TabsTriggerLabel` |
 
 ### TabsTrigger

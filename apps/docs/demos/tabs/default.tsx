@@ -9,7 +9,7 @@ import {
 
 export default function TabsDefault() {
   return (
-    <Tabs className="w-[400px]" defaultValue="overview">
+    <Tabs className="w-full max-w-[400px]" defaultValue="overview">
       <TabsList>
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="analytics">Analytics</TabsTrigger>
