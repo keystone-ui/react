@@ -86,18 +86,17 @@ describe("theme codes", () => {
     );
   });
 
-  // The builder's URL has no `heading` while headings use the body font and
-  // no `density` while it is the default, so the link leaves those out too.
+  // Every k2 link names both settings, even one left at its default.
   it.each([
     [
       "k2_slate_0.55_0.2_262.5_large_dm-sans_dm-sans_compact",
-      { density: "compact" },
+      { density: "compact", heading: "dm-sans" },
     ],
     [
       "k2_slate_0.55_0.2_262.5_large_dm-sans_inter_default",
-      { heading: "inter" },
+      { density: "default", heading: "inter" },
     ],
-  ])("links %s with only the keys it sets", (code, extra) => {
+  ])("links %s with its heading font and density", (code, extra) => {
     const url = new URL(themeBuilderUrl(code, SITE) ?? "");
     expect(Object.fromEntries(url.searchParams)).toEqual({
       base: "slate",

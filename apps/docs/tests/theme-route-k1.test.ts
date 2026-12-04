@@ -22,6 +22,10 @@ const QUERIES: [string, Body][] = [
   ["?only=colors", "all"],
   ["?only=theme", "theme"],
   ["?only=font", "font"],
+  // `density` was an unknown part before k2 and was dropped; a k1 code still
+  // has no density, so these keep serving just the other part.
+  ["?only=theme,density", "theme"],
+  ["?only=font,density", "font"],
 ];
 
 function call(path: string): Promise<Response> {

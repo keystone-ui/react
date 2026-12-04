@@ -123,10 +123,9 @@ export function themeInstallCommand(
 }
 
 /**
- * Re-open the theme in the builder, whose URL state uses these keys. Like
- * the builder's own URL, a k2 link adds `heading` only when it differs from
- * the body font (no key means "same as body") and `density` only when it is
- * not the default, so a k1 link carries exactly the keys it always did.
+ * Re-open the theme in the builder, whose URL state uses these keys. A k1
+ * link carries exactly the keys it always did; a k2 link adds `heading` and
+ * `density`, which the builder encodes back to the same code.
  */
 export function themeBuilderUrl(code: string, siteUrl: string): string | null {
   const fields = matchThemeCode(code);
@@ -142,10 +141,8 @@ export function themeBuilderUrl(code: string, siteUrl: string): string | null {
     radius,
     font,
   });
-  if (fields.heading !== font) {
+  if (K2_CODE_RE.test(code)) {
     params.set("heading", fields.heading);
-  }
-  if (fields.density !== "default") {
     params.set("density", fields.density);
   }
   return `${siteUrl}/theme-builder?${params}`;

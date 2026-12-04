@@ -4,12 +4,37 @@ import { expect, type Page, test } from "@playwright/test";
  * The preview has to show the two k2 settings, which no unit test can see:
  * a heading font reaches the titles (they read `--font-heading` and inherit
  * the body font without it), and compact density moves the controls one
- * rung down the ladder. Both are URL state, so the test loads them directly.
+ * rung down the ladder. Both are URL state, so most tests load them
+ * directly; one drives the selects themselves.
  */
 
 const PREVIEW = "#theme-preview";
 const TITLE = `${PREVIEW} [data-slot="card-title"]`;
 const SOURCE_SERIF = /Source Serif 4/;
+const DEFAULT_K1 = "k1_zinc_0.21_0.006_285.885_default_geist";
+const K2 = "k2_zinc_0.21_0.006_285.885_default_geist_source-serif_compact";
+const HEADING_PARAM = /[?&]heading=source-serif/;
+const DENSITY_PARAM = /[?&]density=compact/;
+const ANY_K2_PARAM = /[?&](heading|density)=/;
+
+/** The select under one of the builder's control labels. */
+function control(page: Page, label: string) {
+  return page
+    .getByText(label, { exact: true })
+    .locator("..")
+    .locator('[data-slot="select-trigger"]');
+}
+
+/** The text the select's trigger shows, without its chevron. */
+function shown(page: Page, label: string) {
+  return control(page, label).locator('[data-slot="select-value"]');
+}
+
+async function choose(page: Page, label: string, option: string) {
+  await control(page, label).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+  await expect(shown(page, label)).toHaveText(option);
+}
 
 function preview(page: Page) {
   const root = page.locator(PREVIEW);
@@ -61,4 +86,50 @@ test("compact density moves the preview's controls one rung down", async ({
   await page.goto("/theme-builder?density=compact");
   await expect(button).toBeVisible();
   await expect.poll(async () => (await button.boundingBox())?.height).toBe(32);
+});
+
+test("the selects set the k2 settings and clear them again", async ({
+  page,
+}) => {
+  await page.goto("/theme-builder");
+  // Each trigger shows its option's label, not the raw value.
+  await expect(shown(page, "Body font")).toHaveText("Geist");
+  await expect(shown(page, "Radius")).toHaveText("Default");
+  await expect(shown(page, "Heading font")).toHaveText("Same as body");
+  await expect(shown(page, "Density")).toHaveText("Default");
+
+  await page.getByTitle("View CSS code").click();
+  const install = page.getByText("npx shadcn@latest add");
+  await expect(install).toContainText(`/r/theme/${DEFAULT_K1}.json`);
+
+  await choose(page, "Heading font", "Source Serif 4");
+  await expect(page).toHaveURL(HEADING_PARAM);
+  await choose(page, "Density", "Compact");
+  await expect(page).toHaveURL(DENSITY_PARAM);
+  await expect(install).toContainText(`/r/theme/${K2}.json`);
+
+  await choose(page, "Heading font", "Same as body");
+  await choose(page, "Density", "Default");
+  await expect(page).not.toHaveURL(ANY_K2_PARAM);
+  await expect(install).toContainText(`/r/theme/${DEFAULT_K1}.json`);
+});
+
+test("the control row wraps on a phone instead of overflowing", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/theme-builder");
+  await expect(control(page, "Density")).toBeVisible();
+  // The row that holds every control: label wrapper, then the row.
+  const row = control(page, "Density").locator("xpath=../..");
+  const rowOverflow = await row.evaluate(
+    (el) => el.scrollWidth - el.clientWidth
+  );
+  expect(rowOverflow).toBeLessThanOrEqual(0);
+  const pageOverflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth
+  );
+  expect(pageOverflow).toBeLessThanOrEqual(0);
 });
