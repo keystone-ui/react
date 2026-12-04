@@ -110,13 +110,23 @@ export const WorstCase: Story = {
           page={FILE_NAMES.camera}
         />
       </WorstCaseFrame>
-      <WorstCaseFrame textScale={2}>
-        <Trail
-          links={["Workspaces", NAMES.withSuffix]}
-          page={FILE_NAMES.camera}
-        />
-      </WorstCaseFrame>
     </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expectTrailHolds(canvasElement);
+  },
+};
+
+// Its own story: the root font size is page-wide, so a 200% frame beside
+// the others would scale them too.
+export const LargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <Trail
+        links={["Workspaces", NAMES.withSuffix]}
+        page={FILE_NAMES.camera}
+      />
+    </WorstCaseFrame>
   ),
   play: async ({ canvasElement }) => {
     await expectTrailHolds(canvasElement);

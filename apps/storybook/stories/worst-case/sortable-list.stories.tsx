@@ -109,10 +109,20 @@ export const WorstCase: Story = {
       <WorstCaseFrame dir="rtl">
         <Stages labels={WORST} />
       </WorstCaseFrame>
-      <WorstCaseFrame textScale={2}>
-        <Stages labels={WORST} />
-      </WorstCaseFrame>
     </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expectStagesHold(canvasElement);
+  },
+};
+
+// Its own story: the root font size is page-wide, so a 200% frame beside
+// the others would scale them too.
+export const LargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <Stages labels={WORST} />
+    </WorstCaseFrame>
   ),
   play: async ({ canvasElement }) => {
     await expectStagesHold(canvasElement);

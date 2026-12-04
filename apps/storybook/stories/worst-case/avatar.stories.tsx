@@ -290,9 +290,23 @@ function Stacks() {
   );
 }
 
+async function expectCountsHold(root: HTMLElement) {
+  await expectRound(root);
+  expectNoOverflow(root);
+  const counts = [...root.querySelectorAll('[data-slot="avatar-group-count"]')];
+  await expect(counts.map((count) => count.textContent)).toEqual([
+    "+1,281",
+    "+1,281",
+    "+1,281",
+    "+2",
+  ]);
+  const short = (counts.at(-1) as Element).getBoundingClientRect();
+  await expect(short.width).toBeCloseTo(short.height, 0);
+}
+
 /**
- * "+1,281" at every group size, in RTL and at 200% text, then "+2": a long
- * count is a pill the avatars' height, a short one stays a circle.
+ * "+1,281" at every group size, and in RTL, then "+2": a long count is a
+ * pill the avatars' height, a short one stays a circle.
  */
 export const Huge: Story = {
   render: () => (
@@ -303,28 +317,29 @@ export const Huge: Story = {
       <WorstCaseFrame dir="rtl">
         <Stacks />
       </WorstCaseFrame>
-      <WorstCaseFrame textScale={2}>
-        <Stacks />
-      </WorstCaseFrame>
     </div>
   ),
   play: async ({ canvasElement }) => {
     await layoutSettled();
     for (const root of worstCaseRoots(canvasElement)) {
       // biome-ignore lint/performance/noAwaitInLoops: one frame at a time
-      await expectRound(root);
-      expectNoOverflow(root);
-      const counts = [
-        ...root.querySelectorAll('[data-slot="avatar-group-count"]'),
-      ];
-      await expect(counts.map((count) => count.textContent)).toEqual([
-        "+1,281",
-        "+1,281",
-        "+1,281",
-        "+2",
-      ]);
-      const short = (counts.at(-1) as Element).getBoundingClientRect();
-      await expect(short.width).toBeCloseTo(short.height, 0);
+      await expectCountsHold(root);
     }
+  },
+};
+
+/**
+ * The same at 200% text. Its own story: the root font size is page-wide, so
+ * a 200% frame beside the others would scale them too.
+ */
+export const HugeLargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <Stacks />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await layoutSettled();
+    await expectCountsHold(worstCaseRoot(canvasElement));
   },
 };

@@ -136,14 +136,9 @@ export const Demo: Story = {
 
 export const Huge: Story = {
   render: () => (
-    <div className="flex flex-wrap items-start">
-      <WorstCaseFrame>
-        <Slides count={30} />
-      </WorstCaseFrame>
-      <WorstCaseFrame textScale={2}>
-        <Slides count={30} />
-      </WorstCaseFrame>
-    </div>
+    <WorstCaseFrame>
+      <Slides count={30} />
+    </WorstCaseFrame>
   ),
   play: async ({ canvasElement }) => {
     await expectCarouselsHold(canvasElement);
@@ -151,5 +146,20 @@ export const Huge: Story = {
     await expect(
       root.querySelector('[data-slot="carousel-counter"]')?.textContent
     ).toBe("1 / 30");
+  },
+};
+
+/**
+ * The same at 200% text. Its own story: the root font size is page-wide, so
+ * a 200% frame beside the others would scale them too.
+ */
+export const HugeLargeText: Story = {
+  render: () => (
+    <WorstCaseFrame textScale={2}>
+      <Slides count={30} />
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await expectCarouselsHold(canvasElement);
   },
 };
