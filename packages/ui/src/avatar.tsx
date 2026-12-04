@@ -110,11 +110,15 @@ function AvatarGroup({ className, ...props }: AvatarGroupProps) {
 // =============================================================================
 export interface AvatarGroupCountProps extends React.ComponentProps<"div"> {}
 
+/**
+ * A circle the avatars' height that grows into a pill for a long count
+ * ("+1,279"): the height is fixed, the width only has a floor.
+ */
 function AvatarGroupCount({ className, ...props }: AvatarGroupCountProps) {
   return (
     <div
       className={cn(
-        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground text-sm ring-2 ring-background group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3",
+        "relative flex h-8 min-w-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-muted px-1 text-muted-foreground text-sm ring-2 ring-background group-has-data-[size=lg]/avatar-group:h-10 group-has-data-[size=sm]/avatar-group:h-6 group-has-data-[size=lg]/avatar-group:min-w-10 group-has-data-[size=sm]/avatar-group:min-w-6 group-has-data-[size=sm]/avatar-group:text-xs [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3",
         className
       )}
       data-slot="avatar-group-count"
