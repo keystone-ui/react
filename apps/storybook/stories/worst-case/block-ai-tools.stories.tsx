@@ -417,12 +417,10 @@ export const TestResultsWorstCaseLargeText: Story = {
   play: async ({ canvasElement }) => {
     const root = worstCaseRoot(canvasElement);
     await openAllRows(root);
-    // Outside this block, written up for Trace: each nested Trace indents
-    // 1.75rem, 56px at 200% text, so a failure three levels deep keeps 24px
-    // of the 320px frame and its code block clips its own header.
-    await expectBlockHolds(root, {
-      knownClipped: '[data-slot="code-block-header"]',
-    });
+    // A failure sits three Trace levels deep. Its code block keeps room for
+    // its header, because Trace's indent stops growing with the text in a
+    // narrow row.
+    await expectBlockHolds(root);
     await expect(keyWarnings).toEqual([]);
   },
 };
