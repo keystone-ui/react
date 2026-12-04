@@ -12,8 +12,8 @@ The code is written for `ai` 7.1.0 and `@ai-sdk/react` 4.0.195.
 
 You need:
 
-- A Next.js App Router project with Keystone UI installed ([Installation](/docs/installation)) and `lucide-react` for the icons
-- The chat parts, installed by name with the [`@keystone` namespace](/docs/guides/install-from-the-registry#install-by-name-with-the-namespace): `npx shadcn@latest add @keystone/message @keystone/bubble @keystone/message-scroller @keystone/prompt-input @keystone/suggestions @keystone/trace @keystone/marker @keystone/button`
+- A Next.js App Router project with the `@keystoneui/react` package installed ([Installation](/docs/installation)) and `lucide-react` for the icons. The snippets import every part from the package.
+- If you copy components into your project from the registry instead, install the chat parts by name with the [`@keystone` namespace](/docs/guides/install-from-the-registry#install-by-name-with-the-namespace): `npx shadcn@latest add @keystone/message @keystone/bubble @keystone/message-scroller @keystone/prompt-input @keystone/suggestions @keystone/trace @keystone/marker @keystone/button`. Then import each part from your components folder, such as `@/components/ui/message`, in place of `@keystoneui/react/message`.
 - An API key for the [Vercel AI Gateway](https://vercel.com/ai-gateway), or an AI SDK provider package for your model
 
 ## Stream the reply from a route handler
