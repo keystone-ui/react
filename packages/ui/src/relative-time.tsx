@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { cn } from "./utils";
+
 // Module-scoped, so the package needs no Node types; bundlers replace the
 // literal `process.env.NODE_ENV`, as they do for Base UI's own checks.
 declare const process: { env: { NODE_ENV?: string } };
@@ -350,6 +352,7 @@ function formatSnapshot(
 }
 
 function RelativeTime({
+  className,
   date,
   live,
   locale = "en-US",
@@ -373,6 +376,16 @@ function RelativeTime({
   // No colour of its own; it inherits the surrounding text's.
   return (
     <time
+      // While empty (pending), a zero-size inline-block keeps the line: a
+      // line holding only an empty `<time>` has no height, so a timestamp on
+      // a line of its own (under a name in a feed) collapsed in the server
+      // HTML and pushed everything below it down when the text arrived.
+      // Without `now` the width still arrives with the text; with `now` the
+      // server renders it.
+      className={cn(
+        "empty:before:inline-block empty:before:content-['']",
+        className
+      )}
       data-pending={snapshot.isPending ? "" : undefined}
       data-slot="relative-time"
       dateTime={dateMs === null ? undefined : new Date(dateMs).toISOString()}

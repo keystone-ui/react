@@ -23,7 +23,12 @@ export default function SelectionBarDefault() {
         size="sm"
         variant="outline"
       >
-        {open ? "Hide" : "Show"} selection
+        {/* Both labels share one grid cell, so the button keeps the longer
+            one's width and its edge stays where it was clicked. */}
+        <span className="grid *:col-start-1 *:row-start-1">
+          <span className={open ? undefined : "invisible"}>Hide selection</span>
+          <span className={open ? "invisible" : undefined}>Show selection</span>
+        </span>
       </Button>
 
       <SelectionBar open={open} position="inline">

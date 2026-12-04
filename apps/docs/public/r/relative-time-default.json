@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "apps/docs/demos/relative-time/default.tsx",
-      "content": "\"use client\";\n\nimport { RelativeTime } from \"@keystoneui/react/relative-time\";\nimport { useEffect, useState } from \"react\";\n\nconst DAY = 24 * 60 * 60 * 1000;\n\nexport default function RelativeTimeDefault() {\n  const [lastActive, setLastActive] = useState<number | null>(null);\n  useEffect(() => {\n    // Set after mount: in your app the date comes from your data.\n    setLastActive(Date.now() - 15 * DAY);\n  }, []);\n  return (\n    <p className=\"text-muted-foreground text-sm\">\n      Last active{\" \"}\n      <RelativeTime className=\"font-medium text-foreground\" date={lastActive} />\n    </p>\n  );\n}\n",
+      "content": "\"use client\";\n\nimport { RelativeTime } from \"@keystoneui/react/relative-time\";\n\nconst DAY = 24 * 60 * 60 * 1000;\n\n// The instant the page was rendered at. Passing it as `now` puts the text in\n// the server HTML, so the sentence keeps its width when the page hydrates.\n// In your app, pass the request time and leave `live` on. This page is\n// static, so the demo fixes both instants and stops the clock.\nconst RENDERED_AT = Date.UTC(2026, 10, 20, 12);\n\nexport default function RelativeTimeDefault() {\n  return (\n    <p className=\"text-muted-foreground text-sm\">\n      Last active{\" \"}\n      <RelativeTime\n        className=\"font-medium text-foreground\"\n        date={RENDERED_AT - 15 * DAY}\n        live={false}\n        now={RENDERED_AT}\n      />\n    </p>\n  );\n}\n",
       "type": "registry:example"
     }
   ],

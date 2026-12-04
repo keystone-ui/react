@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@keystoneui/react/button";
-import { ArrowRight, LoaderCircle as Loader2, Mail } from "lucide-react";
+import { ArrowRight, LoaderCircle as Loader2, Mail, Send } from "lucide-react";
 import { useState } from "react";
 
 export default function ButtonCustomLoading() {
@@ -13,12 +13,23 @@ export default function ButtonCustomLoading() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
         <Button onClick={toggleLoading} size="sm" variant="outline">
-          {isLoading ? "Stop Loading" : "Start Loading"}
+          {/* Both labels share one grid cell, so the button keeps the width
+              of the longer one when its label changes. */}
+          <span className="grid *:col-start-1 *:row-start-1">
+            <span className={isLoading ? "invisible" : undefined}>
+              Start Loading
+            </span>
+            <span className={isLoading ? undefined : "invisible"}>
+              Stop Loading
+            </span>
+          </span>
         </Button>
       </div>
       <div className="flex flex-wrap gap-4">
         <Button disabled={isLoading}>
-          {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+          {/* The spinner takes the icon's place, so the button keeps its
+              width and the buttons beside it stay put. */}
+          {isLoading ? <Loader2 className="animate-spin" /> : <Send />}
           Manual loader
         </Button>
         <Button isLoading={isLoading} variant="secondary">

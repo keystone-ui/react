@@ -410,9 +410,11 @@ function CarouselNext({
 function CarouselDots({ className, ...props }: ComponentProps<"div">) {
   const { api, selectedIndex, slideCount } = useCarousel();
 
-  if (slideCount <= 1) {
-    return null;
-  }
+  // Embla counts the scroll snaps once it mounts: until then (the server
+  // render included) `slideCount` is 0. The row is always there, one dot tall,
+  // so the carousel neither grows when the dots arrive after hydration nor
+  // shrinks when the slides all fit in view (one snap, which needs no dots).
+  const dotCount = slideCount > 1 ? slideCount : 0;
 
   return (
     // A long gallery wraps its dots onto more rows instead of squeezing
@@ -420,13 +422,13 @@ function CarouselDots({ className, ...props }: ComponentProps<"div">) {
     // dot's hit area reaches 8px above and below it.
     <div
       className={cn(
-        "mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-4",
+        "mt-3 flex min-h-2 flex-wrap items-center justify-center gap-x-1.5 gap-y-4",
         className
       )}
       data-slot="carousel-dots"
       {...props}
     >
-      {Array.from({ length: slideCount }).map((_, index) => (
+      {Array.from({ length: dotCount }).map((_, index) => (
         <button
           aria-label={`Go to slide ${index + 1}`}
           className={cn(
@@ -456,10 +458,8 @@ function CarouselDots({ className, ...props }: ComponentProps<"div">) {
 function CarouselCounter({ className, ...props }: ComponentProps<"div">) {
   const { selectedIndex, slideCount } = useCarousel();
 
-  if (slideCount <= 1) {
-    return null;
-  }
-
+  // As with the dots: until embla has counted the snaps, and when there is
+  // only one, a non-breaking space holds the line the count takes.
   return (
     <div
       className={cn(
@@ -469,7 +469,13 @@ function CarouselCounter({ className, ...props }: ComponentProps<"div">) {
       data-slot="carousel-counter"
       {...props}
     >
-      {selectedIndex + 1} / {slideCount}
+      {slideCount > 1 ? (
+        <>
+          {selectedIndex + 1} / {slideCount}
+        </>
+      ) : (
+        " "
+      )}
     </div>
   );
 }

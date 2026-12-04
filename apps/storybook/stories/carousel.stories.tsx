@@ -21,7 +21,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import Autoplay from "embla-carousel-autoplay";
 import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { outsideVitest } from "./real-browser";
 
 // ---------------------------------------------------------------------------
@@ -995,5 +995,87 @@ export const Cards: Story = {
           "A practical example using Card components as carousel slides. Uses `basis-[280px]` for fixed-width cards, `mask` for edge fading, and a custom `gap` of `1.5rem`.",
       },
     },
+  },
+};
+
+// ---------------------------------------------------------------------------
+// One snap keeps its rows
+// ---------------------------------------------------------------------------
+
+const TEST_ONLY: Story["tags"] = ["!dev", "!autodocs"];
+
+function SnapCountCarousel({
+  basis,
+  slides,
+}: {
+  basis?: string;
+  slides: number;
+}) {
+  return (
+    <Carousel>
+      <CarouselContent>
+        {Array.from({ length: slides }).map((_, i) => (
+          <CarouselItem className={basis} key={i}>
+            <div className="flex h-24 items-center justify-center rounded-xl bg-muted font-semibold text-muted-foreground">
+              {i + 1}
+            </div>
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      <CarouselDots />
+      <CarouselCounter />
+    </Carousel>
+  );
+}
+
+function carouselIn(canvasElement: HTMLElement, testId: string) {
+  return within(canvasElement)
+    .getByTestId(testId)
+    .querySelector('[data-slot="carousel"]') as HTMLElement;
+}
+
+async function expectEmptyRows(root: HTMLElement, reference: HTMLElement) {
+  await expect(
+    root.querySelectorAll('[data-slot="carousel-dots"] > button')
+  ).toHaveLength(0);
+  await expect(
+    root.querySelector('[data-slot="carousel-counter"]')?.textContent
+  ).toBe(" ");
+  const height = root.getBoundingClientRect().height;
+  const expected = reference.getBoundingClientRect().height;
+  await expect(Math.abs(height - expected)).toBeLessThanOrEqual(1);
+}
+
+/**
+ * A carousel with one scroll snap (a single slide, or slides that all fit in
+ * view) keeps its dots row and counter line, empty, at the height they have
+ * before embla counts the snaps, so it doesn't shrink after hydration.
+ */
+export const OneSnapKeepsItsRows: Story = {
+  tags: TEST_ONLY,
+  render: () => (
+    <div className="grid max-w-3xl grid-cols-3 items-start gap-6">
+      <div data-testid="one-slide">
+        <SnapCountCarousel slides={1} />
+      </div>
+      <div data-testid="all-fit">
+        <SnapCountCarousel basis="basis-1/3" slides={3} />
+      </div>
+      <div data-testid="three-snaps">
+        <SnapCountCarousel slides={3} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const reference = carouselIn(canvasElement, "three-snaps");
+    // Embla mounts the three carousels in the same commit, so once the
+    // three-snap one shows its dots the other two have been counted too.
+    await waitFor(() =>
+      expect(
+        reference.querySelectorAll('[data-slot="carousel-dots"] > button')
+      ).toHaveLength(3)
+    );
+    await expectEmptyRows(carouselIn(canvasElement, "one-slide"), reference);
+    await expectEmptyRows(carouselIn(canvasElement, "all-fit"), reference);
   },
 };

@@ -24,9 +24,13 @@ const code = `export function useDebounce<T>(value: T, delay = 300) {
   return debounced;
 }`;
 
-/** Code arriving from a model: each render tokenizes only the new lines. */
+/**
+ * Code arriving from a model: each render tokenizes only the new lines. The
+ * page opens on the finished code, so the block has its full height from the
+ * first paint; Replay streams it again.
+ */
 export default function CodeBlockStreaming() {
-  const [length, setLength] = useState(0);
+  const [length, setLength] = useState(code.length);
   const streaming = length < code.length;
 
   useEffect(() => {
@@ -40,26 +44,27 @@ export default function CodeBlockStreaming() {
   const partial = code.slice(0, length);
   const lines = useHighlightedCode(partial, "ts");
 
+  // Replay sits in the header, above the code: below it, every new line
+  // would push the button down while it streams.
   return (
-    <div className="flex w-full max-w-lg flex-col items-start gap-3">
-      <CodeBlock className="w-full" code={partial} lineNumbers>
-        <CodeBlockHeader>
-          <CodeBlockTitle>hooks/use-debounce.ts</CodeBlockTitle>
-          <CodeBlockActions>
-            <CodeBlockCopyButton disabled={streaming} />
-          </CodeBlockActions>
-        </CodeBlockHeader>
-        <CodeBlockContent lines={lines} />
-      </CodeBlock>
-      <Button
-        disabled={streaming}
-        onClick={() => setLength(0)}
-        size="sm"
-        variant="outline"
-      >
-        <RotateCcwIcon aria-hidden="true" />
-        Replay
-      </Button>
-    </div>
+    <CodeBlock className="w-full max-w-lg" code={partial} lineNumbers>
+      <CodeBlockHeader>
+        <CodeBlockTitle>hooks/use-debounce.ts</CodeBlockTitle>
+        <CodeBlockActions>
+          <Button
+            aria-label="Replay"
+            className="text-muted-foreground"
+            disabled={streaming}
+            onClick={() => setLength(0)}
+            size="icon-xs"
+            variant="ghost"
+          >
+            <RotateCcwIcon aria-hidden="true" />
+          </Button>
+          <CodeBlockCopyButton disabled={streaming} />
+        </CodeBlockActions>
+      </CodeBlockHeader>
+      <CodeBlockContent lines={lines} />
+    </CodeBlock>
   );
 }

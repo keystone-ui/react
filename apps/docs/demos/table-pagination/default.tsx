@@ -27,6 +27,9 @@ export default function TablePaginationDefault() {
     () => rows.slice(pageIndex * pageSize, pageIndex * pageSize + pageSize),
     [pageIndex, pageSize]
   );
+  // The last page is short. Filling the missing rows with blank space keeps
+  // the pagination where it was, so a second click on Previous lands on it.
+  const emptyRows = pageCount > 1 ? pageSize - page.length : 0;
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -49,6 +52,18 @@ export default function TablePaginationDefault() {
             </TableRow>
           ))}
         </TableBody>
+        {emptyRows > 0 ? (
+          <tbody aria-hidden="true">
+            <tr>
+              <td
+                colSpan={3}
+                style={{
+                  height: `calc(var(--ks-table-row-height, 2.5rem) * ${emptyRows})`,
+                }}
+              />
+            </tr>
+          </tbody>
+        ) : null}
       </Table>
 
       <TablePagination

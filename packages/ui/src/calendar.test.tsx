@@ -24,3 +24,36 @@ describe("Calendar week numbers", () => {
     }
   });
 });
+
+describe("Calendar weeks", () => {
+  // Four to six rows by month moved everything below the calendar whenever
+  // the month changed, and a popover opened above its trigger moved its own
+  // month buttons. February 2026 starts on a Sunday and fills four rows;
+  // August 2026 starts on a Saturday and needs six.
+  const weeks = (container: HTMLElement) =>
+    container.querySelectorAll('[role="grid"] tbody tr').length;
+
+  it("shows six weeks in every month", () => {
+    const short = render(
+      <Calendar defaultMonth={new Date(2026, 1, 10)} mode="single" />
+    );
+    const long = render(
+      <Calendar defaultMonth={new Date(2026, 7, 10)} mode="single" />
+    );
+
+    expect(weeks(short.container)).toBe(6);
+    expect(weeks(long.container)).toBe(6);
+  });
+
+  it("follows the month with fixedWeeks={false}", () => {
+    const { container } = render(
+      <Calendar
+        defaultMonth={new Date(2026, 1, 10)}
+        fixedWeeks={false}
+        mode="single"
+      />
+    );
+
+    expect(weeks(container)).toBe(4);
+  });
+});

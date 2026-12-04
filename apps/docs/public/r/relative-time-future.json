@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "apps/docs/demos/relative-time/future.tsx",
-      "content": "\"use client\";\n\nimport { RelativeTime } from \"@keystoneui/react/relative-time\";\nimport { useEffect, useState } from \"react\";\n\nconst DAY = 24 * 60 * 60 * 1000;\n\nexport default function RelativeTimeFuture() {\n  const [renewsAt, setRenewsAt] = useState<number | null>(null);\n  useEffect(() => {\n    setRenewsAt(Date.now() + 3 * DAY + 60 * 60 * 1000);\n  }, []);\n  return (\n    <p className=\"text-sm\">\n      Your plan renews <RelativeTime date={renewsAt} />.\n    </p>\n  );\n}\n",
+      "content": "\"use client\";\n\nimport { RelativeTime } from \"@keystoneui/react/relative-time\";\n\nconst DAY = 24 * 60 * 60 * 1000;\nconst HOUR = 60 * 60 * 1000;\n\n// As in the default demo: `now` puts the text in the server HTML, so the\n// full stop after it doesn't move when the page hydrates.\nconst RENDERED_AT = Date.UTC(2026, 10, 20, 12);\n\nexport default function RelativeTimeFuture() {\n  return (\n    <p className=\"text-sm\">\n      Your plan renews{\" \"}\n      <RelativeTime\n        date={RENDERED_AT + 3 * DAY + HOUR}\n        live={false}\n        now={RENDERED_AT}\n      />\n      .\n    </p>\n  );\n}\n",
       "type": "registry:example"
     }
   ],
