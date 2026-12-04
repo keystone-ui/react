@@ -114,7 +114,27 @@ Stories and demos are intentionally separate surfaces — stories are the dev sa
 - If the divergence is intentional (per-variant `Secondary`/`Destructive` story vs consolidated `variants.tsx` demo, dev-only fixture like `CryptoTransactions`, etc.), add it to `scripts/stories-demos-allowlist.json` with a one-line rationale.
 - Otherwise, author the missing counterpart on the other surface.
 
-The lint is also wired into `pnpm lint:docs` so CI catches drift on every PR.
+The lint is also wired into `pnpm lint:docs` so CI catches drift on every PR. It skips every story file whose title starts with `Testing/`: those are test harnesses, not variants, and need no allowlist entry.
+
+## Worst-case stories
+
+Worst-case stories feed a component realistic worst-case data (long names, unbreakable emails, broken and oddly shaped images, counts of 0, 1 and 1,284) and fail when its layout breaks. They are hidden from the sidebar and the docs, and Vitest runs them with the other stories.
+
+**Where they live.** `apps/storybook/stories/worst-case/<component>.stories.tsx`, titled `Testing/Worst case/<Component>`, with `tags: ["!dev", "!autodocs"]`. The harness sits beside them:
+
+- `fixtures.ts`: typed values grouped by kind: people and names (`NAMES`, `INITIALS`, `WORST_CASE_PEOPLE`, `DEMO_PEOPLE`), `EMAILS`, `URLS`, `LABELS`, `TAGS`, `NUMBERS`, `COUNTS` with `manyItems()` and `manyPeople()`, `worstCaseTimes()`, `IMAGES`, `STATUSES`. Every value is something a real user produces. Emails and URLs use `example.com` or `.test`, and images never reach the network.
+- `frame.tsx`: `<WorstCaseFrame>` is the box the play measures. `width` is `"phone"` (320px, the default), `"sidebar"` (280px) or `"wide"` (1280px); `dir="rtl"` sets the direction; `textScale={2}` raises the root font size to 200% and restores it on unmount. Spread `DARK` into a story for the dark theme. `worstCaseRoot(canvasElement)` returns the measured box. The frame is not the viewport, so for a layout that switches on a media query or `useIsMobile`, also resize the tester page with `__realPage.viewport()`, and restore Vitest's default 414×896 before the play ends, as the admin-sidebar stories do.
+- `assertions.ts`: `expectNoOverflow(root)` throws and names every element whose content overflows its own box, and every element that sticks out past the root's left or right edge. A deliberate scroller (`overflow-x: auto` or `scroll`, form fields) and `text-overflow: ellipsis` truncation pass. `findOverflow(root)` returns the same list without throwing, and `await layoutSettled()` waits for fonts and two frames first. Popups portaled outside the root need a call of their own.
+
+**How to write one.** Copy `avatar.stories.tsx`:
+
+1. List every value the component renders, with its source and limit, in the meta's comment.
+2. Write `Demo` (the kind data), `WorstCase` (one dataset, with the failures spread across rows), `Empty` and `One`, where they apply.
+3. Pass the data in through props, as an app would. Never edit the component's markup or CSS to make it break.
+4. In each play, wait for the content to settle (images loaded, fallbacks shown), assert what must hold, such as an image cropped rather than squeezed, then call `expectNoOverflow(worstCaseRoot(canvasElement))`. Never touch the DOM inside a `waitFor`.
+5. If the story exposes a break that the same PR does not fix, give the story `tags: ["!test"]` and a comment naming the break. The PR that fixes it removes the tag.
+
+**Never in `apps/docs/demos`.** Demos are installable source: the registry, `llms.txt` and MCP `get_examples` ship them to users. Fixtures, data toggles and `?data=` switches stay in these stories and in the docs tests.
 
 ## Adding a New Block
 
