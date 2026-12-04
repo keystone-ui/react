@@ -37,6 +37,34 @@ const ANSWER =
  */
 const THOUGHT_SECONDS = 12;
 
+/**
+ * A duration as it shows and as it is read aloud: 12 is "12s" and "12
+ * seconds", 754.3 is "12m 34s" and "12 minutes 34 seconds", 3720 is "1h 2m"
+ * and "1 hour 2 minutes". A measured float rounds to whole seconds.
+ */
+function formatDuration(seconds: number) {
+  const total = Math.max(0, Math.round(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const units: [number, string, string][] = [
+    [hours, "h", "hour"],
+    [minutes, "m", "minute"],
+    [total % 60, "s", "second"],
+  ];
+  // The largest unit that is not zero, and the next one when it is not
+  // zero either: "1h 2m", "12m 34s", "12s".
+  const first = units.findIndex(([value]) => value > 0);
+  const shown = units
+    .slice(first === -1 ? 2 : first, first === -1 ? 3 : first + 2)
+    .filter(([value], index) => index === 0 || value > 0);
+  return {
+    long: shown
+      .map(([value, , word]) => `${value} ${word}${value === 1 ? "" : "s"}`)
+      .join(" "),
+    short: shown.map(([value, unit]) => `${value}${unit}`).join(" "),
+  };
+}
+
 /** The thinking as it streams in, a word at a time. */
 const WORDS = THINKING.match(/\S+\s*/g) ?? [];
 
@@ -81,24 +109,28 @@ export interface ReasoningProps {
  */
 export function Reasoning({ running, seconds, text }: ReasoningProps) {
   const [open, setOpen] = useState<boolean | undefined>(undefined);
+  const duration =
+    running || seconds === undefined ? undefined : formatDuration(seconds);
+  let shown = running ? "Thinking" : "Thought";
+  if (duration) {
+    shown += ` for ${duration.short}`;
+  }
 
   const line = (
     <TraceLine status={running ? "running" : undefined}>
       <TraceIcon>
         <Brain />
       </TraceIcon>
-      <TraceTitle>
+      {/* The time sits in elements, so the title is passed whole. */}
+      <TraceTitle title={shown}>
         {running ? "Thinking" : "Thought"}
-        {running || seconds === undefined ? null : (
+        {duration ? (
           <>
             {" for "}
-            {seconds}
-            <span aria-hidden="true">s</span>
-            <span className="sr-only">
-              {seconds === 1 ? " second" : " seconds"}
-            </span>
+            <span aria-hidden="true">{duration.short}</span>
+            <span className="sr-only">{duration.long}</span>
           </>
-        )}
+        ) : null}
       </TraceTitle>
     </TraceLine>
   );
@@ -150,7 +182,9 @@ function ReasoningTurn() {
       {/* One polite status that changes only when the state does. The words
           stream outside it, so a screen reader is not read each one. */}
       <p className="sr-only" role="status">
-        {running ? "Thinking" : `Thought for ${THOUGHT_SECONDS} seconds`}
+        {running
+          ? "Thinking"
+          : `Thought for ${formatDuration(THOUGHT_SECONDS).long}`}
       </p>
     </div>
   );
