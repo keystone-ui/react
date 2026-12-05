@@ -105,3 +105,29 @@ test.describe("Modal", () => {
     expect(popup.y).toBeGreaterThanOrEqual(UPRIGHT_INSETS.top);
   });
 });
+
+test.describe("AlertDialog", () => {
+  test("at 200% text held sideways, it clears the notch and the home indicator", async ({
+    page,
+  }) => {
+    await setInsets(page, SIDEWAYS_INSETS);
+    await page.setViewportSize(SIDEWAYS);
+    await gotoPreview(page, "alert-dialog-default");
+    // Doubled rems make the popup wider and taller than the room inside the
+    // safe area, so both caps apply.
+    await page.addStyleTag({ content: "html { font-size: 200%; }" });
+    await page.getByRole("button", { name: "Open Alert Dialog" }).click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+
+    // Centred, so each axis keeps the larger of its two insets.
+    const popup = await box(page, '[data-slot="alert-dialog-content"]');
+    expect(popup.x).toBeGreaterThanOrEqual(SIDEWAYS_INSETS.left - 0.5);
+    expect(popup.x + popup.width).toBeLessThanOrEqual(
+      SIDEWAYS.width - SIDEWAYS_INSETS.right + 0.5
+    );
+    expect(popup.y).toBeGreaterThanOrEqual(SIDEWAYS_INSETS.bottom - 0.5);
+    expect(popup.y + popup.height).toBeLessThanOrEqual(
+      SIDEWAYS.height - SIDEWAYS_INSETS.bottom + 0.5
+    );
+  });
+});

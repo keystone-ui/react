@@ -143,7 +143,7 @@ This ensures hover styles only apply under a mouse or trackpad, preventing "stic
 
 ### Every hover tone has an `active:` twin
 
-A phone never hovers, so the press is its only feedback. Give each `hover:X` an `active:X` on the same line (`touch-press.test.ts` enforces it), add `touch-manipulation` to tap controls (`select-none` too unless the text is content), and turn the browser's tap flash off with `[-webkit-tap-highlight-color:transparent]` only where the element now draws its own press. A part that renders `Button` and replaces its `hover:` colours must replace its `active:` colours too, or the press flashes Button's page accent (SelectionBar did). Popup items keep the browser's tap flash and get no `active:` fill: iOS paints `:active` on touchstart, so rows would flash as a finger scrolls the list.
+A phone never hovers, so the press is its only feedback. Give each `hover:X` an `active:X` on the same line (`touch-press.test.ts` enforces it), add `touch-manipulation` to tap controls (`select-none` too unless the text is content), and turn the browser's tap flash off with `[-webkit-tap-highlight-color:transparent]` only where the element now draws its own press. A part that renders `Button` and replaces its `hover:` colours must replace its `active:` colours too, or the press flashes Button's page accent (SelectionBar did). Popup items get no `active:` fill and leave the browser's tap flash alone: iOS paints `:active` on touchstart, so rows would flash as a finger scrolls the list. A vertical scroller takes `overscroll-*-contain` unless it is inline and usually short, since `contain` traps the swipe even on a box that does not overflow.
 
 ### What this means in practice
 

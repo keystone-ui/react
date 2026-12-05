@@ -38,20 +38,22 @@ const bubbleVariants = cva(
         // `hover:` after the arbitrary part, never `:hover` inside it: only
         // the variant is gated to a mouse, so a tapped bubble does not stay
         // in its hover tone. `active:` gives a touch press the same tone, so
-        // the browser's tap highlight is off wherever there is one; a ghost
-        // bubble has no tone and keeps the highlight.
+        // the browser's tap highlight is off on a pressable bubble. A plain
+        // bubble keeps it (the property inherits, and a link in the message
+        // text draws no press of its own), and so does a ghost bubble, which
+        // has no tone.
         default:
-          "*:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground *:data-[slot=bubble-content]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-primary/90 [&>[data-slot=bubble-content]:is(button,a)]:active:bg-primary/90",
+          "*:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground [&>[data-slot=bubble-content]:is(button,a)]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-primary/90 [&>[data-slot=bubble-content]:is(button,a)]:active:bg-primary/90",
         secondary:
-          "*:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground *:data-[slot=bubble-content]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-secondary-hover [&>[data-slot=bubble-content]:is(button,a)]:active:bg-secondary-hover",
+          "*:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground [&>[data-slot=bubble-content]:is(button,a)]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-secondary-hover [&>[data-slot=bubble-content]:is(button,a)]:active:bg-secondary-hover",
         muted:
-          "*:data-[slot=bubble-content]:bg-muted *:data-[slot=bubble-content]:text-foreground *:data-[slot=bubble-content]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-accent [&>[data-slot=bubble-content]:is(button,a)]:active:bg-accent",
+          "*:data-[slot=bubble-content]:bg-muted *:data-[slot=bubble-content]:text-foreground [&>[data-slot=bubble-content]:is(button,a)]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-accent [&>[data-slot=bubble-content]:is(button,a)]:active:bg-accent",
         outline:
-          "*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-background *:data-[slot=bubble-content]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-accent [&>[data-slot=bubble-content]:is(button,a)]:active:bg-accent",
+          "*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-background [&>[data-slot=bubble-content]:is(button,a)]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-accent [&>[data-slot=bubble-content]:is(button,a)]:active:bg-accent",
         ghost:
           "*:data-[slot=bubble-content]:rounded-none *:data-[slot=bubble-content]:border-0 *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0",
         destructive:
-          "*:data-[slot=bubble-content]:bg-destructive/10 *:data-[slot=bubble-content]:text-destructive *:data-[slot=bubble-content]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-destructive/15 [&>[data-slot=bubble-content]:is(button,a)]:active:bg-destructive/15",
+          "*:data-[slot=bubble-content]:bg-destructive/10 *:data-[slot=bubble-content]:text-destructive [&>[data-slot=bubble-content]:is(button,a)]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-destructive/15 [&>[data-slot=bubble-content]:is(button,a)]:active:bg-destructive/15",
       },
     },
     defaultVariants: {
