@@ -21,7 +21,7 @@ import { downloadCsv } from "@/components/csv";
 import { FilteredEmpty } from "@/components/filtered-empty";
 import { statusLabels, type User } from "@/components/mock-users";
 import { formatCount, ResultSummary } from "@/components/result-summary";
-import { SkeletonRows } from "@/components/skeleton-rows";
+import { ShortPageFill, SkeletonRows } from "@/components/skeleton-rows";
 import {
   AFTER_CHECKBOX,
   FOOTER_ONE_LINE,
@@ -354,6 +354,12 @@ export function AdminUsersTable({
                       </TableRow>
                     ))}
               </TableBody>
+              <ShortPageFill
+                colSpan={visible.length + 2}
+                loading={loading}
+                pageSize={table.pageSize}
+                result={result}
+              />
             </Table>
 
             {/* Composed: the info slot's only props-driven content is a

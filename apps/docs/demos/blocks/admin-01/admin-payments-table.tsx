@@ -62,7 +62,7 @@ import {
   toPaymentsCsv,
 } from "./payment-filters";
 import { formatCount, ResultSummary } from "./result-summary";
-import { SkeletonRows } from "./skeleton-rows";
+import { ShortPageFill, SkeletonRows } from "./skeleton-rows";
 import {
   AFTER_CHECKBOX,
   FOOTER_ONE_LINE,
@@ -326,6 +326,12 @@ export function AdminPaymentsTable({
                       </TableRow>
                     ))}
               </TableBody>
+              <ShortPageFill
+                colSpan={visible.length + 3}
+                loading={loading}
+                pageSize={table.pageSize}
+                result={result}
+              />
             </Table>
 
             {/* Composed rather than props-driven: the info slot's only

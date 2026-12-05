@@ -78,3 +78,43 @@ const WIDTHS = [
   "h-3.5 w-full max-w-20",
   "h-3.5 w-full max-w-12",
 ];
+
+/**
+ * Blank space after a short last page, as tall as the rows it is missing.
+ *
+ * Without it the pager rose by those rows when Next reached the last page,
+ * so a second click landed below Previous instead of on it. A table that
+ * fits on one page gets none: it is as tall as its rows. While a page loads,
+ * the skeleton stands in for the rows on show (see `SkeletonRows`' `count`)
+ * and this makes up the rest, so the height holds both ways.
+ */
+export function ShortPageFill({
+  colSpan,
+  loading,
+  pageSize,
+  result,
+}: {
+  /** Every column, checkbox and actions included. */
+  colSpan: number;
+  loading: boolean;
+  pageSize: number;
+  result: { page: readonly unknown[]; pageCount: number };
+}) {
+  const shown = loading ? result.page.length || pageSize : result.page.length;
+  const missing = result.pageCount > 1 ? Math.max(0, pageSize - shown) : 0;
+  if (missing === 0) {
+    return null;
+  }
+  return (
+    <tbody aria-hidden="true" data-short-page-fill="">
+      <tr>
+        <td
+          colSpan={colSpan}
+          style={{
+            height: `calc(var(--ks-table-row-height, 2.5rem) * ${missing})`,
+          }}
+        />
+      </tr>
+    </tbody>
+  );
+}

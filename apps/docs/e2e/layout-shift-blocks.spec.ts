@@ -68,6 +68,17 @@ function expectSameBoxes(actual: Box[], expected: Box[], what: string) {
   });
 }
 
+/**
+ * Fake the page's timers and stop them. `clock.install()` alone lets fake
+ * time keep pace with the real clock, so a 300ms request could answer before
+ * the test reads the skeleton. From here only `clock.runFor` moves time, on
+ * this page and on every page it navigates to.
+ */
+async function pauseClock(page: Page) {
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 1000);
+}
+
 // ---------------------------------------------------------------------------
 // AI blocks: they load finished, and Replay plays them above the turn
 // ---------------------------------------------------------------------------
@@ -119,7 +130,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
         const server = await serverBoxes(browser, name, reducedMotion);
         expect(server.length).toBeGreaterThan(0);
 
-        await page.clock.install();
+        await pauseClock(page);
         await gotoPreview(page, `block-${name}`);
         // Hydration matches the server: a block that rendered its first step
         // on the server swapped to the final state here under reduced motion.
@@ -141,7 +152,7 @@ test.describe("AI blocks replay above the turn", () => {
 
   for (const name of AI_BLOCKS) {
     test(`${name}'s Replay stays put while the run plays`, async ({ page }) => {
-      await page.clock.install();
+      await pauseClock(page);
       await gotoPreview(page, `block-${name}`);
       const replay = page.getByRole("button", REPLAY);
       const before = await boxOf(replay);
@@ -161,7 +172,7 @@ test.describe("AI blocks replay above the turn", () => {
 test.describe("bet slip holds still", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.clock.install();
+    await pauseClock(page);
     await gotoPreview(page, "block-bet-slip-01");
   });
 
@@ -252,7 +263,7 @@ for (const { route, search, width } of TABLES) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.clock.install();
+    await pauseClock(page);
     await gotoPreview(page, route, search);
 
     // The first request is in flight: skeleton rows, no count yet.
@@ -276,6 +287,58 @@ for (const { route, search, width } of TABLES) {
   });
 }
 
+/** Every column each table sorts by. */
+const SORTED_TABLES = [
+  {
+    keys: ["id", "name", "role", "seats", "lastActive"],
+    search: "?view=users&size=5",
+  },
+  {
+    keys: ["createdAt", "finishedAt", "amount", "playerEmail", "status"],
+    search: "?view=payments",
+  },
+];
+
+for (const { keys, search } of SORTED_TABLES) {
+  for (const width of [390, 1440]) {
+    test(`block-admin-01${search} at ${width}px holds its columns and pager on every page of every sort`, async ({
+      page,
+    }) => {
+      test.slow();
+      await page.setViewportSize({ width, height: 900 });
+      await pauseClock(page);
+      const next = () => page.getByRole("button", NEXT_PAGE).first();
+      let first: { columns: Box[]; pager: Box } | undefined;
+
+      for (const key of keys) {
+        for (const direction of ["asc", "desc"]) {
+          const sort = `${key}.${direction}`;
+          // biome-ignore lint/performance/noAwaitInLoops: one page, navigated in turn
+          await gotoPreview(page, "block-admin-01", `${search}&sort=${sort}`);
+          await page.clock.runFor(LATENCY);
+          await expect(table(page)).toHaveAttribute("aria-busy", "false");
+          first ??= { columns: await columns(page), pager: await pager(page) };
+
+          // A short last page keeps the pager where a full page put it, so
+          // Previous is still under the pointer that pressed Next.
+          for (let pageNumber = 1; ; pageNumber++) {
+            const at = `${sort}, page ${pageNumber}`;
+            // biome-ignore lint/performance/noAwaitInLoops: one page at a time
+            expectSameBoxes(await columns(page), first.columns, at);
+            expectSameBox(await pager(page), first.pager, `pager, ${at}`);
+            if (await next().isDisabled()) {
+              break;
+            }
+            await next().click();
+            await page.clock.runFor(LATENCY);
+            await expect(table(page)).toHaveAttribute("aria-busy", "false");
+          }
+        }
+      }
+    });
+  }
+}
+
 /** A search that matches nothing, in each table's own search field. */
 const EMPTY_SEARCHES = [
   { label: "Search users", search: "?view=users&size=5" },
@@ -288,7 +351,7 @@ for (const { label, search } of EMPTY_SEARCHES) {
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.clock.install();
+      await pauseClock(page);
       await gotoPreview(page, "block-admin-01", search);
       await page.clock.runFor(LATENCY);
       await expect(table(page)).toHaveAttribute("aria-busy", "false");
@@ -316,7 +379,7 @@ for (const view of ["users", "payments"]) {
     }) => {
       await context.grantPermissions(["clipboard-read", "clipboard-write"]);
       await page.setViewportSize({ width, height: 900 });
-      await page.clock.install();
+      await pauseClock(page);
       await gotoPreview(page, "block-admin-01", `?view=${view}`);
       await page.clock.runFor(LATENCY);
       await expect(table(page)).toHaveAttribute("aria-busy", "false");
