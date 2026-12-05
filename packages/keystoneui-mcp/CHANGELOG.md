@@ -1,5 +1,11 @@
 # @keystoneui/mcp
 
+## 0.2.0-beta.10
+
+### Patch Changes
+
+- 1065b9b: `audit_checklist` describes the `hover:` gate in `base.css` as it now is: `@media ((hover: hover) and (pointer: fine))`, a mouse or a trackpad
+
 ## 0.2.0-beta.9
 
 ### Minor Changes
