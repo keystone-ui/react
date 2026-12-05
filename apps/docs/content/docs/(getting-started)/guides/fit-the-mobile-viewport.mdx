@@ -37,7 +37,7 @@ Outside Next.js, write the same settings in the viewport meta tag:
 Each setting fixes one thing:
 
 - **`viewport-fit=cover`**: the page reaches under the notch and the home indicator, and the browser reports their size as `env(safe-area-inset-*)`. Without it every inset is `0`, so Drawer, Toast and SelectionBar, which pad themselves with the insets, sit under the home indicator.
-- **`interactive-widget=resizes-content`**: in browsers that support it, such as Chrome on Android, the on-screen keyboard shrinks the page instead of covering it. Modal and AlertDialog cap their height at `100dvh`, so a dialog with a focused field stays above the keyboard.
+- **`interactive-widget=resizes-content`**: in browsers that support it, such as Chrome on Android, the on-screen keyboard shrinks the page instead of covering it. Modal and AlertDialog stay inside the viewport and scroll when they don't fit, so a dialog with a focused field stays above the keyboard.
 
 ## Leave pinch-zoom on
 
@@ -111,7 +111,7 @@ html {
 }
 ```
 
-Inside the shell, add `overscroll-contain` to each scrolling pane, so reaching its end doesn't scroll what's behind it. Modal and AlertDialog already contain their own scroll.
+Inside the shell, add `overscroll-contain` to each scrolling pane, so reaching its end doesn't scroll what's behind it.
 
 ## Size full-height layouts with svh and dvh
 

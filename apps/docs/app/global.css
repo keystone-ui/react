@@ -278,9 +278,13 @@
  * arrived. Dim it while the finger is down instead, at once: prose links
  * ease their opacity over 200ms from the utilities layer, so this is
  * unlayered, and a short tap would end before the fade showed. Letting go
- * eases back. Keystone parts (`data-slot`) carry press states of their
- * own, and demos (`data-demo`) are left as they behave installed, which is
- * true of every touch rule in this file. */
+ * eases back.
+ *
+ * Every touch rule in this file leaves Keystone UI alone, so components
+ * behave as they do installed: its parts (`data-slot`) and anything inside
+ * one, which covers a popup a demo portals to <body>, and the demo surfaces
+ * (`data-demo`: the component preview, the /preview page and the theme
+ * builder's preview). */
 @media (any-pointer: coarse) {
   :where(
     a[href],
@@ -289,7 +293,13 @@
     [role="tab"],
     [role="option"],
     summary
-  ):not(:disabled, [aria-disabled="true"], [data-slot], [data-demo] *):active {
+  ):not(
+    :disabled,
+    [aria-disabled="true"],
+    [data-slot],
+    [data-slot] *,
+    [data-demo] *
+  ):active {
     opacity: 0.6;
     transition-duration: 0s;
   }
@@ -318,16 +328,19 @@
   }
 
   /* A tap fires at once, without the wait to see whether a second tap
-   * zooms. Scrolling and pinch zoom stay. */
+   * zooms. Scrolling and pinch zoom stay. Not on Keystone UI (see the
+   * press rule above). */
   :where(a[href], button, [role="button"], summary, label):where(
-    :not([data-demo] *)
+    :not([data-slot], [data-slot] *, [data-demo] *)
   ) {
     touch-action: manipulation;
   }
 
   /* A long press on a control doesn't select its label. Content, link text
-   * included, stays selectable. */
-  :where(button, [role="button"], [role="tab"]):where(:not([data-demo] *)) {
+   * included, stays selectable. Not on Keystone UI. */
+  :where(button, [role="button"], [role="tab"]):where(
+    :not([data-slot], [data-slot] *, [data-demo] *)
+  ) {
     -webkit-user-select: none;
     user-select: none;
   }

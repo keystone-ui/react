@@ -236,8 +236,9 @@ test.describe("the page on a phone", () => {
     // Content stays selectable.
     expect((await style(prose)).userSelect).not.toBe("none");
 
-    // A demo behaves as it does installed: none of the docs' touch rules
-    // reach a plain button or link inside it.
+    // Keystone UI behaves as it does installed: none of the docs' touch
+    // rules reach a plain button in a demo, or in a Keystone popup a demo
+    // portals to <body>, outside the demo's box.
     const demo = page.locator("[data-demo]").first();
     await demo.evaluate((element) => {
       const button = document.createElement("button");
@@ -245,11 +246,21 @@ test.describe("the page on a phone", () => {
       button.textContent = "Plain";
       element.append(button);
     });
-    const plain = page.locator("#plain-demo-button");
-    expect(await style(plain)).toEqual({
-      touchAction: "auto",
-      userSelect: "auto",
+    await page.evaluate(() => {
+      const popup = document.createElement("div");
+      popup.setAttribute("data-slot", "drawer-content");
+      const button = document.createElement("button");
+      button.id = "plain-portal-button";
+      button.textContent = "Plain";
+      popup.append(button);
+      document.body.append(popup);
     });
+    const installed = { touchAction: "auto", userSelect: "auto" };
+    expect(await style(page.locator("#plain-portal-button"))).toEqual(
+      installed
+    );
+    const plain = page.locator("#plain-demo-button");
+    expect(await style(plain)).toEqual(installed);
     await plain.scrollIntoViewIfNeeded();
     const box = await plain.boundingBox();
     if (!box) {
@@ -269,6 +280,9 @@ test.describe("the page on a phone", () => {
   test("dims a link while it is pressed, now that the tap highlight is off", async ({
     page,
   }) => {
+    // With motion on: the suite's reduced-motion setting cuts every
+    // transition short, which would hide a dim that fades in.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/docs/installation");
     const link = page
       .locator("#nd-page")
