@@ -66,7 +66,8 @@ export function CategoryNav({
                       variant: isCurrent ? "secondary" : "ghost",
                     }),
                     "rounded-full",
-                    !isCurrent && "text-muted-foreground hover:text-foreground"
+                    !isCurrent &&
+                      "text-muted-foreground hover:text-foreground active:text-foreground"
                   )}
                   href={item.href}
                 >

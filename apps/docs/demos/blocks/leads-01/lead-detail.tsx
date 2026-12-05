@@ -55,6 +55,7 @@ import {
 import { cn } from "@keystoneui/react/utils";
 import {
   ArrowUpDown as ActivityIcon,
+  Paperclip as AttachIcon,
   ChevronDown as ChevronDownIcon,
   ChevronUp as ChevronUpIcon,
   X as CloseRecordIcon,
@@ -86,6 +87,7 @@ import {
 import {
   type ReactNode,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -314,7 +316,7 @@ export function LeadDetail({
   const wide = useMediaQuery(WIDE_QUERY);
 
   const detailsColumn = (
-    <aside className="flex flex-col border-b [scrollbar-width:none] lg:h-full lg:min-h-0 lg:overflow-y-auto lg:border-b-0 [&::-webkit-scrollbar]:hidden">
+    <aside className="flex flex-col border-b [scrollbar-width:none] lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain lg:border-b-0 [&::-webkit-scrollbar]:hidden">
       <div className="flex flex-col gap-4 border-b p-5">
         <GradientAvatar seed={lead.company} shape="square" size="lg" />
         <div className="flex flex-col gap-1.5">
@@ -464,7 +466,7 @@ export function LeadDetail({
           {/* Destructive, so red before it is touched, with the red tint the
               destructive menu item uses on focus. */}
           <Button
-            className="-ms-2 text-destructive hover:bg-destructive/10 hover:text-destructive active:bg-destructive/10 dark:active:bg-destructive/20 dark:hover:bg-destructive/20"
+            className="-ms-2 text-destructive hover:bg-destructive/10 hover:text-destructive active:bg-destructive/10 active:text-destructive dark:active:bg-destructive/20 dark:hover:bg-destructive/20"
             size="sm"
             variant="ghost"
           >
@@ -498,7 +500,7 @@ export function LeadDetail({
 
   const activityColumn = (
     <Tabs
-      className="@container/activity flex flex-col gap-0 lg:h-full lg:min-h-0 lg:overflow-y-auto"
+      className="@container/activity flex flex-col gap-0 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain"
       defaultValue="overview"
     >
       <div className="border-b px-5">
@@ -758,7 +760,7 @@ export function LeadDetail({
             <ResizablePanel>{activityColumn}</ResizablePanel>
           </ResizablePanelGroup>
         ) : (
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
             {detailsColumn}
             {activityColumn}
           </div>
@@ -801,42 +803,103 @@ function SentEmails({
           New email
         </Button>
       </div>
-      <ul className="flex flex-col divide-y rounded-lg border">
+      <ul className="flex flex-col divide-y overflow-hidden rounded-lg border">
         {emails.map((email) => (
-          <li className="flex flex-col gap-1 px-4 py-3" key={email.id}>
-            <div className="flex items-baseline gap-3">
-              <span className="min-w-0 flex-1 truncate font-medium text-sm">
-                {email.subject}
-              </span>
-              <span className="shrink-0 text-muted-foreground text-xs">
-                {email.at}
-              </span>
-            </div>
-            {/* The recipients end in an ellipsis, with all of them in the
-                title; the attachment count sits outside the cut so a long
-                address cannot hide it. */}
-            <span className="flex min-w-0 gap-1 text-muted-foreground text-xs">
-              <span
-                className="truncate"
-                title={[...email.to, ...email.cc].join(", ")}
-              >
-                To {[...email.to, ...email.cc].join(", ")}
-              </span>
-              {email.attachments.length > 0 ? (
-                <span className="shrink-0">
-                  · {email.attachments.length} attached
-                </span>
-              ) : null}
-            </span>
-            {email.body ? (
-              <p className="line-clamp-2 text-muted-foreground text-sm">
-                {email.body.replace(WHITESPACE, " ")}
-              </p>
-            ) : null}
-          </li>
+          <SentEmailRow email={email} key={email.id} />
         ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * One sent email. Closed, it fits the list: the subject and recipients end
+ * in an ellipsis and the body shows two lines. A `title` never shows on
+ * touch, so the subject is a button that opens the email in full, and
+ * while it is closed the whole row answers a tap.
+ */
+function SentEmailRow({ email }: { email: SentEmail }) {
+  const [open, setOpen] = useState(false);
+  const detailsId = useId();
+  const recipients = [...email.to, ...email.cc].join(", ");
+  return (
+    <li
+      className={cn(
+        "relative flex flex-col gap-1 px-4 py-3 transition-[background-color] duration-(--duration-fast) ease-(--ease-ks-out)",
+        !open && "hover:bg-muted/50 active:bg-muted/50"
+      )}
+    >
+      <div className="flex items-baseline gap-3">
+        <button
+          aria-controls={detailsId}
+          aria-expanded={open}
+          className={cn(
+            "min-w-0 flex-1 cursor-pointer touch-manipulation rounded-sm text-start font-medium text-sm focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
+            // Closed, the button's hit area covers the row; open, the row's
+            // text is free to select.
+            open ? "wrap-anywhere" : "truncate after:absolute after:inset-0"
+          )}
+          onClick={() => setOpen(!open)}
+          title={open ? undefined : email.subject}
+          type="button"
+        >
+          {email.subject}
+        </button>
+        <span className="shrink-0 text-muted-foreground text-xs">
+          {email.at}
+        </span>
+      </div>
+      <div className="flex flex-col gap-1" id={detailsId}>
+        {/* Closed, the recipients end in an ellipsis, with all of them in
+            the title; the attachment count sits outside the cut so a long
+            address cannot hide it. */}
+        <span
+          className={cn(
+            "flex min-w-0 gap-1 text-muted-foreground text-xs",
+            open && "flex-col"
+          )}
+        >
+          <span
+            className={open ? "wrap-anywhere" : "truncate"}
+            title={open ? undefined : recipients}
+          >
+            To {recipients}
+          </span>
+          {email.attachments.length > 0 && !open ? (
+            <span className="shrink-0">
+              · {email.attachments.length} attached
+            </span>
+          ) : null}
+        </span>
+        {email.body ? (
+          <p
+            className={cn(
+              "text-muted-foreground text-sm",
+              open ? "wrap-anywhere whitespace-pre-line" : "line-clamp-2"
+            )}
+          >
+            {open ? email.body : email.body.replace(WHITESPACE, " ")}
+          </p>
+        ) : null}
+        {/* Open, each file's name reads in full, wrapping if it must. */}
+        {open && email.attachments.length > 0 ? (
+          <ul aria-label="Attachments" className="flex flex-wrap gap-1.5 pt-1">
+            {email.attachments.map((file) => (
+              <li
+                className="flex min-h-6 min-w-0 max-w-full items-start gap-1 rounded-md border bg-muted/50 px-2 py-1 text-xs"
+                key={file}
+              >
+                <AttachIcon
+                  aria-hidden
+                  className="mt-px size-3 shrink-0 text-muted-foreground"
+                />
+                <span className="wrap-anywhere min-w-0">{file}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </li>
   );
 }
 

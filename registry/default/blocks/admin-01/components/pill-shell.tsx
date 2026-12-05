@@ -97,10 +97,15 @@ export function PillValue({
   );
 }
 
-const HOVERLESS = "(hover: none)";
+/**
+ * The exact opposite of the `hover:` gate in `base.css`, which shows the X
+ * only to a precise pointer that hovers. `(hover: none)` missed the phones
+ * that report hover with a coarse pointer: no X, and no menu row either.
+ */
+const HOVERLESS = "not ((hover: hover) and (pointer: fine))";
 
 /**
- * Whether the device has no hover, and so never sees the X swap.
+ * Whether the device cannot hover the X into view, and so never sees it.
  *
  * Local to the block rather than `@keystoneui/react/hooks`: blocks install as
  * copies, and that subpath has no registry item to land at. The usual objection

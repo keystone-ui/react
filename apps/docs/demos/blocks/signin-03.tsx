@@ -20,7 +20,9 @@ function SignInForm({ className, ...props }: React.ComponentProps<"div">) {
           <form className="p-6 md:p-8">
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="font-bold text-2xl">Welcome back</h1>
+                <h1 className="wrap-anywhere font-bold text-2xl">
+                  Welcome back
+                </h1>
                 <p className="text-balance text-muted-foreground">
                   Sign in to your Acme Inc account
                 </p>
@@ -37,10 +39,12 @@ function SignInForm({ className, ...props }: React.ComponentProps<"div">) {
                 />
               </Field>
               <Field>
-                <div className="flex items-center">
+                {/* The link moves under the label when both don't fit a
+                    line (large text on a phone, a longer translation). */}
+                <div className="flex flex-wrap items-center gap-x-2">
                   <FieldLabel htmlFor="password">Password</FieldLabel>
                   <a
-                    className="ml-auto text-sm underline-offset-2 hover:underline"
+                    className="wrap-anywhere ml-auto text-sm underline-offset-2 hover:underline active:underline"
                     // biome-ignore lint/a11y/useValidAnchor: demo placeholder link
                     href="#"
                   >

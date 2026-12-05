@@ -14,7 +14,7 @@ npx shadcn@latest add https://keystoneui.io/r/settings-02.json
 
 - **Search every setting**: press <kbd>/</kbd> or the search field to find a setting by its name or a word people use for it, such as "dark mode" for Theme or "2fa" for two-factor authentication. Picking a result opens its page, scrolls the row into view, outlines it for a moment and focuses its control.
 - **Links to any page or setting**: the URL hash is the only record of where you are. `#preferences` opens a page and `#preferences-time-zone` points at one row, so Back works and every setting has a link you can share.
-- **Phone layout**: below `md` the nav moves into a `Drawer` that closes when you pick a page, and a top bar keeps the page title and search in reach.
+- **Phone layout**: below `md` the nav moves into a `Drawer` that closes when you pick a page, and a top bar keeps the page title and search in reach. The unsaved-changes bar keeps clear of the home indicator when your page's viewport sets `viewport-fit=cover`; [Fit the mobile viewport](/docs/guides/fit-the-mobile-viewport) adds it.
 - **Forms save only real changes**: Profile and General show an unsaved-changes bar only when a field differs from what is saved, ignoring whitespace nobody can see. The bar rises into place and keeps to the page's own surface, so Save is the one thing in it that asks for attention. Errors appear on submit, on the field they belong to.
 - **Preferences and Notifications apply right away**: theme, density and layout style are radio cards with a picture of each choice. Notifications is a table of checkboxes, one row per kind of event and one column per channel, plus a daily summary and quiet hours that read back as a sentence. A channel that must stay on, such as email for security alerts, is checked and disabled. Slack has its own card: a preset picker with a description for each preset, the exact list of updates behind a button, and a test notification. Editing the list by hand turns the preset to Custom.
 - **General**: the workspace URL checks reserved and taken addresses on save, and tidies a pasted name into an address when you leave the field. A red-edged danger zone holds Transfer ownership and Delete workspace, for the owner only; deleting asks for the workspace name typed back.
@@ -36,7 +36,7 @@ The routing and the search ranking live in `settings-index.ts`. The rules for ea
 
 To add a page, add it to `SETTINGS_PAGES`, list its rows in `SETTINGS_INDEX`, and render it in `SettingsPageView`. Give each `SettingsRow` the `id` of its index entry so search can land on it.
 
-The shell fills its parent's height and scrolls its own content pane. Give the parent a height: `h-svh` for a page of its own, or the space your app shell leaves.
+The shell fills its parent's height and scrolls its own content pane. Give the parent a height: `h-dvh` for a page of its own, or the space your app shell leaves. `h-dvh` follows the browser's toolbars as they show and hide, so the shell always meets the bottom edge.
 
 ## Components used
 

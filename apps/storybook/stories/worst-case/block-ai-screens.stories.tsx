@@ -35,7 +35,7 @@ import {
 } from "./fixtures";
 import { type FrameWidth, WorstCaseFrame, worstCaseRoot } from "./frame";
 import { atViewport } from "./geometry";
-import { endIsVisible, visibleText } from "./readable";
+import { endIsVisible, isCut, visibleText } from "./readable";
 
 /**
  * The two AI screens under worst-case data: chat-01's turns and agent-01's
@@ -404,6 +404,35 @@ export const AgentWorstCaseLargeText: Story = {
     await expect(
       root.querySelector('[data-slot="message-avatar"]')
     ).not.toBeVisible();
+  },
+};
+
+/**
+ * The session's own header on a 320px phone, where Plan and Restart share
+ * the title's row. A touch screen never shows a `title` tooltip, so the
+ * title and the status wrap onto a second line instead of cutting.
+ */
+export const AgentHeaderPhone: Story = {
+  render: frame(
+    <div className="h-[800px]">
+      <AgentSession />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const root = worstCaseRoot(canvasElement);
+    await atViewport(320, 800, async () => {
+      const header = root.querySelector("header");
+      await expect(header).not.toBeNull();
+      const title = within(header as HTMLElement).getByRole("heading", {
+        level: 1,
+      });
+      const status = title.nextElementSibling as HTMLElement;
+      const cut = [title, status].filter(
+        (line) => isCut(line) || line.scrollHeight - line.clientHeight > 1
+      );
+      await expect(cut.map((line) => line.textContent)).toEqual([]);
+      await expectBlockHolds(root);
+    });
   },
 };
 

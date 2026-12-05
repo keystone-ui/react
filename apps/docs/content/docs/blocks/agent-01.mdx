@@ -18,11 +18,11 @@ npx shadcn@latest add https://keystoneui.io/r/agent-01.json
 - **The plan**: the session's steps, each marked done, current or still to do, with a progress bar and a count. From `lg` up the plan sits in a sidebar beside the thread; below that, Plan in the header opens it in a `Drawer`, with the count on the button.
 - **Stop and restart**: while the agent works, the send button becomes a stop button. Stopping marks running work as stopped, puts the current step of the plan back to do, and adds a divider that says you stopped the agent. Restart in the header starts the session again.
 - **Reduced motion**: with reduced motion on, each run of the agent appears at once in its final state.
-- **Phone layout**: the screen fits a 360px-wide phone. The approval's buttons wrap under its text, and the prompt keeps clear of the home indicator.
+- **Phone layout**: the screen fits a 360px-wide phone. The session's title wraps onto a second line, and the approval's buttons wrap under its text. The prompt keeps clear of the home indicator, and on Android it stays above the on-screen keyboard. Both need two settings in your page's viewport, `viewport-fit=cover` and `interactive-widget=resizes-content`; [Fit the mobile viewport](/docs/guides/fit-the-mobile-viewport) adds them.
 
 The session is scripted and runs on a local timer, so the block runs with no API key and no network. `useAgentSession` in `use-agent-session.ts` plays the steps that `agent-session-script.ts` builds: what the agent does after your answers, after Approve or Deny, and after a message. To connect an agent, turn each event your agent sends (a thinking delta, a tool call starting or ending, a source, text, an approval request, a question) into the same session update, and keep `busy` true until the agent waits for you. The starting session and the plan live in `agent-session-data.ts`.
 
-The screen fills its parent's height. Give the parent a height: `h-svh` for a page of its own, or the space your app shell leaves.
+The screen fills its parent's height. Give the parent a height: `h-dvh` for a page of its own, or the space your app shell leaves. `h-dvh` follows the browser's toolbars as they show and hide, so the prompt stays on the bottom edge.
 
 ## Components used
 

@@ -2,7 +2,9 @@ import { SettingsShell } from "@/components/settings-shell";
 
 export default function Page() {
   return (
-    <div className="h-svh">
+    // The screen's visible height, which follows the browser's toolbars as
+    // they show and hide; the settings pane scrolls inside it.
+    <div className="h-dvh">
       <SettingsShell />
     </div>
   );

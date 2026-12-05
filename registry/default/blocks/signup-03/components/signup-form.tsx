@@ -56,7 +56,9 @@ export function SignupForm({
                 />
               </Field>
               <Field>
-                <Field className="grid grid-cols-2 gap-4">
+                {/* Side by side while each field gets 8rem; stacked when a
+                    narrow phone or large text leaves less. */}
+                <Field className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-4">
                   <Field>
                     <FieldLabel htmlFor="password">Password</FieldLabel>
                     <Input

@@ -76,7 +76,8 @@ function useHash(): string {
  * so every page and every setting has a link you can share.
  *
  * It fills its parent's height and scrolls its own content pane, so give the
- * parent a height: `h-svh` for a full page, or the space your app shell
+ * parent a height: `h-dvh` for a full page (the visible screen, which follows
+ * a phone's toolbars as they show and hide), or the space your app shell
  * leaves.
  */
 export function SettingsShell({
@@ -171,7 +172,7 @@ export function SettingsShell({
       )}
       data-slot="settings-shell"
     >
-      <aside className="hidden w-64 shrink-0 overflow-y-auto border-e bg-muted/40 p-3 md:block">
+      <aside className="hidden w-64 shrink-0 overflow-y-auto overscroll-y-contain border-e bg-muted/40 p-3 md:block">
         <SettingsNav
           backHref={backHref}
           current={location.page}
@@ -202,8 +203,10 @@ export function SettingsShell({
           </Button>
         </div>
 
+        {/* The page's one scroller. A flick past its top or bottom stops
+            here rather than pull the page to refresh or bounce the shell. */}
         <main
-          className="min-h-0 flex-1 overflow-y-auto"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain"
           ref={paneRef}
           tabIndex={-1}
         >
@@ -489,9 +492,10 @@ function SettingsNav({
 }
 
 const navLinkClass = cn(
-  "flex h-(--ks-control-sm,2rem) cursor-pointer items-center gap-2 rounded-md px-2 text-sm",
+  "flex h-(--ks-control-sm,2rem) cursor-pointer touch-manipulation select-none items-center gap-2 rounded-md px-2 text-sm",
   "transition-[background-color,color] duration-(--duration-fast) ease-(--ease-ks-out)",
-  "hover:bg-accent hover:text-accent-foreground",
+  // `active:` is the press on a phone, which never hovers.
+  "hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground",
   "focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
   "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0"
 );

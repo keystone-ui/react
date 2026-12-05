@@ -172,7 +172,7 @@ export function AdminPaymentsToolbar({
               // came here to do, and it sits next to the control you probably did.
               // It brightens on hover so it still answers when pointed at.
               <Button
-                className="text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground active:text-foreground"
                 onClick={table.clearFilters}
                 size="sm"
                 variant="ghost"

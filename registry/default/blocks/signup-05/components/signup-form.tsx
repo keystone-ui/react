@@ -31,7 +31,9 @@ export function SignupForm({
               </div>
               <span className="sr-only">Acme Inc.</span>
             </a>
-            <h1 className="font-bold text-xl">Welcome to Acme Inc.</h1>
+            <h1 className="wrap-anywhere font-bold text-xl">
+              Welcome to Acme Inc.
+            </h1>
             <FieldDescription>
               Already have an account?{" "}
               {/* biome-ignore lint/a11y/useValidAnchor: demo placeholder link */}

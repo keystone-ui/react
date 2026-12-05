@@ -213,9 +213,10 @@ function treeAction(
 // A row is one line of 32px. When the name would get narrower than 6em,
 // the change word drops under it, as it does at 200% text on a phone.
 const ROW = cn(
-  "flex min-h-8 w-full min-w-0 cursor-pointer select-none flex-wrap items-center gap-x-1.5 rounded-md px-2 py-1 text-sm",
+  "flex min-h-8 w-full min-w-0 cursor-pointer touch-manipulation select-none flex-wrap items-center gap-x-1.5 rounded-md px-2 py-1 text-sm",
   "transition-[background-color,color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
-  "hover:bg-muted aria-selected:bg-accent aria-selected:text-accent-foreground",
+  // `active:` is the press on a phone, which never hovers.
+  "hover:bg-muted active:bg-muted aria-selected:bg-accent aria-selected:text-accent-foreground",
   "focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:-outline-offset-2",
   "[&_svg]:size-4 [&_svg]:shrink-0"
 );

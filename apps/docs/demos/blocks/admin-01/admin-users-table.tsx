@@ -125,7 +125,7 @@ const COLUMNS: readonly UserColumn[] = [
       // view.
       <div className="flex min-w-0 max-w-md items-baseline gap-1.5 max-md:max-w-[40vw]">
         <button
-          className="min-w-0 shrink-0 cursor-pointer truncate rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 max-md:shrink md:max-w-60"
+          className="min-w-0 shrink-0 cursor-pointer truncate rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:underline max-md:shrink md:max-w-60"
           onClick={() => onOpenUser(row.id)}
           title={row.name}
           type="button"

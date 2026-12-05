@@ -23,7 +23,7 @@
   "files": [
     {
       "path": "registry/default/blocks/chat-01/page.tsx",
-      "content": "import { ChatScreen } from \"@/components/chat-screen\";\n\nexport default function Page() {\n  return (\n    <div className=\"h-svh\">\n      <ChatScreen />\n    </div>\n  );\n}\n",
+      "content": "import { ChatScreen } from \"@/components/chat-screen\";\n\nexport default function Page() {\n  return (\n    // The screen's visible height, which follows the browser's toolbars as\n    // they show and hide, so the prompt stays on the bottom edge. With\n    // `interactive-widget=resizes-content` in the viewport tag, Chrome on\n    // Android also shrinks it for the keyboard.\n    <div className=\"h-dvh\">\n      <ChatScreen />\n    </div>\n  );\n}\n",
       "type": "registry:page",
       "target": "app/chat/page.tsx"
     },

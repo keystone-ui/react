@@ -179,7 +179,7 @@ export function AdminUserDetail({
             <Pair term="Invited by">
               {inviter ? (
                 <button
-                  className="cursor-pointer rounded-sm text-left hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+                  className="cursor-pointer rounded-sm text-left hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:underline"
                   onClick={() => onOpenUser(inviter.id)}
                   type="button"
                 >

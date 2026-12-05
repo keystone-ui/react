@@ -502,7 +502,7 @@ function DragHandle({ id, disabled }: { id: string; disabled: boolean }) {
         disabled ? "Switch to Manual sort to reorder" : "Drag to reorder"
       }
       className={cn(
-        "inline-flex size-7 cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-muted/60 active:cursor-grabbing",
+        "inline-flex size-7 cursor-grab touch-manipulation select-none items-center justify-center rounded-md text-muted-foreground hover:bg-muted/60 active:cursor-grabbing active:bg-muted/60",
         disabled && "cursor-not-allowed opacity-40 hover:bg-transparent"
       )}
       disabled={disabled}
@@ -633,7 +633,7 @@ function renderCell({
       return (
         <div className="flex max-w-md items-center justify-between gap-2 max-md:max-w-[40vw]">
           <button
-            className="min-w-0 flex-1 cursor-text truncate rounded-md py-1 text-left text-sm hover:bg-muted/60"
+            className="min-w-0 flex-1 cursor-text truncate rounded-md py-1 text-left text-sm hover:bg-muted/60 active:bg-muted/60"
             onClick={() =>
               editing.startEdit(
                 { rowId: ticket.id, columnId: "subject" },
@@ -683,7 +683,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50 active:bg-muted/60"
             data-slot="dropdown-menu-trigger"
           >
             <TicketPriorityCell priority={ticket.priority} />
@@ -713,7 +713,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50 active:bg-muted/60"
             data-slot="dropdown-menu-trigger"
           >
             <AssigneeDisplay assignee={ticket.assignee} />
@@ -754,7 +754,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 text-sm outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 text-sm outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50 active:bg-muted/60"
             data-slot="dropdown-menu-trigger"
           >
             {categoryLabels[ticket.category]}
@@ -784,7 +784,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50 active:bg-muted/60"
             data-slot="dropdown-menu-trigger"
           >
             <TicketChannelCell channel={ticket.channel} />
@@ -814,7 +814,7 @@ function renderCell({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) cursor-pointer items-center rounded-md px-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50 active:bg-muted/60"
             data-slot="dropdown-menu-trigger"
           >
             <TicketHealthBadge health={ticket.health} />

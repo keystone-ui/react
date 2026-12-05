@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { activityFor } from "../../../docs/demos/blocks/leads-01/lead-activity";
 import { LeadDetail } from "../../../docs/demos/blocks/leads-01/lead-detail";
 import {
   draftEmail,
+  EmailComposer,
   type SentEmail,
 } from "../../../docs/demos/blocks/leads-01/lead-email";
 import { LeadsView } from "../../../docs/demos/blocks/leads-01/leads-view";
@@ -15,6 +16,7 @@ import { expectNoOverflow, layoutSettled } from "./assertions";
 import { EMAILS, FILE_NAMES, NAMES } from "./fixtures";
 import { WorstCaseFrame, worstCaseRoot } from "./frame";
 import { atViewport } from "./geometry";
+import { endIsVisible, isCut, visibleText } from "./readable";
 
 /**
  * leads-01 under worst-case data: the list (empty, one lead, long owners)
@@ -228,6 +230,92 @@ export const RecordPhone: Story = {
           ?.textContent
       ).toContain(`emailed ${EMAILS.long} about`);
       expectRecordFits(canvasElement);
+    });
+  },
+};
+
+/**
+ * A sent email on a phone, where a tap is the only way to read it: its
+ * subject, recipients and body cut to fit the list, and a `title` never
+ * shows on touch. Tapping the subject opens the email in full, attachment
+ * names included.
+ */
+export const SentEmailPhone: Story = {
+  render: () => (
+    <WorstCaseFrame width="phone">
+      <div className="flex h-[1400px] flex-col">
+        <Record />
+      </div>
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await atViewport(375, 900, async () => {
+      const canvas = within(canvasElement);
+      await layoutSettled();
+      const tab = canvas.getByRole("tab", { name: /Emails/ });
+      await userEvent.click(tab);
+      await waitFor(() => expect(tab).toHaveAttribute("aria-selected", "true"));
+      const [email] = SENT;
+      const subject = await canvas.findByRole("button", {
+        name: email.subject,
+      });
+      await expect(subject).toHaveAttribute("aria-expanded", "false");
+      await userEvent.click(subject);
+      await expect(subject).toHaveAttribute("aria-expanded", "true");
+      await layoutSettled();
+
+      const details = canvasElement.querySelector<HTMLElement>(
+        `#${CSS.escape(subject.getAttribute("aria-controls") ?? "")}`
+      );
+      if (!details) {
+        throw new Error("the subject controls nothing");
+      }
+      const cut = [subject, ...details.querySelectorAll<HTMLElement>("*")]
+        .filter(
+          (part) =>
+            isCut(part) ||
+            (getComputedStyle(part).overflow === "hidden" &&
+              part.scrollHeight > part.clientHeight + 1)
+        )
+        .map((part) => part.textContent);
+      await expect(cut).toEqual([]);
+      await expect(visibleText(details)).toContain(EMAILS.long);
+      await expect(visibleText(details)).toContain(email.body);
+      const file = within(details).getByText(FILE_NAMES.document);
+      await expect(endIsVisible(file)).toBe(true);
+      expectRecordFits(canvasElement);
+    });
+  },
+};
+
+/**
+ * A long file name attached in the composer on a phone keeps its
+ * extension in view: the chip cuts the name in the middle.
+ */
+export const ComposerAttachmentPhone: Story = {
+  render: () => (
+    <WorstCaseFrame width="phone">
+      <EmailComposer lead={WORST_CASE_LEAD} onClose={noop} onSend={noop} />
+    </WorstCaseFrame>
+  ),
+  play: async () => {
+    await atViewport(375, 800, async () => {
+      const composer = await screen.findByRole("dialog", {
+        name: "New email",
+      });
+      const input =
+        composer.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!input) {
+        throw new Error("no file input");
+      }
+      await userEvent.upload(
+        input,
+        new File(["%PDF"], FILE_NAMES.document, { type: "application/pdf" })
+      );
+      const chip = await within(composer).findByRole("listitem");
+      await layoutSettled();
+      await expect(endIsVisible(chip)).toBe(true);
+      await expect(within(chip).getByTitle(FILE_NAMES.document)).toBeTruthy();
     });
   },
 };
