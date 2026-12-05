@@ -152,10 +152,12 @@ const COLUMNS: readonly PaymentColumn[] = [
     label: "Status",
     sortKey: "status",
   },
-  // Tabular figures make every date one width, whatever its digits, and the
-  // column leaves room for a renderer that sets text a little wider. With
-  // proportional figures the widest date changed from page to page, and on
-  // Linux it outgrew the column, which then moved everything after it.
+  // Tabular figures keep the dates close to one width, whatever their
+  // digits: on macOS every date sets the same, while Chrome on Linux still
+  // sets them up to 2px apart, and about 9px wider than macOS. The column
+  // leaves room for both. With proportional figures the widest date changed
+  // from page to page, and on Linux it outgrew the column, which then moved
+  // everything after it.
   {
     cell: (row) => row.createdAt,
     className: "text-muted-foreground tabular-nums",
@@ -304,7 +306,7 @@ export function AdminPaymentsTable({
                                 the full value is one click away on the
                                 clipboard or the record. */}
                             <button
-                              className="cursor-pointer rounded-sm font-mono text-muted-foreground text-xs hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+                              className="cursor-pointer rounded-sm font-mono text-muted-foreground text-xs hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:underline"
                               onClick={() => onOpenPayment(row.id)}
                               type="button"
                             >

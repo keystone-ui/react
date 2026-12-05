@@ -206,7 +206,7 @@ function DeleteAccountSection({ email }: { email: string }) {
             disabled={deleted}
             render={
               <Button
-                className="text-destructive hover:text-destructive"
+                className="text-destructive hover:text-destructive active:text-destructive"
                 size="sm"
                 variant="outline"
               />

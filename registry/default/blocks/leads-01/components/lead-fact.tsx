@@ -215,7 +215,7 @@ export function WebsiteFact({ onChange, website }: WebsiteFactProps) {
   } else if (website) {
     value = (
       <a
-        className="block truncate underline-offset-2 hover:underline"
+        className="block truncate underline-offset-2 hover:underline active:underline"
         href={`https://${website}`}
         rel="noreferrer"
         target="_blank"
@@ -242,7 +242,7 @@ export function WebsiteFact({ onChange, website }: WebsiteFactProps) {
  * like the row's icon-xs buttons, inside the 36px row.
  */
 export const EDITABLE_VALUE =
-  "-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) max-w-full cursor-pointer items-center gap-2 rounded-md px-1.5 text-sm outline-none transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 data-popup-open:bg-muted";
+  "-mx-1.5 inline-flex h-(--ks-control-xs,1.5rem) max-w-full cursor-pointer items-center gap-2 rounded-md px-1.5 text-sm outline-none transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:bg-muted data-popup-open:bg-muted";
 
 function OwnerAvatar({ name }: { name: string }) {
   return <GradientAvatar seed={name} size="xs" />;
