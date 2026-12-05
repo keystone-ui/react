@@ -340,11 +340,10 @@ for (const { keys, search } of SORTED_TABLES) {
 }
 
 /**
- * Room for a renderer that sets text wider than this one: Linux Chrome set a
- * date about 5% wider than macOS, which pushed a column that macOS fitted.
+ * Renderers set the same date at different widths: 141px on macOS, 150px on
+ * the Linux Chrome that CI runs. This checks the widths of whichever one runs
+ * it, so CI holds the columns to the widest.
  */
-const TEXT_HEADROOM = 1.06;
-
 test("block-admin-01?view=payments fits every date in its date columns", async ({
   page,
 }) => {
@@ -393,9 +392,10 @@ test("block-admin-01?view=payments fits every date in its date columns", async (
         widest - narrowest,
         `${at}: dates from ${narrowest} to ${widest}px wide`
       ).toBeLessThanOrEqual(1);
-      // The column is its own width, not its widest date's, on any renderer.
+      // The column is its own width, not its widest date's, so the skeleton,
+      // whose bars don't size it, and every page lay it out the same.
       expect(
-        widest * TEXT_HEADROOM + padding,
+        widest + padding,
         `${at}: widest date ${widest}px in a ${column}px column`
       ).toBeLessThanOrEqual(column);
     }
