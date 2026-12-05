@@ -6,6 +6,8 @@ import {
   test,
 } from "@playwright/test";
 
+import { awaitingReveal, delayStreamedReveal } from "./streaming";
+
 /**
  * The docs site on a phone: the page-level settings and the chrome around
  * the content (header, sidebar drawer, search, theme builder).
@@ -563,7 +565,8 @@ test.describe("the sidebar drawer during hydration", () => {
     expect(heldChunks).toBeGreaterThan(0);
 
     await page.getByRole("button", { name: "Open Sidebar" }).click();
-    await page.waitForTimeout(1000);
+    // The drawer opens at once: it doesn't wait for the demo's code.
+    await expect(page.locator("#nd-sidebar-mobile")).toBeVisible();
     expect(
       await page.evaluate(
         () => (window as typeof window & { __skeleton?: boolean }).__skeleton
@@ -572,7 +575,39 @@ test.describe("the sidebar drawer during hydration", () => {
     expect(await titleNode?.evaluate((node) => node.isConnected)).toBe(true);
 
     release();
-    await expect(page.locator("#nd-sidebar-mobile")).toBeVisible();
     await page.unrouteAll({ behavior: "ignoreErrors" });
+  });
+
+  // The streamed page waits in a hidden container for React to reveal it,
+  // up to 300ms after the first paint, and React can't hydrate it until
+  // then. A tap in that window changed the context above the page, and
+  // React rendered the page again on the client, dropping its HTML.
+  test("opens before the page is revealed without dropping it", async ({
+    page,
+  }) => {
+    await delayStreamedReveal(page);
+    const hydrated = page.waitForRequest((request) =>
+      request.url().includes("_rsc=")
+    );
+    await page.goto("/docs/components/button", { waitUntil: "commit" });
+    const title = page.locator("#nd-page h1");
+    await expect(title).toHaveText("Button");
+    await title.evaluate((node) => {
+      (window as typeof window & { __title?: Element }).__title = node;
+    });
+    await hydrated;
+    expect(await awaitingReveal(title)).toBe(true);
+
+    await page.getByRole("button", { name: "Open Sidebar" }).click();
+    await expect(page.locator("#nd-sidebar-mobile")).toBeVisible();
+
+    // React swaps in the page it streamed: the server's title is on screen.
+    await expect(title).toBeVisible();
+    expect(
+      await title.evaluate(
+        (node) =>
+          node === (window as typeof window & { __title?: Element }).__title
+      )
+    ).toBe(true);
   });
 });

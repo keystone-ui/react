@@ -2,11 +2,11 @@ import { DocsLayout } from "fumadocs-ui/layouts/notebook";
 import {
   SidebarCollapseTrigger,
   SidebarProvider,
+  SidebarTrigger,
   useSidebar,
 } from "fumadocs-ui/layouts/notebook/slots/sidebar";
 import type { ReactNode } from "react";
 import { DocsSidebar } from "@/components/docs-sidebar";
-import { SidebarTrigger } from "@/components/sidebar-trigger";
 import { baseOptions } from "@/lib/layout.shared";
 import { source } from "@/lib/source";
 
@@ -31,8 +31,9 @@ export default function Layout({ children }: { children: ReactNode }) {
       }}
       // The page tree inside the sidebar shows one section at a time
       // (components/docs-sidebar.tsx); Fumadocs keeps everything around it.
-      // The navbar's drawer button opens in a transition
-      // (components/sidebar-trigger.tsx).
+      // Its provider keeps the sidebar's state out of the context value, so
+      // the drawer can switch and open while the page is still loading
+      // (patches/fumadocs-ui@16.17.8.patch).
       slots={{
         sidebar: {
           provider: SidebarProvider,

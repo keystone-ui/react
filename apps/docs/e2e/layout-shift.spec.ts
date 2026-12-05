@@ -1,6 +1,8 @@
 import { instant } from "@next/playwright";
 import { expect, type Page, type Route, test } from "@playwright/test";
 
+import { awaitingReveal, delayStreamedReveal } from "./streaming";
+
 /**
  * Layout-shift guards for the docs chrome.
  *
@@ -119,6 +121,41 @@ test.describe("a docs page with a live demo, on a phone", () => {
       };
     });
     expect(after).toEqual({ skeleton: false, sameTitle: true });
+  });
+
+  // The same switch, on a load where the layout hydrates before React has
+  // revealed the streamed page. React can't hydrate a page it hasn't
+  // revealed, so it rendered the page again on the client and threw the
+  // server's HTML away: with the demo's code still loading, the reader kept
+  // the skeleton until the code arrived. Even deferred, the switch was a new
+  // value for a context above the page, which is all it took.
+  test("keeps its server-rendered content when the layout hydrates before the page is revealed", async ({
+    page,
+  }) => {
+    await delayStreamedReveal(page);
+    const release = await holdChunks(page, "Default Button");
+    const hydrated = page.waitForRequest((request) =>
+      request.url().includes("_rsc=")
+    );
+
+    await page.goto("/docs/components/button", { waitUntil: "commit" });
+    const title = page.locator("#nd-page h1");
+    await expect(title).toHaveText("Button");
+    await title.evaluate((node) => {
+      (window as typeof window & { __title?: Element }).__title = node;
+    });
+    await hydrated;
+    expect(await awaitingReveal(title)).toBe(true);
+
+    // React swaps in the page it streamed: the server's title is on screen.
+    await expect(title).toBeVisible();
+    expect(
+      await title.evaluate(
+        (node) =>
+          node === (window as typeof window & { __title?: Element }).__title
+      )
+    ).toBe(true);
+    release();
   });
 });
 
@@ -246,7 +283,12 @@ for (const viewport of VIEWPORTS) {
       const placeholder = previews.locator(
         '[aria-hidden="true"].animate-pulse'
       );
-      await expect(placeholder).toHaveCount(await previews.count());
+      const count = await previews.count();
+      await expect(placeholder).toHaveCount(count);
+      // The page can still be waiting for React to swap it in from the
+      // hidden container it streamed into (see ./streaming.ts), where every
+      // box measures zero.
+      await expect(previews.filter({ visible: true })).toHaveCount(count);
       const placeholders = await previews.evaluateAll((nodes) =>
         nodes.map((node) => {
           const { x, y, width, height } = node.getBoundingClientRect();
@@ -288,14 +330,75 @@ const BUILDER_CONTROLS = [
   "Density",
 ] as const;
 
+const GOOGLE_FONTS = /^https:\/\/fonts\.googleapis\.com\//;
+
+/**
+ * Hold every Google Fonts stylesheet request until released. The page then
+ * counts each stylesheet link that has loaded or failed, so a test can wait
+ * for all of them without hanging when the network is down.
+ */
+async function holdGoogleFonts(page: Page) {
+  await page.addInitScript(() => {
+    const settled = new WeakSet<EventTarget>();
+    const mark = (event: Event) => {
+      if (event.target instanceof HTMLLinkElement) {
+        settled.add(event.target);
+      }
+    };
+    document.addEventListener("load", mark, true);
+    document.addEventListener("error", mark, true);
+    Object.assign(window, {
+      __stylesheetSettled: (link: HTMLLinkElement) => settled.has(link),
+    });
+  });
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(GOOGLE_FONTS, async (route: Route) => {
+    await held;
+    await route.continue();
+  });
+  return release;
+}
+
+/** Wait until every Google Fonts stylesheet on the page has loaded or failed. */
+async function googleFontsSettled(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const { __stylesheetSettled: settled } = window as typeof window & {
+          __stylesheetSettled: (link: HTMLLinkElement) => boolean;
+        };
+        return [
+          ...document.querySelectorAll<HTMLLinkElement>(
+            'link[rel="stylesheet"][href^="https://fonts.googleapis.com/"]'
+          ),
+        ].every(settled);
+      })
+    )
+    .toBe(true);
+}
+
 for (const viewport of VIEWPORTS) {
   test(`theme builder controls stay put while a theme is edited at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
-    await page.goto("/theme-builder");
+    // The builder loads the preview's fonts from Google Fonts. Holding them
+    // until the controls are measured makes the first measurement the page
+    // before any of them arrive, however fast the network is, so a font
+    // that changes the page outside the preview fails the test every time.
+    const releaseFonts = await holdGoogleFonts(page);
+    // A held stylesheet holds the load event too.
+    await page.goto("/theme-builder", { waitUntil: "domcontentloaded" });
     // THEME_STYLE_ID in theme-builder/constants.ts: the theme is applied.
     await expect(page.locator("style#theme-builder-css")).toBeAttached();
+    // The site's own fonts; a held stylesheet declares no faces to wait for.
+    await page.evaluate(async () => {
+      document.body.getBoundingClientRect();
+      await document.fonts.ready;
+    });
 
     const trigger = (label: string) =>
       page
@@ -320,6 +423,7 @@ for (const viewport of VIEWPORTS) {
       );
     };
     const before = await boxes();
+    releaseFonts();
 
     const choose = async (label: string, option: string) => {
       await trigger(label).click();
@@ -333,8 +437,14 @@ for (const viewport of VIEWPORTS) {
     await trigger("Base Color").click();
     await page.getByRole("button", { name: "Neutral", exact: true }).click();
     await page.keyboard.press("Escape");
-    // The picked fonts load from the network and reflow the preview.
-    await page.evaluate(() => document.fonts.ready);
+    // The picked fonts load from the network and reflow the preview. A
+    // stylesheet still in flight declares no faces yet, so `fonts.ready`
+    // alone could resolve before its fonts are even requested.
+    await googleFontsSettled(page);
+    await page.evaluate(async () => {
+      document.body.getBoundingClientRect();
+      await document.fonts.ready;
+    });
 
     const after = await boxes();
     for (const [i, label] of BUILDER_CONTROLS.entries()) {
