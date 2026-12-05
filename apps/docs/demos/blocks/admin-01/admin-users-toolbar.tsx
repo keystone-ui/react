@@ -147,7 +147,7 @@ export function AdminUsersToolbar({
 
             {hasActiveFilters(filters) && (
               <Button
-                className="text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground active:text-foreground"
                 onClick={table.clearFilters}
                 size="sm"
                 variant="ghost"

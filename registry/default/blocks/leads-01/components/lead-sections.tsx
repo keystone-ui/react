@@ -88,7 +88,7 @@ function CompanyChip({
       <PopoverTrigger
         render={
           <Badge
-            className="max-w-full hover:text-foreground data-popup-open:bg-foreground/(--badge-tint) data-popup-open:text-foreground"
+            className="max-w-full hover:text-foreground active:text-foreground data-popup-open:bg-foreground/(--badge-tint) data-popup-open:text-foreground"
             render={<button type="button" />}
             variant="outline"
           />
@@ -179,7 +179,7 @@ export function PipelineSection({
   if (origin && onOpenLead) {
     chip = (
       <Badge
-        className="max-w-full hover:text-foreground"
+        className="max-w-full hover:text-foreground active:text-foreground"
         render={
           // A real link, so it can open in a new tab once it has a route;
           // in this block a click opens the record in place.

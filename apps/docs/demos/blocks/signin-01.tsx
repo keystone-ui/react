@@ -41,10 +41,12 @@ function SignInForm({ className, ...props }: React.ComponentProps<"div">) {
                 />
               </Field>
               <Field>
-                <div className="flex items-center">
+                {/* The link moves under the label when both don't fit a
+                    line (large text on a phone, a longer translation). */}
+                <div className="flex flex-wrap items-center gap-x-2">
                   <FieldLabel htmlFor="password">Password</FieldLabel>
                   <a
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                    className="wrap-anywhere ml-auto inline-block text-sm underline-offset-4 hover:underline active:underline"
                     // biome-ignore lint/a11y/useValidAnchor: demo placeholder link
                     href="#"
                   >

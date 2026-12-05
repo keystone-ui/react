@@ -43,7 +43,7 @@ export default function Leads01() {
       <LeadsSidebar />
       {/* A fixed-height frame: the table scrolls inside it, so its header and
           footer can dock to the frame's edges. */}
-      <SidebarInset className="flex h-svh min-w-0 flex-col overflow-hidden">
+      <SidebarInset className="flex h-dvh min-w-0 flex-col overflow-hidden">
         {/* One bar, owned by LeadsView: the list's title, or the open
             record's controls. The shell only lends it the sidebar toggle. */}
         <div className="min-h-0 flex-1">

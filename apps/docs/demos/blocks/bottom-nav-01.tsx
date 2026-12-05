@@ -98,10 +98,15 @@ function BottomNav({
             const hasCount = Boolean(item.count && item.count > 0);
             return (
               <li className="flex min-w-0 flex-1" key={item.href}>
+                {/* A tab bar, not a list of links: a tap answers at once
+                    (`touch-manipulation`), a long press neither selects the
+                    label nor opens a link preview, and the press lights the
+                    item and its pill as the current one does, in place of
+                    the browser's tap flash. */}
                 <a
                   aria-current={isCurrent ? "page" : undefined}
                   className={cn(
-                    "group flex min-h-[44px] w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md px-1 font-medium text-muted-foreground text-xs transition-[color,outline-color] duration-(--duration-fast) ease-(--ease-ks-out) [-webkit-tap-highlight-color:transparent] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:-outline-offset-2",
+                    "group flex min-h-[44px] w-full min-w-0 cursor-pointer touch-manipulation select-none flex-col items-center justify-center gap-1 rounded-md px-1 font-medium text-muted-foreground text-xs transition-[color,outline-color] duration-(--duration-fast) ease-(--ease-ks-out) [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:-outline-offset-2 active:text-foreground",
                     isCurrent && "text-foreground"
                   )}
                   href={item.href}
@@ -110,7 +115,7 @@ function BottomNav({
                     badge can reach past the pill but never out of its own
                     link. */}
                   <span className="relative -mx-1 flex justify-center self-stretch">
-                    <span className="flex h-7 w-12 max-w-[calc(100%-0.5rem)] items-center justify-center rounded-full transition-[background-color] duration-(--duration-fast) ease-(--ease-ks-out) group-aria-[current=page]:bg-secondary">
+                    <span className="flex h-7 w-12 max-w-[calc(100%-0.5rem)] items-center justify-center rounded-full transition-[background-color] duration-(--duration-fast) ease-(--ease-ks-out) group-active:bg-secondary group-aria-[current=page]:bg-secondary">
                       <span
                         aria-hidden="true"
                         className="flex [&_svg]:size-5 [&_svg]:shrink-0"

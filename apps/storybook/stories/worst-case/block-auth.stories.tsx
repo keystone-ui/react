@@ -215,13 +215,15 @@ function controlsSpill(root: HTMLElement, name: string): string[] {
 
 /**
  * 200% text on a 320px phone, where page and card padding leave the form a
- * 128px column. Only the blocks' buttons and separators are held to it: a
- * heading word, the "Forgot your password?" row and signup-03/04's
- * two-column password fields are left to the mobile pass.
+ * 128px column. Everything fits it: a heading word breaks rather than run
+ * past the card, the "Forgot your password?" link wraps under its label, and
+ * signup-03/04's password fields stack once two of them no longer fit a row.
+ * The buttons and separators are also held to their own rows.
  */
 export const PhoneLargeText: Story = {
   render: () => <Blocks textScale={2} />,
   play: async ({ canvasElement }) => {
+    await expectAllFit(canvasElement, PHONE);
     await atViewport(PHONE.width, PHONE.height, async () => {
       await layoutSettled();
       const roots = worstCaseRoots(canvasElement);

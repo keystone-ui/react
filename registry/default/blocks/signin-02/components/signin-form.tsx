@@ -19,7 +19,9 @@ export function SignInForm({
     <form className={cn("flex flex-col gap-6", className)} {...props}>
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="font-bold text-2xl">Sign in to your account</h1>
+          <h1 className="wrap-anywhere font-bold text-2xl">
+            Sign in to your account
+          </h1>
           <p className="text-balance text-muted-foreground text-sm">
             Enter your email below to sign in to your account
           </p>
@@ -36,10 +38,12 @@ export function SignInForm({
           />
         </Field>
         <Field>
-          <div className="flex items-center">
+          {/* The link moves under the label when both don't fit a line
+              (large text on a phone, a longer translation). */}
+          <div className="flex flex-wrap items-center gap-x-2">
             <FieldLabel htmlFor="password">Password</FieldLabel>
             <a
-              className="ml-auto text-sm underline-offset-4 hover:underline"
+              className="wrap-anywhere ml-auto text-sm underline-offset-4 hover:underline active:underline"
               // biome-ignore lint/a11y/useValidAnchor: demo placeholder link
               href="#"
             >

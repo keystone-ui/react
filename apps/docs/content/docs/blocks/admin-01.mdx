@@ -37,6 +37,8 @@ The sidebar reads 6 `--sidebar-*` tokens (`--sidebar`, `--sidebar-foreground`, `
 
 **`SidebarInset` carries `min-w-0`.** The sidebar file sets it, so the wide users table shrinks inside the inset instead of giving the whole document a horizontal scrollbar. Keep it if you restyle the inset.
 
+**Pad your page's sides on a notched phone.** With `viewport-fit=cover` in your viewport, a phone held sideways reports the notch's width as `env(safe-area-inset-left)` or `env(safe-area-inset-right)`. The rail is `fixed`, so it starts at that inset, and your page's sides need the same padding, or the rail covers the edge of the content beside it. [Fit the mobile viewport](/docs/guides/fit-the-mobile-viewport) adds both.
+
 ## Files
 
 The block installs 46 files under `components/` and one page at `app/admin/page.tsx`. Every table reads fixture rows. [Adapt admin-01 to your app](/docs/guides/adapt-admin-01) shows how to keep only the users view and give it your own rows.

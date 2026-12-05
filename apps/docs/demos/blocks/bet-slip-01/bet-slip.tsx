@@ -75,7 +75,9 @@ function OddsMovement({ selection }: { selection: Selection }) {
   const Icon = up ? ArrowUpIcon : ArrowDownIcon;
   return (
     <span
-      className={up ? "text-success" : "text-destructive"}
+      className={
+        up ? "text-(--success-text,var(--success))" : "text-destructive"
+      }
       data-slot="odds-movement"
     >
       <Icon aria-hidden className="size-3.5" />

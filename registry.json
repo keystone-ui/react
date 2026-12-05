@@ -3253,6 +3253,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
+        "https://keystoneui.io/r/attachment.json",
         "https://keystoneui.io/r/badge.json",
         "https://keystoneui.io/r/breadcrumb.json",
         "https://keystoneui.io/r/button.json",

@@ -180,7 +180,8 @@ export function settingsLabelId(settingId: string): string {
  * Quiet by design: the page's own surface, a soft edge and a muted line, so
  * the primary Save is the one thing in it that asks for attention. It rises
  * into place as it mounts (`starting:`), on the duration tokens, so reduced
- * motion stops the movement with everything else.
+ * motion stops the movement with everything else. On a phone it rides
+ * above the home indicator when the page sets `viewport-fit=cover`.
  */
 export function UnsavedChangesBar({
   form,
@@ -192,7 +193,7 @@ export function UnsavedChangesBar({
   return (
     <section
       aria-label="Unsaved changes"
-      className="sticky bottom-0 z-(--z-sticky) pb-4 print:static"
+      className="sticky bottom-0 z-(--z-sticky) pb-[max(--spacing(4),env(safe-area-inset-bottom))] print:static"
       data-slot="unsaved-changes-bar"
     >
       <div

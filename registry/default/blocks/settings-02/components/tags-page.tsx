@@ -349,7 +349,7 @@ export function TagColorButton({
         render={
           <Button
             aria-label={`Change color of ${name}`}
-            className="bg-muted hover:bg-accent"
+            className="bg-muted hover:bg-accent active:bg-accent"
             size="icon-sm"
             variant="ghost"
           />
