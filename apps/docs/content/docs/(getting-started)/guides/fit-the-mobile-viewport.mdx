@@ -122,7 +122,7 @@ On a phone, `100vh` is the screen's height with the browser's toolbars hidden. A
 
 ## Show a press on your own controls
 
-Tailwind's preflight turns off the browser's tap highlight, so a link or button you style yourself shows nothing while a finger is on it. Keystone UI controls have press states of their own. Add one for yours, on touch screens only:
+Tailwind's preflight turns off the browser's tap highlight, so a link or button you style yourself shows nothing while a finger is on it. Keystone UI's `base.css` also limits `hover:` to a mouse or trackpad, your own classes included, so a hover color never shows on a phone either. Keystone UI controls have press states of their own. Add one for yours, on touch screens only:
 
 ```css title="globals.css"
 @media (any-pointer: coarse) {
