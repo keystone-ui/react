@@ -673,10 +673,12 @@ export function LeadsTable({
         <div aria-hidden className="flex-1" />
 
         {/* The totals: a second table sharing the column widths, sticky to
-            the bottom while the rows scroll under it. */}
+            the bottom while the rows scroll under it. On a phone the strip
+            under them covers the home indicator, so the row stays tappable
+            above it (the insets need `viewport-fit=cover`). */}
         <Table
           aria-label="Lead totals"
-          containerClassName="sticky bottom-0 z-(--z-sticky,30) overflow-visible bg-(--ks-table-surface,var(--background)) print:static"
+          containerClassName="sticky bottom-0 z-(--z-sticky,30) overflow-visible bg-(--ks-table-surface,var(--background)) pb-[env(safe-area-inset-bottom)] print:static"
           dividers="grid"
           layout="fixed"
           size={size}

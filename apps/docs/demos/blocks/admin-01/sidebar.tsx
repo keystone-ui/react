@@ -313,8 +313,11 @@ function Sidebar({
           // `h-dvh`: the visible screen. A phone held sideways is wide enough
           // for this rail, and its browser hides the toolbars as the page
           // scrolls; sized to the small viewport, the rail then stopped
-          // short of the bottom edge.
-          "fixed inset-y-0 z-10 hidden h-dvh w-(--sidebar-width) transition-[left,right,width] duration-(--duration-base) ease-(--ease-ks-out) data-[side=right]:right-0 data-[side=left]:left-0 group-data-instant/sidebar-wrapper:transition-none data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] md:flex",
+          // short of the bottom edge. Held sideways under
+          // `viewport-fit=cover`, the page pads its sides clear of the notch
+          // and the rail, being fixed, starts at the same inset, so it stays
+          // flush with its gap and the content beside it.
+          "fixed inset-y-0 z-10 hidden h-dvh w-(--sidebar-width) transition-[left,right,width] duration-(--duration-base) ease-(--ease-ks-out) data-[side=right]:right-[env(safe-area-inset-right)] data-[side=left]:left-[env(safe-area-inset-left)] group-data-instant/sidebar-wrapper:transition-none data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] md:flex",
           // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
             ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
@@ -429,7 +432,13 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sidebar-footer"
       data-sidebar="footer"
-      className={cn("flex flex-col gap-2 p-2", className)}
+      // In the rail, which runs to the screen's bottom edge, the footer
+      // clears the home indicator of a phone held sideways. The phone
+      // sheet pads itself.
+      className={cn(
+        "flex flex-col gap-2 p-2 in-data-[slot=sidebar-container]:pb-[max(--spacing(2),env(safe-area-inset-bottom))]",
+        className
+      )}
       {...props}
     />
   );
