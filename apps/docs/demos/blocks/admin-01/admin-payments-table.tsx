@@ -301,7 +301,7 @@ export function AdminPaymentsTable({
                                 the full value is one click away on the
                                 clipboard or the record. */}
                             <button
-                              className="cursor-pointer rounded-sm font-mono text-muted-foreground text-xs hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+                              className="cursor-pointer rounded-sm font-mono text-muted-foreground text-xs hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:underline"
                               onClick={() => onOpenPayment(row.id)}
                               type="button"
                             >

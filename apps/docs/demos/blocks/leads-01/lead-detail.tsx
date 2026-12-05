@@ -314,7 +314,7 @@ export function LeadDetail({
   const wide = useMediaQuery(WIDE_QUERY);
 
   const detailsColumn = (
-    <aside className="flex flex-col border-b [scrollbar-width:none] lg:h-full lg:min-h-0 lg:overflow-y-auto lg:border-b-0 [&::-webkit-scrollbar]:hidden">
+    <aside className="flex flex-col border-b [scrollbar-width:none] lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain lg:border-b-0 [&::-webkit-scrollbar]:hidden">
       <div className="flex flex-col gap-4 border-b p-5">
         <GradientAvatar seed={lead.company} shape="square" size="lg" />
         <div className="flex flex-col gap-1.5">
@@ -464,7 +464,7 @@ export function LeadDetail({
           {/* Destructive, so red before it is touched, with the red tint the
               destructive menu item uses on focus. */}
           <Button
-            className="-ms-2 text-destructive hover:bg-destructive/10 hover:text-destructive active:bg-destructive/10 dark:active:bg-destructive/20 dark:hover:bg-destructive/20"
+            className="-ms-2 text-destructive hover:bg-destructive/10 hover:text-destructive active:bg-destructive/10 active:text-destructive dark:active:bg-destructive/20 dark:hover:bg-destructive/20"
             size="sm"
             variant="ghost"
           >
@@ -498,7 +498,7 @@ export function LeadDetail({
 
   const activityColumn = (
     <Tabs
-      className="@container/activity flex flex-col gap-0 lg:h-full lg:min-h-0 lg:overflow-y-auto"
+      className="@container/activity flex flex-col gap-0 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain"
       defaultValue="overview"
     >
       <div className="border-b px-5">
@@ -758,7 +758,7 @@ export function LeadDetail({
             <ResizablePanel>{activityColumn}</ResizablePanel>
           </ResizablePanelGroup>
         ) : (
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
             {detailsColumn}
             {activityColumn}
           </div>

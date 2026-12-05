@@ -1184,7 +1184,7 @@ function IconButton({
  */
 const RECIPIENT_CHIP = "gap-1.5 border bg-muted/50 font-normal text-sm";
 const RECIPIENT_REMOVE =
-  "bg-foreground/10 text-muted-foreground hover:bg-foreground/20 hover:text-foreground dark:hover:bg-foreground/20";
+  "bg-foreground/10 text-muted-foreground hover:bg-foreground/20 hover:text-foreground active:bg-foreground/20 active:text-foreground dark:active:bg-foreground/20 dark:hover:bg-foreground/20";
 
 /**
  * A row of recipients as combobox chips. Typing suggests people; Enter picks

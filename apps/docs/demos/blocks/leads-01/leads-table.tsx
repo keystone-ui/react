@@ -509,7 +509,7 @@ export function LeadsTable({
                     />
                     {onOpenLead ? (
                       <button
-                        className="min-w-0 cursor-pointer truncate rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+                        className="min-w-0 cursor-pointer truncate rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:underline"
                         // Where focus returns when the record closes.
                         data-open-lead={lead.id}
                         onClick={(event) => {
@@ -592,9 +592,11 @@ export function LeadsTable({
   return (
     // One scroll area for the rows and the totals. The tables inside don't
     // scroll themselves (`overflow-visible`), so the sticky header, the
-    // pinned columns and the docked footer all pin to this element.
+    // pinned columns and the docked footer all pin to this element. A flick
+    // past its end stops here: down, it would pull the page to refresh; sideways,
+    // it would swipe back a page in some browsers.
     <div
-      className="min-h-0 flex-1 overflow-auto"
+      className="min-h-0 flex-1 overflow-auto overscroll-contain"
       ref={scrollRef}
       style={
         {
@@ -727,7 +729,7 @@ function CalculateButton({
       aria-label={
         value ? `${label}: ${value}. Hide calculation` : `Calculate ${label}`
       }
-      className="-mx-1.5 inline-flex h-6 max-w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-muted-foreground transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2"
+      className="-mx-1.5 inline-flex h-6 max-w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-muted-foreground transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:bg-muted active:text-foreground"
       onClick={onClick}
       type="button"
     >

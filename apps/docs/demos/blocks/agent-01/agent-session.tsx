@@ -169,7 +169,7 @@ export function AgentSession({
 
       <aside
         aria-labelledby={planHeadingId}
-        className="hidden w-80 shrink-0 flex-col gap-4 overflow-y-auto border-s p-4 lg:flex"
+        className="hidden w-80 shrink-0 flex-col gap-4 overflow-y-auto overscroll-y-contain border-s p-4 lg:flex"
       >
         <div>
           <h2 className="font-medium text-sm" id={planHeadingId}>
