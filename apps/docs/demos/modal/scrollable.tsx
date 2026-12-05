@@ -24,7 +24,7 @@ export default function ModalScrollable() {
             This modal scrolls content internally while the header stays fixed.
           </ModalDescription>
         </ModalHeader>
-        <div className="no-scrollbar -mx-6 max-h-[50vh] overflow-y-auto px-6">
+        <div className="no-scrollbar -mx-6 max-h-[50dvh] overflow-y-auto px-6">
           {Array.from({ length: 10 }).map((_, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: static demo content
             <p className="mb-4 leading-normal" key={`paragraph-${index}`}>

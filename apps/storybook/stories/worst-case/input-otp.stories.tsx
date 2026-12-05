@@ -5,6 +5,7 @@ import {
   InputOTPSlot,
 } from "@keystoneui/react/input-otp";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import InputOTPDefault from "../../../docs/demos/input-otp/default";
 import InputOTPFourDigits from "../../../docs/demos/input-otp/four-digits";
 import InputOTPLoading from "../../../docs/demos/input-otp/loading";
@@ -113,7 +114,11 @@ function SixWithSpinner() {
   );
 }
 
-/** A Modal body on a 320px phone: 2rem margin, 1.5rem padding a side. */
+/**
+ * A Modal body on a 320px phone: 2rem margin, 1.5rem padding a side. The
+ * slots narrow below their 40px to fit, and stay a finger's target, WCAG
+ * 2.5.8's 24px. At 200% text they narrow to 16px, still 80px tall.
+ */
 export const Dialog: Story = {
   render: () => (
     <WorstCaseFrame>
@@ -123,7 +128,13 @@ export const Dialog: Story = {
     </WorstCaseFrame>
   ),
   play: async ({ canvasElement }) => {
-    await check(worstCaseRoot(canvasElement));
+    const root = worstCaseRoot(canvasElement);
+    await check(root);
+    const widths = [
+      ...root.querySelectorAll<HTMLElement>("[data-slot=input-otp-slot]"),
+    ].map((slot) => slot.getBoundingClientRect().width);
+    await expect(widths).toHaveLength(6);
+    await expect(Math.min(...widths)).toBeGreaterThanOrEqual(24);
   },
 };
 

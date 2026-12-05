@@ -220,7 +220,10 @@ function QuestionnaireChoice({
         size === "sm"
           ? "min-h-(--ks-control-md,2.5rem) px-3 py-2"
           : "min-h-(--ks-control-lg,3rem) px-4 py-3",
-        "hover:bg-accent/50",
+        // A press paints the hover fill, the feedback on a phone, in place of
+        // the browser's grey flash over the invisible input (the property
+        // inherits down to it).
+        "touch-manipulation [-webkit-tap-highlight-color:transparent] hover:bg-accent/50 active:bg-accent/50",
         // Checked: the same soft primary fill as a Field choice card.
         "data-checked:border-primary/30 data-checked:bg-primary/5 dark:data-checked:bg-primary/10",
         "data-invalid:border-destructive dark:data-invalid:border-destructive/50",

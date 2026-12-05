@@ -38,7 +38,8 @@ function Trace({ className, ...props }: TraceProps) {
         "flex w-full min-w-0 flex-col gap-2",
         "*:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:cursor-pointer *:has-[>[data-slot=trace-line]]:rounded-md *:has-[>[data-slot=trace-line]]:text-start",
         "*:has-[>[data-slot=trace-line]]:focus-visible:outline-2 *:has-[>[data-slot=trace-line]]:focus-visible:outline-ring/50 *:has-[>[data-slot=trace-line]]:focus-visible:outline-offset-2",
-        "*:has-[>[data-slot=trace-line]]:hover:*:data-[slot=trace-line]:not-data-[status=error]:text-foreground",
+        // A press lifts the line as hover does: the feedback on a phone.
+        "*:has-[>[data-slot=trace-line]]:touch-manipulation *:has-[>[data-slot=trace-line]]:active:*:data-[slot=trace-line]:not-data-[status=error]:text-foreground *:has-[>[data-slot=trace-line]]:hover:*:data-[slot=trace-line]:not-data-[status=error]:text-foreground",
         className
       )}
       data-slot="trace"
@@ -216,7 +217,10 @@ function TraceCollapsibleTrigger({
           "group/trace-trigger flex w-fit min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-md text-start text-muted-foreground",
           "transition-[color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
           "focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
-          "hover:not-has-data-[status=error]:text-foreground hover:*:data-[slot=trace-line]:not-data-[status=error]:text-foreground",
+          // The press lifts the line as hover does, the feedback on a phone,
+          // where hover never applies. The text stays selectable: a step's
+          // title is content someone may copy.
+          "touch-manipulation hover:not-has-data-[status=error]:text-foreground active:not-has-data-[status=error]:text-foreground active:*:data-[slot=trace-line]:not-data-[status=error]:text-foreground hover:*:data-[slot=trace-line]:not-data-[status=error]:text-foreground",
           "has-data-[status=error]:text-destructive"
         ),
         className

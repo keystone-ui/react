@@ -72,7 +72,8 @@ const STATUS_COLORS = {
  * offset is 2px, as for the link variant: Badge clips overflow, and at
  * size="sm" a 4px offset puts the underline outside the 16px box.
  */
-const STATUS_LINK = "underline-offset-2 [a,button]:hover:underline";
+const STATUS_LINK =
+  "underline-offset-2 [a,button]:hover:underline [a,button]:active:underline";
 
 /**
  * The red tone keeps the focus-ring colour `destructive` always had, so a
@@ -155,18 +156,20 @@ const NEUTRAL_TINT =
 
 /**
  * Hover belongs to a Badge rendered as a link or a button; a static label
- * that reacts to the pointer suggests it can be clicked.
+ * that reacts to the pointer suggests it can be clicked. Each hover has an
+ * `active:` twin, the press on a phone, which replaces the browser's grey
+ * tap flash.
  *
  * An avatar or mark (`data-slot="avatar"`) sits 4px from the start, as in Tag
  * and ComboboxChip: 3px of padding inside the 1px border every Badge has. That
  * is the reference chip, a Badge rendered as a link to another record.
  */
 const badgeClasses = cva(
-  `inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-transparent font-normal transition-colors focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 has-[[data-slot=avatar]]:ps-0.75 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [a,button]:cursor-pointer [a,button]:transition-colors ${NEUTRAL_TINT}`,
+  `inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-transparent font-normal transition-colors focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 has-[[data-slot=avatar]]:ps-0.75 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [a,button]:cursor-pointer [a,button]:touch-manipulation [a,button]:transition-colors [a,button]:[-webkit-tap-highlight-color:transparent] ${NEUTRAL_TINT}`,
   {
     variants: {
       variant: {
-        default: `bg-primary text-primary-foreground ${SOLID_WEIGHT} [a,button]:hover:bg-primary/80`,
+        default: `bg-primary text-primary-foreground ${SOLID_WEIGHT} [a,button]:hover:bg-primary/80 [a,button]:active:bg-primary/80`,
         // Neutral text is the foreground at 70%: quiet beside body text, as a
         // label should be, and 4.5:1 or better on every table row in both
         // themes (`badge-soft-contrast.test.ts`). The fill is a translucent
@@ -174,7 +177,7 @@ const badgeClasses = cva(
         // selected row a bg-secondary Badge vanished. A theme's own
         // --secondary therefore no longer reaches Badge.
         secondary:
-          "bg-foreground/(--badge-tint) text-foreground/70 [a,button]:hover:bg-foreground/(--badge-tint-hover)",
+          "bg-foreground/(--badge-tint) text-foreground/70 [a,button]:hover:bg-foreground/(--badge-tint-hover) [a,button]:active:bg-foreground/(--badge-tint-hover)",
         success: STATUS_LINK,
         warning: STATUS_LINK,
         info: STATUS_LINK,
@@ -183,10 +186,10 @@ const badgeClasses = cva(
         // Hover fills use the tint, not bg-muted, which vanishes on a
         // selected row for the same reason as --secondary.
         outline:
-          "border-border text-foreground/70 [a,button]:hover:bg-foreground/(--badge-tint)",
+          "border-border text-foreground/70 [a,button]:hover:bg-foreground/(--badge-tint) [a,button]:active:bg-foreground/(--badge-tint)",
         ghost:
-          "text-foreground/70 [a,button]:hover:bg-foreground/(--badge-tint)",
-        link: "text-primary underline-offset-2 [a,button]:hover:underline",
+          "text-foreground/70 [a,button]:hover:bg-foreground/(--badge-tint) [a,button]:active:bg-foreground/(--badge-tint)",
+        link: "text-primary underline-offset-2 [a,button]:hover:underline [a,button]:active:underline",
       },
       appearance: {
         [SOLID]: "",

@@ -44,6 +44,8 @@ Import `Toaster` and `toast` from the `toast` subpath.
 import { Toaster, toast } from "@keystoneui/react/toast";
 ```
 
+On a phone, the toasts keep clear of the status bar, the home indicator and the notch. Browsers report those insets only when your page sets `viewport-fit=cover`. [Fit the mobile viewport](/docs/guides/fit-the-mobile-viewport) adds it.
+
 ## Composition
 
 `Toaster` is the rendering surface. Mount it once at the root of your app, usually in your root layout. `toast` is an imperative API: call `toast.success(...)`, `toast.error(...)` and the other methods from anywhere in your app to queue a toast for the mounted `Toaster` to render.
