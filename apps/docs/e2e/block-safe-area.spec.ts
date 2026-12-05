@@ -14,7 +14,9 @@ import { gotoPreview } from "./preview";
 // An iPhone 15 upright, and held sideways with the notch on the left.
 const PHONE = { width: 390, height: 844 };
 const INSETS = { top: 47, bottom: 34 };
-const SAFE_BOTTOM = PHONE.height - INSETS.bottom;
+// Half a pixel for rounding: a part that pads exactly by the inset ends on
+// the line.
+const SAFE_BOTTOM = PHONE.height - INSETS.bottom + 0.5;
 const SIDEWAYS = { width: 844, height: 390 };
 const SIDEWAYS_INSETS = { left: 47, right: 47, bottom: 21 };
 
@@ -142,7 +144,7 @@ test.describe("blocks on a notched phone", () => {
     // the home indicator.
     const account = rail.locator('[data-slot="sidebar-footer"] > *').last();
     expect(await bottomOf(account)).toBeLessThanOrEqual(
-      SIDEWAYS.height - SIDEWAYS_INSETS.bottom
+      SIDEWAYS.height - SIDEWAYS_INSETS.bottom + 0.5
     );
   });
 });
