@@ -163,7 +163,12 @@ function EmojiPickerContent({
 }: EmojiPickerContentProps) {
   return (
     <EmojiPickerPrimitive.Viewport
-      className={cn("no-scrollbar relative flex-1 outline-hidden", className)}
+      // The grid always overflows its fixed height; a flick past either end
+      // stops here instead of scrolling the page (or sidebar) behind it.
+      className={cn(
+        "no-scrollbar relative flex-1 overscroll-y-contain outline-hidden",
+        className
+      )}
       data-slot="emoji-picker-viewport"
       {...props}
     >

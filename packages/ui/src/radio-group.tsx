@@ -22,8 +22,9 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
     <RadioPrimitive.Root
       className={mergeClassName(
         cn(
-          // Base styles
-          "peer relative flex aspect-square size-4 shrink-0 items-center justify-center rounded-full border",
+          // Base styles. `touch-manipulation`, as Checkbox: no double-tap
+          // zoom; the browser's tap flash stays as the press feedback.
+          "peer relative flex aspect-square size-4 shrink-0 touch-manipulation items-center justify-center rounded-full border",
           "border-input bg-input-bg text-primary",
           // Smooth color transitions
           "transition-colors duration-(--duration-fast,125ms)",

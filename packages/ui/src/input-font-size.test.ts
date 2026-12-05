@@ -17,7 +17,7 @@
  * are listed in ALLOWED with the reason.
  */
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -41,7 +41,8 @@ const TEXT_ENTRY_FILES = [
  * date-input render `Input`/`Textarea` and inherit it, so they are
  * scan-only; ComboboxInput renders InputGroupInput and ComboboxChipsInput
  * inherits from the ComboboxChips wrapper (preflight gives inputs
- * `font: inherit`).
+ * `font: inherit`). ColorPicker's hex field sits in a 14px row and the
+ * EmojiPicker search is frimousse's own input, so each sets the gate itself.
  */
 const MUST_GATE = [
   "input.tsx",
@@ -50,7 +51,33 @@ const MUST_GATE = [
   "native-select.tsx",
   "command.tsx",
   "combobox.tsx",
+  "color-picker.tsx",
+  "emoji-picker.tsx",
 ] as const;
+
+/**
+ * Files that render a text-entry control only through one of the files
+ * above, so the gate reaches it from there.
+ */
+const INHERITS_GATE: Record<string, string> = {
+  "icon-picker.tsx": "the filter is an InputGroupInput",
+  "prompt-input.tsx": "the message field is an InputGroupTextarea",
+  "questionnaire.tsx": "the free-text answer renders Input",
+};
+
+/** Files the discovery pattern matches that render no text-entry control. */
+const NOT_TEXT_ENTRY: Record<string, string> = {
+  "button-group.tsx": "mentions <input> only in comments",
+  "file-upload.tsx": 'its inputs are type="file", which never zoom',
+};
+
+/**
+ * What a component file looks like when it renders a focusable text field:
+ * a native field, a primitive's input or search part, or one of the
+ * library's own fields.
+ */
+const TEXT_ENTRY_MARKER =
+  /<input\b|<textarea\b|<select\b|Primitive\.(?:Input|Search)\b|OTPField|contentEditable|<(?:Input|Textarea|InputGroupInput|InputGroupTextarea)\b|render=\{<Input\b/;
 
 /** Any `text-sm` utility with its variant chain, e.g. `md:file:text-sm`. */
 const TEXT_SM_TOKEN = /(?:[\w-]+:)*text-sm(?![\w-])/g;
@@ -154,5 +181,27 @@ describe("text-entry font size", () => {
 
   it.each(MUST_GATE)("%s carries the pointer-fine:text-sm gate", (file) => {
     expect(read(file)).toMatch(GATED_CLASS);
+  });
+
+  it("knows every component file that renders a text field", () => {
+    // A new component with a field (ColorPicker's hex input shipped at 14px)
+    // must be classified here, not left out of the list by accident.
+    const known = new Set<string>([
+      ...TEXT_ENTRY_FILES,
+      ...MUST_GATE,
+      ...Object.keys(INHERITS_GATE),
+      ...Object.keys(NOT_TEXT_ENTRY),
+    ]);
+    const discovered = readdirSync(SRC_DIR).filter(
+      (file) =>
+        file.endsWith(".tsx") &&
+        !file.includes(".test.") &&
+        !file.includes(".stories.") &&
+        TEXT_ENTRY_MARKER.test(read(file))
+    );
+    expect(discovered.filter((file) => !known.has(file))).toEqual([]);
+    // Every classified file still renders a field: a stale entry hides
+    // nothing, but it reads as coverage that is not there.
+    expect([...known].filter((file) => !discovered.includes(file))).toEqual([]);
   });
 });

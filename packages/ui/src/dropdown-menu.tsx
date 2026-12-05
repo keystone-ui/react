@@ -195,7 +195,9 @@ function DropdownMenuContent({
           className={mergeClassName(
             cn(
               "bg-popover text-popover-foreground ring-popup-ring",
-              "max-h-(--available-height) min-w-32 max-w-(--available-width) origin-(--transform-origin) overflow-y-auto overflow-x-hidden rounded-lg p-1 shadow-lg outline-none ring-1 data-closed:overflow-hidden"
+              // `overscroll-y-contain`: a flick past the last item stops in
+              // the menu instead of scrolling the page behind it.
+              "max-h-(--available-height) min-w-32 max-w-(--available-width) origin-(--transform-origin) overflow-y-auto overflow-x-hidden overscroll-y-contain rounded-lg p-1 shadow-lg outline-none ring-1 data-closed:overflow-hidden"
             ),
             className
           )}
