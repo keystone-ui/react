@@ -280,9 +280,13 @@ function SortableHandle({
       {...(off ? {} : attributes)}
       {...(off ? {} : listeners)}
       className={cn(
-        "inline-flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground outline-hidden",
+        // `touch-none` hands a finger on the grip to the drag instead of the
+        // page scroll. `select-none` keeps a long press from selecting the
+        // row, and the press paints the hover fill in place of the
+        // browser's tap flash.
+        "inline-flex size-6 shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-sm text-muted-foreground outline-hidden [-webkit-tap-highlight-color:transparent]",
         "transition-[color,background-color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
-        "hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
+        "hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:bg-muted active:text-foreground",
         "in-data-dragging:cursor-grabbing active:cursor-grabbing",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none",

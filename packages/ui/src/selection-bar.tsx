@@ -249,7 +249,11 @@ function SelectionBar({
       className={cn(
         barInnerClass,
         isVisible ? barVisible : barHidden,
-        position === "sticky" && "absolute inset-x-0 bottom-0 mx-auto"
+        // Absolute, so it measures from the sticky row's padding box: the
+        // row's gutters (below) are repeated as insets, or the bar would
+        // ignore them and reach the column's edges.
+        position === "sticky" &&
+          "absolute inset-x-[max(0.25rem,env(safe-area-inset-left),env(safe-area-inset-right))] bottom-0 mx-auto sm:inset-x-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))]"
       )}
       onBlur={handleBlur}
       onFocus={handleFocus}
@@ -268,6 +272,12 @@ function SelectionBar({
     inert: !isVisible,
   };
   const bottom = "calc(env(safe-area-inset-bottom, 0px) + 1rem)";
+  // The side gutters grow to the safe area too, so a phone held sideways
+  // keeps the bar's ends clear of the notch. Both sides take the larger
+  // inset, so the bar stays centred. The insets are 0 unless the page sets
+  // `viewport-fit=cover`.
+  const gutters =
+    "px-[max(0.25rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))]";
 
   let bar: ReactNode;
   if (position === "inline") {
@@ -290,7 +300,8 @@ function SelectionBar({
     bar = (
       <div
         className={cn(
-          "@container/selection-bar pointer-events-none sticky z-(--z-sticky,30) h-0 w-full px-1 sm:px-2 print:static",
+          "@container/selection-bar pointer-events-none sticky z-(--z-sticky,30) h-0 w-full print:static",
+          gutters,
           className
         )}
         style={{ bottom, ...style }}
@@ -304,7 +315,8 @@ function SelectionBar({
     bar = (
       <div
         className={cn(
-          "@container/selection-bar pointer-events-none fixed z-(--z-sticky,30) flex justify-center px-1 sm:px-2",
+          "@container/selection-bar pointer-events-none fixed z-(--z-sticky,30) flex justify-center",
+          gutters,
           className
         )}
         style={{ bottom, left: 0, width: "100%", ...style }}
@@ -412,8 +424,11 @@ function SelectionBarBullet({
 const itemClass =
   "focus-visible:outline-background/60 data-disabled:cursor-not-allowed data-disabled:opacity-50";
 
+// Every hover tint below has an `active:` twin. It is the press feedback on a
+// phone, which never hovers, and it replaces Button's own `active:` colours,
+// which are drawn for the page and flashed light on the inverted bar.
 const linkClass =
-  "h-7 rounded-md px-2 text-xs font-medium text-inherit hover:bg-background/10 hover:text-inherit";
+  "h-7 rounded-md px-2 text-xs font-medium text-inherit hover:bg-background/10 hover:text-inherit active:bg-background/10 active:text-inherit";
 
 function SelectionBarLink({
   className,
@@ -453,11 +468,12 @@ function SelectionBarSeparator({
 }
 
 const selectionBarButtonVariants = cva(
-  `shrink-0 text-inherit hover:text-inherit ${itemClass}`,
+  `shrink-0 text-inherit hover:text-inherit active:text-inherit ${itemClass}`,
   {
     variants: {
       tone: {
-        default: "hover:bg-background/10 aria-expanded:bg-background/10",
+        default:
+          "hover:bg-background/10 active:bg-background/10 aria-expanded:bg-background/10",
         // The bar is an inverted surface — dark on a light page, light on a
         // dark one — so a status token tuned for the page reads wrong on it.
         // Mixing it toward --background moves it the right way in both
@@ -465,9 +481,9 @@ const selectionBarButtonVariants = cva(
         // oklab, not oklch: white is `oklch(1 0 0)`, hue 0, so an oklch mix
         // drags green's hue toward red and Export renders yellow.
         success:
-          "text-[color-mix(in_oklab,var(--success)_70%,var(--background))] hover:bg-success/15 hover:text-[color-mix(in_oklab,var(--success)_55%,var(--background))]",
+          "text-[color-mix(in_oklab,var(--success)_70%,var(--background))] hover:bg-success/15 hover:text-[color-mix(in_oklab,var(--success)_55%,var(--background))] active:bg-success/15 active:text-[color-mix(in_oklab,var(--success)_55%,var(--background))]",
         destructive:
-          "text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))] hover:bg-destructive/15 hover:text-[color-mix(in_oklab,var(--destructive)_55%,var(--background))]",
+          "text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))] hover:bg-destructive/15 hover:text-[color-mix(in_oklab,var(--destructive)_55%,var(--background))] active:bg-destructive/15 active:text-[color-mix(in_oklab,var(--destructive)_55%,var(--background))]",
       },
       shape: {
         text: "h-8 rounded-lg px-2.5 text-[13px]",
@@ -483,7 +499,7 @@ const selectionBarButtonVariants = cva(
 
 /** The confirm step paints the destructive tint whatever the tone. */
 const confirmingClass =
-  "bg-destructive/15 text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))] hover:bg-destructive/25 hover:text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))]";
+  "bg-destructive/15 text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))] hover:bg-destructive/25 hover:text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))] active:bg-destructive/25 active:text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))]";
 
 // Below 42rem of room (a phone, or a narrow column) an action that has an icon
 // shows the icon alone: its text stays as the accessible name, visually

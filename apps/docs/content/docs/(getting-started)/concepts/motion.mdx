@@ -84,11 +84,13 @@ SelectionBar's rise all snapped this way while their classes looked animated.
 ### Hover applies only to real pointers
 
 `base.css` redefines the `hover:` variant to apply inside
-`@media (hover: hover)`. On a touch screen, a tap triggers `:hover` and the
-style sticks until the next tap elsewhere. Gating the variant removes that
-sticky state on touch devices without touching any component class. The gate
-only covers the `hover:` variant, so a `:hover` written inside an arbitrary
-selector skips it.
+`@media ((hover: hover) and (pointer: fine))`. On a touch screen, a tap
+triggers `:hover` and the style sticks until the next tap elsewhere. Gating the
+variant removes that sticky state on touch devices without touching any
+component class, and the fine pointer catches Android phones that report a
+hover-capable screen. The gate only covers the `hover:` variant, so a `:hover`
+written inside an arbitrary selector skips it. A tap still needs feedback, so
+each control pairs its hover tone with an `active:` twin.
 
 ### Keyboard surfaces open without motion
 

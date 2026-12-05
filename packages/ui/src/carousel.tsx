@@ -78,6 +78,16 @@ const CarouselContext = createContext<CarouselContextProps | null>(null);
 const CAROUSEL_ARROW_BASE =
   "absolute z-10 touch-manipulation rounded-full [grid-area:1/1/2/2]";
 
+/**
+ * `autoHideArrows`: hidden until the carousel is hovered or the arrow is
+ * focused, and always shown where `hover:` cannot reveal it. The media query
+ * is the exact opposite of base.css's hover gate (a mouse or trackpad), so a
+ * phone, a pen and a hover-capable touch screen all get the arrows. The
+ * space after `not` is required: `not(` is a function, and never matches.
+ */
+const AUTO_HIDE_ARROW =
+  "opacity-0 [@media(not_((hover:hover)_and_(pointer:fine)))]:opacity-100 transition-[opacity,scale,background-color,color,border-color,box-shadow,outline-color] focus-visible:opacity-100 group-hover/carousel:opacity-100";
+
 function useCarousel() {
   const context = useContext(CarouselContext);
   if (!context) {
@@ -346,8 +356,7 @@ function CarouselPrevious({
           orientation === "horizontal"
             ? "top-1/2 -left-8 -translate-y-1/2"
             : "-top-8 left-1/2 -translate-x-1/2 rotate-90",
-          autoHideArrows &&
-            "opacity-0 pointer-coarse:opacity-100 transition-[opacity,scale,background-color,color,border-color,box-shadow,outline-color] focus-visible:opacity-100 group-hover/carousel:opacity-100"
+          autoHideArrows && AUTO_HIDE_ARROW
         ),
         className
       )}
@@ -385,8 +394,7 @@ function CarouselNext({
           orientation === "horizontal"
             ? "top-1/2 -right-8 -translate-y-1/2"
             : "-bottom-8 left-1/2 -translate-x-1/2 rotate-90",
-          autoHideArrows &&
-            "opacity-0 pointer-coarse:opacity-100 transition-[opacity,scale,background-color,color,border-color,box-shadow,outline-color] focus-visible:opacity-100 group-hover/carousel:opacity-100"
+          autoHideArrows && AUTO_HIDE_ARROW
         ),
         className
       )}
@@ -435,10 +443,12 @@ function CarouselDots({ className, ...props }: ComponentProps<"div">) {
             // 8px dot, 24px-tall hit area. Horizontally the pseudo stops at
             // the gap midpoint (3px each side) so a neighbour never steals
             // taps that land on this dot's visible pixels.
-            "relative h-2 shrink-0 cursor-pointer rounded-full transition-[width,background-color,outline-color] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) after:absolute after:-inset-x-[3px] after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
+            // A press darkens the dot as hover does (the feedback on a
+            // phone) in place of the browser's tap flash.
+            "relative h-2 shrink-0 cursor-pointer touch-manipulation rounded-full transition-[width,background-color,outline-color] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) [-webkit-tap-highlight-color:transparent] after:absolute after:-inset-x-[3px] after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
             index === selectedIndex
               ? "w-4 bg-foreground"
-              : "w-2 bg-foreground/25 hover:bg-foreground/50"
+              : "w-2 bg-foreground/25 hover:bg-foreground/50 active:bg-foreground/50"
           )}
           data-active={index === selectedIndex || undefined}
           // biome-ignore lint/suspicious/noArrayIndexKey: position is identity for slide dot indicators

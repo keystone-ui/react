@@ -25,6 +25,7 @@ import {
 
 const OUTSIDE_ROW = /FilterChips/;
 const HOVER_OR_PRESS = /(^|:)(hover|active):|group-hover/;
+const PRESS_MOTION = /active:(scale|translate)/;
 
 let errorSpy: ReturnType<typeof vi.spyOn>;
 let warnSpy: ReturnType<typeof vi.spyOn>;
@@ -1292,8 +1293,17 @@ describe("FilterChip state styles", () => {
     expect(tokens(chip("Color"))).toEqual(
       expect.arrayContaining(["hover:bg-accent", "hover:text-foreground"])
     );
-    expect(tokens(chip("Color")).filter((t) => t.includes("active:"))).toEqual(
+    expect(tokens(chip("Color")).filter((t) => PRESS_MOTION.test(t))).toEqual(
       []
+    );
+  });
+
+  test("an idle chip's press shows its hover colours, for touch", () => {
+    // `hover:` is gated to a mouse or trackpad and the chip turns the tap
+    // highlight off, so the `active:` twins are a touch press's only feedback.
+    render(<Row value="All" />);
+    expect(tokens(chip("Color"))).toEqual(
+      expect.arrayContaining(["active:bg-accent", "active:text-foreground"])
     );
   });
 });

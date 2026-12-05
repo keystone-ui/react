@@ -206,7 +206,7 @@ const TimelineContent = ({
       // breaks an unbreakable subject (an email, a file name, a URL) inside
       // the column instead of painting it over the time.
       "wrap-anywhere col-start-2 row-start-1 min-w-0 pt-0.5 text-foreground group-data-[size=sm]/timeline:pt-0",
-      "[&_a]:underline [&_a]:decoration-border [&_a]:underline-offset-4 [&_a]:transition-[text-decoration-color] [&_a]:duration-(--duration-fast,125ms) [&_a]:hover:decoration-current",
+      "[&_a]:underline [&_a]:decoration-border [&_a]:underline-offset-4 [&_a]:transition-[text-decoration-color] [&_a]:duration-(--duration-fast,125ms) [&_a]:hover:decoration-current [&_a]:active:decoration-current",
       className
     )}
     data-slot="timeline-content"

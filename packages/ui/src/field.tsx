@@ -204,7 +204,7 @@ export function FieldDescription({
       className={cn(
         "wrap-anywhere text-left font-normal text-muted-foreground text-sm leading-normal group-has-[[data-orientation=horizontal]]/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
         "nth-last-2:-mt-1 last:mt-0",
-        "[&>a]:underline [&>a]:underline-offset-4 [&>a]:hover:text-primary",
+        "[&>a]:underline [&>a]:underline-offset-4 [&>a]:hover:text-primary [&>a]:active:text-primary",
         "group-data-[invalid=true]/field:text-destructive",
         className
       )}

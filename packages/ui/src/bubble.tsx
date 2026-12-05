@@ -35,18 +35,25 @@ const bubbleVariants = cva(
   {
     variants: {
       variant: {
+        // `hover:` after the arbitrary part, never `:hover` inside it: only
+        // the variant is gated to a mouse, so a tapped bubble does not stay
+        // in its hover tone. `active:` gives a touch press the same tone, so
+        // the browser's tap highlight is off on a pressable bubble. A plain
+        // bubble keeps it (the property inherits, and a link in the message
+        // text draws no press of its own), and so does a ghost bubble, which
+        // has no tone.
         default:
-          "*:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/90",
+          "*:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground [&>[data-slot=bubble-content]:is(button,a)]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-primary/90 [&>[data-slot=bubble-content]:is(button,a)]:active:bg-primary/90",
         secondary:
-          "*:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-secondary-hover",
+          "*:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground [&>[data-slot=bubble-content]:is(button,a)]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-secondary-hover [&>[data-slot=bubble-content]:is(button,a)]:active:bg-secondary-hover",
         muted:
-          "*:data-[slot=bubble-content]:bg-muted *:data-[slot=bubble-content]:text-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-accent",
+          "*:data-[slot=bubble-content]:bg-muted *:data-[slot=bubble-content]:text-foreground [&>[data-slot=bubble-content]:is(button,a)]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-accent [&>[data-slot=bubble-content]:is(button,a)]:active:bg-accent",
         outline:
-          "*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-background [&>[data-slot=bubble-content]:is(button,a):hover]:bg-accent",
+          "*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-background [&>[data-slot=bubble-content]:is(button,a)]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-accent [&>[data-slot=bubble-content]:is(button,a)]:active:bg-accent",
         ghost:
           "*:data-[slot=bubble-content]:rounded-none *:data-[slot=bubble-content]:border-0 *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0",
         destructive:
-          "*:data-[slot=bubble-content]:bg-destructive/10 *:data-[slot=bubble-content]:text-destructive [&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/15",
+          "*:data-[slot=bubble-content]:bg-destructive/10 *:data-[slot=bubble-content]:text-destructive [&>[data-slot=bubble-content]:is(button,a)]:[-webkit-tap-highlight-color:transparent] [&>[data-slot=bubble-content]:is(button,a)]:hover:bg-destructive/15 [&>[data-slot=bubble-content]:is(button,a)]:active:bg-destructive/15",
       },
     },
     defaultVariants: {
@@ -100,7 +107,7 @@ function BubbleContent({ className, render, ...props }: BubbleContentProps) {
     props: mergeProps<"div">(
       {
         className: cn(
-          "wrap-break-word w-fit min-w-0 max-w-full overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed group-data-[align=end]/bubble:self-end group-data-[align=end]/bubble:justify-self-end group-data-[align=end]/message:justify-self-end [&_pre]:overflow-x-auto [a,button]:cursor-pointer [a,button]:text-start [a,button]:transition-[background-color,color] [a,button]:duration-(--duration-fast,125ms) [a,button]:ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) [a,button]:focus-visible:outline-2 [a,button]:focus-visible:outline-ring/50 [a,button]:focus-visible:outline-offset-2",
+          "wrap-break-word w-fit min-w-0 max-w-full overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed group-data-[align=end]/bubble:self-end group-data-[align=end]/bubble:justify-self-end group-data-[align=end]/message:justify-self-end [&_pre]:overflow-x-auto [a,button]:cursor-pointer [a,button]:touch-manipulation [a,button]:text-start [a,button]:transition-[background-color,color] [a,button]:duration-(--duration-fast,125ms) [a,button]:ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) [a,button]:focus-visible:outline-2 [a,button]:focus-visible:outline-ring/50 [a,button]:focus-visible:outline-offset-2",
           className
         ),
       },

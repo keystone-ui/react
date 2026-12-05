@@ -130,7 +130,9 @@ Don't write template-literal ternaries inside `className`.
 
 ## Hover gating — never embed `:hover` in arbitrary selectors
 
-Keystone UI's `base.css` overrides Tailwind's `hover` variant with `@media (hover: hover)` so hover styles only fire on devices that support hover. Touch taps don't trigger sticky `:hover` state.
+Keystone UI's `base.css` overrides Tailwind's `hover` variant with `@media ((hover: hover) and (pointer: fine))` so hover styles only fire under a mouse or trackpad. Touch taps don't trigger sticky `:hover` state. The override covers your app's own `hover:` classes too.
+
+On a phone the press is the only feedback, so pair a hover tone with an `active:` twin (`hover:bg-accent active:bg-accent`), as Keystone's own controls do.
 
 This works automatically for `hover:bg-primary/90`, `[a]:hover:bg-muted`, `[&>div]:hover:bg-accent`. It does **not** work if you bake `:hover` into the arbitrary selector.
 

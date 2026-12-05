@@ -105,7 +105,7 @@ These are always enforced. Each links to a file with code pairs.
 - **Use `size-*` when width and height are equal.** `size-10`, not `w-10 h-10`.
 - **Two focus patterns — never mix.** Outline-based (buttons, checkboxes) or ring-based (inputs, selects).
 - **No `transition-all`.** Specify exact properties. (Button is the documented exception.)
-- **Hover gating.** `[&>a]:hover:bg-muted`, not `[&>a:hover]:bg-muted` — the second form bypasses `@media (hover: hover)`.
+- **Hover gating.** `[&>a]:hover:bg-muted`, not `[&>a:hover]:bg-muted` — the second form bypasses the `base.css` gate, `@media ((hover: hover) and (pointer: fine))`. Pair a hover tone with an `active:` twin: on a phone the press is the only feedback.
 - **No manual `z-index` on overlay components.** Use the `--z-*` scale; library components manage stacking.
 - **Both `disabled:` and `data-disabled:`.** Always include `cursor-not-allowed` and `opacity-50`.
 

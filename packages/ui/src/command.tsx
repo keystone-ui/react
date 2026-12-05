@@ -263,10 +263,14 @@ function CommandList({
     },
     [ref]
   );
+  // In a CommandDialog or a Popover, a flick past the last item stops in the
+  // list instead of scrolling the page behind the popup. Not inline: on a
+  // list that does not overflow, `contain` would stop a swipe over it from
+  // scrolling the page at all.
   return (
     <CommandPrimitive.List
       className={cn(
-        "no-scrollbar max-h-72 scroll-py-1 overflow-y-auto overflow-x-hidden outline-none",
+        "no-scrollbar max-h-72 scroll-py-1 overflow-y-auto overflow-x-hidden in-data-[slot=popover-content]:overscroll-y-contain in-data-command:overscroll-y-contain outline-none",
         className
       )}
       data-slot="command-list"

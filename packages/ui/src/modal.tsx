@@ -76,9 +76,12 @@ function ModalOverlay({ className, ...props }: ModalOverlayProps) {
 // ModalContent Variants
 // =============================================================================
 // `grid-cols-1` is one minmax(0,1fr) track: no child (an unbreakable title, a
-// wide table) can widen the popup past its max-width.
+// wide table) can widen the popup past its max-width. The 1rem margin from
+// the viewport's edges grows to the device's safe area (a phone's notch in
+// landscape) when that is larger; it is 0 unless the page sets
+// `viewport-fit=cover`.
 const modalContentVariants = cva(
-  "group/modal-content fixed top-[50%] left-[50%] z-[var(--z-modal,50)] grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] grid-cols-1 gap-4 rounded-lg bg-popover p-6 text-popover-foreground shadow-lg outline-none ring-1 ring-popup-ring [--ks-table-surface:var(--popover)]",
+  "group/modal-content fixed top-[50%] left-[50%] z-[var(--z-modal,50)] grid w-full max-w-[calc(100%-2*max(1rem,env(safe-area-inset-left),env(safe-area-inset-right)))] translate-x-[-50%] translate-y-[-50%] grid-cols-1 gap-4 rounded-lg bg-popover p-6 text-popover-foreground shadow-lg outline-none ring-1 ring-popup-ring [--ks-table-surface:var(--popover)]",
   {
     variants: {
       size: {
@@ -86,7 +89,7 @@ const modalContentVariants = cva(
         default: "sm:max-w-lg",
         lg: "sm:max-w-2xl",
         xl: "sm:max-w-4xl",
-        full: "sm:max-w-[calc(100vw-2rem)]",
+        full: "sm:max-w-[calc(100vw-2*max(1rem,env(safe-area-inset-left),env(safe-area-inset-right)))]",
       },
     },
     defaultVariants: {
@@ -161,15 +164,17 @@ function ModalContent({
       className={mergeClassName(
         cn(
           modalContentVariants({ size }),
-          // The scroll wrapper's p-4 already keeps the popup 1rem from the
-          // viewport's edges; its own calc(100%-2rem) on top would double
-          // that to 2rem on a phone.
+          // The scroll wrapper's padding already keeps the popup 1rem (or the
+          // safe area) from the viewport's edges; its own max-width margin on
+          // top would double that on a phone.
           scrollBehavior === "outside" &&
             "relative top-auto left-auto max-w-full translate-x-0 translate-y-0",
           // Inside mode has no scroll wrapper, so the popup itself must stop at
           // the visible viewport (dvh tracks the mobile URL bar) and scroll.
+          // It stays centred, so both ends keep the larger of the top and
+          // bottom safe areas (the status bar, the home indicator).
           scrollBehavior === "inside" &&
-            "max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"
+            "max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top),env(safe-area-inset-bottom)))] overflow-y-auto overscroll-contain"
         ),
         className
       )}
@@ -187,11 +192,16 @@ function ModalContent({
     return (
       <ModalPortal>
         <ModalOverlay className={overlayClassName} />
+        {/* `overscroll-y-contain`: on a phone, a flick past either end of a
+            tall modal stops here instead of bouncing the page behind it. */}
         <div
-          className="fixed inset-0 z-[var(--z-modal,50)] overflow-y-auto"
+          className="fixed inset-0 z-[var(--z-modal,50)] overflow-y-auto overscroll-y-contain"
           data-slot="modal-scroll-wrapper"
         >
-          <div className="flex min-h-full items-center justify-center p-4">
+          {/* 1rem from each edge, or the safe area when larger: a tall modal
+              scrolled to its top keeps its title and close button clear of
+              the status bar, and its end clear of the home indicator. */}
+          <div className="flex min-h-full items-center justify-center pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]">
             {popup}
           </div>
         </div>

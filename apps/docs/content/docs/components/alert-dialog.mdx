@@ -54,6 +54,8 @@ import {
 } from "@keystoneui/react/alert-dialog";
 ```
 
+On a phone, the dialog keeps a 1rem margin from each edge, or the device's safe area where that is larger. Browsers report that area only when your page sets `viewport-fit=cover`. [Fit the mobile viewport](/docs/guides/fit-the-mobile-viewport) adds it.
+
 ## Composition
 
 `AlertDialogContent` holds a header, optional media and a footer with the cancel and confirm actions. Put `AlertDialogCancel` before `AlertDialogAction`, so the primary action comes last.

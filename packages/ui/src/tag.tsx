@@ -77,7 +77,7 @@ function wrapText(
 // ---------------------------------------------------------------------------
 
 const tagVariants = cva(
-  "inline-flex h-6 min-w-0 max-w-full cursor-pointer touch-manipulation select-none items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full bg-secondary px-2.5 font-medium text-secondary-foreground text-xs transition-colors hover:bg-secondary-hover focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 has-[[data-slot=avatar]]:pl-1 aria-pressed:bg-primary/10 aria-pressed:text-primary dark:aria-pressed:bg-primary/15 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0"
+  "inline-flex h-6 min-w-0 max-w-full cursor-pointer touch-manipulation select-none items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full bg-secondary px-2.5 font-medium text-secondary-foreground text-xs transition-colors [-webkit-tap-highlight-color:transparent] hover:bg-secondary-hover focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:bg-secondary-hover disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 has-[[data-slot=avatar]]:pl-1 aria-pressed:bg-primary/10 aria-pressed:text-primary dark:aria-pressed:bg-primary/15 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0"
 );
 
 /**
@@ -93,10 +93,10 @@ const tagVariants = cva(
  * around the whole pill, when the toggle has focus.
  */
 const tagChipClassName =
-  "inline-flex h-6 min-w-0 max-w-full touch-manipulation select-none items-center overflow-hidden whitespace-nowrap rounded-full bg-secondary px-2.5 font-medium text-secondary-foreground text-xs transition-colors hover:bg-secondary-hover has-[[data-slot=tag-toggle]:focus-visible]:outline-2 has-[[data-slot=tag-toggle]:focus-visible]:outline-ring/50 has-[[data-slot=tag-toggle]:focus-visible]:outline-offset-2 data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pressed:bg-primary/10 data-pressed:text-primary dark:data-pressed:bg-primary/15 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 has-[[data-slot=avatar]]:ps-1";
+  "inline-flex h-6 min-w-0 max-w-full touch-manipulation select-none items-center overflow-hidden whitespace-nowrap rounded-full bg-secondary px-2.5 font-medium text-secondary-foreground text-xs transition-colors hover:bg-secondary-hover active:bg-secondary-hover has-[[data-slot=tag-toggle]:focus-visible]:outline-2 has-[[data-slot=tag-toggle]:focus-visible]:outline-ring/50 has-[[data-slot=tag-toggle]:focus-visible]:outline-offset-2 data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pressed:bg-primary/10 data-pressed:text-primary dark:data-pressed:bg-primary/15 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 has-[[data-slot=avatar]]:ps-1";
 
 const tagToggleClassName =
-  "relative inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1 self-stretch pe-1 outline-none before:absolute before:inset-y-0 before:-start-96 before:end-0 before:content-[''] disabled:cursor-not-allowed";
+  "relative inline-flex min-w-0 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1 self-stretch pe-1 outline-none [-webkit-tap-highlight-color:transparent] before:absolute before:inset-y-0 before:-start-96 before:end-0 before:content-[''] disabled:cursor-not-allowed";
 
 /** The toggle's effective disabled state, for a `TagRemove` given as `remove`. */
 const TagRemoveDisabledContext = createContext(false);
@@ -277,7 +277,7 @@ function TagRemove({
     <button
       aria-label={ariaLabel ?? (hasCustomChildren ? undefined : "Remove")}
       className={cn(
-        "relative -my-px -ms-0.5 -me-1.5 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-current/60 transition-[color] before:absolute before:-inset-3.5 before:content-[''] hover:text-current focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
+        "relative -my-px -ms-0.5 -me-1.5 inline-flex size-4 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full p-0 text-current/60 transition-[color] [-webkit-tap-highlight-color:transparent] before:absolute before:-inset-3.5 before:content-[''] hover:text-current focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:text-current",
         className
       )}
       data-slot="tag-remove"

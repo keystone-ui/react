@@ -160,7 +160,7 @@ describe("Modal", () => {
     const popup = await screen.findByText("Inside");
     const content = popup.closest("[data-slot='modal-content']");
     expect(content).toHaveClass(
-      "max-h-[calc(100dvh-2rem)]",
+      "max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top),env(safe-area-inset-bottom)))]",
       "overflow-y-auto",
       "overscroll-contain"
     );
@@ -174,7 +174,9 @@ describe("Modal", () => {
 
     const popup = await screen.findByText("Modal Title");
     const content = popup.closest("[data-slot='modal-content']");
-    expect(content).not.toHaveClass("max-h-[calc(100dvh-2rem)]");
+    expect(content).not.toHaveClass(
+      "max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top),env(safe-area-inset-bottom)))]"
+    );
     expect(
       document.querySelector("[data-slot='modal-scroll-wrapper']")
     ).not.toBeNull();

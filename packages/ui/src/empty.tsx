@@ -129,7 +129,7 @@ const EmptyDescription = ({
 }: EmptyDescriptionProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "wrap-anywhere text-muted-foreground text-sm/relaxed [&>a]:underline [&>a]:underline-offset-4 [&>a]:hover:text-primary",
+      "wrap-anywhere text-muted-foreground text-sm/relaxed [&>a]:underline [&>a]:underline-offset-4 [&>a]:hover:text-primary [&>a]:active:text-primary",
       className
     )}
     data-slot="empty-description"

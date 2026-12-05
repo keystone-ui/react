@@ -15,7 +15,7 @@ Order matters. Import Tailwind first, then Keystone UI's base CSS.
 `base.css` ships:
 
 - The `@custom-variant dark (&:is(.dark *))` setup so `.dark` ancestors enable dark mode.
-- Hover gating via `@media (hover: hover)` so `hover:` styles only fire on devices that support hover.
+- Hover gating via `@media ((hover: hover) and (pointer: fine))` so `hover:` styles only fire under a mouse or trackpad.
 - Animations and transitions (Accordion, popups).
 - The `@theme inline` block that registers the radius scale, motion tokens, and z-scale derived from your CSS variables.
 

@@ -226,7 +226,7 @@ export const Sides: Story = {
           <DrawerTrigger render={<Button variant="outline" />}>
             {side.label}
           </DrawerTrigger>
-          <DrawerContent className="data-[swipe-direction=down]:max-h-[50vh] data-[swipe-direction=up]:max-h-[50vh]">
+          <DrawerContent className="data-[swipe-direction=down]:max-h-[50dvh] data-[swipe-direction=up]:max-h-[50dvh]">
             <DrawerHeader>
               <DrawerTitle>Drawer from {side.label.toLowerCase()}</DrawerTitle>
               <DrawerDescription>
@@ -836,7 +836,7 @@ function ComplexFilterDrawerDemo() {
                       />
                     </div>
                   </div>
-                  <div className="no-scrollbar max-h-[50vh] overflow-y-auto">
+                  <div className="no-scrollbar max-h-[50dvh] overflow-y-auto">
                     <div className="divide-y divide-border-muted">
                       {filteredProviders.map((provider) => (
                         <label
@@ -1002,7 +1002,7 @@ function ProvidersDrawerDemo() {
                 />
               </div>
             </div>
-            <div className="no-scrollbar max-h-[50vh] overflow-y-auto">
+            <div className="no-scrollbar max-h-[50dvh] overflow-y-auto">
               <div className="divide-y divide-border-muted">
                 {filtered.map((provider) => (
                   <label

@@ -82,6 +82,15 @@ async function check(root: HTMLElement) {
   await expect((footer as HTMLElement).getBoundingClientRect().height).toBe(
     restHeight
   );
+  // A narrow row narrows the cells; they stay a finger's target, WCAG
+  // 2.5.8's 24px, in every frame here.
+  const cells = [
+    ...root.querySelectorAll<HTMLElement>("[data-slot=emoji-picker-emoji]"),
+  ].map((cell) => cell.getBoundingClientRect());
+  await expect(cells.length).toBeGreaterThan(0);
+  await expect(
+    Math.min(...cells.map((cell) => Math.min(cell.width, cell.height)))
+  ).toBeGreaterThanOrEqual(24);
 }
 
 export const WorstCase: Story = {

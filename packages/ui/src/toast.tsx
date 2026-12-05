@@ -504,6 +504,15 @@ const TOAST_TOP_CLASSES = [
 const TOAST_BUTTON_TAP_AREA =
   "after:absolute after:-inset-x-0.5 after:-inset-y-2 after:content-['']";
 
+/**
+ * Button's touch contract for the toast's own buttons: no double-tap zoom
+ * delay, no text selection on a long press, and the press shows the hover
+ * tone (each `hover:` has an `active:` twin) in place of the browser's grey
+ * tap flash.
+ */
+const TOAST_BUTTON_TOUCH =
+  "touch-manipulation select-none [-webkit-tap-highlight-color:transparent]";
+
 /** Content classes: height clipping for varying heights + behind/expanded opacity. */
 const TOAST_CONTENT_CLASSES = [
   "h-full overflow-hidden",
@@ -665,8 +674,9 @@ function ToastItem({
             {data.cancel && (
               <button
                 className={cn(
-                  "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-md px-2.5 font-medium text-muted-foreground text-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
-                  TOAST_BUTTON_TAP_AREA
+                  "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-md px-2.5 font-medium text-muted-foreground text-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:bg-accent active:text-accent-foreground",
+                  TOAST_BUTTON_TAP_AREA,
+                  TOAST_BUTTON_TOUCH
                 )}
                 data-slot="toast-cancel"
                 onClick={() => {
@@ -681,8 +691,9 @@ function ToastItem({
             {t.actionProps && (
               <Toast.Action
                 className={cn(
-                  "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-md border border-border bg-background px-2.5 font-medium text-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
-                  TOAST_BUTTON_TAP_AREA
+                  "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-md border border-border bg-background px-2.5 font-medium text-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:bg-accent active:text-accent-foreground",
+                  TOAST_BUTTON_TAP_AREA,
+                  TOAST_BUTTON_TOUCH
                 )}
                 data-slot="toast-action"
                 // Runs after the caller's `action.onClick` (Base UI calls the
@@ -702,7 +713,8 @@ function ToastItem({
               "relative shrink-0",
               // 28×28 ghost icon button
               "inline-flex size-7 cursor-pointer items-center justify-center rounded-md p-0",
-              "text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+              "text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:bg-accent active:text-foreground",
+              TOAST_BUTTON_TOUCH,
               // 44px tap target via invisible pseudo (28 + 2×8). `after:` is free
               // here — the root's `after:` hover strip is a different element.
               "after:absolute after:-inset-2 after:content-['']",

@@ -1,7 +1,22 @@
 /* Hover gating for touch devices.
-   Prevents "sticky hover" on touch screens where a tap triggers :hover. */
+   Prevents "sticky hover" on touch screens, where a tap triggers :hover and
+   leaves it applied until the next tap elsewhere.
+
+   `(pointer: fine)` joins `(hover: hover)` because some Android phones report
+   a hover-capable primary input with a coarse pointer, and they stuck the
+   same way. A mouse, a trackpad, a touch laptop and an iPad with a trackpad
+   all report both, so they keep hover. A touch press gets its feedback from
+   `:active` instead, which every control pairs with its hover colour.
+
+   The extra parentheses are load-bearing: Tailwind derives `not-hover:` from
+   this query by prefixing `not`, and `not (a) and (b)` is invalid CSS (it
+   parses as `not all`), so the rule would vanish. `not ((a) and (b))` is
+   valid and survives minification.
+
+   This variant replaces Tailwind's `hover:` for the whole app that imports
+   this file, the app's own classes included. */
 @custom-variant hover {
-  @media (hover: hover) {
+  @media ((hover: hover) and (pointer: fine)) {
     &:hover {
       @slot;
     }

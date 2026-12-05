@@ -532,9 +532,12 @@ function moveInGrid(event: React.KeyboardEvent<HTMLElement>) {
  * A cell fills its column, which is 28px at most and narrower when the
  * picker is (a popover on a phone, a sidebar): the grid keeps its eleven
  * columns, which the arrow keys count on.
+ *
+ * Touch: a press shows the hover tint (`active:`) in place of the browser's
+ * tap highlight, and fires without the double-tap-zoom wait.
  */
 const CELL =
-  "flex aspect-square w-full cursor-pointer items-center justify-center rounded-full border border-transparent bg-clip-padding outline-none hover:bg-current/15 focus-visible:bg-current/15 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-current/20";
+  "flex aspect-square w-full cursor-pointer touch-manipulation items-center justify-center rounded-full border border-transparent bg-clip-padding outline-none [-webkit-tap-highlight-color:transparent] hover:bg-current/15 focus-visible:bg-current/15 focus-visible:ring-2 focus-visible:ring-ring/50 active:bg-current/15 aria-pressed:bg-current/20";
 
 function IconsPanel({
   current,
@@ -721,9 +724,11 @@ function IconsPanel({
           </PopoverContent>
         </Popover>
       </div>
+      {/* The grid always overflows its fixed height; a flick past either end
+          stops here instead of scrolling the page (or sidebar) behind it. */}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: the cells are the controls; their container routes their clicks and arrow keys */}
       <div
-        className="no-scrollbar flex h-56 flex-col overflow-y-auto px-1 pb-1"
+        className="no-scrollbar flex h-56 flex-col overflow-y-auto overscroll-y-contain px-1 pb-1"
         onClick={onGridClick}
         onFocus={onGridFocus}
         onKeyDown={moveInGrid}

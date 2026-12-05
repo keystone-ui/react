@@ -8,8 +8,10 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
     <CheckboxPrimitive.Root
       className={mergeClassName(
         cn(
-          // Base styles
-          "peer relative flex size-4 shrink-0 items-center justify-center rounded-sm border",
+          // Base styles. `touch-manipulation`: two quick taps toggle twice
+          // instead of zooming the page. The browser's tap flash stays, the
+          // press feedback for a box with no hover tone.
+          "peer relative flex size-4 shrink-0 touch-manipulation items-center justify-center rounded-sm border",
           "border-input bg-input-bg",
           // Smooth color transitions
           "transition-colors duration-(--duration-fast,125ms)",
