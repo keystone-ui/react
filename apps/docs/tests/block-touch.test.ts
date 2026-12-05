@@ -18,6 +18,10 @@
  * - The sidebar kit's phone sheet pads the status bar and home indicator
  *   itself: `npm/sidebar` installs it against the published Drawer, which
  *   pads only the sheet's outer side up to 1.0.0-beta.23.
+ * - A text field keeps the library's size: 16px on touch, so iOS never zooms
+ *   the page when it takes focus. A bare `text-xs` on one replaces only the
+ *   touch size (the mouse size sits behind `pointer-fine:`), so it brings
+ *   the zoom back and changes nothing under a mouse.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -58,6 +62,14 @@ const HOVER_GATE = /@custom-variant hover \{\s*@media (.+?) \{/;
 const HOVERLESS_CONST = /const HOVERLESS = "(.+?)";/;
 /** The sidebar's phone sheet, capturing its class list. */
 const SHEET_CLASSES = /<DrawerContent\s+[^>]*?className="([^"]+)"/;
+/**
+ * A Keystone text field, capturing its class list when the `className` comes
+ * before any prop whose value holds a `>`.
+ */
+const FIELD_CLASSES =
+  /<(?:Input|InputGroupInput|Textarea|InputGroupTextarea|ComboboxChipsInput|ComboboxInput|CommandInput|PromptInputTextarea)\b[^>]*?className="([^"]*)"/g;
+/** A font size with no variant before it. */
+const BARE_TEXT_SIZE = /(?<![\w:-])text-(?:xs|sm|\[\d[^\]]*\])(?![\w-])/;
 
 /** `hover:` tones that need no `active:` twin, each with the reason. */
 const NO_TWIN: { file: string; token: string; reason: string }[] = [
@@ -131,6 +143,13 @@ function untwinned(line: string): string[] {
   return out;
 }
 
+/** The class lists of text fields that set a bare font size. */
+function smallFields(source: string): string[] {
+  return [...source.matchAll(FIELD_CLASSES)]
+    .map(([, classes]) => classes)
+    .filter((classes) => BARE_TEXT_SIZE.test(classes));
+}
+
 /** Variant scopes that turn the tap flash off with no `active:` beside them. */
 function flashOffWithoutPress(source: string): string[] {
   const out: string[] = [];
@@ -163,6 +182,22 @@ describe("blocks on a phone", () => {
       STATUS_FILL_TEXT.test('"text-(--success-text,var(--success))"')
     ).toBe(false);
     expect(STATUS_FILL_TEXT.test('"text-success-foreground"')).toBe(false);
+    expect(
+      smallFields('<InputGroupInput\n  className="font-mono text-xs"')
+    ).toEqual(["font-mono text-xs"]);
+    expect(smallFields('<Input className="pointer-fine:text-xs" />')).toEqual(
+      []
+    );
+    expect(smallFields('<Input className="text-muted-foreground" />')).toEqual(
+      []
+    );
+  });
+
+  it("leaves every text field at 16px on touch", () => {
+    const offenders = files.flatMap(({ file, lines }) =>
+      smallFields(lines.join("\n")).map((classes) => `${file}: ${classes}`)
+    );
+    expect(offenders).toEqual([]);
   });
 
   it("gives every hover tone on a tap control an active: twin", () => {

@@ -32,9 +32,12 @@ export function SecretField({
   const [show, setShow] = useState(revealed);
   return (
     <InputGroup data-slot="secret-field" size="sm">
+      {/* The input's own size: 14px under a mouse, 16px on touch, so iOS
+          never zooms the page when the field takes focus. A `text-xs`
+          here only ever applied on touch, where it brought the zoom back. */}
       <InputGroupInput
         aria-label={label}
-        className="font-mono text-xs"
+        className="font-mono"
         id={id}
         onFocus={(event) => event.currentTarget.select()}
         readOnly
