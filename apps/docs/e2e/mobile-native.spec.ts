@@ -155,13 +155,15 @@ test.describe("the page on a phone", () => {
     await page.goto("/docs/installation");
     await expect(page.locator("html")).toHaveClass(DARK_CLASS);
     await expect.poll(() => themeColor(page)).toBe(DARK);
-    expect(await paintedBackground(page)).toBe(DARK);
+    // Polled: under reduced motion base.css gives every element a 0.01ms
+    // transition, so the body reads its old color until the next frame.
+    await expect.poll(() => paintedBackground(page)).toBe(DARK);
 
     // Fumadocs' theme hotkey.
     await page.keyboard.press("d");
     await expect(page.locator("html")).not.toHaveClass(DARK_CLASS);
     await expect.poll(() => themeColor(page)).toBe(LIGHT);
-    expect(await paintedBackground(page)).toBe(LIGHT);
+    await expect.poll(() => paintedBackground(page)).toBe(LIGHT);
 
     // A client-side navigation keeps it.
     await page.keyboard.press("d");
