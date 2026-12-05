@@ -20,7 +20,9 @@ function SignupForm({ className, ...props }: React.ComponentProps<"div">) {
           <form className="p-6 md:p-8">
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="font-bold text-2xl">Create your account</h1>
+                <h1 className="wrap-anywhere font-bold text-2xl">
+                  Create your account
+                </h1>
                 <p className="text-balance text-muted-foreground text-sm">
                   Enter your email below to create your account
                 </p>
@@ -41,7 +43,9 @@ function SignupForm({ className, ...props }: React.ComponentProps<"div">) {
                 </FieldDescription>
               </Field>
               <Field>
-                <Field className="grid grid-cols-2 gap-4">
+                {/* Side by side while each field gets 8rem; stacked when a
+                    narrow phone or large text leaves less. */}
+                <Field className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-4">
                   <Field>
                     <FieldLabel htmlFor="password">Password</FieldLabel>
                     <Input
