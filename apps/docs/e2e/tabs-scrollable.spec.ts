@@ -592,7 +592,8 @@ test.describe("Scrollable Tabs on a touch-primary device (T-TOUCH-TABS)", () => 
       cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses });
 
     // Hover alone does nothing here: the hover rule is gated on
-    // `(hover: hover)`. Two frames outlast the colour transition, which runs
+    // `((hover: hover) and (pointer: fine))`. Two frames outlast the colour
+    // transition, which runs
     // 0.01ms under the config's reduced motion.
     await force(["hover"]);
     await twoFrames(page);
