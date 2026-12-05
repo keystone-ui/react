@@ -28,10 +28,12 @@ npx shadcn@latest add https://keystoneui.io/r/leads-01.json
 - **Footer calculations**: each column's `Calculate` shows a count, a sum, an average or a unique count for the rows in view.
 - **Long text** in the contact and next-step columns cuts off with an ellipsis (`layout="fixed"` with `truncate` cells) instead of widening the table.
 - **Resizable columns**: drag a header's end edge, use the arrow keys on its handle, or double-click to reset. Built on [`TableColumnResizer`](/docs/components/table#resizable-columns) and `useTableColumnWidths`.
-- **Lead record page**: a company name (or anywhere on its row) opens the lead. The left column holds the company's details and contacts. The right column shows the pipeline stages (click one to move the lead, or Mark won and Mark lost), value and weighted value, days open, the next step and the stage history, with tabs for activities, emails, tasks, meetings and notes. Previous and next step through the list it was opened from.
+- **Lead record page**: a company name (or anywhere on its row) opens the lead. The left column holds the company's details and contacts. The right column shows the pipeline stages (click one to move the lead, or Mark won and Mark lost), value and weighted value, days open, the next step and the stage history, with tabs for activities, emails, tasks, meetings and notes. A sent email shows two lines until you open it, and then reads in full with its attachments. Previous and next step through the list it was opened from.
 - **Sorting** from the column headers with [`TableSortButton`](/docs/components/table#sortable), and row selection with a select-all checkbox.
 
-`LeadsView` fills its parent's height, so render it in a fixed-height frame. The installed page wraps it in `h-svh`. The sidebar in the preview is admin-01's [sidebar kit](/docs/reference/shadcn-sidebar), not part of this block.
+`LeadsView` fills its parent's height, so render it in a fixed-height frame. The installed page wraps it in `h-dvh`, which follows the browser's toolbars as they show and hide. The sidebar in the preview is admin-01's [sidebar kit](/docs/reference/shadcn-sidebar), not part of this block.
+
+On a phone, the totals row and the email composer keep clear of the home indicator when your page's viewport sets `viewport-fit=cover`; [Fit the mobile viewport](/docs/guides/fit-the-mobile-viewport) adds it.
 
 ## Components used
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { AttachmentTitle } from "@keystoneui/react/attachment";
 import { Button } from "@keystoneui/react/button";
 import {
   Combobox,
@@ -438,7 +439,10 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
                 aria-hidden
                 className="size-3 shrink-0 text-muted-foreground"
               />
-              <span className="truncate">{file}</span>
+              {/* Cut in the middle, so the extension stays in view and two
+                  long names that differ at the end still read as two; the
+                  full name is its title. */}
+              <AttachmentTitle className="font-normal">{file}</AttachmentTitle>
               <Button
                 aria-label={`Remove ${file}`}
                 className="size-5"
@@ -526,12 +530,14 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
 
   if (minimized) {
     const restore = () => setMinimized(false);
+    // Its corner gap grows to clear the home indicator and a landscape notch
+    // (the insets need `viewport-fit=cover`).
     return (
       <Docked>
         <div
           aria-label="New email"
           className={cn(
-            "fixed end-4 bottom-4 z-(--z-drawer,40) flex h-12 w-80 max-w-[calc(100vw-2rem)] items-center gap-1 rounded-xl border bg-popover ps-3 pe-2 text-popover-foreground shadow-lg",
+            "fixed end-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-(--z-drawer,40) flex h-12 w-80 max-w-[calc(100vw-2rem)] items-center gap-1 rounded-xl border bg-popover ps-3 pe-2 text-popover-foreground shadow-lg",
             dockedClass
           )}
           onTransitionEnd={onDockedExit}
@@ -599,8 +605,11 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
   }
 
   // The pop-up: docked to the bottom corner, non-modal, the page usable
-  // beside it. Full width along the bottom edge on a phone. Once dragged or
-  // resized it sits at its own frame instead.
+  // beside it. Full width along the bottom edge on a phone, its actions
+  // lifted clear of the home indicator. Docked, it keeps its corner gap
+  // clear of the home indicator and a landscape notch too (the insets need
+  // `viewport-fit=cover`). Once dragged or resized it sits at its own frame
+  // instead.
   return (
     <Docked>
       <div
@@ -610,7 +619,7 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
           dockedClass,
           frame
             ? "rounded-xl"
-            : "inset-x-0 bottom-0 h-[min(600px,calc(100dvh-4rem))] rounded-t-xl sm:inset-x-auto sm:end-4 sm:bottom-4 sm:w-[560px] sm:max-w-[calc(100vw-2rem)] sm:rounded-xl",
+            : "inset-x-0 bottom-0 h-[min(600px,calc(100dvh-4rem))] rounded-t-xl pb-[env(safe-area-inset-bottom)] sm:inset-x-auto sm:end-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:bottom-[max(1rem,env(safe-area-inset-bottom))] sm:w-[560px] sm:max-w-[calc(100vw-2rem)] sm:rounded-xl sm:pb-0",
           dragging && "select-none"
         )}
         onTransitionEnd={onDockedExit}
