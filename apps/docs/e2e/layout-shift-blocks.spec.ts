@@ -249,6 +249,27 @@ const LATENCY = 300;
 
 const table = (page: Page) => page.locator('[data-slot="table"]').first();
 
+/**
+ * Lets the table's simulated request answer, under the paused clock.
+ *
+ * A page opened with a query asks twice: once for the default query as it
+ * hydrates, and again when it reads `?view=`, `?sort=` or `?size=` from the
+ * address bar, which restarts the wait. That restore is a second render, and
+ * the effect that sets its timer runs a task after the demo reports itself
+ * hydrated, so a single `runFor` can land between the two: it answers the
+ * stale request, and the current one's timer, set after the clock stopped
+ * moving, never fires. Moving the clock one latency at a time until the table
+ * settles answers whichever request is current.
+ */
+async function answer(page: Page) {
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(LATENCY);
+      return table(page).getAttribute("aria-busy");
+    })
+    .toBe("false");
+}
+
 /** The column widths, by their header cells. */
 const columns = (page: Page) =>
   boxesOf(table(page).locator("thead th")).then((boxes) =>
@@ -271,8 +292,7 @@ for (const { route, search, width } of TABLES) {
     const skeleton = await columns(page);
     const skeletonPager = await pager(page);
 
-    await page.clock.runFor(LATENCY);
-    await expect(table(page)).toHaveAttribute("aria-busy", "false");
+    await answer(page);
     expectSameBoxes(await columns(page), skeleton, "columns, first answer");
     expectSameBox(await pager(page), skeletonPager, "pager, first answer");
 
@@ -281,8 +301,7 @@ for (const { route, search, width } of TABLES) {
     await expect(table(page)).toHaveAttribute("aria-busy", "true");
     expectSameBoxes(await columns(page), skeleton, "columns, next page asked");
 
-    await page.clock.runFor(LATENCY);
-    await expect(table(page)).toHaveAttribute("aria-busy", "false");
+    await answer(page);
     expectSameBoxes(await columns(page), skeleton, "columns, next page");
   });
 }
@@ -315,8 +334,7 @@ for (const { keys, search } of SORTED_TABLES) {
           const sort = `${key}.${direction}`;
           // biome-ignore lint/performance/noAwaitInLoops: one page, navigated in turn
           await gotoPreview(page, "block-admin-01", `${search}&sort=${sort}`);
-          await page.clock.runFor(LATENCY);
-          await expect(table(page)).toHaveAttribute("aria-busy", "false");
+          await answer(page);
           first ??= { columns: await columns(page), pager: await pager(page) };
 
           // A short last page keeps the pager where a full page put it, so
@@ -330,8 +348,7 @@ for (const { keys, search } of SORTED_TABLES) {
               break;
             }
             await next().click();
-            await page.clock.runFor(LATENCY);
-            await expect(table(page)).toHaveAttribute("aria-busy", "false");
+            await answer(page);
           }
         }
       }
@@ -355,8 +372,7 @@ test("block-admin-01?view=payments fits every date in its date columns", async (
 
   for (let pageNumber = 1; ; pageNumber++) {
     // biome-ignore lint/performance/noAwaitInLoops: one page at a time
-    await page.clock.runFor(LATENCY);
-    await expect(table(page)).toHaveAttribute("aria-busy", "false");
+    await answer(page);
 
     for (const label of ["Created", "Finished"]) {
       const at = `${label}, page ${pageNumber}`;
@@ -425,8 +441,7 @@ for (const { label, search } of EMPTY_SEARCHES) {
       await page.setViewportSize({ width, height: 900 });
       await pauseClock(page);
       await gotoPreview(page, "block-admin-01", search);
-      await page.clock.runFor(LATENCY);
-      await expect(table(page)).toHaveAttribute("aria-busy", "false");
+      await answer(page);
       const loaded = await columns(page);
 
       // The row menu was the only thing giving the last column its width.
@@ -453,8 +468,7 @@ for (const view of ["users", "payments"]) {
       await page.setViewportSize({ width, height: 900 });
       await pauseClock(page);
       await gotoPreview(page, "block-admin-01", `?view=${view}`);
-      await page.clock.runFor(LATENCY);
-      await expect(table(page)).toHaveAttribute("aria-busy", "false");
+      await answer(page);
 
       await page.getByRole("checkbox", { name: SELECT_ROW }).first().click();
       const bar = page.locator('[data-slot="selection-bar"]');
