@@ -16,11 +16,11 @@ npx shadcn@latest add https://keystoneui.io/r/subagent-01.json
 - **Its own work inside**: the row expands to the task the agent handed over, the subagent's model and tools as [Badge](/docs/components/badge) items, its own tool calls, and what it found.
 - **Calls with their output**: each call the subagent makes runs in turn, then expands to its output in a [Code Block](/docs/components/code-block).
 - **The reader's choice wins**: the row opens while the subagent runs and closes when it reports back, unless the reader opened or closed it. Nested calls keep their open state while it is closed.
-- **Reduced motion**: a local timer plays the run. When the reader prefers reduced motion, the block shows the final state at once.
+- **Replay**: the preview loads with the run finished, the same on the server as in the browser, so nothing grows or jumps on load. **Replay** plays it again on a local timer. When the reader prefers reduced motion, the block shows the final state at once and hides **Replay**.
 
 ## Wire it to your agent
 
-The file exports `Subagent`, the subagent's row, and `SubagentTurn`, a question and reply that plays on a timer. Render the subagent tool's call as a `Subagent` inside the agent's `Trace`, and map each call the subagent makes to a `command`, a `status` and its `output`:
+The file exports `Subagent`, the subagent's row, and `SubagentTurn`, a question and reply that loads finished and, with `animate`, plays on a timer. Render the subagent tool's call as a `Subagent` inside the agent's `Trace`, and map each call the subagent makes to a `command`, a `status` and its `output`:
 
 ```tsx
 <Trace>
