@@ -4,8 +4,15 @@
  * never with a `dark:` override, and every `sticky` is paired with
  * `print:static` so a printed page does not pin a sidebar over the content.
  *
+ * Heights are never `100vh` (`h-screen`, `min-h-screen`, or a `vh` value).
+ * On a phone `vh` is the viewport with the URL bar hidden, so a full-height
+ * page scrolls by the height of the bar. A document or a centered page uses
+ * `svh`; an app shell pinned to the screen uses `dvh`.
+ *
  * Scope: app routes and shared components. `components/ui/` is vendored
- * shadcn source kept close to upstream, so it is exempt.
+ * shadcn source kept close to upstream, so it is exempt. The e2e fixture
+ * pages under `app/e2e/` are exempt from the height rule: no reader opens
+ * them on a phone.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -26,6 +33,9 @@ const RAW_PALETTE = new RegExp(
 );
 const STICKY = /\bsticky\b/;
 const PRINT_STATIC = /\bprint:static\b/;
+const VH_HEIGHT = /\b(?:min-|max-)?h-screen\b|\d(?:\.\d+)?vh\b/;
+const COMMENT_LINE = /^\s*(?:\/\/|\/?\*|\{\/\*)/;
+const E2E_FIXTURE = /^app\/e2e\//;
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
@@ -64,6 +74,23 @@ describe("docs app styling conventions", () => {
       lines.forEach((line, index) => {
         if (STICKY.test(line) && !PRINT_STATIC.test(line)) {
           offenders.push(`${relative(DOCS_ROOT, file)}:${index + 1}`);
+        }
+      });
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("sizes full-height pages with svh or dvh, never vh", () => {
+    const offenders: string[] = [];
+    for (const file of files) {
+      const path = relative(DOCS_ROOT, file);
+      if (E2E_FIXTURE.test(path)) {
+        continue;
+      }
+      const lines = readFileSync(file, "utf-8").split("\n");
+      lines.forEach((line, index) => {
+        if (!COMMENT_LINE.test(line) && VH_HEIGHT.test(line)) {
+          offenders.push(`${path}:${index + 1} ${line.trim()}`);
         }
       });
     }

@@ -59,6 +59,11 @@ test.describe("docs search dialog", () => {
         exact: true,
       });
       await expect(filter).toBeVisible();
+      // The dialog opens from 106% scale. Measured on its first frame, the
+      // filter sat 2.5px (390) to 5.5px (1440) off its resting place.
+      await dialog.evaluate((element) =>
+        Promise.all(element.getAnimations().map((a) => a.finished))
+      );
       const before = await filter.boundingBox();
 
       const input = dialog.getByRole("combobox", { name: "Search" });

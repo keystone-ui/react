@@ -132,8 +132,8 @@ export function CodePanel({ state, isVisible, onClose }: CodePanelProps) {
         ))}
       </div>
 
-      {/* Code */}
-      <div className="flex-1 overflow-auto">
+      {/* Code. Contained, like the preview it covers. */}
+      <div className="flex-1 overflow-auto overscroll-contain">
         <pre className="p-4 text-foreground text-xs leading-relaxed">
           <code>{deferredCss}</code>
         </pre>
