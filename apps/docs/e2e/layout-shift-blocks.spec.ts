@@ -340,9 +340,10 @@ for (const { keys, search } of SORTED_TABLES) {
 }
 
 /**
- * Renderers set the same date at different widths: 141px on macOS, 150px on
- * the Linux Chrome that CI runs. This checks the widths of whichever one runs
- * it, so CI holds the columns to the widest.
+ * Renderers set the same date at different widths: 141px on macOS, up to
+ * 150px on the Linux Chrome that CI runs, which also lets two dates differ by
+ * a pixel or two. The widths checked are whichever renderer runs the test, so
+ * CI holds the columns to the widest.
  */
 test("block-admin-01?view=payments fits every date in its date columns", async ({
   page,
@@ -360,7 +361,7 @@ test("block-admin-01?view=payments fits every date in its date columns", async (
     for (const label of ["Created", "Finished"]) {
       const at = `${label}, page ${pageNumber}`;
       // biome-ignore lint/performance/noAwaitInLoops: one column at a time
-      const { column, padding, widths } = await table(page).evaluate(
+      const { column, figures, padding, widths } = await table(page).evaluate(
         (element, name) => {
           const heads = [...element.querySelectorAll("thead th")];
           const index = heads.findIndex((head) =>
@@ -372,6 +373,9 @@ test("block-admin-01?view=payments fits every date in its date columns", async (
           const style = getComputedStyle(cells[0]);
           return {
             column: heads[index].getBoundingClientRect().width,
+            figures: cells.map(
+              (cell) => getComputedStyle(cell).fontVariantNumeric
+            ),
             padding:
               Number.parseFloat(style.paddingLeft) +
               Number.parseFloat(style.paddingRight),
@@ -385,13 +389,13 @@ test("block-admin-01?view=payments fits every date in its date columns", async (
         label
       );
       const widest = Math.max(...widths);
-      const narrowest = Math.min(...widths);
 
-      // Every date is one width, so the widest never changes page to page.
-      expect(
-        widest - narrowest,
-        `${at}: dates from ${narrowest} to ${widest}px wide`
-      ).toBeLessThanOrEqual(1);
+      // Tabular figures: a date's width doesn't depend on its digits, so a
+      // page of wide digits ("0", "8") is no wider than a page of narrow ones
+      // ("1"), which with Geist's own figures are half as wide.
+      for (const value of figures) {
+        expect(value, `${at}: figures`).toContain("tabular-nums");
+      }
       // The column is its own width, not its widest date's, so the skeleton,
       // whose bars don't size it, and every page lay it out the same.
       expect(
