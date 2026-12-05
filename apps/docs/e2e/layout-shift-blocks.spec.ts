@@ -339,6 +339,74 @@ for (const { keys, search } of SORTED_TABLES) {
   }
 }
 
+/**
+ * Room for a renderer that sets text wider than this one: Linux Chrome set a
+ * date about 5% wider than macOS, which pushed a column that macOS fitted.
+ */
+const TEXT_HEADROOM = 1.06;
+
+test("block-admin-01?view=payments fits every date in its date columns", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await pauseClock(page);
+  await gotoPreview(page, "block-admin-01", "?view=payments");
+  const next = () => page.getByRole("button", NEXT_PAGE).first();
+
+  for (let pageNumber = 1; ; pageNumber++) {
+    // biome-ignore lint/performance/noAwaitInLoops: one page at a time
+    await page.clock.runFor(LATENCY);
+    await expect(table(page)).toHaveAttribute("aria-busy", "false");
+
+    for (const label of ["Created", "Finished"]) {
+      const at = `${label}, page ${pageNumber}`;
+      // biome-ignore lint/performance/noAwaitInLoops: one column at a time
+      const { column, padding, widths } = await table(page).evaluate(
+        (element, name) => {
+          const heads = [...element.querySelectorAll("thead th")];
+          const index = heads.findIndex((head) =>
+            head.textContent?.includes(name)
+          );
+          const cells = [...element.querySelectorAll("tbody tr")]
+            .map((row) => row.querySelectorAll("td")[index])
+            .filter((cell) => cell && cell.textContent !== "-");
+          const style = getComputedStyle(cells[0]);
+          return {
+            column: heads[index].getBoundingClientRect().width,
+            padding:
+              Number.parseFloat(style.paddingLeft) +
+              Number.parseFloat(style.paddingRight),
+            widths: cells.map((cell) => {
+              const range = document.createRange();
+              range.selectNodeContents(cell);
+              return range.getBoundingClientRect().width;
+            }),
+          };
+        },
+        label
+      );
+      const widest = Math.max(...widths);
+      const narrowest = Math.min(...widths);
+
+      // Every date is one width, so the widest never changes page to page.
+      expect(
+        widest - narrowest,
+        `${at}: dates from ${narrowest} to ${widest}px wide`
+      ).toBeLessThanOrEqual(1);
+      // The column is its own width, not its widest date's, on any renderer.
+      expect(
+        widest * TEXT_HEADROOM + padding,
+        `${at}: widest date ${widest}px in a ${column}px column`
+      ).toBeLessThanOrEqual(column);
+    }
+
+    if (await next().isDisabled()) {
+      break;
+    }
+    await next().click();
+  }
+});
+
 /** A search that matches nothing, in each table's own search field. */
 const EMPTY_SEARCHES = [
   { label: "Search users", search: "?view=users&size=5" },

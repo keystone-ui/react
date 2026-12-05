@@ -152,18 +152,22 @@ const COLUMNS: readonly PaymentColumn[] = [
     label: "Status",
     sortKey: "status",
   },
+  // Tabular figures make every date one width, whatever its digits, and the
+  // column leaves room for a renderer that sets text a little wider. With
+  // proportional figures the widest date changed from page to page, and on
+  // Linux it outgrew the column, which then moved everything after it.
   {
     cell: (row) => row.createdAt,
-    className: "text-muted-foreground",
-    headClassName: "w-43 min-w-43",
+    className: "text-muted-foreground tabular-nums",
+    headClassName: "w-45 min-w-45",
     id: "createdAt",
     label: "Created",
     sortKey: "createdAt",
   },
   {
     cell: (row) => row.finishedAt ?? "-",
-    className: "text-muted-foreground",
-    headClassName: "w-43 min-w-43",
+    className: "text-muted-foreground tabular-nums",
+    headClassName: "w-45 min-w-45",
     id: "finishedAt",
     label: "Finished",
     sortKey: "finishedAt",
