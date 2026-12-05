@@ -122,12 +122,13 @@ const STEP_INTERVAL = 1000;
 
 /**
  * Plays a fixed run one step at a time, from 0 up to `length`, on a local
- * timer. Under reduced motion it returns `length` at once, so the final state
- * renders without a running frame first. Replace it with your agent's stream.
+ * timer, when `play` is set. Otherwise, and under reduced motion, it returns
+ * `length`: the run loads finished, so the server and the first browser
+ * render agree and nothing grows on load. Replace it with your agent's stream.
  */
-function usePlayback(length: number, interval: number): number {
+function usePlayback(length: number, interval: number, play: boolean): number {
   const reduceMotion = useReducedMotion();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(play ? 0 : length);
 
   useEffect(() => {
     if (reduceMotion || step >= length) {
@@ -351,12 +352,13 @@ export function ChainOfThought({ running, steps }: ChainOfThoughtProps) {
 }
 
 /**
- * A question and the agent's reply: the steps it takes appear one at a time
- * under the summary, then the answer. The steps play on a local timer; drive
- * `ChainOfThought` from your agent's tool calls instead.
+ * A question and the agent's reply: the steps it took under the summary, then
+ * the answer. It loads finished; with `animate`, the steps appear one at a
+ * time on a local timer. Drive `ChainOfThought` from your agent's tool calls
+ * instead.
  */
-export function ChainOfThoughtTurn() {
-  const step = usePlayback(RUN.length, STEP_INTERVAL);
+export function ChainOfThoughtTurn({ animate = false }: { animate?: boolean }) {
+  const step = usePlayback(RUN.length, STEP_INTERVAL, animate);
   const running = step < RUN.length;
   const steps = RUN.slice(0, step + 1).map(
     ({ done, running: title, ...rest }, index): ChainOfThoughtStep =>

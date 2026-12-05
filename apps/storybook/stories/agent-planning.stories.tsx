@@ -12,10 +12,11 @@ import Task01 from "../../docs/demos/blocks/task-01";
 /**
  * The thinking and planning AI blocks (reasoning-01, chain-of-thought-01,
  * plan-01, task-01, queue-01, subagent-01) are not keystone components: they
- * live with the docs as blocks, built on Trace. Each plays a fixed run on a
- * local timer. These stories host the browser checks the docs cannot: the
- * running state and its one polite status, expand and collapse by keyboard,
- * and the final state at once under reduced motion.
+ * live with the docs as blocks, built on Trace. Each loads finished, so its
+ * first paint matches the server's, and Replay plays a fixed run on a local
+ * timer. These stories host the browser checks the docs cannot: the running
+ * state and its one polite status, expand and collapse by keyboard, and the
+ * final state at once under reduced motion.
  */
 const meta = {
   title: "Blocks/AgentPlanning",
@@ -100,7 +101,10 @@ const FINAL_STATUS = {
   subagent: "Done: ran the research agent and edited 1 file",
 };
 
-/** The final state: no running row, the done status, nothing to replay. */
+/**
+ * The final state under reduced motion: no running row, the done status, and
+ * nothing to replay, because CSS hides Replay.
+ */
 async function expectFinal(root: HTMLElement, status: string) {
   const canvas = within(root);
   await waitFor(() =>
@@ -113,17 +117,43 @@ async function expectFinal(root: HTMLElement, status: string) {
 }
 
 /**
- * While the model thinks, the row reads "Thinking", shimmers and is open, and
- * the status says "Thinking" once. Closing it while it runs keeps it closed:
- * the reader's choice wins over the running state. Under reduced motion the
- * block jumps to the final state: "Thought for 12 seconds", closed, the
- * answer shown and nothing left to replay.
+ * Mounted with motion allowed, the block shows its finished run at once, the
+ * same as the server rendered it, with Replay above it.
+ */
+async function expectLoadedFinished(root: HTMLElement, status: string) {
+  const canvas = within(root);
+  await expect(canvas.getByRole("status")).toHaveTextContent(status);
+  await expect(running(root)).toHaveLength(0);
+  await expect(canvas.getByRole("button", named("Replay"))).toBeVisible();
+}
+
+/**
+ * Presses Replay, which remounts the turn playing from its first step, and
+ * returns the new turn's status. Replay itself stays put above the turn.
+ */
+async function replay(root: HTMLElement) {
+  const canvas = within(root);
+  const button = await canvas.findByRole("button", named("Replay"));
+  const top = button.getBoundingClientRect().top;
+  await userEvent.click(button);
+  await expect(button.getBoundingClientRect().top).toBe(top);
+  return canvas.getByRole("status");
+}
+
+/**
+ * The block loads finished; Replay plays the run. While the model thinks, the
+ * row reads "Thinking", shimmers and is open, and the status says "Thinking"
+ * once. Closing it while it runs keeps it closed: the reader's choice wins
+ * over the running state. Under reduced motion the block jumps to the final
+ * state: "Thought for 12 seconds", closed, the answer shown and nothing left
+ * to replay.
  */
 export const Reasoning: Story = {
   render: () => <Reasoning01 />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const status = canvas.getByRole("status");
+    await expectLoadedFinished(canvasElement, FINAL_STATUS.reasoning);
+    const status = await replay(canvasElement);
     await expect(status).toHaveTextContent(/^Thinking$/);
 
     const thinking = await canvas.findByRole("button", named(/^Thinking$/));
@@ -157,11 +187,9 @@ export const Reasoning: Story = {
       return;
     }
 
-    // With motion allowed again, Replay plays the run from the start. The
-    // preference reaches React through a media-query listener.
-    const replay = await canvas.findByRole("button", named("Replay"));
-    await userEvent.click(replay);
-    await expect(status).toHaveTextContent(/^Thinking$/);
+    // With motion allowed again, Replay shows and plays the run from the
+    // start. The preference reaches React through a media-query listener.
+    await expect(await replay(canvasElement)).toHaveTextContent(/^Thinking$/);
     await expect(
       canvas.queryByText(/^Image optimization is the bottleneck/)
     ).not.toBeInTheDocument();
@@ -178,7 +206,8 @@ export const ChainOfThought: Story = {
   render: () => <ChainOfThought01 />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const status = canvas.getByRole("status");
+    await expectLoadedFinished(canvasElement, FINAL_STATUS.chainOfThought);
+    const status = await replay(canvasElement);
     await expect(status).toHaveTextContent(
       /^Reading the build log for dpl_8Kx2$/
     );
@@ -248,7 +277,8 @@ export const Plan: Story = {
   render: () => <Plan01 />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const status = canvas.getByRole("status");
+    await expectLoadedFinished(canvasElement, FINAL_STATUS.plan);
+    const status = await replay(canvasElement);
     await expect(status).toHaveTextContent(
       /^Step 1 of 5: Install @base-ui\/react$/
     );
@@ -306,7 +336,8 @@ export const Task: Story = {
   render: () => <Task01 />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const status = canvas.getByRole("status");
+    await expectLoadedFinished(canvasElement, FINAL_STATUS.task);
+    const status = await replay(canvasElement);
     await expect(status).toHaveTextContent(/^Searching for generateMetadata$/);
     const finding = canvas.getByRole(
       "button",
@@ -346,7 +377,8 @@ export const Queue: Story = {
   render: () => <Queue01 />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const status = canvas.getByRole("status");
+    await expectLoadedFinished(canvasElement, FINAL_STATUS.queue);
+    const status = await replay(canvasElement);
     await expect(status).toHaveTextContent(
       /^Working on Write the migration guide, 0 of 5 done$/
     );
@@ -397,7 +429,7 @@ export const QueueKeepsFocus: Story = {
   render: () => <Queue01 />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const status = canvas.getByRole("status");
+    const status = await replay(canvasElement);
     const section = canvas.getByRole("button", named("0 completed"));
     const completed = panelOf(section);
 
@@ -456,7 +488,8 @@ export const Subagent: Story = {
   render: () => <Subagent01 />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const status = canvas.getByRole("status");
+    await expectLoadedFinished(canvasElement, FINAL_STATUS.subagent);
+    const status = await replay(canvasElement);
     await expect(status).toHaveTextContent(
       /^Reading the deploy log for dpl_8Kx2$/
     );

@@ -212,10 +212,20 @@ function TerminalCommands({ animate = false }: { animate?: boolean }) {
 
 export default function Terminal01() {
   // The preview puts the commands in a chat turn; Replay plays the run again.
+  // Replay sits above the turn, so the run growing below never moves it.
   const [run, setRun] = useState(0);
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-6 p-6">
+      <Button
+        className="self-start"
+        onClick={() => setRun(run + 1)}
+        size="sm"
+        variant="outline"
+      >
+        <RotateCcwIcon aria-hidden="true" />
+        Replay
+      </Button>
       <Message align="end">
         <MessageContent>
           <Bubble>
@@ -228,15 +238,6 @@ export default function Terminal01() {
           <TerminalCommands animate={run > 0} key={run} />
         </MessageContent>
       </Message>
-      <Button
-        className="self-start"
-        onClick={() => setRun(run + 1)}
-        size="sm"
-        variant="outline"
-      >
-        <RotateCcwIcon aria-hidden="true" />
-        Replay
-      </Button>
     </div>
   );
 }

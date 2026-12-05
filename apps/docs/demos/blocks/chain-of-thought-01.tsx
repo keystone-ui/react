@@ -124,12 +124,13 @@ const STEP_INTERVAL = 1000;
 
 /**
  * Plays a fixed run one step at a time, from 0 up to `length`, on a local
- * timer. Under reduced motion it returns `length` at once, so the final state
- * renders without a running frame first. Replace it with your agent's stream.
+ * timer, when `play` is set. Otherwise, and under reduced motion, it returns
+ * `length`: the run loads finished, so the server and the first browser
+ * render agree and nothing grows on load. Replace it with your agent's stream.
  */
-function usePlayback(length: number, interval: number): number {
+function usePlayback(length: number, interval: number, play: boolean): number {
   const reduceMotion = useReducedMotion();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(play ? 0 : length);
 
   useEffect(() => {
     if (reduceMotion || step >= length) {
@@ -353,12 +354,13 @@ export function ChainOfThought({ running, steps }: ChainOfThoughtProps) {
 }
 
 /**
- * A question and the agent's reply: the steps it takes appear one at a time
- * under the summary, then the answer. The steps play on a local timer; drive
- * `ChainOfThought` from your agent's tool calls instead.
+ * A question and the agent's reply: the steps it took under the summary, then
+ * the answer. It loads finished; with `animate`, the steps appear one at a
+ * time on a local timer. Drive `ChainOfThought` from your agent's tool calls
+ * instead.
  */
-function ChainOfThoughtTurn() {
-  const step = usePlayback(RUN.length, STEP_INTERVAL);
+function ChainOfThoughtTurn({ animate = false }: { animate?: boolean }) {
+  const step = usePlayback(RUN.length, STEP_INTERVAL, animate);
   const running = step < RUN.length;
   const steps = RUN.slice(0, step + 1).map(
     ({ done, running: title, ...rest }, index): ChainOfThoughtStep =>
@@ -393,26 +395,25 @@ function ChainOfThoughtTurn() {
 }
 
 export default function ChainOfThought01() {
-  // Replay remounts the turn, which resets its timer and open state. Under
-  // reduced motion the final state shows at once, so there is nothing to
-  // replay.
-  const reduceMotion = useReducedMotion();
+  // The turn loads finished; Replay remounts it playing, which resets its
+  // timer and open state. Replay sits above the turn, so the reply growing
+  // below never moves it. Under reduced motion the final state shows at once,
+  // so there is nothing to replay: CSS hides it before the first paint, where
+  // removing it after hydration would pull the turn up.
   const [run, setRun] = useState(0);
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-8">
-      <ChainOfThoughtTurn key={run} />
-      {reduceMotion ? null : (
-        <Button
-          className="self-start"
-          onClick={() => setRun((count) => count + 1)}
-          size="sm"
-          variant="outline"
-        >
-          <RotateCcw />
-          Replay
-        </Button>
-      )}
+      <Button
+        className="self-start motion-reduce:hidden"
+        onClick={() => setRun((count) => count + 1)}
+        size="sm"
+        variant="outline"
+      >
+        <RotateCcw />
+        Replay
+      </Button>
+      <ChainOfThoughtTurn animate={run > 0} key={run} />
     </div>
   );
 }

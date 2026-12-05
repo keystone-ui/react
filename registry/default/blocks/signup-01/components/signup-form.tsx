@@ -179,28 +179,33 @@ export function SignupForm({
                 required
                 value={password}
               />
-              {strength && (
-                <Progress
-                  color={strength.color}
-                  getAriaValueText={() => strength.label}
-                  value={strength.level * 25}
+              {/* The meter keeps its row while the password is empty, so the
+                  first key typed does not push the hint, the next field and
+                  the submit button down. Until then it is invisible, which
+                  also takes it out of the accessibility tree, and describes
+                  nothing. */}
+              <Progress
+                aria-hidden={strength ? undefined : true}
+                className={strength ? undefined : "invisible"}
+                color={strength?.color}
+                getAriaValueText={() => strength?.label ?? ""}
+                value={strength ? strength.level * 25 : 0}
+              >
+                <div
+                  className="flex items-center justify-between"
+                  id={strength ? "password-strength" : undefined}
                 >
-                  <div
-                    className="flex items-center justify-between"
-                    id="password-strength"
-                  >
-                    <ProgressLabel className="font-normal text-muted-foreground">
-                      Password strength
-                    </ProgressLabel>
-                    <span className="font-medium text-sm leading-none">
-                      {strength.label}
-                    </span>
-                  </div>
-                  <ProgressTrack>
-                    <ProgressIndicator />
-                  </ProgressTrack>
-                </Progress>
-              )}
+                  <ProgressLabel className="font-normal text-muted-foreground">
+                    Password strength
+                  </ProgressLabel>
+                  <span className="font-medium text-sm leading-none">
+                    {strength?.label}
+                  </span>
+                </div>
+                <ProgressTrack>
+                  <ProgressIndicator />
+                </ProgressTrack>
+              </Progress>
               <FieldDescription id="password-hint">
                 Must be at least 8 characters long.
               </FieldDescription>

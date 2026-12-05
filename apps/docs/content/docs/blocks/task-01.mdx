@@ -16,13 +16,13 @@ npx shadcn@latest add https://keystoneui.io/r/task-01.json
 - **Status from the steps**: a task is running while one of its steps runs and failed if one failed. Its title is in the present tense while it runs ("Updating the page metadata") and the past tense once it is done.
 - **Files it touched**: the task's row counts the files its steps read or changed, and every edit shows its diff stat, such as `+14 −2`.
 - **The reader's choice wins**: the running task opens, and each task closes when it is done, unless the reader opened or closed it.
-- **Reduced motion**: a local timer plays the steps. When the reader prefers reduced motion, the block shows the final state at once.
+- **Replay**: the preview loads with the steps finished, the same on the server as in the browser, so nothing grows or jumps on load. **Replay** plays them again on a local timer. When the reader prefers reduced motion, the block shows the final state at once and hides **Replay**.
 
 When the agent decides every step before it starts, use [Plan 01](/docs/blocks/plan-01) instead.
 
 ## Wire it to your agent
 
-The file exports `AgentTask`, one task and its steps, and `AgentTaskTurn`, a request and reply that plays on a timer. Stream each task as an object the agent updates in place, and render one `AgentTask` per task inside a `Trace`:
+The file exports `AgentTask`, one task and its steps, and `AgentTaskTurn`, a request and reply that loads finished and, with `animate`, plays on a timer. Stream each task as an object the agent updates in place, and render one `AgentTask` per task inside a `Trace`:
 
 ```tsx
 <Trace>

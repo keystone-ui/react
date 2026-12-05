@@ -97,12 +97,13 @@ const TICK_INTERVAL = 900;
 
 /**
  * Plays a fixed run one step at a time, from 0 up to `length`, on a local
- * timer. Under reduced motion it returns `length` at once, so the final state
- * renders without a running frame first. Replace it with your agent's stream.
+ * timer, when `play` is set. Otherwise, and under reduced motion, it returns
+ * `length`: the run loads finished, so the server and the first browser
+ * render agree and nothing grows on load. Replace it with your agent's stream.
  */
-function usePlayback(length: number, interval: number): number {
+function usePlayback(length: number, interval: number, play: boolean): number {
   const reduceMotion = useReducedMotion();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(play ? 0 : length);
 
   useEffect(() => {
     if (reduceMotion || step >= length) {
@@ -308,11 +309,12 @@ export function Subagent({
 
 /**
  * A question and the agent's reply: a step of its own, a subagent run nested
- * in its Trace, another step, then the answer. The run plays on a local
- * timer; drive `Subagent` from your subagent tool's stream instead.
+ * in its Trace, another step, then the answer. It loads finished; with
+ * `animate`, the run plays on a local timer. Drive `Subagent` from your
+ * subagent tool's stream instead.
  */
-function SubagentTurn() {
-  const tick = usePlayback(TICKS.done, TICK_INTERVAL);
+function SubagentTurn({ animate = false }: { animate?: boolean }) {
+  const tick = usePlayback(TICKS.done, TICK_INTERVAL, animate);
   const running = tick < TICKS.done;
 
   const calls = CALLS.slice(
@@ -386,26 +388,25 @@ function SubagentTurn() {
 }
 
 export default function Subagent01() {
-  // Replay remounts the turn, which resets its timer and open state. Under
-  // reduced motion the final state shows at once, so there is nothing to
-  // replay.
-  const reduceMotion = useReducedMotion();
+  // The turn loads finished; Replay remounts it playing, which resets its
+  // timer and open state. Replay sits above the turn, so the reply growing
+  // below never moves it. Under reduced motion the final state shows at once,
+  // so there is nothing to replay: CSS hides it before the first paint, where
+  // removing it after hydration would pull the turn up.
   const [run, setRun] = useState(0);
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-8">
-      <SubagentTurn key={run} />
-      {reduceMotion ? null : (
-        <Button
-          className="self-start"
-          onClick={() => setRun((count) => count + 1)}
-          size="sm"
-          variant="outline"
-        >
-          <RotateCcw />
-          Replay
-        </Button>
-      )}
+      <Button
+        className="self-start motion-reduce:hidden"
+        onClick={() => setRun((count) => count + 1)}
+        size="sm"
+        variant="outline"
+      >
+        <RotateCcw />
+        Replay
+      </Button>
+      <SubagentTurn animate={run > 0} key={run} />
     </div>
   );
 }

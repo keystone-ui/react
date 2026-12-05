@@ -16,13 +16,13 @@ npx shadcn@latest add https://keystoneui.io/r/plan-01.json
 - **How far it has got**: the plan's row says "2 of 5 done", and a [Progress](/docs/components/progress) bar under the description fills as steps finish.
 - **The current step runs**: its title shimmers while the agent works on it. The plan's own row shimmers until the last step is done.
 - **Starts open**: the plan is the reply's main content, so it opens by default. The reader can close it.
-- **Reduced motion**: a local timer plays the plan. When the reader prefers reduced motion, the block shows the final state at once.
+- **Replay**: the preview loads with the plan finished, the same on the server as in the browser, so nothing grows or jumps on load. **Replay** plays it again on a local timer. When the reader prefers reduced motion, the block shows the final state at once and hides **Replay**.
 
 When the agent only learns its next step by taking the last one, use [Task 01](/docs/blocks/task-01) instead.
 
 ## Wire it to your agent
 
-The file exports `AgentPlan`, the plan, and `AgentPlanTurn`, a request and reply that plays on a timer. Stream the plan as one object that the agent updates in place, with a `status` of `"done"`, `"running"` or `"pending"` for each step:
+The file exports `AgentPlan`, the plan, and `AgentPlanTurn`, a request and reply that loads finished and, with `animate`, plays on a timer. Stream the plan as one object that the agent updates in place, with a `status` of `"done"`, `"running"` or `"pending"` for each step:
 
 ```tsx
 <AgentPlan

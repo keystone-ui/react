@@ -15,11 +15,12 @@ npx shadcn@latest add https://keystoneui.io/r/queue-01.json
 - **Two sections with counts**: "3 to do" and "2 completed". A todo moves from one to the other when the agent finishes it.
 - **Status by icon**: an empty circle for a todo that is waiting, a dotted circle for the one in progress, and a check for a completed one. The todo in progress shimmers only while the agent works, so it stops when the agent stops.
 - **Descriptions on demand**: a todo with a description is a row that opens to show it. A todo without one stays a plain row.
-- **Sections stay put**: both sections stay mounted when one is empty, so their counts and triggers stay where they are.- **Reduced motion**: a local timer works through the list. When the reader prefers reduced motion, the block shows the final state at once.
+- **Sections stay put**: both sections stay mounted when one is empty, so their counts and triggers stay where they are.
+- **Replay**: the preview loads with the list finished, the same on the server as in the browser, so nothing grows or jumps on load. **Replay** works through it again on a local timer. When the reader prefers reduced motion, the block shows the final state at once and hides **Replay**.
 
 ## Wire it to your agent
 
-The file exports `AgentQueue`, the list, and `AgentQueueTurn`, a request and reply that plays on a timer. Agents write their todos with a tool that sends the whole list each time, so render the latest call's list, with a `status` of `"pending"`, `"in_progress"` or `"completed"` for each todo:
+The file exports `AgentQueue`, the list, and `AgentQueueTurn`, a request and reply that loads finished and, with `animate`, plays on a timer. Agents write their todos with a tool that sends the whole list each time, so render the latest call's list, with a `status` of `"pending"`, `"in_progress"` or `"completed"` for each todo:
 
 ```tsx
 <AgentQueue running={streaming} todos={todos} />

@@ -115,12 +115,13 @@ const STEP_INTERVAL = 900;
 
 /**
  * Plays a fixed run one step at a time, from 0 up to `length`, on a local
- * timer. Under reduced motion it returns `length` at once, so the final state
- * renders without a running frame first. Replace it with your agent's stream.
+ * timer, when `play` is set. Otherwise, and under reduced motion, it returns
+ * `length`: the run loads finished, so the server and the first browser
+ * render agree and nothing grows on load. Replace it with your agent's stream.
  */
-function usePlayback(length: number, interval: number): number {
+function usePlayback(length: number, interval: number, play: boolean): number {
   const reduceMotion = useReducedMotion();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(play ? 0 : length);
 
   useEffect(() => {
     if (reduceMotion || step >= length) {
@@ -258,13 +259,13 @@ export function AgentTask({ steps, title }: AgentTaskProps) {
 }
 
 /**
- * A request and the agent's reply: each task appears when the agent starts
- * it, and each step under it when the agent takes it, then the answer. The
- * steps play on a local timer; drive `AgentTask` from your agent's stream
- * instead.
+ * A request and the agent's reply: its tasks and their steps, then the
+ * answer. It loads finished; with `animate`, each task appears when the agent
+ * starts it, and each step under it when the agent takes it, on a local
+ * timer. Drive `AgentTask` from your agent's stream instead.
  */
-export function AgentTaskTurn() {
-  const step = usePlayback(STEP_COUNT, STEP_INTERVAL);
+export function AgentTaskTurn({ animate = false }: { animate?: boolean }) {
+  const step = usePlayback(STEP_COUNT, STEP_INTERVAL, animate);
   const running = step < STEP_COUNT;
 
   // Lay the run's step count over the tasks: steps before it are done, the

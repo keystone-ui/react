@@ -16,11 +16,11 @@ npx shadcn@latest add https://keystoneui.io/r/chain-of-thought-01.json
 - **Steps as they happen**: each step appears when the agent starts it, in the present tense ("Searching the code for cacheKey"), and moves to the past tense once it is done.
 - **Nested results**: a step with a result expands again. The build log is a [Code Block](/docs/components/code-block), the web results are links that open in a new tab, and the files are [Badge](/docs/components/badge) items.
 - **The reader's choice wins**: the summary opens while the agent works and closes when it is done, unless the reader opened or closed it. Nested rows keep their open state while the summary is closed.
-- **Reduced motion**: a local timer plays the steps. When the reader prefers reduced motion, the block shows the final state at once.
+- **Replay**: the preview loads with the steps finished, the same on the server as in the browser, so nothing grows or jumps on load. **Replay** plays them again on a local timer. When the reader prefers reduced motion, the block shows the final state at once and hides **Replay**.
 
 ## Wire it to your agent
 
-The file exports `ChainOfThought`, the summary and its steps, and `ChainOfThoughtTurn`, a question and reply that plays on a timer. Map each tool call to a step: its id, an icon for the action, a `status` of `"running"`, `"done"` or `"error"`, a title in the matching tense, and its result once it arrives.
+The file exports `ChainOfThought`, the summary and its steps, and `ChainOfThoughtTurn`, a question and reply that loads finished and, with `animate`, plays on a timer. Map each tool call to a step: its id, an icon for the action, a `status` of `"running"`, `"done"` or `"error"`, a title in the matching tense, and its result once it arrives.
 
 ```tsx
 <ChainOfThought running={!answering} steps={steps} />

@@ -61,9 +61,14 @@ const BUTTON_LABEL: Record<BlockReason, string> = {
   "over-limit": "Over your daily limit",
 };
 
+/**
+ * The arrow beside a price that moved. Its slot is there whether or not the
+ * price moved, so an arrow arriving with a new price does not push the price
+ * row around.
+ */
 function OddsMovement({ selection }: { selection: Selection }) {
   if (selection.odds === selection.acceptedOdds) {
-    return null;
+    return <span aria-hidden className="size-3.5" />;
   }
   const up = selection.odds > selection.acceptedOdds;
   const Icon = up ? ArrowUpIcon : ArrowDownIcon;
@@ -256,7 +261,10 @@ export function BetSlip({ liveOdds = true }: { liveOdds?: boolean }) {
                       }
                       value={stakeInputs[s.id] ?? ""}
                     />
-                    <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+                    {/* At least as wide as a return in the hundreds, so the
+                        figure changing with the price does not resize the
+                        stake input beside it. */}
+                    <span className="min-w-28 shrink-0 text-end text-muted-foreground text-xs tabular-nums">
                       Returns{" "}
                       {formatMoney(Math.floor((stakes[s.id] ?? 0) * s.odds))}
                     </span>
@@ -274,33 +282,11 @@ export function BetSlip({ liveOdds = true }: { liveOdds?: boolean }) {
               onChange={setAccumulatorInput}
               value={accumulatorInput}
             />
-            <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+            <span className="min-w-28 shrink-0 text-end text-muted-foreground text-xs tabular-nums">
               {selections.length}-fold @{" "}
               {formatOdds(accumulatorOdds(selections))}
             </span>
           </div>
-        )}
-
-        {changed.length > 0 && (
-          <Alert variant="warning">
-            <AlertTitle>Odds have changed</AlertTitle>
-            <AlertDescription>
-              {changed.length === 1
-                ? `${changed[0].pick} moved from ${formatOdds(changed[0].acceptedOdds)} to ${formatOdds(changed[0].odds)}.`
-                : `${changed.length} prices moved since you added them.`}
-            </AlertDescription>
-          </Alert>
-        )}
-
-        {reason === "over-limit" && (
-          <Alert variant="error">
-            <ShieldAlertIcon />
-            <AlertTitle>Over your daily limit</AlertTitle>
-            <AlertDescription>
-              You can stake {formatMoney(remaining)} more today. Lower your
-              stake, or review your limits in Responsible Gambling.
-            </AlertDescription>
-          </Alert>
         )}
       </CardContent>
 
@@ -341,6 +327,31 @@ export function BetSlip({ liveOdds = true }: { liveOdds?: boolean }) {
           Daily limit {formatMoney(DAILY_LIMIT)} · {formatMoney(remaining)} left
           today
         </p>
+        {/* The alerts come last. A price can move at any moment and a stake
+            can go over the limit as it is typed; above the totals, either
+            alert pushed the button down just as the reader reached for it.
+            Here they push nothing, and the button's own label already says
+            what to do. */}
+        {changed.length > 0 && (
+          <Alert className="w-full" variant="warning">
+            <AlertTitle>Odds have changed</AlertTitle>
+            <AlertDescription>
+              {changed.length === 1
+                ? `${changed[0].pick} moved from ${formatOdds(changed[0].acceptedOdds)} to ${formatOdds(changed[0].odds)}.`
+                : `${changed.length} prices moved since you added them.`}
+            </AlertDescription>
+          </Alert>
+        )}
+        {reason === "over-limit" && (
+          <Alert className="w-full" variant="error">
+            <ShieldAlertIcon />
+            <AlertTitle>Over your daily limit</AlertTitle>
+            <AlertDescription>
+              You can stake {formatMoney(remaining)} more today. Lower your
+              stake, or review your limits in Responsible Gambling.
+            </AlertDescription>
+          </Alert>
+        )}
       </CardFooter>
     </Card>
   );
