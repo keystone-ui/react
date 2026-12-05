@@ -16,11 +16,11 @@ npx shadcn@latest add https://keystoneui.io/r/reasoning-01.json
 - **The reader's choice wins**: the row opens while the model thinks and closes when it is done, unless the reader opened or closed it. Pass `open={open ?? running}` with `onOpenChange={setOpen}`, as in [Trace](/docs/components/trace).
 - **Nothing to open too early**: until the first words arrive, the row is a plain line, not a button.
 - **Duration from your server**: the model does not report how long it thought. Time it on your server, send it with the message, and pass it as `seconds`.
-- **Reduced motion**: a local timer plays the reply. When the reader prefers reduced motion, the block shows the final state at once.
+- **Replay**: the preview loads with the reply finished, the same on the server as in the browser, so nothing grows or jumps on load. **Replay** plays it again on a local timer. When the reader prefers reduced motion, the block shows the final state at once and hides **Replay**.
 
 ## Wire it to your agent
 
-The file exports `Reasoning`, one row for one reasoning part, and `ReasoningTurn`, a question and reply that plays on a timer. Render a `Reasoning` for each reasoning part of a message, inside one `Trace`, and drive it from your stream:
+The file exports `Reasoning`, one row for one reasoning part, and `ReasoningTurn`, a question and reply that loads finished and, with `animate`, plays on a timer. Render a `Reasoning` for each reasoning part of a message, inside one `Trace`, and drive it from your stream:
 
 ```tsx
 <Trace>

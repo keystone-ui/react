@@ -125,13 +125,13 @@ The `_registry.ts` file declares metadata for each component following the shadc
 
 Update `_registry.ts` when adding or modifying components.
 
-## Hover Gating (`@media (hover: hover)`)
+## Hover Gating (`@media ((hover: hover) and (pointer: fine))`)
 
-The base CSS overrides Tailwind's built-in `hover` variant with `@media (hover: hover)` gating in `packages/ui/src/base.css`:
+The base CSS overrides Tailwind's built-in `hover` variant in `packages/ui/src/base.css`:
 
 ```css
 @custom-variant hover {
-  @media (hover: hover) {
+  @media ((hover: hover) and (pointer: fine)) {
     &:hover {
       @slot;
     }
@@ -139,7 +139,11 @@ The base CSS overrides Tailwind's built-in `hover` variant with `@media (hover: 
 }
 ```
 
-This ensures hover styles only apply on devices that actually support hover (mouse/trackpad), preventing "sticky hover" on touch devices where a tap triggers `:hover` and it stays active.
+This ensures hover styles only apply under a mouse or trackpad, preventing "sticky hover" on touch devices where a tap triggers `:hover` and it stays active. `(pointer: fine)` catches Android phones that report `hover: hover` with a coarse pointer. Keep the outer parentheses: Tailwind builds `not-hover:` by prefixing `not`, and `not (a) and (b)` is invalid CSS.
+
+### Every hover tone has an `active:` twin
+
+A phone never hovers, so the press is its only feedback. Give each `hover:X` an `active:X` on the same line (`touch-press.test.ts` enforces it), add `touch-manipulation` to tap controls (`select-none` too unless the text is content), and turn the browser's tap flash off with `[-webkit-tap-highlight-color:transparent]` only where the element now draws its own press. A part that renders `Button` and replaces its `hover:` colours must replace its `active:` colours too, or the press flashes Button's page accent (SelectionBar did). Popup items get no `active:` fill and leave the browser's tap flash alone: iOS paints `:active` on touchstart, so rows would flash as a finger scrolls the list. A vertical scroller takes `overscroll-*-contain` unless it is inline and usually short, since `contain` traps the swipe even on a box that does not overflow.
 
 ### What this means in practice
 
@@ -152,7 +156,7 @@ This ensures hover styles only apply on devices that actually support hover (mou
 Do NOT embed `:hover` inside arbitrary selectors — it bypasses the media query gating. Instead, split the selector and the `hover` variant so gating applies.
 
 ```tsx
-// Good — hover variant is separate, gets @media (hover: hover) gating
+// Good — hover variant is separate, gets the base.css gating
 "[&>a]:hover:text-primary"
 "hover:bg-primary/90"
 "[a]:hover:bg-muted"
@@ -162,7 +166,7 @@ Do NOT embed `:hover` inside arbitrary selectors — it bypasses the media query
 "[&>div:hover]:bg-muted"
 ```
 
-The difference: `[&>a]:hover:text-primary` composes two variants (`[&>a]` + `hover`), so Tailwind applies the `hover` override. The result is `@media (hover: hover) { & > a:hover { ... } }` — same selector, but properly gated.
+The difference: `[&>a]:hover:text-primary` composes two variants (`[&>a]` + `hover`), so Tailwind applies the `hover` override. The result is `@media ((hover: hover) and (pointer: fine)) { & > a:hover { ... } }` — same selector, but properly gated.
 
 ### Components affected by hover gating
 

@@ -25,7 +25,7 @@ export default function ModalStickyFooter() {
             The footer stays visible while the content scrolls.
           </ModalDescription>
         </ModalHeader>
-        <div className="no-scrollbar -mx-6 max-h-[50vh] overflow-y-auto px-6">
+        <div className="no-scrollbar -mx-6 max-h-[50dvh] overflow-y-auto px-6">
           {Array.from({ length: 10 }).map((_, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: static list
             <p className="mb-4 leading-normal" key={index}>

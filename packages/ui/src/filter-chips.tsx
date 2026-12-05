@@ -217,11 +217,15 @@ const filterChipVariants = cva(
         className:
           "border-transparent bg-foreground/8 text-foreground dark:bg-foreground/10",
       },
+      // Each hover colour has an `active:` twin: `hover:` is gated to a mouse
+      // or trackpad, so on a touch screen the twin is the press feedback that
+      // replaces the tap highlight the chip turns off.
       {
         appearance: "soft",
         look: "idle",
         interactive: true,
-        className: "hover:bg-accent hover:text-foreground",
+        className:
+          "hover:bg-accent hover:text-foreground active:bg-accent active:text-foreground",
       },
       // Solid: the outline button's surface at rest, and the foreground as a
       // fill when selected.
@@ -241,7 +245,7 @@ const filterChipVariants = cva(
         look: "idle",
         interactive: true,
         className:
-          "hover:bg-accent hover:text-accent-foreground dark:hover:bg-input/50",
+          "hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground dark:active:bg-input/50 dark:hover:bg-input/50",
       },
     ],
   }

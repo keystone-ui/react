@@ -100,6 +100,36 @@ describe("SelectionBar", () => {
     expect(toolbar).not.toHaveClass("overflow-x-auto");
   });
 
+  // Held sideways, a phone's notch sits over the screen's edge. The insets
+  // are 0 unless the page sets `viewport-fit=cover`.
+  it("keeps the fixed bar's ends clear of the safe area", () => {
+    render(
+      <SelectionBar open>
+        <SelectionBarButton>Go</SelectionBarButton>
+      </SelectionBar>
+    );
+    const bar = document.querySelector('[data-slot="selection-bar"]');
+    expect(bar).toHaveClass(
+      "px-[max(0.25rem,env(safe-area-inset-left),env(safe-area-inset-right))]",
+      "sm:px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))]"
+    );
+  });
+
+  // The sticky bar is absolute against its row's padding box, so the row's
+  // padding alone never reached it.
+  it("repeats the gutters as insets on the sticky bar", () => {
+    render(
+      <SelectionBar open position="sticky">
+        <SelectionBarButton>Go</SelectionBarButton>
+      </SelectionBar>
+    );
+    expect(screen.getByRole("toolbar")).toHaveClass(
+      "inset-x-[max(0.25rem,env(safe-area-inset-left),env(safe-area-inset-right))]",
+      "sm:inset-x-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))]"
+    );
+    expect(screen.getByRole("toolbar")).not.toHaveClass("inset-x-0");
+  });
+
   it("moves between actions with the arrow keys, one tab stop", async () => {
     const user = userEvent.setup();
     render(<Harness />);
@@ -259,6 +289,28 @@ describe("SelectionBar", () => {
 });
 
 describe("SelectionBarButton", () => {
+  // A tap on a phone shows `:active` only. The bar's buttons replaced
+  // Button's hover colours with tints drawn for the inverted bar, but not its
+  // press, so a tap flashed the page's light accent on the dark bar.
+  it("presses with the bar's own tints, not Button's page accent", () => {
+    render(
+      <SelectionBar open>
+        <SelectionBarButton>Move</SelectionBarButton>
+        <SelectionBarButton tone="destructive">Delete</SelectionBarButton>
+        <SelectionBarClose />
+      </SelectionBar>
+    );
+    const move = screen.getByRole("button", { name: "Move" });
+    expect(move).toHaveClass("active:bg-background/10", "active:text-inherit");
+    expect(screen.getByRole("button", { name: "Delete" })).toHaveClass(
+      "active:bg-destructive/15"
+    );
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).not.toHaveClass("active:bg-accent");
+      expect(button).not.toHaveClass("active:text-foreground");
+    }
+  });
+
   it("shows a shortcut and sets aria-keyshortcuts", () => {
     render(<Harness />);
     const archive = screen.getByRole("button", { name: "Archive" });

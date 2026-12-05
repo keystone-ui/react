@@ -502,7 +502,10 @@ function CustomPanel({
               aria-label="Hex color"
               autoCapitalize="off"
               autoComplete="off"
-              className="w-[7ch] min-w-0 bg-transparent text-foreground outline-hidden aria-invalid:text-destructive"
+              // 16px on touch: iOS zooms the page into any field under 16px
+              // and never zooms back out. 14px, the row's size, only under
+              // a fine pointer.
+              className="w-[7ch] min-w-0 bg-transparent pointer-fine:text-sm text-base text-foreground outline-hidden aria-invalid:text-destructive"
               disabled={disabled}
               maxLength={7}
               onChange={handleHex}

@@ -95,7 +95,7 @@ const AlertTitle = ({
 }: AlertTitleProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "wrap-anywhere col-start-1 font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
+      "wrap-anywhere col-start-1 font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_a]:active:text-foreground",
       className
     )}
     data-slot="alert-title"
@@ -119,7 +119,7 @@ const AlertDescription = ({
 }: AlertDescriptionProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "wrap-anywhere col-start-1 text-balance text-sm group-has-[>svg]/alert:col-start-2 md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+      "wrap-anywhere col-start-1 text-balance text-sm group-has-[>svg]/alert:col-start-2 md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_a]:active:text-foreground [&_p:not(:last-child)]:mb-4",
       className
     )}
     data-slot="alert-description"

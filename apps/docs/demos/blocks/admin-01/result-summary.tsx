@@ -1,3 +1,5 @@
+import { Skeleton } from "@keystoneui/react/skeleton";
+
 const COUNT = new Intl.NumberFormat("en-US");
 
 /** A count grouped the way the rest of the block prints numbers: 1,284. */
@@ -20,12 +22,15 @@ export function formatCount(value: number): string {
  * of the rest is two lines of arithmetic and a plural.
  */
 export function ResultSummary({
+  loading = false,
   noun,
   pageIndex,
   pageSize,
   rowCount,
   totalCount,
 }: {
+  /** The table's request is in flight. */
+  loading?: boolean;
   /** Singular and plural, because English will not derive one from the other. */
   noun: [string, string];
   pageIndex: number;
@@ -34,7 +39,15 @@ export function ResultSummary({
   totalCount: number;
 }) {
   if (totalCount === 0) {
-    return null;
+    // Before the first answer there is no count yet. A narrow footer hides an
+    // empty summary and lifts the pager into its line, so the count landing
+    // pushed the pager down; a bar one text line tall holds its place.
+    // Hidden from assistive tech: the table's `aria-busy` says "loading".
+    return loading ? (
+      <div aria-hidden className="flex h-5 items-center">
+        <Skeleton className="h-3.5 w-40" />
+      </div>
+    ) : null;
   }
 
   const first = pageIndex * pageSize + 1;

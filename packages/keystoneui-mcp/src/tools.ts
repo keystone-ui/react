@@ -647,7 +647,7 @@ ${
 - [ ] Using ${inlineCode(iconPkg)} for icons, matching this project's configured icon library
 
 ## 7. Common Issues
-- [ ] If hover styles feel "sticky" on mobile: ensure \`base.css\` is imported (it gates \`hover:\` with \`@media (hover: hover)\`)
+- [ ] If hover styles feel "sticky" on mobile: ensure \`base.css\` is imported (it gates \`hover:\` with \`@media ((hover: hover) and (pointer: fine))\`)
 - [ ] If buttons don't show pointer cursor: Tailwind v4 changed the default — Keystone UI handles this internally
 - [ ] If focus rings look wrong: don't mix outline-based and ring-based focus patterns`;
 }

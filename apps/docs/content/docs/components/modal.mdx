@@ -51,6 +51,8 @@ import {
 } from "@keystoneui/react/modal";
 ```
 
+On a phone, the modal keeps a 1rem margin from each edge, or the device's safe area where that is larger, so a tall modal clears the status bar and the home indicator. Browsers report that area only when your page sets `viewport-fit=cover`. [Fit the mobile viewport](/docs/guides/fit-the-mobile-viewport) adds it.
+
 ## Composition
 
 ```text

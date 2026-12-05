@@ -7,7 +7,7 @@ import {
   HashIcon,
   Ellipsis as MoreHorizontalIcon,
 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import {
   defaultDirection,
   hasActiveFilters,
@@ -21,7 +21,7 @@ import { downloadCsv } from "@/components/csv";
 import { FilteredEmpty } from "@/components/filtered-empty";
 import { statusLabels, type User } from "@/components/mock-users";
 import { formatCount, ResultSummary } from "@/components/result-summary";
-import { SkeletonRows } from "@/components/skeleton-rows";
+import { ShortPageFill, SkeletonRows } from "@/components/skeleton-rows";
 import {
   AFTER_CHECKBOX,
   FOOTER_ONE_LINE,
@@ -71,7 +71,13 @@ interface UserColumn {
   cell: (row: User, onOpenUser: (id: string) => void) => ReactNode;
   /** Classes for the body cell. */
   className?: string;
-  /** Classes for the header cell — a fixed width, say. */
+  /**
+   * Classes for the header cell: the column's width. Every column but the
+   * user's declares one, as both `w-*` and `min-w-*` (an overflowing table
+   * shrinks a column to its content without the minimum), wide enough for
+   * the widest value in the data. So the columns stay put when skeleton rows
+   * give way to data, a page or a sort, and the user's column takes the rest.
+   */
   headClassName?: string;
   /** Hideable from the Columns menu. The name column is not: it is the row. */
   id: UserColumnId | "name";
@@ -83,6 +89,11 @@ interface UserColumn {
   pinned?: boolean;
   /** Present on the columns that sort. */
   sortKey?: UserSortKey;
+  /**
+   * The cells give their width up rather than size the column, which then
+   * takes what the others leave, down to its header's minimum.
+   */
+  truncate?: boolean;
 }
 
 const COLUMNS: readonly UserColumn[] = [
@@ -94,7 +105,7 @@ const COLUMNS: readonly UserColumn[] = [
     // enough room for its own text — matching `tickets-01`'s ID column.
     // Hidden on a phone, where the user's name is what identifies the row.
     className: "max-md:hidden",
-    headClassName: "w-[116px] max-md:hidden",
+    headClassName: "w-[116px] min-w-[116px] max-md:hidden",
     id: "id",
     label: (
       <>
@@ -136,16 +147,20 @@ const COLUMNS: readonly UserColumn[] = [
       </div>
     ),
     className: AFTER_CHECKBOX,
-    headClassName: AFTER_CHECKBOX,
+    // Room for a name up to 15rem on a wider screen, so only the email gives
+    // way; a phone keeps 8rem of name beside the checkbox.
+    headClassName: `${AFTER_CHECKBOX} min-w-38 md:min-w-66`,
     id: "name",
     label: "User",
     menuLabel: "User",
     pinned: true,
     sortKey: "name",
+    truncate: true,
   },
   {
     cell: (row) => row.role,
     className: "text-muted-foreground",
+    headClassName: "w-21 min-w-21",
     id: "role",
     label: "Role",
     menuLabel: "Role",
@@ -153,6 +168,7 @@ const COLUMNS: readonly UserColumn[] = [
   },
   {
     cell: (row) => row.seats,
+    headClassName: "w-21 min-w-21",
     id: "seats",
     label: "Seats",
     menuLabel: "Seats",
@@ -162,6 +178,7 @@ const COLUMNS: readonly UserColumn[] = [
   {
     cell: (row) => row.lastActive,
     className: "text-muted-foreground",
+    headClassName: "w-31 min-w-31",
     id: "lastActive",
     label: "Last active",
     menuLabel: "Last active",
@@ -173,6 +190,7 @@ const COLUMNS: readonly UserColumn[] = [
         {statusLabels[row.status]}
       </Badge>
     ),
+    headClassName: "w-28 min-w-28",
     id: "status",
     label: "Status",
     menuLabel: "Status",
@@ -267,8 +285,10 @@ export function AdminUsersTable({
                     )
                   )}
                   {/* One icon wide, so no visible label: "Actions" above it
-                      would size the column from the header. */}
-                  <TableHead className="w-12">
+                      would size the column from the header. The width is
+                      the row menu's button plus the cell's padding, so the
+                      column keeps it when an empty result leaves no button. */}
+                  <TableHead className="w-14 min-w-14">
                     <span className="sr-only">Actions</span>
                   </TableHead>
                 </TableRow>
@@ -319,6 +339,7 @@ export function AdminUsersTable({
                             key={column.id}
                             numeric={column.numeric}
                             pinned={column.pinned}
+                            truncate={column.truncate}
                           >
                             {column.cell(row, onOpenUser)}
                           </TableCell>
@@ -333,6 +354,12 @@ export function AdminUsersTable({
                       </TableRow>
                     ))}
               </TableBody>
+              <ShortPageFill
+                colSpan={visible.length + 2}
+                loading={loading}
+                pageSize={table.pageSize}
+                result={result}
+              />
             </Table>
 
             {/* Composed: the info slot's only props-driven content is a
@@ -344,6 +371,7 @@ export function AdminUsersTable({
             >
               <TablePaginationInfo className={FOOTER_ONE_LINE.info}>
                 <ResultSummary
+                  loading={loading}
                   noun={["user", "users"]}
                   pageIndex={table.pageIndex}
                   pageSize={table.pageSize}
@@ -397,7 +425,6 @@ function UserSelectionBar({
   selected: ReadonlySet<string>;
   users: readonly User[];
 }) {
-  const [copied, setCopied] = useState(false);
   const rows = users.filter((user) => selected.has(user.id));
 
   return (
@@ -423,21 +450,26 @@ function UserSelectionBar({
         <DownloadIcon />
         Export
       </SelectionBarButton>
+      {/* `doneLabel` stacks "Copied" with "Copy IDs" in one cell, so the
+          button, and the bar centred around it, keep their width while the
+          label comes and goes on its timer. */}
       <SelectionBarButton
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(
-              rows.map((row) => row.id).join("\n")
-            );
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          } catch {
-            // Insecure context or permission denied; nothing to undo.
+        doneLabel="Copied"
+        onClick={(event) => {
+          // No clipboard outside a secure context: skip "Copied".
+          if (!window.isSecureContext) {
+            event.preventDefault();
+            return;
           }
+          navigator.clipboard
+            .writeText(rows.map((row) => row.id).join("\n"))
+            .catch(() => {
+              // Permission denied; nothing to undo.
+            });
         }}
       >
         <CopyIcon />
-        {copied ? "Copied" : "Copy IDs"}
+        Copy IDs
       </SelectionBarButton>
     </SelectionBar>
   );

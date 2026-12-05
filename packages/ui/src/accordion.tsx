@@ -243,9 +243,11 @@ const AccordionTrigger = ({
 
   // `items-start`: the icon sits on the question's first line however many
   // lines it wraps to. `wrap-anywhere` breaks an unbreakable question (a
-  // URL) instead of pushing the icon out of the item.
+  // URL) instead of pushing the icon out of the item. Touch: no double-tap
+  // zoom wait. The question stays selectable (it is content, often copied)
+  // and, with no pressed tone, keeps the browser's tap highlight.
   const baseClasses = cn(
-    "group wrap-anywhere flex w-full cursor-pointer items-start justify-between gap-4 py-2.5 text-start font-semibold text-sm",
+    "group wrap-anywhere flex w-full cursor-pointer touch-manipulation items-start justify-between gap-4 py-2.5 text-start font-semibold text-sm",
     "focus:ring-0 focus:ring-offset-0",
     "focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
     "disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50",

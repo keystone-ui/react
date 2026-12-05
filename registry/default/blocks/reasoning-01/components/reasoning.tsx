@@ -72,12 +72,13 @@ const WORD_INTERVAL = 50;
 
 /**
  * Plays a fixed run one step at a time, from 0 up to `length`, on a local
- * timer. Under reduced motion it returns `length` at once, so the final state
- * renders without a running frame first. Replace it with your agent's stream.
+ * timer, when `play` is set. Otherwise, and under reduced motion, it returns
+ * `length`: the run loads finished, so the server and the first browser
+ * render agree and nothing grows on load. Replace it with your agent's stream.
  */
-function usePlayback(length: number, interval: number): number {
+function usePlayback(length: number, interval: number, play: boolean): number {
   const reduceMotion = useReducedMotion();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(play ? 0 : length);
 
   useEffect(() => {
     if (reduceMotion || step >= length) {
@@ -149,12 +150,12 @@ export function Reasoning({ running, seconds, text }: ReasoningProps) {
 }
 
 /**
- * A question and the agent's reply: its thinking streams in, then the answer
- * appears. The words play on a local timer; drive `Reasoning` from your
- * agent's stream instead.
+ * A question and the agent's reply: its thinking, then the answer. It loads
+ * finished; with `animate`, the thinking streams in on a local timer, then the
+ * answer appears. Drive `Reasoning` from your agent's stream instead.
  */
-export function ReasoningTurn() {
-  const step = usePlayback(WORDS.length, WORD_INTERVAL);
+export function ReasoningTurn({ animate = false }: { animate?: boolean }) {
+  const step = usePlayback(WORDS.length, WORD_INTERVAL, animate);
   const running = step < WORDS.length;
 
   return (

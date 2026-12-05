@@ -228,6 +228,10 @@ function PaginationPrevious({
       {...(props as PaginationLinkAnchorProps)}
     >
       <ChevronLeftIcon />
+      {/* Gated on the viewport, not a container: a container query needs
+          inline-size containment on the nav, which would collapse a
+          `w-auto` Pagination (the table footer's) to nothing. On a phone the
+          label is hidden either way. */}
       <span className="hidden sm:block">{text}</span>
     </PaginationLink>
   );
