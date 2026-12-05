@@ -47,7 +47,7 @@ function ItemSeparator({ className, ...props }: React.ComponentProps<"div">) {
 // ---------------------------------------------------------------------------
 
 const itemVariants = cva(
-  "group/item flex w-full flex-wrap items-center rounded-lg border text-sm transition-colors duration-(--duration-fast,125ms) focus:ring-0 focus:ring-offset-0 focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 [a]:transition-colors [a]:hover:bg-muted",
+  "group/item flex w-full flex-wrap items-center rounded-lg border text-sm transition-colors duration-(--duration-fast,125ms) focus:ring-0 focus:ring-offset-0 focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 [a]:touch-manipulation [a]:transition-colors [a]:hover:bg-muted [a]:active:bg-muted",
   {
     variants: {
       variant: {
@@ -199,7 +199,7 @@ function ItemDescription({
   return (
     <p
       className={cn(
-        "wrap-anywhere line-clamp-2 text-start font-normal text-muted-foreground text-sm leading-normal group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a]:hover:text-primary",
+        "wrap-anywhere line-clamp-2 text-start font-normal text-muted-foreground text-sm leading-normal group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a]:hover:text-primary [&>a]:active:text-primary",
         className
       )}
       data-slot="item-description"

@@ -180,6 +180,22 @@ describe("AttachmentDescription", () => {
       "Upload failed: file exceeds the 25 MB workspace limit"
     );
   });
+
+  it("wraps an error reason between words, not at any letter", () => {
+    // On a 320px phone at 200% text the reason's column is a few letters
+    // wide; `wrap-anywhere` cut "Upload" into "Upl" / "oad".
+    render(
+      <AttachmentDescription data-testid="description">
+        Upload failed
+      </AttachmentDescription>
+    );
+    const description = screen.getByTestId("description");
+    expect(description).toHaveClass(
+      "group-data-[state=error]/attachment:wrap-break-word",
+      "group-data-[state=error]/attachment:hyphens-auto"
+    );
+    expect(description.className).not.toContain("wrap-anywhere");
+  });
 });
 
 describe("Marker", () => {

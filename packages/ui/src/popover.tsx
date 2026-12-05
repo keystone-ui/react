@@ -53,11 +53,12 @@ export interface PopoverContentProps extends PopoverPrimitive.Popup.Props {
 }
 
 // Content taller than the room beside the trigger (200% text, a short
-// screen, a pasted description) scrolls instead of running off the screen.
-// An arrow sits outside the popup's box, where a scroller would clip it, so
-// a popup holding a PopoverArrow keeps its unclipped box.
+// screen, a pasted description) scrolls instead of running off the screen,
+// and a flick past its end stops there instead of scrolling the page behind
+// the popup. An arrow sits outside the popup's box, where a scroller would
+// clip it, so a popup holding a PopoverArrow keeps its unclipped box.
 const POPUP_SCROLLS =
-  "max-h-(--available-height) overflow-y-auto overflow-x-hidden has-[[data-slot=popover-arrow]]:max-h-none has-[[data-slot=popover-arrow]]:overflow-visible";
+  "max-h-(--available-height) overflow-y-auto overflow-x-hidden overscroll-y-contain has-[[data-slot=popover-arrow]]:max-h-none has-[[data-slot=popover-arrow]]:overflow-visible";
 
 // A className that sets its own overflow (a date picker's `w-auto
 // overflow-hidden p-0`) keeps the popup's box as it was: under someone

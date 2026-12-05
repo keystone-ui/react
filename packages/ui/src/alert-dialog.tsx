@@ -95,7 +95,10 @@ function AlertDialogContent({
             // A 1rem margin from the viewport's edges, as Modal keeps, and a
             // height cap that scrolls: a long description or 200% text on a
             // short screen otherwise pushes the title and the actions off it.
-            "max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain",
+            // The margin grows to the device's safe area (status bar, home
+            // indicator, a landscape notch) when that is larger; centred, so
+            // each axis keeps the larger of its two insets.
+            "max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top),env(safe-area-inset-bottom)))] w-[calc(100%-2*max(1rem,env(safe-area-inset-left),env(safe-area-inset-right)))] overflow-y-auto overscroll-contain",
             // One minmax(0,1fr) track: an unbreakable name in the title cannot
             // widen the popup past its max-width.
             "grid-cols-1"
@@ -196,7 +199,7 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       className={mergeClassName(
-        "wrap-anywhere text-balance text-muted-foreground text-sm md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "wrap-anywhere text-balance text-muted-foreground text-sm md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground *:[a]:active:text-foreground",
         className
       )}
       data-slot="alert-dialog-description"

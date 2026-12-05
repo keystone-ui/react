@@ -579,9 +579,10 @@ function ComboboxChip({
           }
           // Round, and filled only on hover, like TagRemove's quiet X. The
           // pseudo-element widens the hit area to 24px, so the button stops
-          // clipping its overflow.
+          // clipping its overflow. The `active:` twins are the press on a
+          // phone, and replace the ghost Button's accent press fill.
           className={cn(
-            "size-4 shrink-0 overflow-visible rounded-full p-0 text-current/60 before:absolute before:-inset-1 before:content-[''] hover:bg-foreground/10 hover:text-current dark:hover:bg-foreground/10",
+            "size-4 shrink-0 overflow-visible rounded-full p-0 text-current/60 before:absolute before:-inset-1 before:content-[''] hover:bg-foreground/10 hover:text-current active:bg-foreground/10 active:text-current dark:active:bg-foreground/10 dark:hover:bg-foreground/10",
             removeClassName
           )}
           data-slot="combobox-chip-remove"

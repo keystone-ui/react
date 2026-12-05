@@ -27,7 +27,7 @@ export default function DrawerSides() {
           <DrawerTrigger render={<Button variant="outline" />}>
             {side.label}
           </DrawerTrigger>
-          <DrawerContent className="data-[swipe-direction=down]:max-h-[50vh] data-[swipe-direction=up]:max-h-[50vh]">
+          <DrawerContent className="data-[swipe-direction=down]:max-h-[50dvh] data-[swipe-direction=up]:max-h-[50dvh]">
             <DrawerHeader>
               <DrawerTitle>Drawer from {side.label.toLowerCase()}</DrawerTitle>
               <DrawerDescription>
