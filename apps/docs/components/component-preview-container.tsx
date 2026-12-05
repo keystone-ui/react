@@ -63,13 +63,15 @@ export function ComponentPreviewContainer({
         </div>
       )}
 
-      {/* Preview Section */}
+      {/* Preview Section. `data-demo` keeps the docs' own touch styles
+          (global.css) off the demo, so it behaves as it does installed. */}
       <div
         className={cn(
           "flex min-h-[200px] w-full items-center justify-center overflow-hidden border border-b-0 bg-fd-background p-6 sm:p-10",
           !v0Href && "rounded-t-xl",
           hideCode && !Code && "rounded-b-xl border-b"
         )}
+        data-demo=""
       >
         {Component}
       </div>

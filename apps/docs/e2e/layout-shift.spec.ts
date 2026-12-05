@@ -274,7 +274,7 @@ for (const viewport of VIEWPORTS) {
   }
 }
 
-// The builder's controls share one wrapping row in a panel pinned under the
+// The builder's controls share one row in a panel pinned under the
 // preview. A trigger that resized with its value slid the controls after
 // it, and the panel wasn't pinned at all: the page had grown to the
 // preview's full length, so the controls moved whenever a font or density
@@ -309,10 +309,16 @@ for (const viewport of VIEWPORTS) {
             .getByRole("combobox")
         )
         .first();
-    const boxes = () =>
-      Promise.all(
+    // The row scrolls sideways where it doesn't fit, and a click scrolls
+    // its control into view; measure from the row's start each time.
+    const boxes = async () => {
+      await page
+        .locator('[data-app-shell] [data-slot="reel-viewport"]')
+        .evaluate((row) => row.scrollTo({ left: 0, behavior: "instant" }));
+      return Promise.all(
         BUILDER_CONTROLS.map((label) => trigger(label).boundingBox())
       );
+    };
     const before = await boxes();
 
     const choose = async (label: string, option: string) => {

@@ -8,11 +8,13 @@ export const metadata: Metadata = {
 
 /**
  * Root not-found page. It renders inside the root layout only, so it carries
- * its own minimal chrome instead of relying on a section layout.
+ * its own minimal chrome instead of relying on a section layout. `svh`, so
+ * on a phone it centers in the screen the reader sees and doesn't scroll by
+ * the height of the URL bar.
  */
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col items-start justify-center gap-6 px-6 py-24">
+    <main className="mx-auto flex min-h-svh w-full max-w-2xl flex-col items-start justify-center gap-6 px-6 py-24">
       <p className="font-mono text-muted-foreground text-sm">404</p>
       <h1 className="font-bold text-4xl tracking-tight">Page not found</h1>
       <p className="text-lg text-muted-foreground">

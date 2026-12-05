@@ -81,8 +81,11 @@ export function BlockPreviewContainer({
           {name}
         </span>
         <div className="ml-auto flex items-center gap-1.5 rounded-md border border-border bg-background p-[3px]">
+          {/* From md up, like the resize handle: on a phone the frame is
+              already phone width, and 30% of it is about 100px. */}
           <ToggleGroup
             aria-label="Viewport size"
+            className="max-md:hidden"
             onValueChange={handleViewportChange}
             value={[viewport]}
           >
@@ -98,7 +101,10 @@ export function BlockPreviewContainer({
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <Separator className="mx-0.5 h-4" orientation="vertical" />
+          <Separator
+            className="mx-0.5 h-4 max-md:hidden"
+            orientation="vertical"
+          />
           <Button
             aria-label="Refresh preview"
             onClick={() => setIframeKey((k) => k + 1)}

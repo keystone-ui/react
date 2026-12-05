@@ -161,22 +161,27 @@ test("the install rows fit the code panel on a phone", async ({ page }) => {
   await expectRowFits(page, "theme-font-install-command");
 });
 
-test("the control row wraps on a phone instead of overflowing", async ({
+// One row on a phone, scrolling sideways inside its Reel: wrapped, the
+// controls took three rows and squeezed the preview
+// (e2e/mobile-native.spec.ts measures that). The page itself never
+// scrolls sideways, and the last control can be scrolled to.
+test("the control row scrolls on a phone instead of overflowing the page", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/theme-builder");
   await expect(control(page, "Density")).toBeVisible();
-  // The row that holds every control: label wrapper, then the row.
-  const row = control(page, "Density").locator("xpath=../..");
-  const rowOverflow = await row.evaluate(
+  const scroller = page.locator('[data-app-shell] [data-slot="reel-viewport"]');
+  const rowOverflow = await scroller.evaluate(
     (el) => el.scrollWidth - el.clientWidth
   );
-  expect(rowOverflow).toBeLessThanOrEqual(0);
+  expect(rowOverflow).toBeGreaterThan(0);
   const pageOverflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
       document.documentElement.clientWidth
   );
   expect(pageOverflow).toBeLessThanOrEqual(0);
+  await control(page, "Density").scrollIntoViewIfNeeded();
+  await expect(control(page, "Density")).toBeInViewport({ ratio: 1 });
 });

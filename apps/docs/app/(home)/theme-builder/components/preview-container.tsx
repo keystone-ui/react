@@ -13,9 +13,13 @@ interface PreviewContainerProps {
 export function PreviewContainer({ state }: PreviewContainerProps) {
   useCssSync(state);
 
+  // `overscroll-contain`: scrolling past either end stops here instead of
+  // pulling the page (a reload on Android, a bounce on iOS). `data-demo`
+  // keeps the docs' own touch styles (global.css) off the components.
   return (
     <div
-      className="min-h-0 flex-1 overflow-auto rounded-xl border border-border"
+      className="min-h-0 flex-1 overflow-auto overscroll-contain rounded-xl border border-border"
+      data-demo=""
       data-mode={state.mode}
       id={THEME_PREVIEW_ID}
       style={{

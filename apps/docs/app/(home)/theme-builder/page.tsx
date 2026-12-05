@@ -1,5 +1,6 @@
 "use client";
 
+import { Reel } from "@keystoneui/react/reel";
 import { NuqsAdapter } from "nuqs/adapters/react";
 import { Suspense, useState } from "react";
 
@@ -37,16 +38,21 @@ function ThemeBuilderInner() {
         />
       </div>
 
-      {/* Bottom controls */}
-      <div className="border-border border-t px-4 py-4">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-end gap-6">
-          <PrimaryColorPicker setState={setState} state={state} />
-          <BaseColorPicker setState={setState} state={state} />
-          <RadiusPicker setState={setState} state={state} />
-          <FontPicker setState={setState} state={state} />
-          <HeadingFontPicker setState={setState} state={state} />
-          <DensityPicker setState={setState} state={state} />
-        </div>
+      {/* Bottom controls: one row, which scrolls sideways when it doesn't
+          fit. Wrapped, it took three rows on a phone, and the preview got
+          what was left. The Reel's 4px inset (room for focus rings) comes
+          out of the padding, and the bottom clears the home indicator. */}
+      <div className="border-border border-t px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
+        <Reel className="mx-auto max-w-4xl">
+          <div className="flex w-max items-end gap-6">
+            <PrimaryColorPicker setState={setState} state={state} />
+            <BaseColorPicker setState={setState} state={state} />
+            <RadiusPicker setState={setState} state={state} />
+            <FontPicker setState={setState} state={state} />
+            <HeadingFontPicker setState={setState} state={state} />
+            <DensityPicker setState={setState} state={state} />
+          </div>
+        </Reel>
       </div>
     </>
   );

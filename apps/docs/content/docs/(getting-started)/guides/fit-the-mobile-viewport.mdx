@@ -1,27 +1,18 @@
 ---
 title: Fit the mobile viewport
-description: Let Drawer, Toast and SelectionBar clear the notch and the home indicator by opting the page in to safe-area insets.
+description: Set the viewport, toolbar color, overscroll and full-height units a Keystone UI app needs on phones, and the reason for each.
 contentType: How-to
 ---
 
-Drawer, Toast and SelectionBar pad themselves with `env(safe-area-inset-*)`, so they clear the notch and the home indicator on phones. Browsers report those insets as `0` unless the page opts in with `viewport-fit=cover`. This guide adds that opt-in.
+Keystone UI components handle their own touch details, but a few settings belong to the page, and only your app can set them: the viewport tag, the color of the browser's toolbar, what a pull at the top of the page does, and how tall a full-screen layout is. This guide sets each one and says what it fixes.
 
 ## Before you start
 
 You need Keystone UI installed ([Install Keystone UI](/docs/installation)).
 
-## Opt in to safe-area insets
+## Set the viewport
 
-Add `viewport-fit=cover` to the viewport meta tag in your HTML:
-
-```html
-<meta
-  name="viewport"
-  content="width=device-width, initial-scale=1, viewport-fit=cover"
-/>
-```
-
-In the Next.js App Router, export the viewport from your root layout instead:
+In the Next.js App Router, export the viewport from your root layout:
 
 ```tsx title="app/layout.tsx"
 import type { Viewport } from "next";
@@ -30,13 +21,130 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 ```
+
+Outside Next.js, write the same settings in the viewport meta tag:
+
+```html
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+/>
+```
+
+Each setting fixes one thing:
+
+- **`viewport-fit=cover`**: the page reaches under the notch, the status bar and the home indicator, and the browser reports their size as `env(safe-area-inset-*)`. Drawer, Toast, SelectionBar, Modal and AlertDialog pad themselves with those insets to keep clear of them. Without `viewport-fit=cover` every inset is `0`, so that padding adds nothing.
+- **`interactive-widget=resizes-content`**: in browsers that support it, such as Chrome on Android, the on-screen keyboard shrinks the page instead of covering it. Modal and AlertDialog stay inside the viewport and scroll when they don't fit, so a dialog with a focused field stays above the keyboard.
 
 ## Leave pinch-zoom on
 
 Text inputs render at 16px on touch devices and 14px under a mouse or trackpad, so iOS never zooms the page when a field takes focus. Don't add `maximum-scale=1` to stop that zoom: it also blocks pinch-zoom for everyone.
 
+## Pad the sides in landscape
+
+With `viewport-fit=cover`, a phone held sideways puts the notch over one edge of your page. Pad the page by the side insets, which are `0` in portrait and on screens without a notch:
+
+```css title="globals.css"
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+```
+
+A `fixed` bar that spans the screen sits outside that padding, so pad its content the same way.
+
+## Match the browser's toolbar to the page
+
+Chrome on Android paints its toolbar in the page's theme color. Give it your theme's `--background` in each mode, written as hex. The colors below are the default theme's. If your app follows the system setting, add a color per scheme to the viewport:
+
+```tsx title="app/layout.tsx"
+export const viewport: Viewport = {
+  // …the settings above
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
+};
+```
+
+If your app switches theme with a class, as next-themes does ([Enable dark mode](/docs/guides/enable-dark-mode)), the scheme can disagree with the page. A reader who picks dark on a phone set to light gets a light toolbar over a dark page. Add a tag that follows the resolved theme, and keep it ahead of the viewport's two: the browser uses the first tag whose media matches.
+
+```tsx title="components/theme-color.tsx"
+"use client";
+
+import { useTheme } from "next-themes";
+import { useEffect } from "react";
+
+const COLORS = { light: "#ffffff", dark: "#09090b" };
+
+export function ThemeColor() {
+  const { resolvedTheme } = useTheme();
+
+  useEffect(() => {
+    let meta = document.querySelector("meta[data-theme-color]");
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "theme-color");
+      meta.setAttribute("data-theme-color", "");
+    }
+    const dark = resolvedTheme === "dark";
+    meta.setAttribute("content", dark ? COLORS.dark : COLORS.light);
+    document.head.prepend(meta);
+  }, [resolvedTheme]);
+
+  return null;
+}
+```
+
+Render `<ThemeColor />` inside the next-themes provider in your root layout. Until the page hydrates, the viewport's tags apply. Don't render the tag as JSX instead: React reuses an existing `<meta>` with the same name and content, takes over one of the viewport's tags and changes its color.
+
+## Keep pull-to-refresh on a scrolling page
+
+A page that scrolls as a document keeps the browser's overscroll, so a pull at the top reloads, as readers expect. Turn it off only for an app shell: a layout pinned to the screen whose panes scroll on their own, where a pull would reload the app mid-task.
+
+```css title="globals.css"
+html {
+  overscroll-behavior-y: none;
+}
+```
+
+Inside the shell, add `overscroll-contain` to each scrolling pane, so reaching its end doesn't scroll what's behind it.
+
+## Size full-height layouts with svh and dvh
+
+On a phone, `100vh` is the screen's height with the browser's toolbars hidden. A `min-h-screen` page is taller than the screen while they show, so it scrolls by their height. Pick the unit by the layout:
+
+- **A page that scrolls**: `min-h-svh`, the height with the toolbars showing.
+- **An app shell pinned to the screen**: `h-dvh`, which follows the toolbars as they show and hide, and the keyboard with `interactive-widget=resizes-content`.
+
+## Show a press on your own controls
+
+Tailwind's preflight turns off the browser's tap highlight, so a link or button you style yourself shows nothing while a finger is on it. Keystone UI's `base.css` also limits `hover:` to a mouse or trackpad, your own classes included, so a hover color never shows on a phone either. Keystone UI controls have press states of their own. Add one for yours, on touch screens only:
+
+```css title="globals.css"
+@media (any-pointer: coarse) {
+  a[href]:active,
+  button:not(:disabled):active {
+    opacity: 0.6;
+  }
+}
+```
+
 ## Check that it works
 
-Open a Drawer or a Toast on a phone with a notch, or in a device emulator. Its content should sit clear of the home indicator instead of under it.
+On a phone, check each setting:
+
+1. Open a Drawer, a Toast or a tall Modal. Its content sits clear of the status bar and the home indicator.
+2. On Android, focus a field in a Modal. The dialog stays above the keyboard.
+3. Switch between light and dark. The toolbar follows the page.
+4. Hold the phone sideways. Text clears the notch.
+
+Desktop device emulation doesn't reproduce the toolbar, the on-screen keyboard or the notch, so run these checks on a phone.
+
+## Related
+
+- [Keep content clear of the bottom nav](/docs/guides/keep-content-clear-of-the-bottom-nav)
+- [Enable dark mode](/docs/guides/enable-dark-mode)
