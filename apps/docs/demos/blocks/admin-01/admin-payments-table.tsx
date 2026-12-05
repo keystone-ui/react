@@ -41,7 +41,7 @@ import {
   Eye as EyeIcon,
   Ellipsis as MoreHorizontalIcon,
 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { AdminPaymentsToolbar } from "./admin-payments-toolbar";
 import { downloadCsv } from "./csv";
 import { FilteredEmpty } from "./filtered-empty";
@@ -389,7 +389,6 @@ function PaymentSelectionBar({
   onClear: () => void;
   selected: ReadonlySet<string>;
 }) {
-  const [copied, setCopied] = useState(false);
   const rows = payments.filter((payment) => selected.has(payment.id));
 
   return (
@@ -417,21 +416,26 @@ function PaymentSelectionBar({
         <DownloadIcon />
         Export
       </SelectionBarButton>
+      {/* `doneLabel` stacks "Copied" with "Copy IDs" in one cell, so the
+          button, and the bar centred around it, keep their width while the
+          label comes and goes on its timer. */}
       <SelectionBarButton
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(
-              rows.map((row) => row.id).join("\n")
-            );
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          } catch {
-            // Insecure context or permission denied; nothing to undo.
+        doneLabel="Copied"
+        onClick={(event) => {
+          // No clipboard outside a secure context: skip "Copied".
+          if (!window.isSecureContext) {
+            event.preventDefault();
+            return;
           }
+          navigator.clipboard
+            .writeText(rows.map((row) => row.id).join("\n"))
+            .catch(() => {
+              // Permission denied; nothing to undo.
+            });
         }}
       >
         <CopyIcon />
-        {copied ? "Copied" : "Copy IDs"}
+        Copy IDs
       </SelectionBarButton>
     </SelectionBar>
   );

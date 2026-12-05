@@ -22,6 +22,10 @@ const NEXT_PAGE = { name: "Go to next page" } as const;
 const PLACE_BET = /^Place bet/;
 const ACCEPT_ODDS = "Accept odds changes";
 const NO_MATCHES = /match these filters/;
+/** A row's own checkbox, not the header's "Select all … on this page". */
+const SELECT_ROW = /^Select (?!all )/;
+/** The copy button by either of its names, so one locator covers both. */
+const COPY_BUTTON = /^(Copy IDs|Copied)$/;
 
 interface Box {
   height: number;
@@ -295,6 +299,47 @@ for (const { label, search } of EMPTY_SEARCHES) {
       await page.clock.runFor(LATENCY);
       await expect(page.getByText(NO_MATCHES)).toBeVisible();
       expectSameBoxes(await columns(page), loaded, "columns, no results");
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// admin-01 selection bars: "Copied" comes and goes on a timer, under the
+// pointer, so the centred bar must not change width for it
+// ---------------------------------------------------------------------------
+
+for (const view of ["users", "payments"]) {
+  for (const width of [390, 1440]) {
+    test(`block-admin-01?view=${view} at ${width}px keeps its selection bar still around "Copied"`, async ({
+      context,
+      page,
+    }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.setViewportSize({ width, height: 900 });
+      await page.clock.install();
+      await gotoPreview(page, "block-admin-01", `?view=${view}`);
+      await page.clock.runFor(LATENCY);
+      await expect(table(page)).toHaveAttribute("aria-busy", "false");
+
+      await page.getByRole("checkbox", { name: SELECT_ROW }).first().click();
+      const bar = page.locator('[data-slot="selection-bar"]');
+      const copy = bar.getByRole("button", { name: COPY_BUTTON });
+      await expect(copy).toHaveAccessibleName("Copy IDs");
+      const parts = () => Promise.all([boxOf(bar), boxOf(copy)]);
+      const [barBefore, copyBefore] = await parts();
+
+      await copy.click();
+      await expect(copy).toHaveAccessibleName("Copied");
+      const [barDone, copyDone] = await parts();
+      expectSameBox(barDone, barBefore, "bar, copied");
+      expectSameBox(copyDone, copyBefore, "Copy IDs, copied");
+
+      // "Copied" goes back on a timer, with nobody clicking.
+      await page.clock.runFor(2000);
+      await expect(copy).toHaveAccessibleName("Copy IDs");
+      const [barAfter, copyAfter] = await parts();
+      expectSameBox(barAfter, barBefore, "bar, label back");
+      expectSameBox(copyAfter, copyBefore, "Copy IDs, label back");
     });
   }
 }
