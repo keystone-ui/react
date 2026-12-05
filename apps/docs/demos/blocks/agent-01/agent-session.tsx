@@ -72,19 +72,20 @@ export function AgentSession({
     <div className="flex h-full min-h-0 bg-background text-foreground">
       <div className="flex min-w-0 flex-1 flex-col">
         {/* On a phone the title and status share the row with Plan and
-            Restart, so they cut, each keeping its text as a title; with
-            large text, the buttons move under them rather than push past
-            the edge. */}
+            Restart, so each wraps onto a second line rather than cut: a
+            touch screen never shows a `title` tooltip. Past two lines they
+            cut, keeping the text as a title for a mouse. With large text,
+            the buttons move under them rather than push past the edge. */}
         <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b px-4 py-2">
           <div className="min-w-24 flex-1 basis-0">
             <h1
-              className="truncate font-medium text-sm"
+              className="wrap-anywhere line-clamp-2 font-medium text-sm"
               title={AGENT_SESSION_TITLE}
             >
               {AGENT_SESSION_TITLE}
             </h1>
             <p
-              className="truncate text-muted-foreground text-xs"
+              className="wrap-anywhere line-clamp-2 text-muted-foreground text-xs"
               title={AGENT_ACTIVITY_TEXT[agent.activity]}
             >
               {AGENT_ACTIVITY_TEXT[agent.activity]}
