@@ -32,8 +32,11 @@ export default async function PreviewPage({
     notFound();
   }
 
+  // `svh`: opened on its own on a phone, a `100vh` page scrolled by the
+  // height of the URL bar. In the docs' iframe all three units agree.
+  // `data-demo` keeps the docs' own touch styles (global.css) off the demo.
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-svh bg-background text-foreground" data-demo="">
       <DemoRender name={name} />
     </div>
   );

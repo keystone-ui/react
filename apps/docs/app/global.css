@@ -249,8 +249,60 @@
   --color-fd-background: var(--background);
 }
 
+/* The docs header is a sticky bar: it sits above the page's content (demo
+ * parts stack at z 20 at most) and below every overlay. At 50 it tied with
+ * the search dialog and painted over it, so on a phone, where the dialog
+ * opens 16px from the top, the search field sat under the header. It also
+ * covered the sidebar drawer's close button and the top of every Drawer
+ * (40) a demo opened. Unlayered, so it wins over Fumadocs' `z-10` utility. */
 #nd-subnav {
-  z-index: 50 !important;
+  z-index: var(--z-sticky, 30);
+}
+
+/* `viewport-fit=cover` (app/layout.tsx) lets the page reach under the notch,
+ * the home indicator and Android's gesture bar. The sidebar's foot sits on
+ * the bottom edge of the screen, and the phone drawer covers the screen top
+ * to bottom, so both pad themselves clear. Unlayered, for the same reason. */
+#nd-sidebar {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+#nd-sidebar-mobile {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Tailwind's preflight turns the browser's tap highlight off, which left a
+ * tap on a link or a Fumadocs button with no response until the next page
+ * arrived. Dim it while the finger is down instead, at once: prose links
+ * ease their opacity over 200ms from the utilities layer, so this is
+ * unlayered, and a short tap would end before the fade showed. Letting go
+ * eases back.
+ *
+ * Every touch rule in this file leaves Keystone UI alone, so components
+ * behave as they do installed: its parts (`data-slot`) and anything inside
+ * one, which covers a popup a demo portals to <body>, and the demo surfaces
+ * (`data-demo`: the component preview, the /preview page and the theme
+ * builder's preview). */
+@media (any-pointer: coarse) {
+  :where(
+    a[href],
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="option"],
+    summary
+  ):not(
+    :disabled,
+    [aria-disabled="true"],
+    [data-slot],
+    [data-slot] *,
+    [data-demo] *
+  ):active {
+    opacity: 0.6;
+    transition-duration: 0s;
+  }
 }
 
 @layer base {
@@ -258,7 +310,39 @@
     @apply border-border outline-ring/50;
   }
   body {
+    /* In landscape the notch is on one side and the screen's rounded
+     * corner on the other. The insets are 0 everywhere else. */
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
     @apply bg-background text-foreground;
+  }
+
+  /* No `overscroll-behavior` on html or body: the docs are a scrolling
+   * document, so pulling past the top reloads on Android and bounces on
+   * iOS, as on any page. The theme builder is the exception: it is pinned
+   * to the screen with its own scrolling preview, and a pull there would
+   * reload it mid-edit. Vertical only, so a sideways swipe still goes
+   * back. */
+  html:has([data-app-shell]) {
+    overscroll-behavior-y: none;
+  }
+
+  /* A tap fires at once, without the wait to see whether a second tap
+   * zooms. Scrolling and pinch zoom stay. Not on Keystone UI (see the
+   * press rule above). */
+  :where(a[href], button, [role="button"], summary, label):where(
+    :not([data-slot], [data-slot] *, [data-demo] *)
+  ) {
+    touch-action: manipulation;
+  }
+
+  /* A long press on a control doesn't select its label. Content, link text
+   * included, stays selectable. Not on Keystone UI. */
+  :where(button, [role="button"], [role="tab"]):where(
+    :not([data-slot], [data-slot] *, [data-demo] *)
+  ) {
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   /* Leave room under the sticky docs nav when jumping to anchored headings. */
