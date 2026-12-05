@@ -301,7 +301,7 @@ export const StickyFooter: Story = {
             scrolls.
           </ModalDescription>
         </ModalHeader>
-        <div className="no-scrollbar -mx-6 max-h-[50vh] overflow-y-auto px-6">
+        <div className="no-scrollbar -mx-6 max-h-[50dvh] overflow-y-auto px-6">
           {Array.from({ length: 10 }).map((_, index) => (
             <p className="mb-4 leading-normal" key={index}>
               Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
@@ -346,7 +346,7 @@ export const ScrollableContent: Story = {
             This is a modal with scrollable content.
           </ModalDescription>
         </ModalHeader>
-        <div className="no-scrollbar -mx-6 max-h-[50vh] overflow-y-auto px-6">
+        <div className="no-scrollbar -mx-6 max-h-[50dvh] overflow-y-auto px-6">
           {Array.from({ length: 10 }).map((_, index) => (
             <p className="mb-4 leading-normal" key={index}>
               Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do

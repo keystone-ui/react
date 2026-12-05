@@ -19,7 +19,7 @@ A registry install still imports this one file from the npm package. [Add shadcn
 
 ## Hover variant
 
-`base.css` redefines Tailwind's `hover:` variant to apply only under `@media (hover: hover)`, so a tap on a touch screen doesn't leave an element stuck in its hover state.
+`base.css` redefines Tailwind's `hover:` variant to apply only under `@media ((hover: hover) and (pointer: fine))`, a mouse or a trackpad, so a tap on a touch screen doesn't leave an element stuck in its hover state. The fine pointer covers Android phones that report a hover-capable screen. The variant applies to your app's own `hover:` classes too, so pair a hover tone with an `active:` twin to give a tap its feedback.
 
 ## Motion tokens
 

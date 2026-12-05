@@ -269,7 +269,10 @@ function AttachmentTitle({
 /**
  * The size, type or status line, with its text as the `title` when cut.
  * In the error state it is destructive and wraps, so the reason reads in
- * full.
+ * full. It wraps between words, hyphenating a word too long for the line
+ * where the page's `lang` allows: on a phone at 200% text the column beside
+ * the media is a few letters wide, and `wrap-anywhere` cut "Upload" and
+ * "exceeds" at any letter.
  */
 function AttachmentDescription({
   children,
@@ -280,7 +283,7 @@ function AttachmentDescription({
   return (
     <span
       className={cn(
-        "group-data-[state=error]/attachment:wrap-anywhere mt-0.5 block min-w-0 max-w-full truncate text-muted-foreground text-xs group-data-[state=error]/attachment:whitespace-normal group-data-[state=error]/attachment:text-destructive",
+        "group-data-[state=error]/attachment:wrap-break-word mt-0.5 block min-w-0 max-w-full truncate text-muted-foreground text-xs group-data-[state=error]/attachment:hyphens-auto group-data-[state=error]/attachment:whitespace-normal group-data-[state=error]/attachment:text-destructive",
         className
       )}
       data-slot="attachment-description"

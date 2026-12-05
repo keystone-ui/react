@@ -249,7 +249,11 @@ function SelectionBar({
       className={cn(
         barInnerClass,
         isVisible ? barVisible : barHidden,
-        position === "sticky" && "absolute inset-x-0 bottom-0 mx-auto"
+        // Absolute, so it measures from the sticky row's padding box: the
+        // row's gutters (below) are repeated as insets, or the bar would
+        // ignore them and reach the column's edges.
+        position === "sticky" &&
+          "absolute inset-x-[max(0.25rem,env(safe-area-inset-left),env(safe-area-inset-right))] bottom-0 mx-auto sm:inset-x-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))]"
       )}
       onBlur={handleBlur}
       onFocus={handleFocus}
