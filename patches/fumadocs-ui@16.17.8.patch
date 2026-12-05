@@ -1,5 +1,5 @@
 diff --git a/dist/components/sidebar/base.js b/dist/components/sidebar/base.js
-index 0eac396f3bf896f47105299c22764e1b117a32a1..06130f3f968ab927f0985634290b1f85ae3e0508 100644
+index 0eac396f3bf896f47105299c22764e1b117a32a1..ced8943416a8a2bdac87e37938dcca0db8f2cb09 100644
 --- a/dist/components/sidebar/base.js
 +++ b/dist/components/sidebar/base.js
 @@ -7,7 +7,7 @@ import Link from "fumadocs-core/link";
@@ -7,24 +7,91 @@ index 0eac396f3bf896f47105299c22764e1b117a32a1..06130f3f968ab927f0985634290b1f85
  import { jsx, jsxs } from "react/jsx-runtime";
  import { ChevronDown, ExternalLink } from "lucide-react";
 -import { createContext, use, useEffect, useMemo, useRef, useState } from "react";
-+import { createContext, use, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
++import { createContext, use, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
  import { useTranslations } from "@fuma-translate/react";
  import { flushSync } from "react-dom";
  import { useOnChange } from "fumadocs-core/utils/use-on-change";
-@@ -42,7 +42,15 @@ function SidebarProvider({ defaultOpenLevel = 0, prefetch, collapsible = true, c
- 	const [open, setOpen] = useState(false);
- 	const [collapsed, setCollapsed] = useState(false);
- 	const pathname = usePathname();
--	const mode = useMediaQuery("(width < 768px)") ? "drawer" : "full";
-+	// The query reads null while hydrating, so on a phone the switch to the
-+	// drawer lands as an update right after hydration. A sync update to this
-+	// context reaches every Suspense boundary below that has not hydrated
-+	// yet, and React drops their server HTML and shows their fallbacks until
-+	// their code loads. Deferred, the switch waits for those boundaries
-+	// instead. Opening the drawer reads the live value, so it never waits.
-+	const isDrawer = useMediaQuery("(width < 768px)");
-+	const deferredIsDrawer = useDeferredValue(isDrawer);
-+	const mode = (open ? isDrawer : deferredIsDrawer) ? "drawer" : "full";
- 	useOnChange(pathname, () => {
- 		if (closeOnRedirect.current) setOpen(false);
- 		closeOnRedirect.current = true;
+@@ -55,30 +55,64 @@ function SidebarProvider({ defaultOpenLevel = 0, prefetch, collapsible = true, c
+ 		enabled: collapsible && mode === "full",
+ 		ignoreTyping: true
+ 	});
++	const value = useMemo(() => ({
++		open,
++		setOpen,
++		collapsed,
++		setCollapsed,
++		closeOnRedirect,
++		defaultOpenLevel,
++		prefetch,
++		mode
++	}), [
++		open,
++		collapsed,
++		defaultOpenLevel,
++		prefetch,
++		mode
++	]);
++	// The context holds a store that never changes, and `useSidebar` reads
++	// the state from it. This provider wraps the page, and a new context value
++	// reaches every Suspense boundary below it that has not hydrated. React
++	// can't hydrate one on the spot whose content is still streaming or
++	// waiting for its batched reveal (up to 300ms after the first paint), so
++	// it drops that boundary's server HTML and renders it again on the
++	// client, even inside a transition. On a phone the drawer switch lands
++	// right after hydration, since the media query reads null until then, and
++	// a tap can open the drawer at any time, so neither may change a context
++	// value above the page.
++	const [store] = useState(() => createSidebarStore(value));
++	useLayoutEffect(() => {
++		store.set(value);
++	}, [store, value]);
+ 	return /* @__PURE__ */ jsx(SidebarContext, {
+-		value: useMemo(() => ({
+-			open,
+-			setOpen,
+-			collapsed,
+-			setCollapsed,
+-			closeOnRedirect,
+-			defaultOpenLevel,
+-			prefetch,
+-			mode
+-		}), [
+-			open,
+-			collapsed,
+-			defaultOpenLevel,
+-			prefetch,
+-			mode
+-		]),
++		value: store,
+ 		children
+ 	});
+ }
++function createSidebarStore(initial) {
++	let current = initial;
++	const listeners = /* @__PURE__ */ new Set();
++	return {
++		initial,
++		get: () => current,
++		set(next) {
++			if (next === current) return;
++			current = next;
++			for (const listener of listeners) listener();
++		},
++		subscribe(listener) {
++			listeners.add(listener);
++			return () => listeners.delete(listener);
++		}
++	};
++}
+ function useSidebar() {
+-	const ctx = use(SidebarContext);
+-	if (!ctx) throw new Error("Missing SidebarContext, make sure you have wrapped the component in <DocsLayout /> and the context is available.");
+-	return ctx;
++	const store = use(SidebarContext);
++	if (!store) throw new Error("Missing SidebarContext, make sure you have wrapped the component in <DocsLayout /> and the context is available.");
++	// A part that hydrates reads the state the server rendered with, then
++	// catches up.
++	return useSyncExternalStore(store.subscribe, store.get, () => store.initial);
+ }
+ function useFolder() {
+ 	return use(FolderContext);
