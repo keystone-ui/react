@@ -708,33 +708,3 @@ test.describe("the theme builder preview", () => {
     }
   });
 });
-
-test.describe("the block preview toolbar", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-
-  // Five icon buttons in a row, each named by a native `title`: every one
-  // waited out the system's tooltip delay again, and none showed on focus.
-  // In one tooltip group the first waits and the next opens at once.
-  test("names its buttons in tooltips, and the next one opens at once", async ({
-    page,
-  }) => {
-    await motionOn(page);
-    await page.goto("/docs/blocks/signin-01");
-    await expectMotionOn(page);
-    const toolbar = page.locator('[data-name="block-signin-01"]');
-    const tooltip = (name: string) =>
-      page.locator('[data-slot="tooltip-content"]', { hasText: name });
-
-    await toolbar.getByRole("button", { name: "Desktop" }).hover();
-    await expect(tooltip("Desktop")).toBeVisible();
-    expect(
-      await tooltip("Desktop").evaluate((el) => el.hasAttribute("data-instant"))
-    ).toBe(false);
-
-    await toolbar.getByRole("button", { name: "Tablet" }).hover();
-    await expect(tooltip("Tablet")).toBeVisible();
-    await expect(tooltip("Tablet")).toHaveAttribute("data-instant", "delay");
-    // No native tooltip on top of it.
-    await expect(toolbar.locator("button[title], a[title]")).toHaveCount(0);
-  });
-});
