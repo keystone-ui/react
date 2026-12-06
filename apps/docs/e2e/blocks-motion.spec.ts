@@ -13,20 +13,24 @@ import { gotoPreview } from "./preview";
 
 const STRONG_EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/** What `startSampling` reads on each frame, in px. */
-type Reading =
-  | { kind: "bar" }
-  | { kind: "marked" }
-  | { id: string; kind: "panel" };
+/**
+ * What `startSampling` reads on each frame, in px: the first chart bar's
+ * height, or the top of the element stored in `probe.marked`.
+ */
+type Reading = "bar" | "marked";
 
 interface Probe {
+  done?: boolean;
   marked?: Element | null;
-  samples: (number | null)[];
+  samples: number[];
 }
 
 /**
- * Starts reading `reading` once per frame, with the first reading taken
- * before this returns, so it is from before whatever the test does next.
+ * Reads `reading` once per frame for 30 frames from the first frame it
+ * exists in, so a slow render on a busy machine still yields 30 readings.
+ * When it already exists, the first reading is taken before this returns,
+ * so it is from before whatever the test does next. Gives up after 300
+ * frames.
  */
 function startSampling(page: Page, reading: Reading): Promise<void> {
   return page.evaluate((what) => {
@@ -34,40 +38,43 @@ function startSampling(page: Page, reading: Reading): Promise<void> {
     holder.probe ??= { samples: [] };
     const probe = holder.probe;
     probe.samples = [];
-    const height = (element: Element | null) =>
-      element ? Math.round(element.getBoundingClientRect().height) : null;
+    probe.done = false;
     const read = () => {
-      if (what.kind === "bar") {
-        return height(document.querySelector(".recharts-rectangle"));
+      const element =
+        what === "bar"
+          ? document.querySelector(".recharts-rectangle")
+          : probe.marked;
+      if (!element) {
+        return null;
       }
-      if (what.kind === "marked") {
-        return probe.marked
-          ? Math.round(probe.marked.getBoundingClientRect().top)
-          : null;
-      }
-      const panel = document.getElementById(what.id);
-      return panel && !panel.hidden ? height(panel) : 0;
+      const box = element.getBoundingClientRect();
+      return Math.round(what === "bar" ? box.height : box.top);
     };
     const taken = probe.samples;
+    let frames = 0;
     const tick = () => {
-      taken.push(read());
-      if (taken.length < 30) {
+      const value = read();
+      if (value !== null) {
+        taken.push(value);
+      }
+      frames += 1;
+      if (taken.length < 30 && frames < 300) {
         requestAnimationFrame(tick);
+      } else {
+        probe.done = true;
       }
     };
     tick();
   }, reading);
 }
 
-/** The readings so far, once 30 frames have been read. */
-async function samples(page: Page): Promise<(number | null)[]> {
+/** The readings, once sampling has finished. */
+async function samples(page: Page): Promise<number[]> {
   await expect
     .poll(() =>
-      page.evaluate(
-        () => (window as unknown as { probe: Probe }).probe.samples.length
-      )
+      page.evaluate(() => (window as unknown as { probe: Probe }).probe.done)
     )
-    .toBe(30);
+    .toBe(true);
   return page.evaluate(
     () => (window as unknown as { probe: Probe }).probe.samples
   );
@@ -197,12 +204,10 @@ test.describe("block motion, with motion allowed", () => {
     const nav = page.locator('[data-slot="sidebar-menu-button"]');
     await nav.filter({ hasText: "Users" }).click();
     await expect(page.locator(".recharts-rectangle")).toHaveCount(0);
-    await startSampling(page, { kind: "bar" });
+    await startSampling(page, "bar");
     await nav.filter({ hasText: "Overview" }).click();
-    const drawn = (await samples(page)).filter(
-      (height): height is number => height !== null
-    );
-    expect(drawn.length).toBeGreaterThan(10);
+    const drawn = await samples(page);
+    expect(drawn).toHaveLength(30);
     // Every frame shows the bar at one height: nothing grows again.
     expect(Math.max(...drawn) - Math.min(...drawn)).toBeLessThanOrEqual(1);
   });
@@ -226,10 +231,10 @@ test.describe("block motion, with motion allowed", () => {
         samples: [],
       };
     });
-    await startSampling(page, { kind: "marked" });
+    await startSampling(page, "marked");
     await page.keyboard.press("Space");
     await expect(page.locator("[data-dragging]")).toHaveCount(0);
-    const tops = (await samples(page)) as number[];
+    const tops = await samples(page);
     const start = tops[0];
     const end = tops.at(-1) ?? start;
     expect(end).not.toBe(start);
@@ -273,22 +278,26 @@ test.describe("block motion, with motion allowed", () => {
           ).probe.marked?.getBoundingClientRect().top ?? 0
         )
       );
+    // Settled: the same top in two readings further apart than its 180ms.
     let last = Number.NaN;
     await expect
-      .poll(async () => {
-        const now = await top();
-        const same = now === last;
-        last = now;
-        return same;
-      })
+      .poll(
+        async () => {
+          const now = await top();
+          const same = now === last;
+          last = now;
+          return same;
+        },
+        { intervals: [250] }
+      )
       .toBe(true);
 
-    await startSampling(page, { kind: "marked" });
+    await startSampling(page, "marked");
     await page.mouse.up();
     await expect(page.locator("[data-dragging]")).toHaveCount(0);
     // It is already in its new place: no frame shows it anywhere else.
     for (const sample of await samples(page)) {
-      expect(Math.abs((sample ?? 0) - last)).toBeLessThanOrEqual(1);
+      expect(Math.abs(sample - last)).toBeLessThanOrEqual(1);
     }
   });
 
@@ -347,49 +356,80 @@ test.describe("block motion, with motion allowed", () => {
     await gotoPreview(page, "block-file-tree-01");
     const folder = page.locator('[role="treeitem"][aria-expanded]').first();
     const id = (await folder.getAttribute("aria-owns")) ?? "";
-    const open = await page.evaluate(
-      (panelId) =>
-        document.getElementById(panelId)?.getBoundingClientRect().height ?? 0,
-      id
-    );
-    expect(open).toBeGreaterThan(0);
-    /** Heights strictly between closed and open: frames of a transition. */
-    const between = (values: (number | null)[]) =>
-      values.filter(
-        (value) => value !== null && value > 1 && value < Math.round(open) - 1
+    // Every height transition the folder's panel starts.
+    await page.evaluate((panelId) => {
+      const counter = window as unknown as { heightRuns: number };
+      counter.heightRuns = 0;
+      document.addEventListener("transitionrun", (event) => {
+        const target = event.target as HTMLElement;
+        if (target.id === panelId && event.propertyName === "height") {
+          counter.heightRuns += 1;
+        }
+      });
+    }, id);
+    const heightRuns = () =>
+      page.evaluate(
+        () => (window as unknown as { heightRuns: number }).heightRuns
       );
 
+    // Two frames after each toggle, so a transition would have started.
     await folder.focus();
-    await startSampling(page, { id, kind: "panel" });
     await page.keyboard.press("ArrowLeft");
     await expect(folder).toHaveAttribute("aria-expanded", "false");
-    expect(between(await samples(page))).toEqual([]);
-
-    await startSampling(page, { id, kind: "panel" });
+    await twoFrames(page);
+    expect(await heightRuns()).toBe(0);
     await page.keyboard.press("ArrowRight");
     await expect(folder).toHaveAttribute("aria-expanded", "true");
-    expect(between(await samples(page))).toEqual([]);
+    await twoFrames(page);
+    expect(await heightRuns()).toBe(0);
 
     // A click still eases the folder shut.
-    await startSampling(page, { id, kind: "panel" });
     await folder.click();
-    expect(between(await samples(page)).length).toBeGreaterThan(0);
+    await expect(folder).toHaveAttribute("aria-expanded", "false");
+    await expect.poll(heightRuns).toBeGreaterThan(0);
   });
 
   test("leads-01 rows glide for a pointer sort and swap at once for a keyboard one", async ({
     page,
   }) => {
     await gotoPreview(page, "block-leads-01");
+    // Every animation started on a row, counted as it starts, so the count
+    // does not depend on reading it inside the glide's 180ms.
+    await page.evaluate(() => {
+      const counter = window as unknown as { glides: number };
+      counter.glides = 0;
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (
+        this: Element,
+        ...args: Parameters<Element["animate"]>
+      ) {
+        if (this.matches("[data-glide-id]")) {
+          counter.glides += 1;
+        }
+        return animate.apply(this, args);
+      };
+    });
+    const glides = () =>
+      page.evaluate(() => (window as unknown as { glides: number }).glides);
+    const order = () =>
+      page
+        .locator("[data-glide-id]")
+        .evaluateAll((rows) =>
+          rows.map((row) => (row as HTMLElement).dataset.glideId).join()
+        );
     const value = page
       .locator('[data-slot="table-sort-button"]')
       .filter({ hasText: "Value" });
 
+    const unsorted = await order();
     await value.focus();
     await page.keyboard.press("Enter");
-    expect(await runningOn(page, "[data-glide-id]")).toBe(0);
+    await expect.poll(order).not.toBe(unsorted);
+    await twoFrames(page);
+    expect(await glides()).toBe(0);
 
     await value.click();
-    expect(await runningOn(page, "[data-glide-id]")).toBeGreaterThan(0);
+    await expect.poll(glides).toBeGreaterThan(0);
   });
 
   test("leads-01's docked composer leaves faster than it arrives", async ({
