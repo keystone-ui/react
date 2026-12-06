@@ -554,6 +554,82 @@ test.describe("Fumadocs surfaces under reduced motion", () => {
   });
 });
 
+// The desktop table of contents keeps the heading being read in view by
+// scrolling its own list from script (fumadocs-core's TOCItem). A script
+// scroll ignores CSS `scroll-behavior`, so the call itself has to pick
+// "instant" under reduced motion (patches/fumadocs-core@16.17.8.patch).
+test.describe("the desktop table of contents", () => {
+  // Short, so the list overflows its column and has to follow the page.
+  test.use({ viewport: { width: 1440, height: 520 } });
+
+  /** Records the `behavior` of every scroll() call on the list. */
+  async function recordListScrolls(page: Page) {
+    await page.addInitScript(() => {
+      const calls: string[] = [];
+      Object.assign(window, { __tocScrolls: calls });
+      const scroll = Element.prototype.scroll;
+      Element.prototype.scroll = function (this: Element, ...args: unknown[]) {
+        const [options] = args;
+        if (options && typeof options === "object" && this.closest("#nd-toc")) {
+          calls.push(String((options as ScrollToOptions).behavior));
+        }
+        return Reflect.apply(scroll, this, args);
+      } as Element["scroll"];
+    });
+  }
+
+  /**
+   * Scrolls the page to a heading halfway down the list and returns the
+   * list's scroll calls.
+   */
+  async function followToTheMiddle(page: Page) {
+    await page.goto("/docs/components/button");
+    await expect(page.locator("#nd-toc a").first()).toBeVisible();
+    await page
+      .locator("html[data-demo-hydrated]")
+      .waitFor({ state: "attached" });
+    // The list is the links' nearest scrolling ancestor.
+    const listScrollTop = () =>
+      page
+        .locator("#nd-toc a")
+        .first()
+        .evaluate((link) => {
+          let element = link.parentElement;
+          while (element && getComputedStyle(element).overflowY !== "auto") {
+            element = element.parentElement;
+          }
+          return element?.scrollTop ?? -1;
+        });
+    const before = await listScrollTop();
+    await page.evaluate(() => {
+      const links = document.querySelectorAll("#nd-toc a");
+      const href = links[Math.floor(links.length / 2)]?.getAttribute("href");
+      document
+        .getElementById(href?.slice(1) ?? "")
+        ?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    // The list moved: the call happened, whatever its behavior.
+    await expect.poll(listScrollTop).toBeGreaterThan(before);
+    return page.evaluate(
+      () => (window as typeof window & { __tocScrolls: string[] }).__tocScrolls
+    );
+  }
+
+  test("glides with motion on", async ({ page }) => {
+    await motionOn(page);
+    await recordListScrolls(page);
+    expect(await followToTheMiddle(page)).toContain("smooth");
+  });
+
+  test("jumps under reduced motion", async ({ page }) => {
+    await expectReducedMotion(page);
+    await recordListScrolls(page);
+    const calls = await followToTheMiddle(page);
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls).not.toContain("smooth");
+  });
+});
+
 test.describe("the theme builder preview", () => {
   test("pill checkboxes ease out on the press token", async ({ page }) => {
     await motionOn(page);
