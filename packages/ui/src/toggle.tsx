@@ -85,7 +85,9 @@ const EASE = "ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))";
 /**
  * The check is drawn, not faded: `pathLength` makes the stroke one unit
  * long, so a dash offset of 1 hides it and 0 draws it in. The draw waits a
- * beat (60% of the fast duration) so it follows the motion around it.
+ * beat (60% of the fast duration) so it follows the motion around it, then
+ * takes `--duration-base`, as Checkbox's does: the same picture draws at the
+ * same speed, and the press settles inside 300ms.
  */
 function DrawnCheck({ className }: { className?: string }) {
   return (
@@ -97,7 +99,7 @@ function DrawnCheck({ className }: { className?: string }) {
     >
       <path
         className={cn(
-          "transition-[stroke-dashoffset] delay-[calc(var(--duration-fast,125ms)*0.6)] duration-(--duration-slow,250ms) [stroke-dasharray:1] [stroke-dashoffset:1] group-aria-pressed/toggle:[stroke-dashoffset:0]",
+          "transition-[stroke-dashoffset] delay-[calc(var(--duration-fast,125ms)*0.6)] duration-(--duration-base,180ms) [stroke-dasharray:1] [stroke-dashoffset:1] group-aria-pressed/toggle:[stroke-dashoffset:0]",
           EASE
         )}
         d="M3.5 8.5l3 3 6-6.5"

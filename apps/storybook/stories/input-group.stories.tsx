@@ -759,7 +759,6 @@ export const PromptForm: Story = {
                       <PopoverTrigger
                         render={
                           <InputGroupButton
-                            className="transition-transform"
                             size={hasMentions ? "icon-sm" : "sm"}
                             variant="outline"
                           />

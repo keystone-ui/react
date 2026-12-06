@@ -54,7 +54,7 @@ export default function InputOTPForm() {
           </InputOTP>
           <FieldDescription>
             <a
-              className="underline underline-offset-4 transition-colors hover:text-primary"
+              className="underline underline-offset-4 transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:text-primary"
               href="/support/email-recovery"
             >
               I no longer have access to this email address.
@@ -70,7 +70,7 @@ export default function InputOTPForm() {
           <div className="text-center text-muted-foreground text-sm">
             Having trouble?{" "}
             <a
-              className="underline underline-offset-4 transition-colors hover:text-primary"
+              className="underline underline-offset-4 transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:text-primary"
               href="/support"
             >
               Contact support

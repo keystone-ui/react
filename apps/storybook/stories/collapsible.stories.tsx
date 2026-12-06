@@ -156,7 +156,7 @@ export const Basic: Story = {
                 variant="ghost"
               >
                 Product details
-                <ChevronDownIcon className="ml-auto transition-transform group-data-panel-open:rotate-180" />
+                <ChevronDownIcon className="ml-auto transition-transform duration-(--duration-base) ease-(--ease-ks-out) group-data-panel-open:rotate-180" />
               </Button>
             }
           />
@@ -309,7 +309,7 @@ export const FileTree: Story = {
                   size="sm"
                   variant="ghost"
                 >
-                  <ChevronRightIcon className="transition-transform group-data-panel-open:rotate-90" />
+                  <ChevronRightIcon className="transition-transform duration-(--duration-base) ease-(--ease-ks-out) group-data-panel-open:rotate-90" />
                   <FolderIcon />
                   {fileItem.name}
                 </Button>
