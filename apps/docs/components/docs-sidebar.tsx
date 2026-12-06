@@ -61,9 +61,9 @@ function FirstNode({ item }: { item: PageTree.Node; children?: ReactNode }) {
 // clicked or tabbed into.
 const layer = "flex flex-col gap-0.5";
 // The slide, on tokens from @keystoneui/react/base.css. Under reduced motion
-// only the fade is left: the views stop moving whatever the tokens say.
+// base.css stops it outright, as it does the library's Tabs and Collapsible.
 const motion =
-  "transition-[opacity,translate] duration-(--duration-base) ease-(--ease-ks-out) motion-reduce:transition-opacity";
+  "transition-[opacity,translate] duration-(--duration-base) ease-(--ease-ks-out)";
 const shown = "relative translate-x-0 opacity-100";
 const hidden = "pointer-events-none absolute inset-x-0 top-0 opacity-0";
 

@@ -34,6 +34,8 @@ const EASING = /^var\(--ease-(?:ks-out|ks-in-out|drawer)\)$/;
 // `fd-fade-in calc(var(--duration-fast) * 0.8) var(--ease-ks-out)`
 const SHORTHAND = /^(fd-[\w-]+)\s+(.+)\s+(var\([^)]+\))$/;
 const WHITESPACE = /\s+/g;
+// `sidebar-in` → `sidebar`
+const PHASE = /-(?:in|out)$/;
 
 /** Every Fumadocs token behind a surface the docs site renders. */
 const REACHED = [
@@ -57,15 +59,64 @@ const REACHED = [
   "nav-menu-out",
 ];
 
+/**
+ * Under reduced motion the surfaces the library fades (overlays, drawers,
+ * popups) fade in place; the search panel stays still and the table of
+ * contents stays instant, like the library's Collapsible.
+ */
+const REDUCED = [
+  "fade-in",
+  "fade-out",
+  "sidebar-in",
+  "sidebar-out",
+  "popover-in",
+  "popover-out",
+  "nav-menu-in",
+  "nav-menu-out",
+];
+const FADE_IN = "fd-fade-in var(--duration-fade) var(--ease-ks-out)";
+const FADE_OUT =
+  "fd-fade-out calc(var(--duration-fade) * 0.8) var(--ease-ks-out)";
+
+/** The `{ … }` body after the first `header` in `css`. */
+function block(css: string, header: string): string {
+  const start = css.indexOf(header);
+  if (start === -1) {
+    return "";
+  }
+  const open = css.indexOf("{", start);
+  let depth = 0;
+  for (let i = open; i < css.length; i++) {
+    if (css[i] === "{") {
+      depth++;
+    } else if (css[i] === "}") {
+      depth--;
+      if (depth === 0) {
+        return css.slice(open + 1, i);
+      }
+    }
+  }
+  return "";
+}
+
+const tokens = (css: string) =>
+  new Map(
+    [...css.matchAll(TOKEN)].map((m) => [
+      m[1],
+      m[2].replace(WHITESPACE, " ").trim(),
+    ])
+  );
+
 const fumadocs = readFileSync(FUMADOCS_BASE, "utf-8");
 const declared = new Set([...fumadocs.matchAll(TOKEN)].map((m) => m[1]));
 const keyframes = new Set([...fumadocs.matchAll(KEYFRAMES)].map((m) => m[1]));
-const overrides = new Map(
-  [...readFileSync(GLOBAL_CSS, "utf-8").matchAll(TOKEN)].map((m) => [
-    m[1],
-    m[2].replace(WHITESPACE, " ").trim(),
-  ])
+const globalCss = readFileSync(GLOBAL_CSS, "utf-8");
+const reducedBlock = block(
+  globalCss,
+  "@media (prefers-reduced-motion: reduce)"
 );
+const overrides = tokens(globalCss.replace(reducedBlock, ""));
+const reduced = tokens(reducedBlock);
 
 describe("Fumadocs motion tokens", () => {
   it("reads Fumadocs' tokens and keyframes", () => {
@@ -105,5 +156,22 @@ describe("Fumadocs motion tokens", () => {
       }
     }
     expect(offenders).toEqual([]);
+  });
+
+  it("fades the overlays, drawer and popups in place under reduced motion", () => {
+    expect([...reduced.keys()].sort()).toEqual([...REDUCED].sort());
+    for (const [name, value] of reduced) {
+      expect(value, name).toBe(name.endsWith("-out") ? FADE_OUT : FADE_IN);
+    }
+  });
+
+  // base.css plays every animation at 0.01ms, from an unlayered rule;
+  // `revert-layer` hands each faded surface its utility's duration back.
+  it("lets the faded surfaces keep their duration under reduced motion", () => {
+    const families = new Set(REDUCED.map((name) => name.replace(PHASE, "")));
+    for (const family of families) {
+      expect(reducedBlock).toContain(`[class*="animate-fd-${family}-"]`);
+    }
+    expect(reducedBlock).toContain("animation-duration: revert-layer;");
   });
 });

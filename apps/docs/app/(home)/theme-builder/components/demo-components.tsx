@@ -695,7 +695,7 @@ export function DemoComponents() {
                         orientation="horizontal"
                       >
                         <Checkbox
-                          className="-ml-6 -translate-x-1 rounded-full transition-[margin-left,translate] duration-(--duration-fast) ease-(--ease-ks-out) data-checked:ml-0 data-checked:translate-x-0"
+                          className="-ml-6 -translate-x-1 rounded-full transition-[margin,translate] duration-(--duration-fast) ease-(--ease-ks-out) data-checked:ml-0 data-checked:translate-x-0"
                           defaultChecked={option.value === "social-media"}
                           id={`demo-pill-${option.value}`}
                           value={option.value}

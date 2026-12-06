@@ -12,8 +12,9 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
  * motion tokens (`--duration-*`, `--ease-*` in @keystoneui/react/base.css).
  * Fumadocs' `--animate-fd-*` tokens are pointed at them in app/global.css.
  *
- * The suite runs under reduced motion, which cuts every duration short, so
- * timing tests turn motion back on and check that it took.
+ * The suite runs under reduced motion, which stops transitions and cuts
+ * animations to a frame (bar the fades checked below), so timing tests
+ * turn motion back on and check that it took.
  */
 
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
@@ -37,6 +38,14 @@ async function expectMotionOn(page: Page) {
       () => matchMedia("(prefers-reduced-motion: reduce)").matches
     )
   ).toBe(false);
+}
+
+async function expectReducedMotion(page: Page) {
+  expect(
+    await page.evaluate(
+      () => matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+  ).toBe(true);
 }
 
 function animationOf(locator: Locator) {
@@ -340,24 +349,21 @@ test.describe("the docs sidebar", () => {
     expect(await durations(page)).toEqual(["0s", "0s"]);
   });
 
-  test("under reduced motion a pointer press fades without sliding", async ({
+  // Like the library's Tabs and Collapsible: base.css stops the transition
+  // outright under reduced motion.
+  test("under reduced motion a pointer press swaps the views at once", async ({
     page,
   }) => {
     await page.goto("/docs/components/button");
-    expect(
-      await page.evaluate(
-        () => matchMedia("(prefers-reduced-motion: reduce)").matches
-      )
-    ).toBe(true);
+    await expectReducedMotion(page);
     await sidebar(page)
       .locator('[data-view="main"]')
       .getByRole("button", { name: "Forms" })
       .click();
-    for (const property of await views(page).evaluateAll((elements) =>
-      elements.map((element) => getComputedStyle(element).transitionProperty)
-    )) {
-      expect(property).toBe("opacity");
-    }
+    await expect(
+      sidebar(page).getByRole("button", { name: "Back from Forms" })
+    ).toBeVisible();
+    expect(await durations(page)).toEqual(["0s", "0s"]);
   });
 });
 
@@ -467,6 +473,87 @@ test.describe("Fumadocs surfaces on a phone", () => {
   });
 });
 
+// The suite's default. base.css plays every animation once at 0.01ms here;
+// the surfaces the library would fade (overlays, drawers, popups) fade in
+// place over `--duration-fade` instead, with no slide, scale or height.
+test.describe("Fumadocs surfaces under reduced motion", () => {
+  test.use(PHONE);
+
+  const FADE_IN = { name: "fd-fade-in", duration: "0.125s", easing: EASE_OUT };
+  const FADE_OUT = { name: "fd-fade-out", duration: "0.1s", easing: EASE_OUT };
+
+  test("the search overlay fades and the panel stays still", async ({
+    page,
+  }) => {
+    await page.goto("/docs");
+    await expectReducedMotion(page);
+    await page.keyboard.press("ControlOrMeta+k");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    expect((await animationOf(dialog)).name).toBe("none");
+    expect(
+      await animationOf(page.locator('.fixed.inset-0[data-state="open"]'))
+    ).toEqual(FADE_IN);
+  });
+
+  test("the sidebar drawer and its backdrop fade in place", async ({
+    page,
+  }) => {
+    await page.goto("/docs/installation");
+    await expectReducedMotion(page);
+    await page.getByRole("button", { name: "Open Sidebar" }).click();
+    const drawer = page.locator("#nd-sidebar-mobile");
+    await expect(drawer).toBeVisible();
+    expect(await animationOf(drawer)).toEqual(FADE_IN);
+    expect(
+      await animationOf(page.locator('.fixed.inset-0[data-state="open"]'))
+    ).toEqual(FADE_IN);
+
+    const leaving = closingAnimation(page, "#nd-sidebar-mobile");
+    await drawer.getByRole("button", { name: "Close Sidebar" }).click();
+    expect(await leaving).toEqual(FADE_OUT);
+    await expect(drawer).toBeHidden();
+  });
+
+  test("the drawer's tab switcher fades without scaling", async ({ page }) => {
+    await page.goto("/docs/components/checkbox");
+    await page.getByRole("button", { name: "Open Sidebar" }).click();
+    await page
+      .getByRole("complementary")
+      .getByRole("button", { name: "Components", exact: true })
+      .click();
+    const popup = page.locator(
+      '[data-radix-popper-content-wrapper] > [data-state="open"]'
+    );
+    await expect(popup).toBeVisible();
+    expect(await animationOf(popup)).toEqual(FADE_IN);
+  });
+
+  test("the home menu fades without growing", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Toggle Menu" }).click();
+    const viewport = page.locator(
+      '[style*="--radix-navigation-menu-viewport-height"]'
+    );
+    await expect(viewport).toBeVisible();
+    expect(await animationOf(viewport)).toEqual(FADE_IN);
+  });
+
+  // A disclosure, like the library's Collapsible: instant under reduced
+  // motion, so it keeps base.css's single 0.01ms frame.
+  test("the table of contents opens at once", async ({ page }) => {
+    await page.goto("/docs/installation");
+    await page.locator("[data-toc-popover-trigger]").click();
+    const content = page.locator(
+      '[data-toc-popover-content][data-state="open"]'
+    );
+    await expect(content).toBeVisible();
+    const { name, duration } = await animationOf(content);
+    expect(name).toBe("fd-collapsible-down");
+    expect(Number.parseFloat(duration)).toBeLessThan(0.001);
+  });
+});
+
 test.describe("the theme builder preview", () => {
   test("pill checkboxes ease out on the press token", async ({ page }) => {
     await motionOn(page);
@@ -478,8 +565,15 @@ test.describe("the theme builder preview", () => {
     );
     const checkbox = pill.getByRole("checkbox");
     await expect(checkbox).toBeVisible();
+    // The same classes as the Checkbox pill demo and story.
     const timing = { duration: "0.125s", easing: EASE_OUT };
-    expect(await transitionOf(pill)).toMatchObject(timing);
-    expect(await transitionOf(checkbox)).toMatchObject(timing);
+    expect(await transitionOf(pill)).toEqual({
+      property: "padding",
+      ...timing,
+    });
+    expect(await transitionOf(checkbox)).toEqual({
+      property: "margin, translate",
+      ...timing,
+    });
   });
 });

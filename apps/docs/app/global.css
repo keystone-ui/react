@@ -38,8 +38,8 @@
  * - The table of contents below `xl`: the Collapsible timing, 180ms each way.
  *
  * The keyframes stay Fumadocs': Radix waits for `animationend` before it
- * unmounts a closing part. They run from the utilities layer, so base.css's
- * unlayered reduced-motion rule still cuts them short.
+ * unmounts a closing part. Under reduced motion the block after this one
+ * swaps the moving ones for a fade.
  * tests/fumadocs-motion.test.ts fails if Fumadocs renames a token or a
  * keyframe. */
 @theme {
@@ -62,6 +62,41 @@
     var(--ease-ks-out);
   --animate-fd-nav-menu-out: fd-nav-menu-out calc(var(--duration-base) * 2 / 3)
     var(--ease-ks-out);
+}
+
+/* Under reduced motion, base.css plays every animation once at 0.01ms, so
+ * these surfaces would appear and leave in a frame. The library's own
+ * overlays, drawers and popups fade in place over `--duration-fade`
+ * instead, and so do Fumadocs': the overlays, the phone drawer, the tab
+ * switcher and the home menu fade in over 125ms and out over 100ms, with no
+ * slide, scale or height. The search panel stays still (a keyboard surface)
+ * and the table of contents stays instant, like the library's Collapsible.
+ *
+ * base.css's rule is unlayered too. `revert-layer` on this more specific
+ * rule rolls `animation-duration` back past both, to the `animate-fd-*`
+ * utility, which reads the tokens set here. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animate-fd-fade-in: fd-fade-in var(--duration-fade) var(--ease-ks-out);
+    --animate-fd-fade-out: fd-fade-out calc(var(--duration-fade) * 0.8)
+      var(--ease-ks-out);
+    --animate-fd-sidebar-in: fd-fade-in var(--duration-fade) var(--ease-ks-out);
+    --animate-fd-sidebar-out: fd-fade-out calc(var(--duration-fade) * 0.8)
+      var(--ease-ks-out);
+    --animate-fd-popover-in: fd-fade-in var(--duration-fade) var(--ease-ks-out);
+    --animate-fd-popover-out: fd-fade-out calc(var(--duration-fade) * 0.8)
+      var(--ease-ks-out);
+    --animate-fd-nav-menu-in: fd-fade-in var(--duration-fade) var(--ease-ks-out);
+    --animate-fd-nav-menu-out: fd-fade-out calc(var(--duration-fade) * 0.8)
+      var(--ease-ks-out);
+  }
+
+  [class*="animate-fd-fade-"],
+  [class*="animate-fd-sidebar-"],
+  [class*="animate-fd-popover-"],
+  [class*="animate-fd-nav-menu-"] {
+    animation-duration: revert-layer;
+  }
 }
 
 /* The `dark` variant is scoped to screens, deliberately.

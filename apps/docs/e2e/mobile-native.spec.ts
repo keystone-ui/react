@@ -157,8 +157,9 @@ test.describe("the page on a phone", () => {
     await page.goto("/docs/installation");
     await expect(page.locator("html")).toHaveClass(DARK_CLASS);
     await expect.poll(() => themeColor(page)).toBe(DARK);
-    // Polled: under reduced motion base.css gives every element a 0.01ms
-    // transition, so the body reads its old color until the next frame.
+    // Under reduced motion base.css stops transitions (0s), so the body
+    // takes the color as soon as the class lands; polled like the paint
+    // checks after it.
     await expect.poll(() => paintedBackground(page)).toBe(DARK);
 
     // The theme hotkey (components/theme-hotkey.tsx).
