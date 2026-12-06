@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /**
  * The preview has to show the two k2 settings, which no unit test can see:
@@ -60,9 +60,8 @@ test("titles inherit the body font until a heading font is set", async ({
   await page.goto("/theme-builder");
   const { title } = preview(page);
   await expect(title).toBeVisible();
-  // The builder injects the theme (and its font variables) in an effect
-  // after hydration. On a slow runner the title is visible before that, and
-  // a body font read then is the site's, not the theme's.
+  // The theme (and its font variables) comes with the HTML; without it, a
+  // body font read here would be the site's, not the theme's.
   await expect(page.locator(THEME_STYLE)).toBeAttached();
   const body = await fontFamily(page, PREVIEW);
   await expect
@@ -184,4 +183,233 @@ test("the control row scrolls on a phone instead of overflowing the page", async
   expect(pageOverflow).toBeLessThanOrEqual(0);
   await control(page, "Density").scrollIntoViewIfNeeded();
   await expect(control(page, "Density")).toBeInViewport({ ratio: 1 });
+});
+
+interface PreviewFrame {
+  background: string;
+  font: string;
+  mode: string;
+  radius: string;
+}
+
+/**
+ * Records the preview in every frame it is visible, from the first one,
+ * keeping a frame only when something in it changed. A frame is read in
+ * `requestAnimationFrame`, just before the browser paints it.
+ */
+async function recordPreviewFrames(page: Page) {
+  await page.addInitScript(() => {
+    const frames: PreviewFrame[] = [];
+    let last = "";
+    Object.assign(window, { __previewFrames: frames });
+    const sample = () => {
+      const element = document.getElementById("theme-preview");
+      if (element?.checkVisibility({ visibilityProperty: true })) {
+        const style = getComputedStyle(element);
+        const frame = {
+          background: style.backgroundColor,
+          font: style.fontFamily,
+          mode: element.dataset.mode ?? "",
+          radius: style.getPropertyValue("--radius").trim(),
+        };
+        const key = JSON.stringify(frame);
+        if (key !== last) {
+          last = key;
+          frames.push(frame);
+        }
+      }
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+  return () =>
+    page.evaluate(
+      () =>
+        (window as typeof window & { __previewFrames: PreviewFrame[] })
+          .__previewFrames
+    );
+}
+
+/**
+ * The preview painted the site's own tokens until the builder applied the
+ * theme in an effect after hydration, then repainted: on a shared link,
+ * the wrong colours and the wrong mode for a moment before the right ones.
+ * The theme now comes with the server HTML, and a link's own settings are
+ * applied before the preview shows.
+ */
+for (const [label, query, mode] of [
+  ["the default theme", "", "dark"],
+  ["a shared theme", "?mode=light&base=stone&radius=large", "light"],
+] as const) {
+  test(`${label} paints its own colours from the first frame`, async ({
+    page,
+  }) => {
+    const frames = await recordPreviewFrames(page);
+    await page.goto(`/theme-builder${query}`);
+    await page.waitForLoadState("networkidle");
+    await expect.poll(async () => (await frames()).length).toBeGreaterThan(0);
+    const seen = (await frames()).map(
+      (frame) => `${frame.mode} ${frame.background} ${frame.radius}`
+    );
+    expect(new Set(seen).size, seen.join("\n")).toBe(1);
+    expect(seen[0]).toMatch(new RegExp(`^${mode} `));
+  });
+}
+
+const GOOGLE_FONTS = /^https:\/\/fonts\.googleapis\.com\//;
+// Computed `font-family` quotes a family name only when it has a space.
+const JETBRAINS_MONO = /^"JetBrains Mono"/;
+const INTER = /^Inter,/;
+const GEIST = /^Geist,/;
+
+/**
+ * Holds every Google Fonts stylesheet until released, then answers it:
+ * with an empty stylesheet, so nothing waits on the real network, or with
+ * a network failure.
+ */
+async function holdFontSheets(page: Page, answer: "serve" | "fail" = "serve") {
+  let release: () => void = () => undefined;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(GOOGLE_FONTS, async (route) => {
+    await released;
+    if (answer === "fail") {
+      await route.abort();
+    } else {
+      await route.fulfill({ body: "", contentType: "text/css" });
+    }
+  });
+  return release;
+}
+
+function radius(page: Page) {
+  return page
+    .locator(PREVIEW)
+    .evaluate((el) => getComputedStyle(el).getPropertyValue("--radius").trim());
+}
+
+/**
+ * A picked font used to switch the preview at once, to the fallback face,
+ * and again when the web font arrived: two reflows per pick. The preview
+ * keeps the face it has until the picked one has loaded and switches once,
+ * and nothing else waits for it.
+ */
+test("a picked web font shows once it has loaded; the rest never waits", async ({
+  page,
+}) => {
+  const release = await holdFontSheets(page);
+  await page.goto("/theme-builder");
+  await choose(page, "Body font", "JetBrains Mono");
+  await choose(page, "Radius", "Large");
+  await expect.poll(() => radius(page)).toBe("0.875rem");
+  expect(await fontFamily(page, PREVIEW)).toMatch(GEIST);
+  release();
+  await expect.poll(() => fontFamily(page, PREVIEW)).toMatch(JETBRAINS_MONO);
+});
+
+test("a pick replaced while its font loads never shows", async ({ page }) => {
+  const frames = await recordPreviewFrames(page);
+  const release = await holdFontSheets(page);
+  await page.goto("/theme-builder");
+  await choose(page, "Body font", "JetBrains Mono");
+  await choose(page, "Body font", "Inter");
+  release();
+  await expect.poll(() => fontFamily(page, PREVIEW)).toMatch(INTER);
+  const fonts = (await frames()).map(({ font }) => font);
+  expect(fonts.filter((font) => JETBRAINS_MONO.test(font))).toEqual([]);
+});
+
+test("a font that fails to load still switches, to its fallback", async ({
+  page,
+}) => {
+  const release = await holdFontSheets(page, "fail");
+  await page.goto("/theme-builder");
+  await choose(page, "Body font", "JetBrains Mono");
+  release();
+  await expect.poll(() => fontFamily(page, PREVIEW)).toMatch(JETBRAINS_MONO);
+});
+
+test("a font that never arrives switches after a wait", async ({ page }) => {
+  const release = await holdFontSheets(page, "fail");
+  await page.goto("/theme-builder");
+  await choose(page, "Body font", "JetBrains Mono");
+  await expect
+    .poll(() => fontFamily(page, PREVIEW), { timeout: 10_000 })
+    .toMatch(JETBRAINS_MONO);
+  release();
+});
+
+// The buttons keep their names ("Copy theme link"), so a screen reader hears
+// the confirmation from the polite region CopyButton puts beside a named one.
+const announcement = (button: Locator) =>
+  button.locator("xpath=following-sibling::*[@aria-live='polite'][1]");
+
+test.describe("copying", () => {
+  test("the theme link and the CSS confirm once they are on the clipboard", async ({
+    context,
+    page,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/theme-builder?radius=large");
+    const link = page.getByRole("button", { name: "Copy theme link" });
+    await expect(announcement(link)).toHaveText("");
+    await link.click();
+    await expect(link).toHaveAttribute("data-copied", "true");
+    await expect(announcement(link)).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      page.url()
+    );
+
+    await page.getByRole("button", { name: "View CSS code" }).click();
+    const css = page.getByRole("button", { name: "Copy CSS" });
+    await css.click();
+    await expect(css).toHaveAttribute("data-copied", "true");
+    await expect(announcement(css)).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      "--radius: 0.875rem;"
+    );
+  });
+
+  // Clipboard access fails whenever the page isn't focused or the context
+  // isn't secure. The share button then threw an unhandled rejection, and
+  // the CSS copy did too; neither may claim a copy that didn't happen.
+  test("a refused write confirms nothing and throws nothing", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      const attempts: string[] = [];
+      Object.assign(window, { __writes: attempts });
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: (text: string) => {
+            attempts.push(text);
+            return Promise.reject(
+              new DOMException("Write permission denied.", "NotAllowedError")
+            );
+          },
+        },
+      });
+    });
+    const writes = () =>
+      page.evaluate(
+        () => (window as typeof window & { __writes: string[] }).__writes.length
+      );
+    await page.goto("/theme-builder");
+    const link = page.getByRole("button", { name: "Copy theme link" });
+    await link.click();
+    await expect.poll(writes).toBe(1);
+    await page.getByRole("button", { name: "View CSS code" }).click();
+    const css = page.getByRole("button", { name: "Copy CSS" });
+    await css.click();
+    await expect.poll(writes).toBe(2);
+    await expect(link).not.toHaveAttribute("data-copied");
+    await expect(css).not.toHaveAttribute("data-copied");
+    await expect(announcement(link)).toHaveText("");
+    await expect(announcement(css)).toHaveText("");
+    expect(errors).toEqual([]);
+  });
 });

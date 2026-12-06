@@ -277,8 +277,39 @@ test.describe("the code expand", () => {
         easing: EASE_OUT,
       });
     });
+
+    // The pill answered a hover and nothing else: a mouse press showed no
+    // sign that it was heard. It presses like the library's Button now.
+    test(`presses like the library's Button in the ${surface}`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await expectMotionOn(page);
+      const expand = page.getByRole("button", { name: "Expand" }).first();
+      await expect(expand).toBeVisible();
+      expect(await transitionOf(expand)).toEqual({
+        property: "scale, background-color, color",
+        duration: "0.125s",
+        easing: EASE_OUT,
+      });
+      await expectPressed(page, expand);
+    });
   }
 });
+
+/**
+ * Holds the mouse down on `control` until it has scaled to Button's press,
+ * then slides off before letting go, so no click fires.
+ */
+async function expectPressed(page: Page, control: Locator) {
+  await control.hover();
+  await page.mouse.down();
+  await expect
+    .poll(() => control.evaluate((element) => getComputedStyle(element).scale))
+    .toBe("0.98");
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+}
 
 test.describe("the docs sidebar", () => {
   const sidebar = (page: Page) => page.locator("#nd-sidebar");
@@ -554,6 +585,82 @@ test.describe("Fumadocs surfaces under reduced motion", () => {
   });
 });
 
+// The desktop table of contents keeps the heading being read in view by
+// scrolling its own list from script (fumadocs-core's TOCItem). A script
+// scroll ignores CSS `scroll-behavior`, so the call itself has to pick
+// "instant" under reduced motion (patches/fumadocs-core@16.17.8.patch).
+test.describe("the desktop table of contents", () => {
+  // Short, so the list overflows its column and has to follow the page.
+  test.use({ viewport: { width: 1440, height: 520 } });
+
+  /** Records the `behavior` of every scroll() call on the list. */
+  async function recordListScrolls(page: Page) {
+    await page.addInitScript(() => {
+      const calls: string[] = [];
+      Object.assign(window, { __tocScrolls: calls });
+      const scroll = Element.prototype.scroll;
+      Element.prototype.scroll = function (this: Element, ...args: unknown[]) {
+        const [options] = args;
+        if (options && typeof options === "object" && this.closest("#nd-toc")) {
+          calls.push(String((options as ScrollToOptions).behavior));
+        }
+        return Reflect.apply(scroll, this, args);
+      } as Element["scroll"];
+    });
+  }
+
+  /**
+   * Scrolls the page to a heading halfway down the list and returns the
+   * list's scroll calls.
+   */
+  async function followToTheMiddle(page: Page) {
+    await page.goto("/docs/components/button");
+    await expect(page.locator("#nd-toc a").first()).toBeVisible();
+    await page
+      .locator("html[data-demo-hydrated]")
+      .waitFor({ state: "attached" });
+    // The list is the links' nearest scrolling ancestor.
+    const listScrollTop = () =>
+      page
+        .locator("#nd-toc a")
+        .first()
+        .evaluate((link) => {
+          let element = link.parentElement;
+          while (element && getComputedStyle(element).overflowY !== "auto") {
+            element = element.parentElement;
+          }
+          return element?.scrollTop ?? -1;
+        });
+    const before = await listScrollTop();
+    await page.evaluate(() => {
+      const links = document.querySelectorAll("#nd-toc a");
+      const href = links[Math.floor(links.length / 2)]?.getAttribute("href");
+      document
+        .getElementById(href?.slice(1) ?? "")
+        ?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    // The list moved: the call happened, whatever its behavior.
+    await expect.poll(listScrollTop).toBeGreaterThan(before);
+    return page.evaluate(
+      () => (window as typeof window & { __tocScrolls: string[] }).__tocScrolls
+    );
+  }
+
+  test("glides with motion on", async ({ page }) => {
+    await motionOn(page);
+    await recordListScrolls(page);
+    expect(await followToTheMiddle(page)).toContain("smooth");
+  });
+
+  test("jumps under reduced motion", async ({ page }) => {
+    await expectReducedMotion(page);
+    await recordListScrolls(page);
+    const calls = await followToTheMiddle(page);
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls).not.toContain("smooth");
+  });
+});
+
 test.describe("the theme builder preview", () => {
   test("pill checkboxes ease out on the press token", async ({ page }) => {
     await motionOn(page);
@@ -575,5 +682,29 @@ test.describe("the theme builder preview", () => {
       property: "margin, translate",
       ...timing,
     });
+  });
+
+  // Hand-rolled squares on Tailwind's default 150ms, with no press at all
+  // with a mouse. They are the library's Button now.
+  test("the header buttons press like the library's Button", async ({
+    page,
+  }) => {
+    await motionOn(page);
+    await page.goto("/theme-builder");
+    await expectMotionOn(page);
+    for (const name of [
+      "Show the preview in light mode",
+      "Copy theme link",
+      "View CSS code",
+    ]) {
+      const button = page.getByRole("button", { name, exact: true });
+      // biome-ignore lint/performance/noAwaitInLoops: one press at a time, on the one mouse
+      expect(await transitionOf(button), name).toMatchObject({
+        duration: "0.125s",
+        easing: EASE_OUT,
+      });
+      expect((await transitionOf(button)).property, name).toContain("scale");
+      await expectPressed(page, button);
+    }
   });
 });

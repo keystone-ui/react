@@ -390,10 +390,10 @@ for (const viewport of VIEWPORTS) {
     // before any of them arrive, however fast the network is, so a font
     // that changes the page outside the preview fails the test every time.
     const releaseFonts = await holdGoogleFonts(page);
-    // A held stylesheet holds the load event too.
-    await page.goto("/theme-builder", { waitUntil: "domcontentloaded" });
-    // THEME_STYLE_ID in theme-builder/constants.ts: the theme is applied.
-    await expect(page.locator("style#theme-builder-css")).toBeAttached();
+    // The theme comes with the HTML. Its font is the site's own Geist, so
+    // nothing is asked of Google Fonts until a font is picked, and the
+    // load event isn't held.
+    await page.goto("/theme-builder");
     // The site's own fonts; a held stylesheet declares no faces to wait for.
     await page.evaluate(async () => {
       document.body.getBoundingClientRect();

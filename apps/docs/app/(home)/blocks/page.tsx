@@ -119,14 +119,20 @@ export default function BlocksGalleryPage() {
                     </span>
                     <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                   </div>
+                  {/* Three lines at most (the block's page has the rest),
+                      and the tag on the card's foot: descriptions run from
+                      one line to six, and each tag in a row sat at a
+                      different height. */}
                   {block.description && (
-                    <p className="mt-1 text-muted-foreground text-xs">
+                    <p className="mt-1 line-clamp-3 text-muted-foreground text-xs">
                       {block.description}
                     </p>
                   )}
-                  <span className="mt-3 inline-flex w-fit items-center rounded-full bg-muted/60 px-2 py-0.5 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
-                    {block.categoryLabel}
-                  </span>
+                  <div className="mt-auto flex pt-3">
+                    <span className="inline-flex w-fit items-center rounded-full bg-muted/60 px-2 py-0.5 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+                      {block.categoryLabel}
+                    </span>
+                  </div>
                 </Link>
               ))}
             </div>

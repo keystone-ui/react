@@ -2,6 +2,13 @@ import compactDensity from "../../../public/r/density/compact.json";
 
 export const THEME_PREVIEW_ID = "theme-preview";
 export const THEME_STYLE_ID = "theme-builder-css";
+/** The CSS panel, which the header's code button opens. */
+export const THEME_CODE_PANEL_ID = "theme-code-panel";
+/**
+ * On <html> while a link's theme waits to be applied; app/global.css hides
+ * the preview meanwhile.
+ */
+export const THEME_PENDING_ATTRIBUTE = "data-theme-pending";
 
 // ---------------------------------------------------------------------------
 // Radius

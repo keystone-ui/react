@@ -1,0 +1,17 @@
+diff --git a/dist/toc.js b/dist/toc.js
+index 9b303ae19250affb8c9dc982144d1e8ed8a40a11..3ef6baafd14a2e25f74a0a47d5a67a7c482bac47 100644
+--- a/dist/toc.js
++++ b/dist/toc.js
+@@ -51,8 +51,11 @@ function TOCItem({ ref, onActiveChange, autoScroll = true, ...props }) {
+ 		const callback = () => {
+ 			const anchor = anchorRef.current;
+ 			const container = containerRef?.current;
++			// A script scroll ignores CSS `scroll-behavior`, so it reads the
++			// reader's motion setting itself: under reduced motion the list
++			// follows the page at once instead of gliding on every scroll.
+ 			if (autoScroll && observer.activeAnchor === id && anchor && container) scrollIntoView(anchor, {
+-				behavior: isMountedRef.current ? "smooth" : "instant",
++				behavior: isMountedRef.current && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant",
+ 				block: "center",
+ 				inline: "center",
+ 				scrollMode: "always",
