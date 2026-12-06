@@ -36,3 +36,28 @@ test("a hover-capable coarse pointer leaves no hover state behind", async ({
   // a hover fill would show at once.
   expect(await outline.evaluate(background)).toBe(rest);
 });
+
+// Fumadocs' typography plugin fades a prose link to 80% on a raw `:hover`,
+// outside base.css's gated variant, so a tap on an in-page link left it
+// dimmed, and it eased back over 200ms where every other pressed control
+// snapped back (app/global.css).
+test("a prose link keeps neither a hover dim nor a fade on a coarse pointer", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/docs/installation");
+  const link = page
+    .locator("#nd-page")
+    .getByRole("link", { name: "Install from the registry" })
+    .first();
+  await link.scrollIntoViewIfNeeded();
+  expect(
+    await link.evaluate(
+      (element) => getComputedStyle(element).transitionDuration
+    )
+  ).toBe("0s");
+  await link.hover();
+  expect(
+    await link.evaluate((element) => getComputedStyle(element).opacity)
+  ).toBe("1");
+});

@@ -84,7 +84,8 @@ export function ComponentPreviewContainer({
               // `interpolate-size` lets the height tween to `auto`, so the
               // animation covers the real distance instead of racing to a
               // 2000px max-height; browsers without it switch instantly.
-              "overflow-hidden transition-[height] duration-300 ease-in-out [interpolate-size:allow-keywords]",
+              // The library's Accordion and Collapsible timing.
+              "overflow-hidden transition-[height] duration-(--duration-base) ease-(--ease-ks-out) [interpolate-size:allow-keywords]",
               expanded ? "h-auto" : "h-[140px]"
             )}
           >
@@ -108,7 +109,7 @@ export function ComponentPreviewContainer({
               {expanded ? "Collapse" : "Expand"}
               <ChevronDown
                 className={cn(
-                  "size-3 transition-transform duration-200",
+                  "size-3 transition-transform duration-(--duration-base) ease-(--ease-ks-out)",
                   expanded && "rotate-180"
                 )}
               />

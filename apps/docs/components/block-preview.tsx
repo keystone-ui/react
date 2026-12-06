@@ -170,7 +170,7 @@ export function BlockPreviewContainer({
             className={cn(
               // See component-preview-container.tsx: height tweens to auto
               // with interpolate-size instead of racing to a 3000px max.
-              "overflow-hidden transition-[height] duration-300 ease-in-out [interpolate-size:allow-keywords]",
+              "overflow-hidden transition-[height] duration-(--duration-base) ease-(--ease-ks-out) [interpolate-size:allow-keywords]",
               expanded ? "h-auto" : "h-[140px]"
             )}
           >
@@ -192,7 +192,7 @@ export function BlockPreviewContainer({
               {expanded ? "Collapse" : "Expand"}
               <ChevronDownIcon
                 className={cn(
-                  "size-3 transition-transform duration-200",
+                  "size-3 transition-transform duration-(--duration-base) ease-(--ease-ks-out)",
                   expanded && "rotate-180"
                 )}
               />

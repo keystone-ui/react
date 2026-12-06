@@ -19,6 +19,86 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Fumadocs' motion, on Keystone's tokens.
+ *
+ * Fumadocs times its own surfaces with these theme tokens: the built-in
+ * `ease`, 100 to 300ms, as long out as in. The docs chrome should move like
+ * the library it documents, so each token a docs surface reaches takes the
+ * library's timing for the same kind of surface:
+ *
+ * - Overlays (the search backdrop, the phone drawer's backdrop, the sidebar
+ *   scroll thumb as it hides): the Modal overlay, 125ms in, 100ms out.
+ * - The search dialog: none. It is a keyboard surface (Cmd+K), like the
+ *   library's command palette, so it appears and leaves at once.
+ * - The phone sidebar drawer: the drawer curve, 250ms in, 200ms out. Shorter
+ *   than the library Drawer's 500ms entrance, because a reader opens it on
+ *   most phone navigations.
+ * - The drawer's tab switcher and the home menu on a phone: the popup timing,
+ *   180ms in, two thirds of that out.
+ * - The table of contents below `xl`: the Collapsible timing, 180ms each way.
+ *
+ * The keyframes stay Fumadocs': Radix waits for `animationend` before it
+ * unmounts a closing part. Under reduced motion the block after this one
+ * swaps the moving ones for a fade.
+ * tests/fumadocs-motion.test.ts fails if Fumadocs renames a token or a
+ * keyframe. */
+@theme {
+  --animate-fd-fade-in: fd-fade-in var(--duration-fast) var(--ease-ks-out);
+  --animate-fd-fade-out: fd-fade-out calc(var(--duration-fast) * 0.8)
+    var(--ease-ks-out);
+  --animate-fd-dialog-in: none;
+  --animate-fd-dialog-out: none;
+  --animate-fd-sidebar-in: fd-sidebar-in var(--duration-slow) var(--ease-drawer);
+  --animate-fd-sidebar-out: fd-sidebar-out calc(var(--duration-slow) * 0.8)
+    var(--ease-drawer);
+  --animate-fd-popover-in: fd-popover-in var(--duration-base) var(--ease-ks-out);
+  --animate-fd-popover-out: fd-popover-out calc(var(--duration-base) * 2 / 3)
+    var(--ease-ks-out);
+  --animate-fd-collapsible-down: fd-collapsible-down var(--duration-base)
+    var(--ease-ks-out);
+  --animate-fd-collapsible-up: fd-collapsible-up var(--duration-base)
+    var(--ease-ks-out);
+  --animate-fd-nav-menu-in: fd-nav-menu-in var(--duration-base)
+    var(--ease-ks-out);
+  --animate-fd-nav-menu-out: fd-nav-menu-out calc(var(--duration-base) * 2 / 3)
+    var(--ease-ks-out);
+}
+
+/* Under reduced motion, base.css plays every animation once at 0.01ms, so
+ * these surfaces would appear and leave in a frame. The library's own
+ * overlays, drawers and popups fade in place over `--duration-fade`
+ * instead, and so do Fumadocs': the overlays, the phone drawer, the tab
+ * switcher and the home menu fade in over 125ms and out over 100ms, with no
+ * slide, scale or height. The search panel stays still (a keyboard surface)
+ * and the table of contents stays instant, like the library's Collapsible.
+ *
+ * base.css's rule is unlayered too. `revert-layer` on this more specific
+ * rule rolls `animation-duration` back past both, to the `animate-fd-*`
+ * utility, which reads the tokens set here. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animate-fd-fade-in: fd-fade-in var(--duration-fade) var(--ease-ks-out);
+    --animate-fd-fade-out: fd-fade-out calc(var(--duration-fade) * 0.8)
+      var(--ease-ks-out);
+    --animate-fd-sidebar-in: fd-fade-in var(--duration-fade) var(--ease-ks-out);
+    --animate-fd-sidebar-out: fd-fade-out calc(var(--duration-fade) * 0.8)
+      var(--ease-ks-out);
+    --animate-fd-popover-in: fd-fade-in var(--duration-fade) var(--ease-ks-out);
+    --animate-fd-popover-out: fd-fade-out calc(var(--duration-fade) * 0.8)
+      var(--ease-ks-out);
+    --animate-fd-nav-menu-in: fd-fade-in var(--duration-fade) var(--ease-ks-out);
+    --animate-fd-nav-menu-out: fd-fade-out calc(var(--duration-fade) * 0.8)
+      var(--ease-ks-out);
+  }
+
+  [class*="animate-fd-fade-"],
+  [class*="animate-fd-sidebar-"],
+  [class*="animate-fd-popover-"],
+  [class*="animate-fd-nav-menu-"] {
+    animation-duration: revert-layer;
+  }
+}
+
 /* The `dark` variant is scoped to screens, deliberately.
  *
  * Printing a dark page renders every filled surface as a solid black
@@ -275,10 +355,10 @@
 
 /* Tailwind's preflight turns the browser's tap highlight off, which left a
  * tap on a link or a Fumadocs button with no response until the next page
- * arrived. Dim it while the finger is down instead, at once: prose links
- * ease their opacity over 200ms from the utilities layer, so this is
- * unlayered, and a short tap would end before the fade showed. Letting go
- * eases back.
+ * arrived. Dim it while the finger is down instead, at once: a short tap
+ * would end before a fade showed. Letting go undims it at once too, on every
+ * control (see the prose link rule below). Unlayered, so it wins over the
+ * utilities layer.
  *
  * Every touch rule in this file leaves Keystone UI alone, so components
  * behave as they do installed: its parts (`data-slot`) and anything inside
@@ -303,6 +383,30 @@
     opacity: 0.6;
     transition-duration: 0s;
   }
+}
+
+/* Fumadocs' typography plugin fades a prose link to 80% over 200ms on a raw
+ * `:hover`, which base.css's gated `hover:` variant never sees. On a touch
+ * screen that hover sticks after a tap on an in-page link, and the fade made
+ * a released link ease back while every other control snapped back. Only a
+ * mouse or trackpad keeps it. Less specific than the press rule above, so a
+ * pressed link still dims. */
+@media not ((hover: hover) and (pointer: fine)) {
+  :where(.prose a:not([data-card])) {
+    transition: none;
+  }
+
+  :where(.prose a:not([data-card])):hover {
+    opacity: 1;
+  }
+}
+
+/* The table of contents' progress ring (Fumadocs, below `xl`) transitions
+ * `all`. Name what it animates: its arc, and the color it takes while the
+ * list is open. The duration stays the utility's, so base.css's
+ * reduced-motion rule still applies. */
+[data-toc-popover-trigger] circle {
+  transition-property: stroke-dashoffset, color;
 }
 
 @layer base {
