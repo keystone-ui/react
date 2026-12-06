@@ -308,7 +308,7 @@ function FileTreeNode({
       >
         <ChevronRight
           aria-hidden="true"
-          className="text-muted-foreground transition-[rotate] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) group-aria-expanded/folder:rotate-90 rtl:not-group-aria-expanded/folder:rotate-180"
+          className="text-muted-foreground transition-[rotate] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) group-aria-expanded/folder:rotate-90 group-data-instant/tree:transition-none rtl:not-group-aria-expanded/folder:rotate-180"
         />
         {open ? (
           <FolderOpen aria-hidden="true" className="text-muted-foreground" />
@@ -317,7 +317,11 @@ function FileTreeNode({
         )}
         <NodeName id={nameId} name={node.name} path={node.path} />
       </div>
-      <CollapsibleContent id={groupId} role="group">
+      <CollapsibleContent
+        className="group-data-instant/tree:transition-none"
+        id={groupId}
+        role="group"
+      >
         {/* Each level indents 1rem, or 8% of the width when that is less,
             so deep folders at 200% text keep room for their names. */}
         <div className="ms-[min(1rem,8%)] border-s ps-[min(0.25rem,2%)]">
@@ -366,6 +370,10 @@ export function FileTree({
   );
   const [selected, setSelected] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
+  // A folder opened or closed from the keyboard does it at once: arrowing
+  // through a tree repeats the action, and the next key should not wait on
+  // the last one's motion. A click keeps the slide.
+  const [instant, setInstant] = useState(false);
   const elements = useRef(new Map<string, HTMLElement>());
 
   const rows = visibleRows(files, expanded);
@@ -413,6 +421,7 @@ export function FileTree({
     if (action.type === "focus") {
       focus(action.path);
     } else if (action.type === "open") {
+      setInstant(true);
       setOpen(action.path, action.open);
     } else {
       select(action.path);
@@ -433,6 +442,7 @@ export function FileTree({
     selected,
     tabbable,
     toggle: (path) => {
+      setInstant(false);
       setActive(path);
       setOpen(path, !expanded.has(path));
     },
@@ -458,7 +468,12 @@ export function FileTree({
       {files.length === 0 ? (
         <p className="px-2 text-muted-foreground text-sm">No changed files</p>
       ) : (
-        <div aria-labelledby={labelId} className="flex flex-col" role="tree">
+        <div
+          aria-labelledby={labelId}
+          className="group/tree flex flex-col"
+          data-instant={instant || undefined}
+          role="tree"
+        >
           {files.map((node, index) => (
             <FileTreeNode
               context={context}

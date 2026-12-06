@@ -79,7 +79,7 @@ The same formatter keeps `null` distinct from `0`. Coercing with `Number(value)`
 
 The legend entries are real buttons with `aria-pressed`, and a hidden series stays in the list struck through rather than disappearing, because it's the only way back.
 
-Charts pass `isAnimationActive={!reducedMotion}`. `base.css` already zeroes CSS animation under `prefers-reduced-motion`, but recharts animates SVG *attributes* from JavaScript, which no stylesheet can reach, so the library's central rule doesn't cover charts. [Motion](/docs/concepts/motion) covers the reduced-motion rule.
+Charts take their animation props from `useMountOnlyAnimation`: one entrance when the chart mounts, and none under reduced motion. A legend toggle or a range switch then redraws at once. `base.css` already zeroes CSS animation under `prefers-reduced-motion`, but recharts animates SVG *attributes* from JavaScript, which no stylesheet can reach, so the library's central rule doesn't cover charts. Recharts can't read the motion tokens either, so the hook carries their values: 250 ms, the `--duration-slow` value, on the `--ease-ks-out` curve. [Motion](/docs/concepts/motion) covers the reduced-motion rule.
 
 The bars carry no click handler, on purpose. A chart whose only affordance is `onClick` on an SVG path offers nothing to a keyboard or a screen reader: no focusable target, no middle-click, no "copy link". The fix is a visually hidden list of the same links beneath it, and not creating that debt is cheaper than remediating it.
 

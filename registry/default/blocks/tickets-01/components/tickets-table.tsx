@@ -524,20 +524,25 @@ function DraggableRow({
   dragEnabled: boolean;
   children: React.ReactNode;
 }) {
-  const { setNodeRef, transform, transition, isDragging } = useSortable({
+  // The rows make way on the motion tokens rather than on dnd-kit's inline
+  // 200ms ease: an inline transition is out of reach of the tokens and of
+  // the reduced-motion rule that zeroes them. Only while a row is being
+  // dragged, though: on the drop the rows move to their new places in the
+  // list and lose their offsets in the same frame, so they are already where
+  // they look. A transition there would slide each one back from a row away.
+  const { setNodeRef, transform, isDragging, isSorting } = useSortable({
     id: ticket.id,
+    transition: null,
   });
 
   return (
     <TableRow
-      className="group/row relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
+      className="group/row relative z-0 not-data-sorting:transition-none transition-transform duration-(--duration-base) ease-(--ease-ks-out) data-[dragging=true]:z-10 data-[dragging=true]:opacity-80 data-[dragging=true]:transition-none"
       data-dragging={isDragging || undefined}
+      data-sorting={isSorting || undefined}
       data-state={isSelected ? "selected" : undefined}
       ref={setNodeRef}
-      style={{
-        transform: CSS.Transform.toString(transform),
-        transition,
-      }}
+      style={{ transform: CSS.Transform.toString(transform) }}
     >
       <TableCell className={`px-1 ${PINNED_BELOW_MD}`} pinned>
         <DragHandle disabled={!dragEnabled} id={ticket.id} />

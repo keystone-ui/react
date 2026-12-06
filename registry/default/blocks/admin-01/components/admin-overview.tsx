@@ -21,24 +21,28 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { StatDelta, StatValue } from "@/components/ui/stat";
-import { useMountOnlyAnimation } from "@/components/use-reduced-motion";
+import type { ChartAnimation } from "@/components/use-reduced-motion";
 
 interface AdminOverviewProps {
+  /**
+   * The chart's entrance, from `useMountOnlyAnimation` in the page: this view
+   * unmounts when another section opens, so state kept here would replay the
+   * entrance on every return.
+   */
+  animation: ChartAnimation;
   hidden: ReadonlySet<string>;
   metrics: readonly AdminMetric[];
   onToggle: (key: string) => void;
-  reducedMotion: boolean;
   signups: readonly SignupPoint[];
 }
 
 export function AdminOverview({
+  animation,
   hidden,
   metrics,
   onToggle,
-  reducedMotion,
   signups,
 }: AdminOverviewProps) {
-  const animation = useMountOnlyAnimation(reducedMotion);
   const shown = SIGNUP_SERIES.filter((item) => !hidden.has(item.key));
 
   const config = Object.fromEntries(

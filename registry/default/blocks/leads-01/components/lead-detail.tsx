@@ -300,13 +300,12 @@ export function LeadDetail({
       return;
     }
     const tokens = getComputedStyle(body);
-    // Opening is a change of place; stepping is a quick hand-off.
-    const duration = toMs(
-      tokens.getPropertyValue(
-        enter === "open" ? "--duration-slow" : "--duration-fast"
-      ),
-      enter === "open" ? 250 : 150
-    );
+    // Opening is a change of place; stepping is a quick hand-off. The
+    // fallbacks are the tokens' values, for a copy without base.css.
+    const duration =
+      enter === "open"
+        ? toMs(tokens.getPropertyValue("--duration-slow"), 250)
+        : toMs(tokens.getPropertyValue("--duration-fast"), 125);
     const easing =
       tokens.getPropertyValue("--ease-ks-out").trim() ||
       "cubic-bezier(0.23, 1, 0.32, 1)";
@@ -1067,7 +1066,7 @@ function StageStepper({
               <span
                 aria-hidden
                 className={cn(
-                  "h-1 w-full rounded-full transition-colors duration-(--duration-fast)",
+                  "h-1 w-full rounded-full transition-colors duration-(--duration-fast) ease-(--ease-ks-out)",
                   index <= reached
                     ? "bg-foreground"
                     : "bg-muted group-hover:bg-muted-foreground/40"

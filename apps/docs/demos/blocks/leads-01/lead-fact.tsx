@@ -149,7 +149,7 @@ export function WebsiteFact({ onChange, website }: WebsiteFactProps) {
         render={
           <Button
             aria-label="Website options"
-            className="shrink-0 opacity-0 pointer-coarse:opacity-100 transition-[opacity,scale,background-color,color,border-color,box-shadow,outline-color] focus-visible:opacity-100 group-focus-within/fact:opacity-100 group-hover/fact:opacity-100 data-popup-open:opacity-100"
+            className="shrink-0 opacity-0 pointer-coarse:opacity-100 transition-[opacity,scale,background-color,color,border-color,box-shadow,outline-color] duration-(--duration-fast) ease-(--ease-ks-out) focus-visible:opacity-100 group-focus-within/fact:opacity-100 group-hover/fact:opacity-100 data-popup-open:opacity-100"
             size="icon-xs"
             variant="ghost"
           />

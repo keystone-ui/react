@@ -167,8 +167,15 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
   const animated = mode === "drawer" || mode === "full";
   // The docked pop-up and the minimized bar leave the same way, with a short
   // fade and drop that ends in onClose (see DOCKED_MOTION). Escape is
-  // repeated too often to wait on motion, so it closes them at once.
-  const close = () => setLeaving(true);
+  // repeated too often to wait on motion, so it closes them at once, and so
+  // does any close under reduced motion, where there is no fade to wait for.
+  const close = () => {
+    if (!animated && prefersReducedMotion()) {
+      onClose();
+      return;
+    }
+    setLeaving(true);
+  };
   const closeByKey = animated ? close : onClose;
   const { dockedClass, onDockedExit } = useDockedExit(
     leaving,
@@ -682,10 +689,21 @@ function useDockedExit(
  * The docked pop-up and minimized bar rise 8px into place as they mount
  * (`@starting-style`) and drop back as they leave. `translate`, not
  * `transform`: dragging the pop-up writes `transform`, and the two compose.
+ * The exit takes two thirds of the entrance, 120ms at the default token, as
+ * Keystone's popups do: a dismissal should get out of the way.
  */
 const DOCKED_MOTION =
   "transition-[opacity,translate] duration-(--duration-base) ease-(--ease-ks-out) starting:translate-y-2 starting:opacity-0";
-const DOCKED_GONE = "pointer-events-none translate-y-2 opacity-0";
+const DOCKED_GONE =
+  "pointer-events-none translate-y-2 opacity-0 duration-[calc(var(--duration-base)*2/3)]";
+
+/** Whether the reader asked for reduced motion, read at the moment of use. */
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 /** Where the pop-up sits once it has been moved or resized, in viewport px. */
 interface Frame {

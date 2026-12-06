@@ -353,7 +353,7 @@ export function MenuPage({
     }
     const tokens = getComputedStyle(node);
     const timing = {
-      duration: toMs(tokens.getPropertyValue("--duration-fast"), 150),
+      duration: toMs(tokens.getPropertyValue("--duration-fast"), 125),
       easing:
         tokens.getPropertyValue("--ease-ks-out").trim() ||
         "cubic-bezier(0.23, 1, 0.32, 1)",
