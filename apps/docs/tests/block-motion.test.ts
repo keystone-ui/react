@@ -4,13 +4,13 @@
  * library's tests never see, and a consumer installs it as it is.
  *
  * - A CSS transition times itself from the motion tokens, duration and
- *   curve both, so it changes with the scale and the reduced-motion rule
- *   that zeroes the tokens stops it. A bare `transition-colors` ran on
+ *   curve both, so it changes with the scale. A bare `transition-colors` ran on
  *   Tailwind's 150ms and its weak default curve.
  * - Motion run from script reads the same tokens. Its fallback, for a copy
  *   installed without `base.css`, is the token's own value; a stale 150ms or
  *   200ms drifted from the 125ms and 180ms every CSS transition beside it
- *   runs.
+ *   runs. The stylesheet's reduced-motion rule cannot reach it, so the file
+ *   that runs it checks the preference itself.
  * - Recharts cannot read CSS, so the chart entrance carries the token values
  *   itself: `--duration-slow` and the `--ease-ks-out` curve.
  * - dnd-kit's own `transition` is an inline style, out of reach of the
@@ -50,13 +50,17 @@ const TOKEN_EASE = /ease-\(--ease-[a-z-]+[,)]/;
 const LITERAL_DURATION = /\bduration-(?:\d+|\[\d+(?:\.\d+)?m?s\])(?![\w-])/;
 /** `toMs(tokens.getPropertyValue("--duration-fast"), 125)` */
 const TOKEN_FALLBACK =
-  /getPropertyValue\("--(duration-[a-z]+)"\),\s*(\d+(?:\.\d+)?)\s*\)/g;
+  /getPropertyValue\(\s*"--(duration-[a-z]+)"\s*\),\s*(\d+(?:\.\d+)?)\s*\)/g;
 /** `tokens.getPropertyValue("--ease-ks-out").trim() || "cubic-bezier(…)"` */
 const EASE_FALLBACK =
-  /getPropertyValue\("--(ease-[a-z-]+)"\)\.trim\(\)\s*\|\|\s*"([^"]+)"/g;
+  /getPropertyValue\(\s*"--(ease-[a-z-]+)"\s*\)\.trim\(\)\s*\|\|\s*"([^"]+)"/g;
 /** dnd-kit's inline transition, taken from `useSortable`. */
 const SORTABLE_TRANSITION =
   /const \{[^}]*\btransition\b[^}]*\}\s*=\s*useSortable/;
+/** A Web Animations call: `element.animate(keyframes, options)`. */
+const SCRIPT_ANIMATION = /\.animate\(/;
+/** The preference read directly, or through Keystone's hook. */
+const REDUCE_CHECK = /\(prefers-reduced-motion: reduce\)|\buseReducedMotion\(/;
 const SPACES = /\s+/g;
 
 function sourceFiles(): string[] {
@@ -169,6 +173,17 @@ describe("block motion", () => {
     const offenders = files
       .filter((file) => SORTABLE_TRANSITION.test(readFileSync(file, "utf-8")))
       .map((file) => relative(BLOCKS, file));
+    expect(offenders).toEqual([]);
+  });
+
+  it("checks reduced motion itself wherever script runs the motion", () => {
+    const animated = files.filter((file) =>
+      SCRIPT_ANIMATION.test(readFileSync(file, "utf-8"))
+    );
+    const offenders = animated
+      .filter((file) => !REDUCE_CHECK.test(readFileSync(file, "utf-8")))
+      .map((file) => relative(BLOCKS, file));
+    expect(animated.length).toBeGreaterThan(0);
     expect(offenders).toEqual([]);
   });
 

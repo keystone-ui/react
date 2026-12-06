@@ -868,8 +868,10 @@ function measureRows(container: HTMLElement) {
  * the glide plays only when `glideKey` changed too, so a search typed
  * letter by letter re-renders at once. A change made from the keyboard
  * swaps at once as well: someone stepping through sorts and filters with
- * keys repeats the action, and a glide on every press reads as lag. The
- * motion tokens drive it, so reduced motion stops it.
+ * keys repeats the action, and a glide on every press reads as lag. It runs
+ * on the motion tokens, from script, out of reach of the stylesheet's
+ * reduced-motion rule, so it checks the preference itself and swaps at once
+ * under reduced motion.
  */
 function useRowGlide(
   ref: RefObject<HTMLElement | null>,
@@ -903,7 +905,10 @@ function useRowGlide(
     const after = measureRows(container);
     const previous = before.current;
     before.current = after;
-    const glide = lastGlide.current !== glideKey && !byKeyboard.current;
+    const glide =
+      lastGlide.current !== glideKey &&
+      !byKeyboard.current &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     lastGlide.current = glideKey;
     if (!(previous && glide) || after.size > GLIDE_LIMIT) {
       return;

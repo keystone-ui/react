@@ -107,6 +107,47 @@ function runningOn(
   );
 }
 
+/**
+ * Records every element script animates from here on, as each animation
+ * starts, so a count does not depend on reading it inside the motion's own
+ * time.
+ */
+function recordScriptAnimations(page: Page): Promise<void> {
+  return page.evaluate(() => {
+    const holder = window as unknown as { animated: Element[] };
+    holder.animated = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (
+      this: Element,
+      ...args: Parameters<Element["animate"]>
+    ) {
+      holder.animated.push(this);
+      return animate.apply(this, args);
+    };
+  });
+}
+
+/**
+ * Recorded script animations on a match for `selector` or inside one, or,
+ * `around`, on an element that holds one.
+ */
+function scriptAnimatedOn(
+  page: Page,
+  selector: string,
+  around = false
+): Promise<number> {
+  return page.evaluate(
+    ({ match, holds }) =>
+      (window as unknown as { animated: Element[] }).animated.filter(
+        (target) =>
+          holds
+            ? target.querySelector(match) !== null
+            : target.closest(match) !== null
+      ).length,
+    { holds: around, match: selector }
+  );
+}
+
 /** Waits two frames, so a 0.01ms animation started this frame has ended. */
 function twoFrames(page: Page): Promise<void> {
   return page.evaluate(
@@ -393,24 +434,8 @@ test.describe("block motion, with motion allowed", () => {
     page,
   }) => {
     await gotoPreview(page, "block-leads-01");
-    // Every animation started on a row, counted as it starts, so the count
-    // does not depend on reading it inside the glide's 180ms.
-    await page.evaluate(() => {
-      const counter = window as unknown as { glides: number };
-      counter.glides = 0;
-      const animate = Element.prototype.animate;
-      Element.prototype.animate = function (
-        this: Element,
-        ...args: Parameters<Element["animate"]>
-      ) {
-        if (this.matches("[data-glide-id]")) {
-          counter.glides += 1;
-        }
-        return animate.apply(this, args);
-      };
-    });
-    const glides = () =>
-      page.evaluate(() => (window as unknown as { glides: number }).glides);
+    await recordScriptAnimations(page);
+    const glides = () => scriptAnimatedOn(page, "[data-glide-id]");
     const order = () =>
       page
         .locator("[data-glide-id]")
@@ -463,20 +488,33 @@ test.describe("block motion, with reduced motion", () => {
     expect(durationFor(style, "transform")).toBeLessThan(0.001);
   });
 
-  test("leads-01 runs no keyframes after a pointer sorts, opens a menu page or opens a record", async ({
+  test("leads-01 starts no keyframes after a pointer sorts, opens a menu page or opens a record", async ({
     page,
   }) => {
+    // The stylesheet's reduced-motion rule cannot reach these: script starts
+    // them, so the block must not start them at all.
     await gotoPreview(page, "block-leads-01");
+    await recordScriptAnimations(page);
     await page
       .locator('[data-slot="table-sort-button"]')
       .filter({ hasText: "Value" })
       .click();
     await twoFrames(page);
+    expect(await scriptAnimatedOn(page, "[data-glide-id]")).toBe(0);
     expect(await runningOn(page, "[data-glide-id]")).toBe(0);
 
     await page.getByRole("button", { name: "Filter" }).first().click();
+    // The popover's own fade in, which the library keeps under reduced
+    // motion, ends before the page opens, so anything still running after it
+    // is the page's.
+    await expect
+      .poll(() => runningOn(page, '[data-slot="popover-content"]'))
+      .toBe(0);
     await page.getByRole("option", { name: "Stage" }).click();
     await twoFrames(page);
+    expect(await scriptAnimatedOn(page, '[data-slot="popover-content"]')).toBe(
+      0
+    );
     expect(await runningOn(page, '[data-slot="popover-content"]')).toBe(0);
     await page.keyboard.press("Escape");
 
@@ -484,6 +522,7 @@ test.describe("block motion, with reduced motion", () => {
     const heading = page.getByRole("heading", { level: 2 }).first();
     await expect(heading).toBeFocused();
     await twoFrames(page);
+    expect(await scriptAnimatedOn(page, "h2[tabindex='-1']", true)).toBe(0);
     expect(await runningOn(page, "h2[tabindex='-1']", true)).toBe(0);
   });
 
@@ -491,12 +530,9 @@ test.describe("block motion, with reduced motion", () => {
     page,
   }) => {
     const dialog = await openComposer(page);
-    // A reduced-motion rule that leaves no transition at all, so no
-    // transitionend: the close must not wait on its fallback timer. Unlayered
-    // and after base.css, like the rule it stands in for.
-    await page.addStyleTag({
-      content: ":where(*) { transition-duration: 0s; }",
-    });
+    // The reduced-motion rule leaves no transition at all, so no
+    // transitionend comes: the close must not wait on its fallback timer.
+    expect(durationFor(await transitionOf(dialog), "opacity")).toBe(0);
     await page.clock.install();
     await page.clock.pauseAt(Date.now() + 1000);
     await dialog.getByRole("button", { name: "Close" }).click();

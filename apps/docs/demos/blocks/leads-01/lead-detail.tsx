@@ -250,10 +250,11 @@ export function LeadDetail({
   }, [onClose, onNext, onPrevious]);
 
   // Opening rises the record 6px into place; Next comes up from below and
-  // Previous down from above, matching the arrows. Durations come from the
-  // motion tokens, which the reduced-motion rule sets to 0.01ms. A record
-  // reached from the keyboard (J / K, or Enter on a button) appears at once:
-  // holding J would otherwise restart the fade on every step.
+  // Previous down from above, matching the arrows, on the motion tokens. A
+  // record reached from the keyboard (J / K, or Enter on a button) appears at
+  // once: holding J would otherwise restart the fade on every step. So does
+  // any record under reduced motion: this runs from script, out of reach of
+  // the stylesheet's reduced-motion rule, so it checks the preference itself.
   const bodyRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   // The list's row that opened the record unmounts with the list, taking
@@ -288,7 +289,10 @@ export function LeadDetail({
     for (const animation of body.getAnimations()) {
       animation.cancel();
     }
-    if (byKeyboard.current) {
+    if (
+      byKeyboard.current ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
     const tokens = getComputedStyle(body);

@@ -657,9 +657,10 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
 }
 
 /**
- * Ends a docked shell's exit: onClose once its own fade has finished, or
- * after 400ms if no transition runs (a background tab, or styles that drop
- * it). Returns the shells' classes and their onTransitionEnd.
+ * Ends a docked shell's exit: onClose once its own fade has finished, or,
+ * if no transitionend comes (a background tab, or styles that drop the
+ * transition), once the exit's own time has passed with a margin. Returns
+ * the shells' classes and their onTransitionEnd.
  */
 function useDockedExit(
   leaving: boolean,
@@ -672,7 +673,15 @@ function useDockedExit(
     if (!docked) {
       return;
     }
-    const timer = setTimeout(onClose, 400);
+    // The exit is two thirds of --duration-base (DOCKED_GONE); 120ms at the
+    // default token, so the timer fires at 220ms.
+    const base = toMs(
+      getComputedStyle(document.documentElement).getPropertyValue(
+        "--duration-base"
+      ),
+      180
+    );
+    const timer = setTimeout(onClose, (base * 2) / 3 + EXIT_MARGIN_MS);
     return () => clearTimeout(timer);
   }, [docked, onClose]);
   return {
@@ -696,6 +705,18 @@ const DOCKED_MOTION =
   "transition-[opacity,translate] duration-(--duration-base) ease-(--ease-ks-out) starting:translate-y-2 starting:opacity-0";
 const DOCKED_GONE =
   "pointer-events-none translate-y-2 opacity-0 duration-[calc(var(--duration-base)*2/3)]";
+
+/** How long past its own time the docked exit's fallback timer waits. */
+const EXIT_MARGIN_MS = 100;
+
+/** A CSS time token in ms. Browsers report "180ms" as ".18s". */
+function toMs(value: string, fallback: number) {
+  const number = Number.parseFloat(value);
+  if (Number.isNaN(number)) {
+    return fallback;
+  }
+  return value.trim().endsWith("ms") ? number : number * 1000;
+}
 
 /** Whether the reader asked for reduced motion, read at the moment of use. */
 function prefersReducedMotion() {
