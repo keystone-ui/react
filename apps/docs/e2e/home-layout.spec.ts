@@ -39,6 +39,13 @@ test("the theme builder names the page instead of repeating the brand", async ({
   await expect(
     page.getByRole("link", { name: "Keystone UI", exact: true })
   ).toHaveCount(1);
+  // The nav link right above the heading spells it the same way.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(
+    page
+      .locator("header#nd-nav")
+      .getByRole("link", { name: "Theme builder", exact: true })
+  ).toBeVisible();
 });
 
 // Descriptions run from one line to six, so each card in a row put its
