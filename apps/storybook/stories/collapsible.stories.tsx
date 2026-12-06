@@ -426,9 +426,10 @@ export const KeyboardTogglesAtOnce: Story = {
     await expect(panel.hidden).toBe(false);
     await expect(panel).toHaveAttribute("data-instant");
     await expect(getComputedStyle(panel).transitionProperty).toBe("none");
-    await expect(Math.round(panel.getBoundingClientRect().height)).toBe(
-      panel.scrollHeight
-    );
+    // scrollHeight is a whole number; the box can be a fraction of one.
+    await expect(
+      Math.abs(panel.getBoundingClientRect().height - panel.scrollHeight)
+    ).toBeLessThan(1);
     await expect(panel.getAnimations()).toEqual([]);
     await input.keyboard("{Enter}");
     await frames(3);

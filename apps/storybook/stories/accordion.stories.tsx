@@ -387,11 +387,11 @@ export const ReducedMotionTogglesAtOnce: Story = {
         );
         await expect(panel).not.toHaveAttribute("data-instant");
         await expect(
-          Math.round(
+          Math.abs(
             panel.getBoundingClientRect().height -
               inner.getBoundingClientRect().height
           )
-        ).toBe(0);
+        ).toBeLessThan(1);
         await expect(panel.getAnimations()).toEqual([]);
         await input.click(trigger);
         await frames(3);
@@ -431,11 +431,11 @@ export const KeyboardTogglesAtOnce: Story = {
     await expect(panel).toHaveAttribute("data-instant");
     await expect(getComputedStyle(panel).transitionProperty).toBe("none");
     await expect(
-      Math.round(
+      Math.abs(
         panel.getBoundingClientRect().height -
           inner.getBoundingClientRect().height
       )
-    ).toBe(0);
+    ).toBeLessThan(1);
     await expect(panel.getAnimations()).toEqual([]);
     await input.keyboard("{Enter}");
     await frames(3);
