@@ -17,10 +17,15 @@
  *    author styles beat every cascade layer, so a zero-specificity rule still
  *    overrides `duration-*` / `animate-*` utilities (in `@layer utilities`)
  *    while any consumer selector can override it back. Inside `@layer base`
- *    the rule would lose to every utility and silently do nothing. Spinners
- *    and indeterminate progress are exempt -- a stopped spinner reads as a
- *    hung UI -- and the view-transition pseudo-elements are zeroed by name,
- *    because `*` never matches a pseudo-element.
+ *    the rule would lose to every utility and silently do nothing. Spinners,
+ *    indeterminate progress and the typing dots are exempt -- a stopped
+ *    activity indicator reads as a hung UI -- and the view-transition
+ *    pseudo-elements are zeroed by name, because `*` never matches a
+ *    pseudo-element. Transitions get `0s`, never a tiny duration: with
+ *    0.01ms every element transitioned every change (`transition-property`
+ *    defaults to `all`). The enter/exit surfaces keep an opacity fade over
+ *    `--duration-fade`, and their movement from-values only apply without a
+ *    reduced-motion preference.
  *
  *  - The scrollbar skin is opt-in. A bare `*` selector restyled the page
  *    scrollbar of every app that imported the file.
@@ -61,7 +66,116 @@ const VIEW_TRANSITION_PSEUDOS = [
   "::view-transition-old(*)",
   "::view-transition-new(*)",
 ];
-const REDUCED_MOTION_EXEMPTIONS = [".animate-spin", "[data-indeterminate]"];
+const REDUCED_MOTION_EXEMPTIONS = [
+  ".animate-spin",
+  "[data-indeterminate]",
+  '[data-slot="message-typing-dot"]',
+];
+const TRANSITION_DURATION_ZERO = /transition-duration:\s*0s;/;
+const TRANSITION_DELAY_ZERO = /transition-delay:\s*0s;/;
+const ANIMATION_DURATION_TINY = /animation-duration:\s*0\.01ms;/;
+const ANIMATION_ONCE = /animation-iteration-count:\s*1;/;
+const FADE_TOKEN_DECLARED = /--duration-fade:\s*\d+ms;/;
+const FADE_TOKEN_SET = /--duration-fade\s*:/;
+const NO_PREFERENCE = "(prefers-reduced-motion: no-preference)";
+const REDUCE = "(prefers-reduced-motion: reduce)";
+const FROM_VALUE_STATE = /\[data-(?:starting|ending)-style\]/;
+/** A from-value that moves: anything but the identity scale, translate or transform. */
+const MOVEMENT_DECLARATION =
+  /(?:^|;)\s*(?:scale:(?!\s*1\s*;)[^;]+|translate:(?!\s*0(?:px)?\s+0(?:px)?\s*;)[^;]+|transform:(?!\s*none\s*;)[^;]+);/;
+const FADE_TRANSITION = /transition:\s*opacity\s+var\(--duration-fade\)/;
+const FADE_EXIT =
+  /transition-duration:\s*calc\(var\(--duration-fade\)\s*\*\s*0\.8\)/;
+/** Every surface that appears and leaves keeps a fade under reduced motion. */
+const FADE_SLOTS = [
+  "popover-content",
+  "hover-card-content",
+  "dropdown-menu-content",
+  "dropdown-menu-sub-content",
+  "select-content",
+  "combobox-content",
+  "tooltip-content",
+  "modal-overlay",
+  "modal-content",
+  "alert-dialog-overlay",
+  "alert-dialog-content",
+  "drawer-overlay",
+  "drawer-content",
+  "toast",
+  "selection-bar-toolbar",
+  "message-scroller-button",
+  "field-error",
+];
+
+interface CssRule {
+  /** The at-rule preludes around the rule, outermost first. */
+  at: string[];
+  body: string;
+  selectors: string[];
+}
+
+/** A selector list split on its top-level commas, whitespace collapsed. */
+function selectorList(prelude: string): string[] {
+  const selectors: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < prelude.length; i++) {
+    const ch = prelude[i];
+    if (ch === "(" || ch === "[") {
+      depth++;
+    } else if (ch === ")" || ch === "]") {
+      depth--;
+    } else if (ch === "," && depth === 0) {
+      selectors.push(prelude.slice(start, i));
+      start = i + 1;
+    }
+  }
+  selectors.push(prelude.slice(start));
+  return selectors.map((s) => s.replaceAll(/\s+/g, " ").trim());
+}
+
+/** Style rules with the at-rules around them. Nested `&` rules are flattened. */
+function cssRules(text: string = css, at: string[] = []): CssRule[] {
+  const rules: CssRule[] = [];
+  let preludeStart = 0;
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === "{") {
+      const prelude = text.slice(preludeStart, i).trim();
+      let depth = 0;
+      let end = i;
+      for (; end < text.length; end++) {
+        if (text[end] === "{") {
+          depth++;
+        } else if (text[end] === "}") {
+          depth--;
+          if (depth === 0) {
+            break;
+          }
+        }
+      }
+      const body = text.slice(i + 1, end);
+      if (prelude.startsWith("@")) {
+        rules.push(...cssRules(body, [...at, prelude.replaceAll(/\s+/g, " ")]));
+      } else {
+        rules.push({ selectors: selectorList(prelude), body, at });
+      }
+      i = end + 1;
+      preludeStart = i;
+    } else {
+      if (ch === ";" || ch === "}") {
+        preludeStart = i + 1;
+      }
+      i++;
+    }
+  }
+  return rules;
+}
+
+function inMedia(rule: CssRule, query: string): boolean {
+  return rule.at.some((prelude) => prelude.includes(query));
+}
 const BARE_STAR_SCROLLBAR = /^\s*\*\s*\{[^}]*scrollbar-width/m;
 const BARE_STAR_WEBKIT_SCROLLBAR = /^\s*\*::-webkit-scrollbar/m;
 const SCROLLBAR_OPT_IN = /\.ks-scrollbar/;
@@ -218,6 +332,8 @@ const INSTANT_SLOTS = [
   "dropdown-menu-sub-content",
   "hover-card-content",
   "popover-content",
+  "select-content",
+  "combobox-content",
   "tooltip-content",
 ];
 
@@ -243,6 +359,16 @@ describe("keyboard surfaces", () => {
       );
       expect(endingDuration).toBeGreaterThan(-1);
       expect(rule.index).toBeGreaterThan(endingDuration);
+    }
+  );
+
+  it.each(["accordion-panel", "collapsible-content"])(
+    "%s drops its height transition when toggled from the keyboard",
+    (slot) => {
+      // Unlayered, so it beats the panel's transition utility.
+      const rule = ruleWith(`[data-slot="${slot}"][data-instant]`);
+      expect(rule.body).toMatch(TRANSITION_NONE);
+      expect(depthAt(rule.index)).toBe(0);
     }
   );
 
@@ -299,11 +425,63 @@ describe("reduced motion", () => {
     }
   });
 
-  it("exempts spinners and indeterminate progress", () => {
+  it("exempts spinners, indeterminate progress and the typing dots", () => {
     const { body } = reducedMotionBlock();
     for (const selector of REDUCED_MOTION_EXEMPTIONS) {
       expect(body).toContain(selector);
     }
+  });
+
+  it("stops transitions with 0s, not a tiny duration, so undeclared properties never transition", () => {
+    const universal = cssRules().filter(
+      (rule) =>
+        inMedia(rule, REDUCE) &&
+        rule.selectors.some((selector) => selector.startsWith(":where("))
+    );
+    expect(universal).toHaveLength(1);
+    const { body } = universal[0];
+    expect(body).toMatch(TRANSITION_DURATION_ZERO);
+    // A zero duration with a delay still runs a transition.
+    expect(body).toMatch(TRANSITION_DELAY_ZERO);
+    // Animations keep a near-zero duration, so animationend still fires.
+    expect(body).toMatch(ANIMATION_DURATION_TINY);
+    expect(body).toMatch(ANIMATION_ONCE);
+  });
+
+  it("leaves --duration-fade alone, so enter/exit surfaces keep their fade", () => {
+    expect(themeBlocks()).toMatch(FADE_TOKEN_DECLARED);
+    expect(reducedMotionBlock().body).not.toMatch(FADE_TOKEN_SET);
+  });
+
+  it.each(FADE_SLOTS)("%s fades in place over --duration-fade", (slot) => {
+    const reduced = cssRules().filter((rule) => inMedia(rule, REDUCE));
+    const fade = reduced.find((rule) =>
+      rule.selectors.includes(`[data-slot="${slot}"]`)
+    );
+    expect(fade?.body).toMatch(FADE_TRANSITION);
+  });
+
+  it("fades the surfaces out at four fifths of the fade", () => {
+    const exits = cssRules().filter(
+      (rule) => inMedia(rule, REDUCE) && FADE_EXIT.test(rule.body)
+    );
+    const selectors = exits.flatMap((rule) => rule.selectors).join("\n");
+    for (const slot of FADE_SLOTS.filter((s) => s !== "field-error")) {
+      expect(selectors, slot).toContain(`[data-slot="${slot}"]`);
+    }
+  });
+
+  it("moves a surface from its from-values only without a reduced-motion preference", () => {
+    const moving = cssRules().filter(
+      (rule) =>
+        rule.selectors.some((selector) => FROM_VALUE_STATE.test(selector)) &&
+        MOVEMENT_DECLARATION.test(`;${rule.body}`)
+    );
+    expect(moving.length).toBeGreaterThan(0);
+    const unguarded = moving
+      .filter((rule) => !inMedia(rule, NO_PREFERENCE))
+      .map((rule) => rule.selectors[0]);
+    expect(unguarded).toEqual([]);
   });
 });
 
@@ -354,6 +532,8 @@ describe("ks-typeset", () => {
 const SHIMMER_BLOCK = /@utility ks-shimmer\s*\{([\s\S]*?)\n\}/;
 const SHIMMER_FROM_TOKEN =
   /animation:\s*ks-shimmer-sweep\s+calc\(var\(--duration-/;
+const SKELETON_SHIMMER =
+  /--animate-skeleton-shimmer:\s*skeleton-shimmer\s+\S+\s+([\w-]+)/;
 
 describe("ks-scroll-fade and ks-shimmer", () => {
   it("guard ks-scroll-fade behind scroll-driven animation support", () => {
@@ -368,6 +548,10 @@ describe("ks-scroll-fade and ks-shimmer", () => {
   it("time ks-shimmer from a duration token, so reduced motion freezes it", () => {
     const shimmer = css.match(SHIMMER_BLOCK)?.[1] ?? "";
     expect(shimmer).toMatch(SHIMMER_FROM_TOKEN);
+  });
+
+  it("sweeps the skeleton shimmer at a constant speed, like ks-shimmer", () => {
+    expect(css.match(SKELETON_SHIMMER)?.[1]).toBe("linear");
   });
 });
 

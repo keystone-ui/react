@@ -86,7 +86,20 @@ const CAROUSEL_ARROW_BASE =
  * space after `not` is required: `not(` is a function, and never matches.
  */
 const AUTO_HIDE_ARROW =
-  "opacity-0 [@media(not_((hover:hover)_and_(pointer:fine)))]:opacity-100 transition-[opacity,scale,background-color,color,border-color,box-shadow,outline-color] focus-visible:opacity-100 group-hover/carousel:opacity-100";
+  "opacity-0 [@media(not_((hover:hover)_and_(pointer:fine)))]:opacity-100 transition-[opacity,scale,background-color,color,border-color,box-shadow,outline-color] duration-(--duration-fast,125ms) focus-visible:opacity-100 group-hover/carousel:opacity-100";
+
+/**
+ * Whether a slide change should jump instead of glide. Embla scrolls with
+ * its own physics, which the CSS `scroll-behavior` reset in base.css cannot
+ * reach, so the arrows, the arrow keys and the dots pass Embla's `jump`
+ * flag under reduced motion. A drag still follows the finger.
+ */
+function shouldJump(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 function useCarousel() {
   const context = useContext(CarouselContext);
@@ -141,11 +154,11 @@ function Carousel({
   );
 
   const scrollPrev = useCallback(() => {
-    api?.scrollPrev();
+    api?.scrollPrev(shouldJump());
   }, [api]);
 
   const scrollNext = useCallback(() => {
-    api?.scrollNext();
+    api?.scrollNext(shouldJump());
   }, [api]);
 
   const handleKeyDown = useCallback(
@@ -453,7 +466,7 @@ function CarouselDots({ className, ...props }: ComponentProps<"div">) {
           data-active={index === selectedIndex || undefined}
           // biome-ignore lint/suspicious/noArrayIndexKey: position is identity for slide dot indicators
           key={index}
-          onClick={() => api?.scrollTo(index)}
+          onClick={() => api?.scrollTo(index, shouldJump())}
           type="button"
         />
       ))}

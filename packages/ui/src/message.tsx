@@ -212,12 +212,18 @@ function MessageTypingDots({
       data-slot="message-typing-dots"
       {...props}
     >
+      {/* The dots keep pulsing under reduced motion, as a spinner keeps
+          spinning: base.css exempts `message-typing-dot`. A frozen "someone
+          is writing" reads as a hung thread. The stagger reads
+          `--duration-fade`, which reduced motion leaves alone, so the dots
+          stay out of step there too: 0, 250 and 500ms. */}
       {[0, 1, 2].map((dot) => (
         <span
           className="size-1.5 animate-pulse rounded-full bg-muted-foreground"
+          data-slot="message-typing-dot"
           key={dot}
           style={{
-            animationDelay: `calc(var(--duration-slow, 250ms) * ${dot})`,
+            animationDelay: `calc(var(--duration-fade, 125ms) * ${dot * 2})`,
           }}
         />
       ))}

@@ -62,7 +62,7 @@ function BreadcrumbLink({ className, render, ...props }: BreadcrumbLinkProps) {
     props: mergeProps<"a">(
       {
         className: cn(
-          "transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:text-foreground",
+          "transition-colors duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:text-foreground",
           className
         ),
       },

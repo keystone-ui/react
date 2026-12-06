@@ -202,9 +202,13 @@ interface SortableItemProps extends ComponentProps<"li"> {
  * buttons and inputs inside the item keep working.
  *
  * dnd-kit's own transition is off: the item animates its inline transform
- * with the duration tokens instead, so the reduced-motion rule in base.css
- * stops it like every other transition. The item being dragged follows the
- * pointer with no transition at all.
+ * with a transition class on the duration tokens instead, so the
+ * reduced-motion rule in base.css stops it like every other transition. The
+ * transition runs only while a drag is under way. On a drop the new order
+ * renders in the same frame as the transforms clear, so the items are
+ * already where they belong; a transition then would throw each one back by
+ * a row and slide it home. The item being dragged follows the pointer with
+ * no transition at all.
  */
 function SortableItem({
   id,
@@ -216,6 +220,7 @@ function SortableItem({
   const {
     attributes,
     isDragging,
+    isSorting,
     listeners,
     setActivatorNodeRef,
     setNodeRef,
@@ -238,11 +243,12 @@ function SortableItem({
       <li
         className={cn(
           "relative transition-transform duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
-          "data-dragging:z-10 data-dragging:transition-none",
+          "not-data-sorting:transition-none data-dragging:z-10 data-dragging:transition-none",
           className
         )}
         data-dragging={isDragging ? "" : undefined}
         data-slot="sortable-item"
+        data-sorting={isSorting ? "" : undefined}
         ref={setNodeRef}
         style={{ ...style, transform: CSS.Translate.toString(transform) }}
         {...props}

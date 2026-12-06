@@ -74,7 +74,7 @@ export const InputOTPSlot = ({ className, ...props }: InputOTPSlotProps) => (
       cn(
         // 16px on touch (any width — iPads are wide) to prevent iOS focus zoom
         "bg-input-bg text-center pointer-fine:text-sm text-base tabular-nums",
-        "relative h-10 w-10 min-w-0 outline-none transition-[color]",
+        "relative h-10 w-10 min-w-0 outline-none transition-[color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
         "rounded-md border border-input shadow-xs",
         // Focus ring matching the Input component
         "focus:border-ring focus:ring-1 focus:ring-ring focus:ring-inset",

@@ -133,8 +133,41 @@ test.describe("leads-01 list and record by keyboard", () => {
     const position = page.getByText(POSITION);
     await expect(position).toHaveText(FIRST);
 
+    // Count every CSS transition that starts while J steps. Under reduced
+    // motion (this suite's default) none may: a transition nobody declared
+    // used to run here, because the reduced-motion rule gave every element
+    // a 0.01ms duration and an element's `transition-property` defaults to
+    // `all`. Counting starts, not what is still running a moment later,
+    // keeps the check from depending on timing.
+    await page.evaluate(() => {
+      const counter = window as unknown as { transitionsStarted: string[] };
+      counter.transitionsStarted = [];
+      document.addEventListener(
+        "transitionrun",
+        (event) => {
+          const target = event.target as Element;
+          counter.transitionsStarted.push(
+            `${event.propertyName} on <${target.tagName.toLowerCase()}>`
+          );
+        },
+        true
+      );
+    });
     await page.keyboard.press("j");
     await expect(position).toHaveText(SECOND);
+    // Let a frame or two pass, so a transition the step started has run.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        )
+    );
+    const started = await page.evaluate(
+      () =>
+        (window as unknown as { transitionsStarted: string[] })
+          .transitionsStarted
+    );
+    expect(started).toEqual([]);
     // A step from the keyboard appears at once: nothing on the record runs.
     const running = await page.evaluate(
       () =>
