@@ -90,6 +90,9 @@ async function openPayments(page: Page) {
     await expect(payments).toBeVisible();
     await payments.click();
     await page.keyboard.press("Escape");
+    // The nav fades out as a drawer too. Until it has gone, a test's
+    // `drawer-content` locator matches it beside the Filters drawer.
+    await expect(page.locator('[data-slot="drawer-content"]')).toHaveCount(0);
   }
   await expect(page.getByLabel("Search payments by email")).toBeVisible();
   await settled(page);
