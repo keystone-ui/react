@@ -128,6 +128,8 @@ Wrap several tooltips in one `TooltipProvider` so they share its `delay` and `cl
 
 <ComponentPreview name="tooltip-group-delay" />
 
+Once a tooltip in the group has opened, the next one opens at once, with no delay and no fade, when the pointer reaches its trigger within the provider's `timeout` (400 ms by default). A tooltip outside any provider waits its full delay every time. Put one `TooltipProvider` near the root of your app, so moving along a toolbar or a sidebar reads each label without a wait.
+
 ## RTL
 
 Keystone UI's own spacing doesn't mirror in right-to-left layouts yet. [Right-to-left support](/docs/concepts/rtl) lists what works and how to set it up.
