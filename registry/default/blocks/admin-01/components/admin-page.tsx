@@ -19,7 +19,10 @@ import {
 import { SidebarInset, SidebarProvider } from "@/components/sidebar";
 import { oneOf } from "@/components/url-params";
 import { usePaymentsTable } from "@/components/use-payments-table";
-import { useReducedMotion } from "@/components/use-reduced-motion";
+import {
+  useMountOnlyAnimation,
+  useReducedMotion,
+} from "@/components/use-reduced-motion";
 import { useUrlState } from "@/components/use-url-state";
 import { useUsersTable } from "@/components/use-users-table";
 
@@ -34,6 +37,10 @@ const SECTIONS: readonly AdminSection[] = [
 /** All state lives here; the panels below are presentational. */
 export function AdminPage() {
   const reducedMotion = useReducedMotion();
+  // Here rather than in the Overview, which unmounts whenever another
+  // section opens: the chart grows once per visit to the app, not on every
+  // return to Overview.
+  const chartAnimation = useMountOnlyAnimation(reducedMotion);
 
   const [section, setSection] = useState<AdminSection>("overview");
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
@@ -126,10 +133,10 @@ export function AdminPage() {
 
           {section === "overview" ? (
             <AdminOverview
+              animation={chartAnimation}
               hidden={hidden}
               metrics={adminMetrics}
               onToggle={toggleSeries}
-              reducedMotion={reducedMotion}
               signups={signupsByMonth}
             />
           ) : null}

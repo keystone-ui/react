@@ -34,6 +34,7 @@ import {
   SidebarProvider,
 } from "../../../docs/demos/blocks/admin-01/sidebar";
 import { useDataTable } from "../../../docs/demos/blocks/admin-01/use-data-table";
+import { useMountOnlyAnimation } from "../../../docs/demos/blocks/admin-01/use-reduced-motion";
 import type { UserColumnId } from "../../../docs/demos/blocks/admin-01/use-users-table";
 import { expectNoOverflow, layoutSettled } from "./assertions";
 import { EMAILS, IDS, INITIALS, LABELS, NAMES, NUMBERS } from "./fixtures";
@@ -412,6 +413,20 @@ const WORST_CASE_METRICS: AdminMetric[] = [
   },
 ];
 
+/** The overview with its chart drawn still, as under reduced motion. */
+function StillOverview({ metrics }: { metrics: readonly AdminMetric[] }) {
+  const animation = useMountOnlyAnimation(true);
+  return (
+    <AdminOverview
+      animation={animation}
+      hidden={new Set()}
+      metrics={metrics}
+      onToggle={noop}
+      signups={signupsByMonth}
+    />
+  );
+}
+
 /**
  * The overview's four KPI tiles four up at 1280px, in the 1,024px the
  * sidebar leaves: a ten-figure amount with its delta, a German compound
@@ -422,13 +437,7 @@ export const OverviewKpis: Story = {
   render: () => (
     <WorstCaseFrame width="wide">
       <div className="w-[1024px] max-w-full">
-        <AdminOverview
-          hidden={new Set()}
-          metrics={WORST_CASE_METRICS}
-          onToggle={noop}
-          reducedMotion
-          signups={signupsByMonth}
-        />
+        <StillOverview metrics={WORST_CASE_METRICS} />
       </div>
     </WorstCaseFrame>
   ),

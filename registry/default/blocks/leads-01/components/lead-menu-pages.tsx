@@ -193,11 +193,6 @@ function toMs(value: string, fallback: number) {
   return value.trim().endsWith("ms") ? number : number * 1000;
 }
 
-/**
- * Slides its content in from the side it came from whenever `pageKey`
- * changes. The motion tokens drive it, so reduced motion (which shortens
- * every token) stops it too.
- */
 /** The popover or sheet a menu page sits in, whose height follows the page. */
 const SURFACE = '[data-slot="popover-content"], [data-slot="drawer-content"]';
 const GROWING = "menu-page-height";
@@ -280,6 +275,12 @@ function stopMotion(node: HTMLElement) {
   return running.length > 0;
 }
 
+/**
+ * Slides its content in from the side it came from whenever `pageKey`
+ * changes, on the motion tokens. Under reduced motion the page appears in
+ * place: script-run motion is out of reach of the stylesheet's
+ * reduced-motion rule, so it checks the preference itself.
+ */
 export function MenuPage({
   children,
   direction,
@@ -347,13 +348,16 @@ export function MenuPage({
     if (stopMotion(node)) {
       return;
     }
-    // biome-ignore lint/suspicious/noUnnecessaryConditions: the key and pointer listeners above set it
-    if (byKeyboard.current) {
+    if (
+      // biome-ignore lint/suspicious/noUnnecessaryConditions: the key and pointer listeners above set it
+      byKeyboard.current ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
     const tokens = getComputedStyle(node);
     const timing = {
-      duration: toMs(tokens.getPropertyValue("--duration-fast"), 150),
+      duration: toMs(tokens.getPropertyValue("--duration-fast"), 125),
       easing:
         tokens.getPropertyValue("--ease-ks-out").trim() ||
         "cubic-bezier(0.23, 1, 0.32, 1)",
