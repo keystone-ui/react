@@ -99,9 +99,10 @@ each control pairs its hover tone with an `active:` twin.
 Base UI sets `data-instant` when a menu or popover opens from the keyboard or
 closes with Escape, and when a tooltip opens on focus. Select and Combobox set
 the same attribute themselves when their list opens or closes from the
-keyboard: arrows, typing, Enter, Space or Escape. `base.css` removes the
+keyboard: arrows, typing, Enter, Space or Escape. Accordion and Collapsible
+set it on a panel that Enter or Space toggled. `base.css` removes the
 transition in those states, because a keyboard user already knows where the
-popup comes from and any duration reads as lag. The command palette's dialog
+popup or panel comes from and any duration reads as lag. The command palette's dialog
 content appears and leaves at once, since it is a keyboard surface opened
 with a shortcut, while its overlay keeps a short fade. These rules hold under
 reduced motion too.
@@ -181,7 +182,11 @@ introducing a literal.
 The reduced-motion rule stops the library's motion, not yours. A duration you
 set in your own unlayered CSS, such as `html { scroll-behavior: smooth }`,
 outranks the zero-specificity rule and needs its own
-`prefers-reduced-motion` query.
+`prefers-reduced-motion` query. So does motion outside the stylesheet: a
+transition written as an inline style outranks every stylesheet rule, and
+animation run from script (the Web Animations API, Motion, a chart library)
+never meets one. Check the preference there with
+[`useReducedMotion`](/docs/reference/hooks).
 
 Under reduced motion a transition you declared with a Tailwind utility gets
 `0s`, so it never starts and never fires `transitionend`. Code that waits for

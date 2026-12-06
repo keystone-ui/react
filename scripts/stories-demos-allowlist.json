@@ -16,7 +16,7 @@
       "originFixture": "Six browser stories measure each popup's computed origin against its trigger in upper, lower and RTL fixtures. They have no corresponding docs demo.",
       "aiBlockFixture": "agent-planning: one story per AI block (reasoning-01, chain-of-thought-01, plan-01, task-01, queue-01, subagent-01) drives the block's timer-driven run in Chromium: its running state and one polite status, expand and collapse by keyboard, and the final state under real reduced motion; queue-keeps-focus checks that focus follows a todo the run moves to the completed section; reduced-motion-on-mount mounts every block with the preference already on. Blocks have no component demos, so story-only by design.; Blocks/AiContextBlocks hosts the play() tests of the context and sources AI blocks (sources-01 expand and collapse, inline-citation-01 and context-01 hover cards opened by keyboard focus, checkpoint-01 confirm, cancel and undo, file-tree-01 keyboard, model-selector-01 menus, and the two *-untrusted-urls stories that link a source only when its URL is http or https). Blocks have no per-variant demos (the lint skips block- keys), so every story is story-only by design.",
       "compositionDemo": "demo shows a composition with another component rather than a prop of this one (bubble collapsible: a long Bubble with a Collapsible show-more; message-scroller streaming and load-history: timer-driven and paged conversations whose behaviour the stories test as follows-new-messages and keeps-place-on-prepend). Demo-only by design.",
-      "motionFixture": "story exists to host a play() check of motion in Chromium, under real prefers-reduced-motion emulation or from the keyboard (accordion reduced-motion-toggles-at-once: a panel opens, closes and reopens with a 0s transition; carousel reduced-motion-jumps: arrows and dots jump under reduce; color-picker reduced-motion-done-is-immediate: Done returns to the swatches without a fallback timer; combobox typing-opens-at-once and select keyboard-opens-at-once: a keyboard-opened list is data-instant with no transition, and a pointer-opened one fades opacity only under reduce; drawer and toast reduced-motion-fades-in-place: only opacity transitions under reduce and closing still unmounts; stepper height-glides-only-between-steps: an in-step resize follows at once while a step change glides). Not a docs variant; story-only by design."
+      "motionFixture": "story exists to host a play() check of motion in Chromium, under real prefers-reduced-motion emulation or from the keyboard (accordion reduced-motion-toggles-at-once: a panel opens, closes and reopens with a 0s transition; accordion and collapsible keyboard-toggles-at-once: Enter toggles a panel with no transition while a pointer press keeps the height glide; sortable-list pointer-drop-stays-put: a pointer drop leaves the items that made way where they are; carousel reduced-motion-jumps: arrows and dots jump under reduce; color-picker reduced-motion-done-is-immediate: Done returns to the swatches without a fallback timer; combobox typing-opens-at-once and select keyboard-opens-at-once: a keyboard-opened list is data-instant with no transition, and a pointer-opened one fades opacity only under reduce; drawer and toast reduced-motion-fades-in-place: only opacity transitions under reduce and closing still unmounts; stepper height-glides-only-between-steps: an in-step resize follows at once while a step change glides). Not a docs variant; story-only by design."
     }
   },
   "storyOnly": {
@@ -57,6 +57,7 @@
       "ghost-variant",
       "table-variant",
       "underline-variant",
+      "keyboard-toggles-at-once",
       "reduced-motion-toggles-at-once",
       "with-custom-chevron",
       "with-custom-layout"
@@ -142,6 +143,7 @@
       "images",
       "index.d.ts",
       "input.tsx",
+      "keyboard-toggles-at-once",
       "layout.tsx",
       "lib",
       "login-form.tsx",
@@ -489,6 +491,7 @@
     ],
     "skeleton": ["card-skeleton", "shimmer-card"],
     "slider": ["basic", "with-label-and-value"],
+    "sortable-list": ["pointer-drop-stays-put"],
     "spinner": ["size", "with-input-group"],
     "stepper": ["height-glides-only-between-steps", "with-step-indicator"],
     "switch": ["basic", "description", "invalid"],

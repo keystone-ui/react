@@ -99,7 +99,7 @@ Under `prefers-reduced-motion: reduce`, `base.css`:
 - fades Popover, HoverCard, DropdownMenu, Select, Combobox, Tooltip, Modal, AlertDialog, Drawer, Toast, SelectionBar, the MessageScroller jump button and FieldError in and out over `--duration-fade` (125 ms in, 100 ms out), with no scale or slide
 - turns off smooth scrolling and view transitions
 
-Spinners (`.animate-spin`), `[data-indeterminate]` elements and Message's typing dots keep animating, because a stopped activity indicator reads as a hung page. Keyboard-opened popups and the command palette stay instant in both modes.
+Spinners (`.animate-spin`), `[data-indeterminate]` elements and Message's typing dots keep animating, because a stopped activity indicator reads as a hung page. Keyboard-opened popups, Accordion and Collapsible panels toggled from the keyboard, and the command palette stay instant in both modes.
 
 The rule is unlayered and uses no `!important`, so it beats Tailwind's `duration-*` and `animate-*` utilities while any selector of yours can override it. Your own rules that set a duration, such as `html { scroll-behavior: smooth }`, need their own `prefers-reduced-motion` rule. [Motion](/docs/concepts/motion#one-rule-makes-reduced-motion-gentler) explains the choices.
 
