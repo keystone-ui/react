@@ -165,7 +165,7 @@ const NEUTRAL_TINT =
  * is the reference chip, a Badge rendered as a link to another record.
  */
 const badgeClasses = cva(
-  `inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-transparent font-normal transition-colors focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 has-[[data-slot=avatar]]:ps-0.75 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [a,button]:cursor-pointer [a,button]:touch-manipulation [a,button]:transition-colors [a,button]:[-webkit-tap-highlight-color:transparent] ${NEUTRAL_TINT}`,
+  `inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-transparent font-normal transition-colors duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 has-[[data-slot=avatar]]:ps-0.75 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [a,button]:cursor-pointer [a,button]:touch-manipulation [a,button]:transition-colors [a,button]:[-webkit-tap-highlight-color:transparent] ${NEUTRAL_TINT}`,
   {
     variants: {
       variant: {

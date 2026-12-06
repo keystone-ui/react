@@ -16,7 +16,7 @@ export default function CollapsibleSettings() {
     <div className="w-full max-w-sm space-y-2">
       <Collapsible defaultOpen>
         <CollapsibleTrigger className="group flex w-full items-center gap-2 rounded-md px-3 py-2 font-medium text-sm hover:bg-muted">
-          <ChevronRightIcon className="size-4 transition-transform group-data-[panel-open]:rotate-90" />
+          <ChevronRightIcon className="size-4 transition-transform duration-(--duration-base) ease-(--ease-ks-out) group-data-[panel-open]:rotate-90" />
           <SettingsIcon className="size-4" />
           General Settings
         </CollapsibleTrigger>
@@ -36,7 +36,7 @@ export default function CollapsibleSettings() {
       </Collapsible>
       <Collapsible>
         <CollapsibleTrigger className="group flex w-full items-center gap-2 rounded-md px-3 py-2 font-medium text-sm hover:bg-muted">
-          <ChevronRightIcon className="size-4 transition-transform group-data-[panel-open]:rotate-90" />
+          <ChevronRightIcon className="size-4 transition-transform duration-(--duration-base) ease-(--ease-ks-out) group-data-[panel-open]:rotate-90" />
           <ShieldIcon className="size-4" />
           Security
         </CollapsibleTrigger>

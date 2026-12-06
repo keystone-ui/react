@@ -156,7 +156,7 @@ export const Basic: Story = {
                 variant="ghost"
               >
                 Product details
-                <ChevronDownIcon className="ml-auto transition-transform group-data-panel-open:rotate-180" />
+                <ChevronDownIcon className="ml-auto transition-transform duration-(--duration-base) ease-(--ease-ks-out) group-data-panel-open:rotate-180" />
               </Button>
             }
           />
@@ -309,7 +309,7 @@ export const FileTree: Story = {
                   size="sm"
                   variant="ghost"
                 >
-                  <ChevronRightIcon className="transition-transform group-data-panel-open:rotate-90" />
+                  <ChevronRightIcon className="transition-transform duration-(--duration-base) ease-(--ease-ks-out) group-data-panel-open:rotate-90" />
                   <FolderIcon />
                   {fileItem.name}
                 </Button>
@@ -377,5 +377,67 @@ export const WithSwitch: Story = {
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await expect(toggle).not.toBeChecked();
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Motion
+// ---------------------------------------------------------------------------
+
+/** Vitest's real pointer and keyboard (a pointer click has a detail of 1). */
+interface RealInput {
+  click: (element: Element) => Promise<void>;
+  keyboard: (text: string) => Promise<void>;
+}
+const realInput = () =>
+  (globalThis as { __realUserEvent?: RealInput }).__realUserEvent;
+
+const frames = (count: number) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) =>
+      left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1));
+    step(count);
+  });
+
+const TOGGLE_DETAILS = /toggle details/i;
+
+/**
+ * Enter on the trigger shows and hides the panel at once, like a Menu opened
+ * from the keyboard; a pointer press keeps the height glide.
+ */
+export const KeyboardTogglesAtOnce: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    const input = realInput();
+    if (!input) {
+      return;
+    }
+    const trigger = within(canvasElement).getByRole("button", {
+      name: TOGGLE_DETAILS,
+    });
+    const panel = canvasElement.querySelector(
+      '[data-slot="collapsible-content"]'
+    ) as HTMLElement;
+
+    trigger.focus();
+    await input.keyboard("{Enter}");
+    await frames(3);
+    await expect(panel.hidden).toBe(false);
+    await expect(panel).toHaveAttribute("data-instant");
+    await expect(getComputedStyle(panel).transitionProperty).toBe("none");
+    // scrollHeight is a whole number; the box can be a fraction of one.
+    await expect(
+      Math.abs(panel.getBoundingClientRect().height - panel.scrollHeight)
+    ).toBeLessThan(1);
+    await expect(panel.getAnimations()).toEqual([]);
+    await input.keyboard("{Enter}");
+    await frames(3);
+    await expect(panel.hidden).toBe(true);
+
+    await input.click(trigger);
+    await expect(panel).not.toHaveAttribute("data-instant");
+    await expect(getComputedStyle(panel).transitionProperty).toBe("height");
+    await expect(getComputedStyle(panel).transitionDuration).toBe("0.18s");
   },
 };

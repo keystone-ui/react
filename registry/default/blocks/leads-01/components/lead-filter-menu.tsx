@@ -9,7 +9,7 @@ import {
   RotateCcw as ResetIcon,
   ArrowDownToLine as SaveIcon,
 } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import {
   DATE_OPERATORS,
   type DateFilter,
@@ -101,13 +101,26 @@ export function pruneFilters(
 export function LeadFilterMenu(props: Omit<FilterPanelProps, "onExit">) {
   const { changed, filters, onChange } = props;
   const applied = filters.filter(isComplete);
+  // Unfinished rows go once the menu has faded out, so they don't vanish
+  // mid-fade, and the faded menu unmounts, so it reopens on its list. A
+  // reopen during the fade cancels the close, and Base UI then never reports
+  // it complete, so the menu prunes and remounts the panel as it opens.
+  const closing = useRef(false);
+  const [session, setSession] = useState(0);
   return (
     <MenuSurface
       className="w-80 overflow-hidden p-1"
       label="Filter"
-      // Once the menu has faded out, so unfinished rows don't vanish mid-fade.
+      onOpenChange={(next) => {
+        if (next && closing.current) {
+          pruneFilters(filters, onChange);
+          setSession((count) => count + 1);
+        }
+        closing.current = !next;
+      }}
       onOpenChangeComplete={(next) => {
         if (!next) {
+          closing.current = false;
           pruneFilters(filters, onChange);
         }
       }}
@@ -147,7 +160,7 @@ export function LeadFilterMenu(props: Omit<FilterPanelProps, "onExit">) {
         </>
       }
     >
-      <FilterPanel {...props} />
+      <FilterPanel key={session} {...props} />
     </MenuSurface>
   );
 }

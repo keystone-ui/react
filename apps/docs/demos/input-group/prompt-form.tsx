@@ -165,7 +165,6 @@ export default function InputGroupPromptForm() {
                     <PopoverTrigger
                       render={
                         <InputGroupButton
-                          className="transition-transform"
                           size={hasMentions ? "icon-sm" : "sm"}
                           variant="outline"
                         />

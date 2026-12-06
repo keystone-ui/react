@@ -97,12 +97,18 @@ export const Default: Story = {
     await waitFor(() => expect(distanceFromBottom(viewport)).toBeLessThan(2));
     await expect(jump).toHaveAttribute("data-active", "false");
     await expect(jump).toHaveAttribute("inert");
+    // It leaves at two thirds of its enter, and its hover and press fills
+    // still ease, as every Button's do.
+    const style = () => getComputedStyle(jump as HTMLButtonElement);
+    await expect(style().transitionDuration).toBe("0.12s");
+    await expect(style().transitionProperty).toContain("background-color");
 
     // Scrolling up reveals the button.
     viewport.scrollTop = 0;
     viewport.dispatchEvent(new Event("scroll"));
     await waitFor(() => expect(jump).toHaveAttribute("data-active", "true"));
     await expect(jump).not.toHaveAttribute("inert");
+    await expect(style().transitionDuration).toBe("0.18s");
     await expect(jump).toHaveAccessibleName("Scroll to latest message");
 
     // It takes the reader back to the latest message.
