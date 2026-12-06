@@ -57,7 +57,7 @@ export const InputGroup = ({
       {/* biome-ignore lint/a11y/useSemanticElements: input wrapper, not a form fieldset */}
       <div
         className={cn(
-          "group/input-group relative flex w-full items-center rounded-md border border-input bg-input-bg shadow-xs outline-none transition-[color]",
+          "group/input-group relative flex w-full items-center rounded-md border border-input bg-input-bg shadow-xs outline-none transition-[color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
           // Never wider than its container, even when a fixed rem width
           // (`w-64`) doubles under a 200% text setting.
           "min-w-0 max-w-full",

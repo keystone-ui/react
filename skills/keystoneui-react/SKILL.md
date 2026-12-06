@@ -198,7 +198,7 @@ import { Modal, ModalTrigger, ModalContent, ModalTitle } from "@keystoneui/react
 `@keystoneui/react/hooks` exports `useMediaQuery` and `useReducedMotion`; in registry mode they install as `use-media-query` and `use-reduced-motion`. Don't write your own media-query hook.
 
 - Lay out with CSS breakpoints first (`max-sm:hidden` on one copy, `sm:hidden` on the other). Reach for `useMediaQuery` only to render a different component, such as a Drawer on a phone instead of a Popover. It is `false` on the server.
-- `base.css` already stops CSS transitions and animations under reduced motion. Use `useReducedMotion` only for motion driven from script: the Web Animations API, or a chart library.
+- `base.css` handles transitions and animations declared in a stylesheet or a class under reduced motion: it stops movement and keeps a short fade on popups and dialogs. Use `useReducedMotion` for what it cannot reach: motion driven from script (the Web Animations API, Motion, a chart library) and a transition written as an inline style, which outranks every stylesheet rule.
 
 Reference: https://keystoneui.io/docs/reference/hooks
 

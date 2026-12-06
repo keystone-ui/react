@@ -48,7 +48,7 @@ const timezones: Record<string, string> = {
 
 // The Select trigger's look, for the Drawer's trigger.
 const triggerClassName =
-  "group flex h-(--ks-control-md,2.5rem) w-56 min-w-0 max-w-full cursor-pointer select-none items-center justify-between gap-1.5 whitespace-nowrap rounded-md border border-input bg-input-bg py-2 pr-2 pl-3 text-sm shadow-xs outline-none transition-[color] focus:border-ring focus:ring-1 focus:ring-ring focus:ring-inset data-[popup-open]:border-ring data-[popup-open]:ring-1 data-[popup-open]:ring-ring data-[popup-open]:ring-inset";
+  "group flex h-(--ks-control-md,2.5rem) w-56 min-w-0 max-w-full cursor-pointer select-none items-center justify-between gap-1.5 whitespace-nowrap rounded-md border border-input bg-input-bg py-2 pr-2 pl-3 text-sm shadow-xs outline-none transition-[color] duration-(--duration-fast) ease-(--ease-ks-out) focus:border-ring focus:ring-1 focus:ring-ring focus:ring-inset data-[popup-open]:border-ring data-[popup-open]:ring-1 data-[popup-open]:ring-ring data-[popup-open]:ring-inset";
 
 interface BranchProps {
   labelId: string;

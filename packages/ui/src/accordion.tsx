@@ -10,6 +10,7 @@ import {
   type ReactNode,
   type RefAttributes,
   useContext,
+  useState,
 } from "react";
 
 import { cn, mergeClassName } from "./utils";
@@ -63,7 +64,10 @@ export type AccordionProps = AccordionRootBaseProps & {
   /** The controlled value of the accordion */
   value?: string[];
   /** Callback when value changes */
-  onValueChange?: (value: string[]) => void;
+  onValueChange?: (
+    value: string[],
+    eventDetails: AccordionPrimitive.Root.ChangeEventDetails
+  ) => void;
   /** Whether the accordion items should be hidden until found @default false */
   hiddenUntilFound?: boolean;
   /** Whether multiple items can be opened at once @default true */
@@ -123,11 +127,31 @@ export type AccordionPanelProps = AccordionPanelBaseProps & {
 const AccordionVariantContext =
   createContext<AccordionProps["variant"]>("underline");
 const AccordionLeadingIconContext = createContext<boolean>(false);
+/** Whether the panels last opened or closed from the keyboard. */
+const AccordionInstantContext = createContext(false);
+
+/**
+ * Whether a trigger press came from the keyboard: Enter and Space dispatch a
+ * click with no pointer detail, as Base UI tests for Menu and Popover.
+ */
+function isKeyboardToggle(
+  eventDetails: AccordionPrimitive.Root.ChangeEventDetails
+): boolean {
+  return (
+    eventDetails.reason === "trigger-press" &&
+    (eventDetails.event as UIEvent | undefined)?.detail === 0
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Accordion (root)
 // ---------------------------------------------------------------------------
 
+/**
+ * A panel opened or closed from the keyboard shows or hides at once
+ * (`data-instant` on the panel, which base.css reads), like a Menu or a
+ * Popover: a keyboard user stepping through sections is not kept waiting.
+ */
 const Accordion = ({
   className: classNameProp,
   variant = "underline",
@@ -143,23 +167,29 @@ const Accordion = ({
 }: AccordionProps &
   RefAttributes<ComponentRef<typeof AccordionPrimitive.Root>>) => {
   const baseClasses = cn("flex w-full flex-col justify-center");
+  const [instant, setInstant] = useState(false);
 
   return (
     <AccordionVariantContext.Provider value={variant}>
       <AccordionLeadingIconContext.Provider value={false}>
-        <AccordionPrimitive.Root
-          className={mergeClassName(baseClasses, classNameProp)}
-          data-slot="accordion"
-          defaultValue={defaultValue}
-          disabled={disabled}
-          hiddenUntilFound={hiddenUntilFound}
-          multiple={multiple}
-          onValueChange={onValueChange}
-          orientation={orientation}
-          ref={ref}
-          value={value}
-          {...props}
-        />
+        <AccordionInstantContext.Provider value={instant}>
+          <AccordionPrimitive.Root
+            className={mergeClassName(baseClasses, classNameProp)}
+            data-slot="accordion"
+            defaultValue={defaultValue}
+            disabled={disabled}
+            hiddenUntilFound={hiddenUntilFound}
+            multiple={multiple}
+            onValueChange={(next, eventDetails) => {
+              setInstant(isKeyboardToggle(eventDetails));
+              onValueChange?.(next as string[], eventDetails);
+            }}
+            orientation={orientation}
+            ref={ref}
+            value={value}
+            {...props}
+          />
+        </AccordionInstantContext.Provider>
       </AccordionLeadingIconContext.Provider>
     </AccordionVariantContext.Provider>
   );
@@ -297,11 +327,12 @@ const AccordionPanel = ({
   RefAttributes<ComponentRef<typeof AccordionPrimitive.Panel>>) => {
   const contextVariant = useContext(AccordionVariantContext);
   const variant = variantProp ?? contextVariant;
+  const instant = useContext(AccordionInstantContext);
 
   const baseClasses = cn(
     "overflow-hidden text-muted-foreground text-sm",
     // CSS transition on height — smoothly cancellable mid-animation.
-    // Reduced motion is handled globally by base.css.
+    // base.css drops it under reduced motion and on a keyboard toggle.
     "h-[var(--accordion-panel-height)] transition-[height] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
     // Enter: start from 0 height
     "data-[starting-style]:h-0",
@@ -317,6 +348,7 @@ const AccordionPanel = ({
   return (
     <AccordionPrimitive.Panel
       className={mergeClassName(baseClasses, classNameProp)}
+      data-instant={instant ? "" : undefined}
       data-slot="accordion-panel"
       keepMounted
       ref={ref}

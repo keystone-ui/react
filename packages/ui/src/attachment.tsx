@@ -334,7 +334,7 @@ function AttachmentProgress({
     >
       <div
         className={cn(
-          "h-full rounded-full bg-primary transition-[width] duration-(--duration-base,200ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
+          "h-full rounded-full bg-primary transition-[width] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
           clamped === undefined && "w-1/3 animate-pulse"
         )}
         data-slot="attachment-progress-indicator"

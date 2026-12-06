@@ -1223,7 +1223,7 @@ function FloatingDrawerDemo() {
       <div className="flex w-full max-w-md flex-col gap-1 rounded-md border bg-background p-1">
         {FLOATING_CUSTOMERS.map((customer) => (
           <button
-            className="flex items-center gap-3 rounded-sm px-2 py-2 text-left transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none"
+            className="flex items-center gap-3 rounded-sm px-2 py-2 text-left transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none"
             key={customer.id}
             onClick={() => setActive(customer)}
             type="button"
@@ -1592,5 +1592,71 @@ export const NonModal: Story = {
     );
     await expect(pageButton.contains(blocked)).toBe(false);
     await userEvent.keyboard("{Escape}");
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Motion
+// ---------------------------------------------------------------------------
+
+const TEST_ONLY: Story["tags"] = ["!dev", "!autodocs"];
+
+/** Vitest's browser commands; absent when Storybook itself runs the play. */
+interface RealCommands {
+  emulateReducedMotion: (reduce: boolean) => Promise<void>;
+}
+const realCommands = () =>
+  (globalThis as { __realCommands?: RealCommands }).__realCommands;
+
+/**
+ * Under reduced motion the drawer fades in and out where it rests instead
+ * of sliding from the edge: the fade is opacity only, over
+ * `--duration-fade`, and closing still unmounts it.
+ */
+export const ReducedMotionFadesInPlace: Story = {
+  tags: TEST_ONLY,
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    const commands = realCommands();
+    if (!commands) {
+      return;
+    }
+    const started: string[] = [];
+    const record = (event: TransitionEvent) => {
+      if ((event.target as HTMLElement).dataset?.slot === "drawer-content") {
+        started.push(event.propertyName);
+      }
+    };
+    document.addEventListener("transitionrun", record, true);
+    await commands.emulateReducedMotion(true);
+    try {
+      within(canvasElement)
+        .getByRole("button", { name: /open drawer/i })
+        .click();
+      const content = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>(
+          "[data-slot='drawer-content']"
+        );
+        if (!found) {
+          throw new Error("no drawer yet");
+        }
+        return found;
+      });
+      const style = getComputedStyle(content);
+      await expect(style.transitionProperty).toBe("opacity");
+      await expect(style.transitionDuration).toBe("0.125s");
+      await waitFor(() => expect(started).toContain("opacity"));
+
+      within(content)
+        .getByRole("button", { name: /^cancel$/i })
+        .click();
+      await waitFor(() => expect(content.isConnected).toBe(false), {
+        timeout: 2000,
+      });
+      await expect([...new Set(started)]).toEqual(["opacity"]);
+    } finally {
+      document.removeEventListener("transitionrun", record, true);
+      await commands.emulateReducedMotion(false);
+    }
   },
 };

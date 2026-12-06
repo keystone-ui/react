@@ -32,7 +32,7 @@ function Folder({
   return (
     <Collapsible defaultOpen={defaultOpen}>
       <CollapsibleTrigger className="group flex w-full items-center gap-2 rounded-md py-1 pr-2 pl-2 font-medium text-sm hover:bg-muted">
-        <ChevronRightIcon className="size-4 shrink-0 transition-transform group-data-[panel-open]:rotate-90" />
+        <ChevronRightIcon className="size-4 shrink-0 transition-transform duration-(--duration-base) ease-(--ease-ks-out) group-data-[panel-open]:rotate-90" />
         <FolderIcon className="size-4 shrink-0" />
         {name}
       </CollapsibleTrigger>

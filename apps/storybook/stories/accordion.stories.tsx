@@ -244,7 +244,7 @@ export const WithCustomChevron: Story = {
             chevronIcon={
               <Plus
                 aria-hidden="true"
-                className="size-3 shrink-0 transition-transform ease-(--ease-ks-out) group-data-[panel-open]:rotate-45 group-data-[panel-open]:scale-110"
+                className="size-3 shrink-0 transition-transform duration-(--duration-base) ease-(--ease-ks-out) group-data-[panel-open]:rotate-45 group-data-[panel-open]:scale-110"
               />
             }
           >
@@ -327,5 +327,136 @@ export const Disabled: Story = {
         story: "All items are disabled and cannot be expanded.",
       },
     },
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Motion
+// ---------------------------------------------------------------------------
+
+/** Vitest's browser commands; absent when Storybook itself runs the play. */
+interface RealCommands {
+  emulateReducedMotion: (reduce: boolean) => Promise<void>;
+}
+const realCommands = () =>
+  (globalThis as { __realCommands?: RealCommands }).__realCommands;
+/** Vitest's real pointer and keyboard (a pointer click has a detail of 1). */
+interface RealInput {
+  click: (element: Element) => Promise<void>;
+  keyboard: (text: string) => Promise<void>;
+}
+const realInput = () =>
+  (globalThis as { __realUserEvent?: RealInput }).__realUserEvent;
+
+const frames = (count: number) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) =>
+      left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1));
+    step(count);
+  });
+
+/**
+ * Under reduced motion the panel has no transition at all (a `0s` one never
+ * starts), so it must open, close and open again without waiting on a
+ * `transitionend` that never comes. Pointer clicks, so the keyboard path
+ * (`data-instant`) is not what makes it instant. No height transition may
+ * run: a token cut to 0.01ms still runs one, and fires `transitionrun`, on
+ * every toggle.
+ */
+export const ReducedMotionTogglesAtOnce: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: { multiple: false, variant: "box" },
+  render: BoxVariant.render,
+  play: async ({ canvasElement }) => {
+    const commands = realCommands();
+    const input = realInput();
+    if (!(commands && input)) {
+      return;
+    }
+    const trigger = within(canvasElement).getAllByRole("button")[0];
+    const panel = canvasElement.querySelector(
+      '[data-slot="accordion-panel"]'
+    ) as HTMLElement;
+    const inner = panel.firstElementChild as HTMLElement;
+    const runs: string[] = [];
+    const onRun = (event: TransitionEvent) => {
+      if (event.target === panel) {
+        runs.push(event.propertyName);
+      }
+    };
+    panel.addEventListener("transitionrun", onRun);
+    await commands.emulateReducedMotion(true);
+    try {
+      for (const round of [1, 2]) {
+        // biome-ignore lint/performance/noAwaitInLoops: one toggle at a time
+        await input.click(trigger);
+        await frames(3);
+        await expect(`open ${round}: ${panel.hidden}`).toBe(
+          `open ${round}: false`
+        );
+        await expect(panel).not.toHaveAttribute("data-instant");
+        await expect(
+          Math.abs(
+            panel.getBoundingClientRect().height -
+              inner.getBoundingClientRect().height
+          )
+        ).toBeLessThan(1);
+        await expect(panel.getAnimations()).toEqual([]);
+        await input.click(trigger);
+        await frames(3);
+        await expect(`closed ${round}: ${panel.hidden}`).toBe(
+          `closed ${round}: true`
+        );
+      }
+      await expect(`transitions run: ${runs.join(", ")}`).toBe(
+        "transitions run: "
+      );
+    } finally {
+      panel.removeEventListener("transitionrun", onRun);
+      await commands.emulateReducedMotion(false);
+    }
+  },
+};
+
+/**
+ * Enter on a trigger opens and closes its panel at once, like a Menu opened
+ * from the keyboard; a pointer press keeps the height glide.
+ */
+export const KeyboardTogglesAtOnce: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: { multiple: false, variant: "box" },
+  render: BoxVariant.render,
+  play: async ({ canvasElement }) => {
+    const input = realInput();
+    if (!input) {
+      return;
+    }
+    const trigger = within(canvasElement).getAllByRole("button")[0];
+    const panel = canvasElement.querySelector(
+      '[data-slot="accordion-panel"]'
+    ) as HTMLElement;
+    const inner = panel.firstElementChild as HTMLElement;
+
+    trigger.focus();
+    await input.keyboard("{Enter}");
+    await frames(3);
+    await expect(panel.hidden).toBe(false);
+    await expect(panel).toHaveAttribute("data-instant");
+    await expect(getComputedStyle(panel).transitionProperty).toBe("none");
+    await expect(
+      Math.abs(
+        panel.getBoundingClientRect().height -
+          inner.getBoundingClientRect().height
+      )
+    ).toBeLessThan(1);
+    await expect(panel.getAnimations()).toEqual([]);
+    await input.keyboard("{Enter}");
+    await frames(3);
+    await expect(panel.hidden).toBe(true);
+
+    await input.click(trigger);
+    await expect(panel).not.toHaveAttribute("data-instant");
+    await expect(getComputedStyle(panel).transitionProperty).toBe("height");
+    await expect(getComputedStyle(panel).transitionDuration).toBe("0.18s");
   },
 };
