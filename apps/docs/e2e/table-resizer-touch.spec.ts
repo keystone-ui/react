@@ -41,7 +41,9 @@ function measure(handle: Locator) {
     );
     return {
       end: box.right,
-      headEnd: headBox.right,
+      // The handle is placed in the head's padding box: a grid divider is
+      // the head's own border, outside it.
+      headEnd: headBox.left + head.clientLeft + head.clientWidth,
       headWidth: headBox.width,
       labelTapHitsHead: hit !== null && head.contains(hit),
       labelTapHitsResizer: hit?.closest(resizer) != null,
@@ -119,8 +121,10 @@ test("a finger drags a column wider from inside the handle's touch area", async 
   if (!(before && box)) {
     throw new Error("no Company head");
   }
-  // 16px in from the edge: outside the 8px a mouse gets.
-  await touchDrag(page, box.x + box.width - 16, box.y + box.height / 2, 40);
+  // 22px in from the edge: inside the 24px handle, and past the reach of
+  // Chromium's touch adjustment, which snaps a touch that lands within about
+  // 10px of a small focusable target onto it.
+  await touchDrag(page, box.x + box.width - 22, box.y + box.height / 2, 40);
   await expect
     .poll(async () => (await head.boundingBox())?.width ?? 0)
     .toBeGreaterThan(before.width + 36);
