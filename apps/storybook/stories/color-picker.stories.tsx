@@ -135,3 +135,54 @@ export const Disabled: Story = {
     <ColorPicker aria-label="Label color" defaultValue={RED} disabled />
   ),
 };
+
+// ---------------------------------------------------------------------------
+// Motion
+// ---------------------------------------------------------------------------
+
+/** Vitest's browser commands; absent when Storybook itself runs the play. */
+interface RealCommands {
+  emulateReducedMotion: (reduce: boolean) => Promise<void>;
+}
+const realCommands = () =>
+  (globalThis as { __realCommands?: RealCommands }).__realCommands;
+
+/**
+ * Under reduced motion the panel has no transition, so no `transitionend`
+ * comes: Done must bring the swatches back at once, not after a fallback
+ * timer.
+ */
+export const ReducedMotionDoneIsImmediate: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: () => <ColorPicker aria-label="Label color" defaultValue={RED} />,
+  play: async ({ canvasElement }) => {
+    const commands = realCommands();
+    if (!commands) {
+      return;
+    }
+    const canvas = within(canvasElement);
+    await commands.emulateReducedMotion(true);
+    try {
+      await userEvent.click(
+        canvas.getByRole("button", { name: SWATCH.custom })
+      );
+      await waitFor(() =>
+        expect(canvas.getByLabelText("Hex color")).toBeInTheDocument()
+      );
+      const pressed = performance.now();
+      canvas.getByRole("button", { name: "Done" }).click();
+      await waitFor(
+        () => expect(canvas.queryByLabelText("Hex color")).toBeNull(),
+        { interval: 10 }
+      );
+      const elapsed = performance.now() - pressed;
+      await expect(
+        canvas.getByRole("radio", { name: SWATCH.red })
+      ).toBeVisible();
+      // The old fallback waited 400ms; a frame or two is all it takes now.
+      await expect(elapsed).toBeLessThan(250);
+    } finally {
+      await commands.emulateReducedMotion(false);
+    }
+  },
+};

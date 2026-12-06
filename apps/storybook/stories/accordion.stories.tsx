@@ -244,7 +244,7 @@ export const WithCustomChevron: Story = {
             chevronIcon={
               <Plus
                 aria-hidden="true"
-                className="size-3 shrink-0 transition-transform ease-(--ease-ks-out) group-data-[panel-open]:rotate-45 group-data-[panel-open]:scale-110"
+                className="size-3 shrink-0 transition-transform duration-(--duration-base) ease-(--ease-ks-out) group-data-[panel-open]:rotate-45 group-data-[panel-open]:scale-110"
               />
             }
           >
@@ -327,5 +327,70 @@ export const Disabled: Story = {
         story: "All items are disabled and cannot be expanded.",
       },
     },
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Motion
+// ---------------------------------------------------------------------------
+
+/** Vitest's browser commands; absent when Storybook itself runs the play. */
+interface RealCommands {
+  emulateReducedMotion: (reduce: boolean) => Promise<void>;
+}
+const realCommands = () =>
+  (globalThis as { __realCommands?: RealCommands }).__realCommands;
+
+const frames = (count: number) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) =>
+      left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1));
+    step(count);
+  });
+
+/**
+ * Under reduced motion the panel has no transition at all (a `0s` one never
+ * starts), so it must open, close and open again without waiting on a
+ * `transitionend` that never comes.
+ */
+export const ReducedMotionTogglesAtOnce: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: { multiple: false, variant: "box" },
+  render: BoxVariant.render,
+  play: async ({ canvasElement }) => {
+    const commands = realCommands();
+    if (!commands) {
+      return;
+    }
+    const trigger = within(canvasElement).getAllByRole("button")[0];
+    const panel = canvasElement.querySelector(
+      '[data-slot="accordion-panel"]'
+    ) as HTMLElement;
+    const inner = panel.firstElementChild as HTMLElement;
+    await commands.emulateReducedMotion(true);
+    try {
+      for (const round of [1, 2]) {
+        trigger.click();
+        // biome-ignore lint/performance/noAwaitInLoops: one toggle at a time
+        await frames(3);
+        await expect(`open ${round}: ${panel.hidden}`).toBe(
+          `open ${round}: false`
+        );
+        await expect(
+          Math.round(
+            panel.getBoundingClientRect().height -
+              inner.getBoundingClientRect().height
+          )
+        ).toBe(0);
+        await expect(panel.getAnimations()).toEqual([]);
+        trigger.click();
+        await frames(3);
+        await expect(`closed ${round}: ${panel.hidden}`).toBe(
+          `closed ${round}: true`
+        );
+      }
+    } finally {
+      await commands.emulateReducedMotion(false);
+    }
   },
 };

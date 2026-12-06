@@ -859,3 +859,78 @@ export const DurationAndClose: Story = {
     close.blur();
   },
 };
+
+// ── Motion ──────────────────────────────────────────────────────────────
+
+const TEST_ONLY: Story["tags"] = ["!dev", "!autodocs"];
+
+/** Vitest's browser commands; absent when Storybook itself runs the play. */
+interface RealCommands {
+  emulateReducedMotion: (reduce: boolean) => Promise<void>;
+}
+const realCommands = () =>
+  (globalThis as { __realCommands?: RealCommands }).__realCommands;
+
+/**
+ * Under reduced motion a toast fades in and out where it rests: it never
+ * slides in from off-screen, the fade is opacity only over
+ * `--duration-fade`, and closing it still unmounts it.
+ */
+export const ReducedMotionFadesInPlace: Story = {
+  tags: TEST_ONLY,
+  render: () => (
+    <Button
+      onClick={() =>
+        toast({
+          title: "Draft saved",
+          closeButton: true,
+          duration: Number.POSITIVE_INFINITY,
+        })
+      }
+      variant="outline"
+    >
+      Save draft
+    </Button>
+  ),
+  play: async ({ canvasElement }) => {
+    const commands = realCommands();
+    if (!commands) {
+      return;
+    }
+    const started: string[] = [];
+    const record = (event: TransitionEvent) => {
+      if ((event.target as HTMLElement).dataset?.slot === "toast") {
+        started.push(event.propertyName);
+      }
+    };
+    document.addEventListener("transitionrun", record, true);
+    await commands.emulateReducedMotion(true);
+    try {
+      within(canvasElement)
+        .getByRole("button", { name: /^save draft$/i })
+        .click();
+      const item = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>(
+          "[data-slot='toast']"
+        );
+        if (!found) {
+          throw new Error("no toast yet");
+        }
+        return found;
+      });
+      const style = getComputedStyle(item);
+      await expect(style.transitionProperty).toBe("opacity");
+      await expect(style.transitionDuration).toBe("0.125s");
+      await waitFor(() => expect(started).toContain("opacity"));
+
+      (item.querySelector("[data-slot='toast-close']") as HTMLElement).click();
+      await waitFor(() => expect(item.isConnected).toBe(false), {
+        timeout: 2000,
+      });
+      await expect([...new Set(started)]).toEqual(["opacity"]);
+    } finally {
+      document.removeEventListener("transitionrun", record, true);
+      await commands.emulateReducedMotion(false);
+    }
+  },
+};

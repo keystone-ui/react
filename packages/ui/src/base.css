@@ -29,7 +29,7 @@
     infinite;
   --animate-caret-blink: caret-blink 1.2s ease-out infinite;
   --color-skeleton-shimmer: var(--skeleton-shimmer);
-  --animate-skeleton-shimmer: skeleton-shimmer 2s ease-in-out infinite;
+  --animate-skeleton-shimmer: skeleton-shimmer 2s linear infinite;
 
   /* Motion tokens — strong custom curves, preferred over CSS defaults.
      Namespaced `ks` on purpose: a `--ease-out` entry here makes Tailwind
@@ -39,7 +39,12 @@
 
      Every transition time in this file derives from a `--duration-*` token
      (literal times live only in this block), so the reduced-motion rule at
-     the bottom can stop them all by zeroing four variables. */
+     the bottom can stop them all by zeroing four variables.
+
+     `--duration-fade` is the exception the rule keeps: the opacity-only
+     fade that popups, dialogs, drawers and toasts fall back to under
+     reduced motion, when their movement is dropped. Use it for a fade that
+     moves nothing. */
   --ease-ks-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-ks-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -48,6 +53,7 @@
   --duration-base: 180ms;
   --duration-slow: 250ms;
   --duration-drawer: 400ms;
+  --duration-fade: 125ms;
 
   /* Z-index scale — named layers to avoid arbitrary z-50/z-100 sprawl.
      Consumers may reference via `z-[var(--z-popover)]` etc. */
@@ -171,7 +177,12 @@
 
 /* Drawer: swipe-movement transforms + open/close transitions.
    Driven by Base UI's CSS variables and data attributes.
-   Positioning and visual styles (bg, border, rounded) are in Tailwind on the component. */
+   Positioning and visual styles (bg, border, rounded) are in Tailwind on the component.
+
+   Movement from-values (here and in every surface below) sit inside
+   `@media (prefers-reduced-motion: no-preference)`. Under reduced motion a
+   surface keeps its opacity from-value and fades in place; the rule at the
+   bottom of the file supplies that fade. */
 
 /* --- Backdrop (drawer-overlay) ---
    Three durations hang off `--duration-drawer` (400ms): the panel enters at
@@ -216,18 +227,22 @@
 [data-slot="drawer-content"][data-swipe-direction="right"] {
   transform: translateX(var(--drawer-swipe-movement-x, 0px));
 }
-[data-slot="drawer-content"][data-swipe-direction="right"][data-starting-style],
-[data-slot="drawer-content"][data-swipe-direction="right"][data-ending-style] {
-  transform: translateX(100%);
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="drawer-content"][data-swipe-direction="right"][data-starting-style],
+  [data-slot="drawer-content"][data-swipe-direction="right"][data-ending-style] {
+    transform: translateX(100%);
+  }
 }
 
 /* Left drawer */
 [data-slot="drawer-content"][data-swipe-direction="left"] {
   transform: translateX(var(--drawer-swipe-movement-x, 0px));
 }
-[data-slot="drawer-content"][data-swipe-direction="left"][data-starting-style],
-[data-slot="drawer-content"][data-swipe-direction="left"][data-ending-style] {
-  transform: translateX(-100%);
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="drawer-content"][data-swipe-direction="left"][data-starting-style],
+  [data-slot="drawer-content"][data-swipe-direction="left"][data-ending-style] {
+    transform: translateX(-100%);
+  }
 }
 
 /* Bottom drawer (swipeDirection="down")
@@ -254,18 +269,22 @@
     scale(calc(1 - var(--ks-drawer-stack) * 0.05));
   transform-origin: 50% 0;
 }
-[data-slot="drawer-content"][data-swipe-direction="down"][data-starting-style],
-[data-slot="drawer-content"][data-swipe-direction="down"][data-ending-style] {
-  transform: translateY(100%);
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="drawer-content"][data-swipe-direction="down"][data-starting-style],
+  [data-slot="drawer-content"][data-swipe-direction="down"][data-ending-style] {
+    transform: translateY(100%);
+  }
 }
 
 /* Top drawer (swipeDirection="up") */
 [data-slot="drawer-content"][data-swipe-direction="up"] {
   transform: translateY(var(--drawer-swipe-movement-y, 0px));
 }
-[data-slot="drawer-content"][data-swipe-direction="up"][data-starting-style],
-[data-slot="drawer-content"][data-swipe-direction="up"][data-ending-style] {
-  transform: translateY(-100%);
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="drawer-content"][data-swipe-direction="up"][data-starting-style],
+  [data-slot="drawer-content"][data-swipe-direction="up"][data-ending-style] {
+    transform: translateY(-100%);
+  }
 }
 
 /* The stacked drawer takes the front one's height, so it peeks out by the
@@ -290,7 +309,7 @@
 /* Floating side drawers at md+ — start fully off-screen accounting for the
    12px inset (matches `right-3` / `left-3` Tailwind classes). Without this,
    `translateX(100%)` leaves a 12px sliver on-screen at the start of the slide. */
-@media (min-width: 768px) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
   [data-slot="drawer-content"][data-variant="floating"][data-swipe-direction="right"][data-starting-style],
   [data-slot="drawer-content"][data-variant="floating"][data-swipe-direction="right"][data-ending-style] {
     transform: translateX(calc(100% + 0.75rem));
@@ -334,65 +353,89 @@
 [data-slot="combobox-content"][data-starting-style],
 [data-slot="combobox-content"][data-ending-style] {
   opacity: 0;
-  scale: 0.95;
 }
 
-/* Side-aware initial slide (small translate toward the trigger). */
-[data-slot="popover-content"][data-side="bottom"][data-starting-style],
-[data-slot="hover-card-content"][data-side="bottom"][data-starting-style],
-[data-slot="popover-content"][data-side="bottom"][data-ending-style],
-[data-slot="hover-card-content"][data-side="bottom"][data-ending-style],
-[data-slot="dropdown-menu-content"][data-side="bottom"][data-starting-style],
-[data-slot="dropdown-menu-content"][data-side="bottom"][data-ending-style],
-[data-slot="dropdown-menu-sub-content"][data-side="bottom"][data-starting-style],
-[data-slot="dropdown-menu-sub-content"][data-side="bottom"][data-ending-style],
-[data-slot="select-content"][data-side="bottom"][data-starting-style],
-[data-slot="select-content"][data-side="bottom"][data-ending-style],
-[data-slot="combobox-content"][data-side="bottom"][data-starting-style],
-[data-slot="combobox-content"][data-side="bottom"][data-ending-style] {
-  translate: 0 -4px;
-}
-[data-slot="popover-content"][data-side="top"][data-starting-style],
-[data-slot="hover-card-content"][data-side="top"][data-starting-style],
-[data-slot="popover-content"][data-side="top"][data-ending-style],
-[data-slot="hover-card-content"][data-side="top"][data-ending-style],
-[data-slot="dropdown-menu-content"][data-side="top"][data-starting-style],
-[data-slot="dropdown-menu-content"][data-side="top"][data-ending-style],
-[data-slot="dropdown-menu-sub-content"][data-side="top"][data-starting-style],
-[data-slot="dropdown-menu-sub-content"][data-side="top"][data-ending-style],
-[data-slot="select-content"][data-side="top"][data-starting-style],
-[data-slot="select-content"][data-side="top"][data-ending-style],
-[data-slot="combobox-content"][data-side="top"][data-starting-style],
-[data-slot="combobox-content"][data-side="top"][data-ending-style] {
-  translate: 0 4px;
-}
-[data-slot="popover-content"][data-side="left"][data-starting-style],
-[data-slot="hover-card-content"][data-side="left"][data-starting-style],
-[data-slot="popover-content"][data-side="left"][data-ending-style],
-[data-slot="hover-card-content"][data-side="left"][data-ending-style],
-[data-slot="dropdown-menu-content"][data-side="left"][data-starting-style],
-[data-slot="dropdown-menu-content"][data-side="left"][data-ending-style],
-[data-slot="dropdown-menu-sub-content"][data-side="left"][data-starting-style],
-[data-slot="dropdown-menu-sub-content"][data-side="left"][data-ending-style],
-[data-slot="select-content"][data-side="left"][data-starting-style],
-[data-slot="select-content"][data-side="left"][data-ending-style],
-[data-slot="combobox-content"][data-side="left"][data-starting-style],
-[data-slot="combobox-content"][data-side="left"][data-ending-style] {
-  translate: 4px 0;
-}
-[data-slot="popover-content"][data-side="right"][data-starting-style],
-[data-slot="hover-card-content"][data-side="right"][data-starting-style],
-[data-slot="popover-content"][data-side="right"][data-ending-style],
-[data-slot="hover-card-content"][data-side="right"][data-ending-style],
-[data-slot="dropdown-menu-content"][data-side="right"][data-starting-style],
-[data-slot="dropdown-menu-content"][data-side="right"][data-ending-style],
-[data-slot="dropdown-menu-sub-content"][data-side="right"][data-starting-style],
-[data-slot="dropdown-menu-sub-content"][data-side="right"][data-ending-style],
-[data-slot="select-content"][data-side="right"][data-starting-style],
-[data-slot="select-content"][data-side="right"][data-ending-style],
-[data-slot="combobox-content"][data-side="right"][data-starting-style],
-[data-slot="combobox-content"][data-side="right"][data-ending-style] {
-  translate: -4px 0;
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="popover-content"][data-starting-style],
+  [data-slot="hover-card-content"][data-starting-style],
+  [data-slot="popover-content"][data-ending-style],
+  [data-slot="hover-card-content"][data-ending-style],
+  [data-slot="dropdown-menu-content"][data-starting-style],
+  [data-slot="dropdown-menu-content"][data-ending-style],
+  [data-slot="dropdown-menu-sub-content"][data-starting-style],
+  [data-slot="dropdown-menu-sub-content"][data-ending-style],
+  [data-slot="select-content"][data-starting-style],
+  [data-slot="select-content"][data-ending-style],
+  [data-slot="combobox-content"][data-starting-style],
+  [data-slot="combobox-content"][data-ending-style] {
+    scale: 0.95;
+  }
+
+  /* Side-aware initial slide (small translate toward the trigger). */
+  [data-slot="popover-content"][data-side="bottom"][data-starting-style],
+  [data-slot="hover-card-content"][data-side="bottom"][data-starting-style],
+  [data-slot="popover-content"][data-side="bottom"][data-ending-style],
+  [data-slot="hover-card-content"][data-side="bottom"][data-ending-style],
+  [data-slot="dropdown-menu-content"][data-side="bottom"][data-starting-style],
+  [data-slot="dropdown-menu-content"][data-side="bottom"][data-ending-style],
+  [data-slot="dropdown-menu-sub-content"][data-side="bottom"][data-starting-style],
+  [data-slot="dropdown-menu-sub-content"][data-side="bottom"][data-ending-style],
+  [data-slot="select-content"][data-side="bottom"][data-starting-style],
+  [data-slot="select-content"][data-side="bottom"][data-ending-style],
+  [data-slot="combobox-content"][data-side="bottom"][data-starting-style],
+  [data-slot="combobox-content"][data-side="bottom"][data-ending-style] {
+    translate: 0 -4px;
+  }
+  [data-slot="popover-content"][data-side="top"][data-starting-style],
+  [data-slot="hover-card-content"][data-side="top"][data-starting-style],
+  [data-slot="popover-content"][data-side="top"][data-ending-style],
+  [data-slot="hover-card-content"][data-side="top"][data-ending-style],
+  [data-slot="dropdown-menu-content"][data-side="top"][data-starting-style],
+  [data-slot="dropdown-menu-content"][data-side="top"][data-ending-style],
+  [data-slot="dropdown-menu-sub-content"][data-side="top"][data-starting-style],
+  [data-slot="dropdown-menu-sub-content"][data-side="top"][data-ending-style],
+  [data-slot="select-content"][data-side="top"][data-starting-style],
+  [data-slot="select-content"][data-side="top"][data-ending-style],
+  [data-slot="combobox-content"][data-side="top"][data-starting-style],
+  [data-slot="combobox-content"][data-side="top"][data-ending-style] {
+    translate: 0 4px;
+  }
+  [data-slot="popover-content"][data-side="left"][data-starting-style],
+  [data-slot="hover-card-content"][data-side="left"][data-starting-style],
+  [data-slot="popover-content"][data-side="left"][data-ending-style],
+  [data-slot="hover-card-content"][data-side="left"][data-ending-style],
+  [data-slot="dropdown-menu-content"][data-side="left"][data-starting-style],
+  [data-slot="dropdown-menu-content"][data-side="left"][data-ending-style],
+  [data-slot="dropdown-menu-sub-content"][data-side="left"][data-starting-style],
+  [data-slot="dropdown-menu-sub-content"][data-side="left"][data-ending-style],
+  [data-slot="select-content"][data-side="left"][data-starting-style],
+  [data-slot="select-content"][data-side="left"][data-ending-style],
+  [data-slot="combobox-content"][data-side="left"][data-starting-style],
+  [data-slot="combobox-content"][data-side="left"][data-ending-style] {
+    translate: 4px 0;
+  }
+  [data-slot="popover-content"][data-side="right"][data-starting-style],
+  [data-slot="hover-card-content"][data-side="right"][data-starting-style],
+  [data-slot="popover-content"][data-side="right"][data-ending-style],
+  [data-slot="hover-card-content"][data-side="right"][data-ending-style],
+  [data-slot="dropdown-menu-content"][data-side="right"][data-starting-style],
+  [data-slot="dropdown-menu-content"][data-side="right"][data-ending-style],
+  [data-slot="dropdown-menu-sub-content"][data-side="right"][data-starting-style],
+  [data-slot="dropdown-menu-sub-content"][data-side="right"][data-ending-style],
+  [data-slot="select-content"][data-side="right"][data-starting-style],
+  [data-slot="select-content"][data-side="right"][data-ending-style],
+  [data-slot="combobox-content"][data-side="right"][data-starting-style],
+  [data-slot="combobox-content"][data-side="right"][data-ending-style] {
+    translate: -4px 0;
+  }
+
+  /* Select in alignItemWithTrigger mode: skip the slide to keep the item
+   visually anchored to the trigger (scroll position matters). */
+  [data-slot="select-content"][data-align-trigger="true"][data-starting-style],
+  [data-slot="select-content"][data-align-trigger="true"][data-ending-style] {
+    scale: 1;
+    translate: 0 0;
+  }
 }
 
 /* Asymmetric exit: exit is shorter than enter (Emil's principle) — two
@@ -406,14 +449,6 @@
   transition-duration: calc(var(--duration-base) * 2 / 3);
 }
 
-/* Select in alignItemWithTrigger mode: skip the slide to keep the item
-   visually anchored to the trigger (scroll position matters). */
-[data-slot="select-content"][data-align-trigger="true"][data-starting-style],
-[data-slot="select-content"][data-align-trigger="true"][data-ending-style] {
-  scale: 1;
-  translate: 0 0;
-}
-
 /* Tooltip — faster than other popups (Emil: 125-200ms). */
 [data-slot="tooltip-content"] {
   transition:
@@ -424,23 +459,28 @@
 [data-slot="tooltip-content"][data-starting-style],
 [data-slot="tooltip-content"][data-ending-style] {
   opacity: 0;
-  scale: 0.95;
 }
-[data-slot="tooltip-content"][data-side="bottom"][data-starting-style],
-[data-slot="tooltip-content"][data-side="bottom"][data-ending-style] {
-  translate: 0 -2px;
-}
-[data-slot="tooltip-content"][data-side="top"][data-starting-style],
-[data-slot="tooltip-content"][data-side="top"][data-ending-style] {
-  translate: 0 2px;
-}
-[data-slot="tooltip-content"][data-side="left"][data-starting-style],
-[data-slot="tooltip-content"][data-side="left"][data-ending-style] {
-  translate: 2px 0;
-}
-[data-slot="tooltip-content"][data-side="right"][data-starting-style],
-[data-slot="tooltip-content"][data-side="right"][data-ending-style] {
-  translate: -2px 0;
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="tooltip-content"][data-starting-style],
+  [data-slot="tooltip-content"][data-ending-style] {
+    scale: 0.95;
+  }
+  [data-slot="tooltip-content"][data-side="bottom"][data-starting-style],
+  [data-slot="tooltip-content"][data-side="bottom"][data-ending-style] {
+    translate: 0 -2px;
+  }
+  [data-slot="tooltip-content"][data-side="top"][data-starting-style],
+  [data-slot="tooltip-content"][data-side="top"][data-ending-style] {
+    translate: 0 2px;
+  }
+  [data-slot="tooltip-content"][data-side="left"][data-starting-style],
+  [data-slot="tooltip-content"][data-side="left"][data-ending-style] {
+    translate: 2px 0;
+  }
+  [data-slot="tooltip-content"][data-side="right"][data-starting-style],
+  [data-slot="tooltip-content"][data-side="right"][data-ending-style] {
+    translate: -2px 0;
+  }
 }
 /* Exit at four fifths of the enter duration — 100ms at the default token. */
 [data-slot="tooltip-content"][data-ending-style] {
@@ -475,7 +515,14 @@
 [data-slot="alert-dialog-content"][data-starting-style],
 [data-slot="alert-dialog-content"][data-ending-style] {
   opacity: 0;
-  scale: 0.95;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="modal-content"][data-starting-style],
+  [data-slot="modal-content"][data-ending-style],
+  [data-slot="alert-dialog-content"][data-starting-style],
+  [data-slot="alert-dialog-content"][data-ending-style] {
+    scale: 0.95;
+  }
 }
 /* Content exits at three fifths of its enter — 150ms at the default token. */
 [data-slot="modal-content"][data-ending-style],
@@ -487,41 +534,6 @@
 [data-slot="modal-overlay"][data-ending-style],
 [data-slot="alert-dialog-overlay"][data-ending-style] {
   transition-duration: calc(var(--duration-fast) * 0.8);
-}
-
-/* =========================================================================
-   No motion on keyboard surfaces. These rules sit after every popup and
-   modal rule above on purpose: they share the specificity of the
-   `[data-ending-style]` duration rules, so source order is what lets them
-   win, and the `transition` shorthand resets those longhands too.
-   ========================================================================= */
-
-/* Base UI sets `data-instant` when a menu or popover is opened from the
-   keyboard or dismissed with Escape, and when a tooltip opens on focus,
-   closes on press/Escape or hops between triggers in a delay group. A
-   keyboard user is moving fast and already knows where the popup comes
-   from, so any duration reads as lag. */
-[data-slot="dropdown-menu-content"][data-instant],
-[data-slot="dropdown-menu-sub-content"][data-instant],
-[data-slot="popover-content"][data-instant],
-[data-slot="hover-card-content"][data-instant],
-[data-slot="tooltip-content"][data-instant] {
-  transition: none;
-}
-
-/* The command palette is a keyboard surface (Cmd+K) opened many times a
-   day, so its content appears and leaves at once. `CommandDialog` marks its
-   ModalContent with `data-command`. Resetting the from-values as well keeps
-   the panel from sitting at opacity 0 / scale 0.95 for the frame Base UI
-   holds `data-starting-style` or `data-ending-style`. The overlay keeps its
-   short fade, which stops the page underneath from flashing dark. */
-[data-slot="modal-content"][data-command] {
-  transition: none;
-}
-[data-slot="modal-content"][data-command][data-starting-style],
-[data-slot="modal-content"][data-command][data-ending-style] {
-  opacity: 1;
-  scale: 1;
 }
 
 /* Hide scrollbar but keep scroll functionality */
@@ -575,9 +587,11 @@
   }
 }
 
-/* Reduced motion — stop movement and looping animations, keep instantaneous
-   opacity/color changes so state changes remain legible. One central rule
-   beats per-component `motion-reduce:` utilities.
+/* Reduced motion — gentler, not zero. Movement and looping animations stop;
+   hover, press and other state changes become instant; the surfaces that
+   appear and leave (popups, dialogs, drawers, toasts) keep a short opacity
+   fade, so nothing pops in from nowhere. One central rule beats
+   per-component `motion-reduce:` utilities.
 
    Deliberately unlayered and free of `!important`. Unlayered author styles
    beat every cascade layer, so this zero-specificity rule still overrides
@@ -586,12 +600,23 @@
    specificity above (0,0,0) — can override it back. Inside `@layer base` it
    would lose to every utility and silently do nothing.
 
+   Transitions get `0s`, not a tiny duration. A transition with any duration
+   runs, and an element that declares none still transitions `all`, so a
+   0.01ms duration turned every style change on the page (a layout, an
+   outline, a theme switch) into a transition. A `0s` transition never
+   starts. The delay goes too: a delay with a zero duration still runs.
+
    The library's own `[data-slot]` transitions above out-specify `:where(*)`,
    so they are stopped at the source instead: every one of them derives its
-   time from a `--duration-*` token, and the tokens are zeroed here.
+   time from a `--duration-*` token, and the tokens are zeroed here. The
+   enter/exit surfaces are then given their fade back by name, over
+   `--duration-fade`, which this block leaves alone. Their movement
+   from-values (scale, side slides, the drawer's off-screen transform) live in
+   `prefers-reduced-motion: no-preference` blocks, so here they only fade.
 
-   Spinners and indeterminate progress keep animating. A stopped spinner reads
-   as a hung UI, and the preference is about non-essential motion.
+   Spinners, indeterminate progress and the typing dots keep animating. A
+   stopped activity indicator reads as a hung UI, and the preference is about
+   non-essential motion.
 
    View-transition pseudo-elements are listed by name because `*` never
    matches a pseudo-element. */
@@ -603,13 +628,70 @@
     --duration-drawer: 0.01ms;
   }
 
-  :where(*:not(.animate-spin, [data-indeterminate])),
-  :where(*:not(.animate-spin, [data-indeterminate]))::before,
-  :where(*:not(.animate-spin, [data-indeterminate]))::after {
+  :where(
+    *:not(.animate-spin, [data-indeterminate], [data-slot="message-typing-dot"])
+  ),
+  :where(
+    *:not(.animate-spin, [data-indeterminate], [data-slot="message-typing-dot"])
+  )::before,
+  :where(
+    *:not(.animate-spin, [data-indeterminate], [data-slot="message-typing-dot"])
+  )::after {
     animation-duration: 0.01ms;
     animation-iteration-count: 1;
-    transition-duration: 0.01ms;
+    transition-duration: 0s;
+    transition-delay: 0s;
     scroll-behavior: auto;
+  }
+
+  /* Enter/exit surfaces fade in place. */
+  [data-slot="popover-content"],
+  [data-slot="hover-card-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="select-content"],
+  [data-slot="combobox-content"],
+  [data-slot="tooltip-content"],
+  [data-slot="modal-overlay"],
+  [data-slot="modal-content"],
+  [data-slot="alert-dialog-overlay"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="drawer-overlay"],
+  [data-slot="drawer-content"],
+  [data-slot="toast"],
+  [data-slot="selection-bar-toolbar"],
+  [data-slot="message-scroller-button"],
+  [data-slot="field-error"] {
+    transition: opacity var(--duration-fade) var(--ease-ks-out);
+  }
+
+  /* The drawer and the toast enter by sliding alone; give them an opacity
+     from-value to fade from instead. */
+  [data-slot="drawer-content"][data-starting-style],
+  [data-slot="drawer-content"][data-ending-style],
+  [data-slot="toast"][data-starting-style] {
+    opacity: 0;
+  }
+
+  /* Exit at four fifths of the enter, 100ms at the default token. */
+  [data-slot="popover-content"][data-ending-style],
+  [data-slot="hover-card-content"][data-ending-style],
+  [data-slot="dropdown-menu-content"][data-ending-style],
+  [data-slot="dropdown-menu-sub-content"][data-ending-style],
+  [data-slot="select-content"][data-ending-style],
+  [data-slot="combobox-content"][data-ending-style],
+  [data-slot="tooltip-content"][data-ending-style],
+  [data-slot="modal-overlay"][data-ending-style],
+  [data-slot="modal-content"][data-ending-style],
+  [data-slot="alert-dialog-overlay"][data-ending-style],
+  [data-slot="alert-dialog-content"][data-ending-style],
+  [data-slot="drawer-overlay"][data-ending-style],
+  [data-slot="drawer-content"][data-ending-style],
+  [data-slot="toast"][data-ending-style],
+  [data-slot="selection-bar"][data-state="closed"]
+    > [data-slot="selection-bar-toolbar"],
+  [data-slot="message-scroller-button"][data-active="false"] {
+    transition-duration: calc(var(--duration-fade) * 0.8);
   }
 
   ::view-transition-group(*),
@@ -617,6 +699,45 @@
   ::view-transition-new(*) {
     animation: none;
   }
+}
+
+/* =========================================================================
+   No motion on keyboard surfaces, in every motion mode. These rules sit
+   after every popup and modal rule above, the reduced-motion block
+   included, on purpose: they share the specificity of the
+   `[data-ending-style]` duration rules, so source order is what lets them
+   win, and the `transition` shorthand resets those longhands too.
+   ========================================================================= */
+
+/* Base UI sets `data-instant` when a menu or popover is opened from the
+   keyboard or dismissed with Escape, and when a tooltip opens on focus,
+   closes on press/Escape or hops between triggers in a delay group. Select
+   and Combobox set it themselves, the same way (Base UI does not). A
+   keyboard user is moving fast and already knows where the popup comes
+   from, so any duration reads as lag. */
+[data-slot="dropdown-menu-content"][data-instant],
+[data-slot="dropdown-menu-sub-content"][data-instant],
+[data-slot="popover-content"][data-instant],
+[data-slot="hover-card-content"][data-instant],
+[data-slot="select-content"][data-instant],
+[data-slot="combobox-content"][data-instant],
+[data-slot="tooltip-content"][data-instant] {
+  transition: none;
+}
+
+/* The command palette is a keyboard surface (Cmd+K) opened many times a
+   day, so its content appears and leaves at once. `CommandDialog` marks its
+   ModalContent with `data-command`. Resetting the from-values as well keeps
+   the panel from sitting at opacity 0 / scale 0.95 for the frame Base UI
+   holds `data-starting-style` or `data-ending-style`. The overlay keeps its
+   short fade, which stops the page underneath from flashing dark. */
+[data-slot="modal-content"][data-command] {
+  transition: none;
+}
+[data-slot="modal-content"][data-command][data-starting-style],
+[data-slot="modal-content"][data-command][data-ending-style] {
+  opacity: 1;
+  scale: 1;
 }
 
 @layer base {

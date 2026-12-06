@@ -255,6 +255,7 @@ function SelectionBar({
         position === "sticky" &&
           "absolute inset-x-[max(0.25rem,env(safe-area-inset-left),env(safe-area-inset-right))] bottom-0 mx-auto sm:inset-x-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))]"
       )}
+      data-slot="selection-bar-toolbar"
       onBlur={handleBlur}
       onFocus={handleFocus}
       onTransitionEnd={handleTransitionEnd}
@@ -340,7 +341,7 @@ function SelectionBar({
 // and `background` is the ink on it. Every tint below is drawn from those two,
 // so a custom theme reaches the bar too.
 const barInnerClass =
-  "pointer-events-auto flex w-fit max-w-full rounded-2xl border border-background/15 bg-foreground text-background shadow-xl ring-1 ring-foreground/20 transition-[opacity,translate] ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) motion-reduce:transition-none";
+  "pointer-events-auto flex w-fit max-w-full rounded-2xl border border-background/15 bg-foreground text-background shadow-xl ring-1 ring-foreground/20 transition-[opacity,translate] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))";
 // The actions scroll inside the painted bar, not the bar itself, so the fade
 // at an edge with more to scroll masks the actions and not the bar's own
 // border and fill. Without it, actions past the end of a narrow bar were
@@ -349,11 +350,13 @@ const barInnerClass =
 const barViewportClass =
   "ks-scroll-fade-x flex min-w-0 items-center gap-1 overflow-x-auto overflow-y-hidden px-1.5 py-1.5";
 // Enter at --duration-base from the @starting-style values; exit faster. The
-// exiting bar takes no clicks: its selection is already empty.
+// exiting bar takes no clicks: its selection is already empty. The rise is
+// movement, so it applies only without a reduced-motion preference; with
+// one, base.css fades the bar in place over `--duration-fade`.
 const barVisible =
-  "translate-y-0 opacity-100 duration-(--duration-base,180ms) starting:translate-y-3 starting:opacity-0";
+  "translate-y-0 opacity-100 duration-(--duration-base,180ms) motion-safe:starting:translate-y-3 starting:opacity-0";
 const barHidden =
-  "pointer-events-none translate-y-3 opacity-0 duration-(--duration-fast,125ms)";
+  "pointer-events-none motion-safe:translate-y-3 opacity-0 duration-(--duration-fast,125ms)";
 
 function SelectionBarGroup({
   className,

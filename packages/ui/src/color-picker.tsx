@@ -54,7 +54,30 @@ const HUE_TRACK =
 const SWATCH_EDGE =
   "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)]";
 const MOTION =
-  "duration-(--duration-base,200ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))";
+  "duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))";
+
+/** The longest computed transition on `element`, duration plus delay, in ms. */
+function transitionTimeMs(element: HTMLElement | null): number {
+  if (!element) {
+    return 0;
+  }
+  const toMs = (value: string) => {
+    const number = Number.parseFloat(value);
+    if (!Number.isFinite(number)) {
+      return 0;
+    }
+    return value.trim().endsWith("ms") ? number : number * 1000;
+  };
+  const style = getComputedStyle(element);
+  const durations = style.transitionDuration.split(",").map(toMs);
+  const delays = style.transitionDelay.split(",").map(toMs);
+  return Math.max(
+    0,
+    ...durations.map(
+      (duration, i) => duration + (delays[i % delays.length] ?? 0)
+    )
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Color math (pure, exported for tests and reuse)
@@ -389,14 +412,18 @@ function CustomPanel({
   const invalid = text.length > 0 && normalizeHexColor(text) === null;
   // Grown one frame after mount, so the row's height animates open.
   const [grown, setGrown] = useState(false);
+  const growNode = useRef<HTMLDivElement | null>(null);
   const growRef = useCallback((node: HTMLDivElement | null) => {
+    growNode.current = node;
     if (node) {
       requestAnimationFrame(() => setGrown(true));
     }
   }, []);
   // Closing mirrors opening: the rows shrink back to 0fr, then the panel
   // unmounts. A timer backs up transitionend, which never fires where there
-  // is no transition (reduced motion off by script, or a test DOM).
+  // is no transition (reduced motion, or a test DOM). It waits as long as
+  // the panel's own transition, read at close, plus a frame: with none (a
+  // 0s transition under reduced motion) the swatches come back at once.
   const closing = useRef<number | null>(null);
   const finish = useCallback(() => {
     if (closing.current !== null) {
@@ -410,7 +437,8 @@ function CustomPanel({
       return;
     }
     setGrown(false);
-    closing.current = window.setTimeout(finish, 400);
+    const time = transitionTimeMs(growNode.current);
+    closing.current = window.setTimeout(finish, time > 0 ? time + 50 : 0);
   }, [finish]);
   const handleGrowEnd = useCallback(
     (event: React.TransitionEvent<HTMLDivElement>) => {
