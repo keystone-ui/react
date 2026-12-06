@@ -259,22 +259,23 @@ The compact size activates via `data-size="compact"` on the content container, w
 
 For popup container styling, animations, item heights, and separator conventions, see `.cursor/rules/popup-patterns.mdc`.
 
-The Accordion uses its own custom animations (not the shared popup pattern): `data-[open]:animate-accordion-down data-[closed]:animate-accordion-up`.
+The Accordion and Collapsible panels are not popups: they transition `height` from Base UI's measured panel height (`--accordion-panel-height`, `--collapsible-panel-height`) over `--duration-base`, and go instant (`data-instant`) when Enter or Space toggled them.
 
 ## Transition Properties
 
-Different transition properties for different control types:
+Different transition properties for different control types. Every one reads a duration token (`duration-(--duration-fast,125ms)`), never a literal or Tailwind's 150ms default:
 
-- `transition-[color,box-shadow]` — form controls (Input, Textarea, Select, NativeSelect, InputGroup, InputOTP)
-- `transition-[color,background-color,border-color,box-shadow]` — TabsTrigger (text, bg, border, and shadow all change on active)
-- `transition-[background-color,border-color]` — Switch (bg and border change on checked/invalid)
-- `transition-transform` — icon rotations (Select chevron, Accordion chevron). Paired with `duration-150 ease-(--ease-ks-out)`.
-- `transition-colors` — ComboboxChips
+- `transition-[color]` / `transition-[color,background-color]` — form controls (Input, SelectTrigger)
+- `transition-colors` — TabsTrigger, ComboboxChips
+- `transition-[background-color,border-color]` — Switch track (bg and border change on checked/invalid)
+- `transition-transform` or a named list such as `transition-[rotate,color]` — icon rotations (Select chevron, Accordion chevron), with `ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))`
 - `transition-none` — applied on `aria-invalid` states for Checkbox, Radio, Switch to prevent flash on validation
 
-Do NOT use `transition-all` unless the component has `active:scale` press feedback (see below). Always specify the exact properties that transition. Do NOT use `transition-colors` for controls that also transition box-shadow.
+Never `transition-all` — `no-transition-all.test.ts` fails on it. Always specify the exact properties that transition. Tailwind v4's `scale-*` / `translate-*` / `rotate-*` set the standalone `scale` / `translate` / `rotate` properties, so name those (or use `transition-transform`, which expands to all four); `transform` inside a `transition-[…]` list leaves them snapping, and `motion-props.test.ts` fails on it.
 
-Exception: Button uses `transition-all` because it combines color, background, border, and transform (`active:scale-[0.98]`) transitions. Listing all properties individually would be fragile.
+Button is the template for a pressable control: `transition-[scale,background-color,color,border-color,box-shadow,outline-color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))`.
+
+Under `prefers-reduced-motion: reduce`, `base.css` gives every element `transition-duration: 0s` and sets the motion `--duration-*` tokens to `0.01ms`, so hover and press colours change at once; only the surfaces that appear and leave keep an opacity fade over `--duration-fade`. See the Motion section of `component-architecture.mdc`.
 
 ## Shadows
 
@@ -473,10 +474,11 @@ active:scale-[0.98] disabled:active:scale-100
 ```
 
 - `active:scale-[0.98]` gives subtle tactile feedback on click
-- `disabled:active:scale-100` cancels the animation when disabled
-- Only used on `Button` — popup items and other clickable elements do NOT have press feedback
+- `disabled:active:scale-100` and `data-loading:active:scale-100` cancel it when the button can't act; the `link` variant has no scale
+- Toggle shares the scale press. Popup items have no press scale and no `active:` fill (iOS paints `:active` on touchstart, so rows would flash while a finger scrolls the list)
+- Every `hover:` tone has an `active:` twin on the same line, because a phone never hovers (`touch-press.test.ts`)
 
-This is the reason Button uses `transition-all` (see Transition Properties above).
+`scale` is named in Button's transition list (see Transition Properties above), so the press eases over `--duration-fast`.
 
 ## Cursor Handling
 

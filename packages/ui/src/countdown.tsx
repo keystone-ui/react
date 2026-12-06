@@ -575,53 +575,68 @@ function Countdown({
           inline, not flex, so copying it gives its text on one line. The
           labelled run wraps between units when it is wider than its
           container (lg on a phone, 200% text): every value keeps its label,
-          so a wrapped clock still reads, where an unwrapped one is cut off. */}
+          so a wrapped clock still reads, where an unwrapped one is cut off.
+          There each separator belongs to the unit after it and sits in the
+          gap before that unit, so a line never ends on a colon; a unit that
+          starts a line pushes its colon out past the run's start, where the
+          run clips it. */}
       <span
         aria-hidden="true"
         className={
           labelled
-            ? "inline-flex flex-wrap items-end gap-x-[0.75em] gap-y-2 [unicode-bidi:isolate]"
+            ? "inline-flex flex-wrap items-end gap-x-[1.75em] gap-y-2 overflow-x-clip [unicode-bidi:isolate]"
             : "inline whitespace-nowrap [unicode-bidi:isolate]"
         }
         dir="ltr"
       >
-        {listed.map((unit, index) => (
-          <React.Fragment key={unit}>
-            {index > 0 && (
+        {listed.map((unit, index) => {
+          const separator =
+            index > 0 ? (
               // Raised by 0.1em: fonts draw the colon at lowercase height,
               // about a tenth of an em below the middle of the figures.
               <span
-                className="relative bottom-[0.1em]"
+                className={
+                  labelled
+                    ? "absolute end-full bottom-[0.1em] w-[1.75em] text-center"
+                    : "relative bottom-[0.1em]"
+                }
                 data-slot="countdown-separator"
               >
                 {compactDays && index === 1 ? " " : ":"}
               </span>
-            )}
-            <span
-              className={
-                labelled ? "flex flex-col items-center gap-1" : undefined
-              }
-              data-slot="countdown-group"
-              data-unit={unit}
-            >
-              {labelled && (
-                <span
-                  className={LABEL_SIZE[size]}
-                  data-slot="countdown-label"
-                  dir="auto"
-                >
-                  {labels?.[unit] ?? DEFAULT_LABELS[unit]}
-                </span>
-              )}
+            ) : null;
+          return (
+            <React.Fragment key={unit}>
+              {labelled ? null : separator}
               <span
-                className="inline-block min-w-[2ch] text-center tabular-nums"
-                data-slot="countdown-value"
+                className={
+                  labelled
+                    ? "relative flex flex-col items-center gap-1"
+                    : undefined
+                }
+                data-slot="countdown-group"
+                data-unit={unit}
               >
-                {cell(unit)}
+                {labelled ? separator : null}
+                {labelled && (
+                  <span
+                    className={LABEL_SIZE[size]}
+                    data-slot="countdown-label"
+                    dir="auto"
+                  >
+                    {labels?.[unit] ?? DEFAULT_LABELS[unit]}
+                  </span>
+                )}
+                <span
+                  className="inline-block min-w-[2ch] text-center tabular-nums"
+                  data-slot="countdown-value"
+                >
+                  {cell(unit)}
+                </span>
               </span>
-            </span>
-          </React.Fragment>
-        ))}
+            </React.Fragment>
+          );
+        })}
       </span>
     </span>
   );

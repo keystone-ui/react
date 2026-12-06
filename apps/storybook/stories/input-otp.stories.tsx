@@ -384,6 +384,13 @@ export const Loading: Story = {
       <InputOTPGroup>{renderSlots(3, 3)}</InputOTPGroup>
     </InputOTP>
   ),
+  play: async ({ canvasElement }) => {
+    // The library's one loading glyph, hidden from assistive tech: the
+    // disabled slots already say the field is busy.
+    const spinner = canvasElement.querySelector("[data-slot=spinner]");
+    await expect(spinner).not.toBeNull();
+    await expect(spinner).toHaveAttribute("aria-hidden", "true");
+  },
 };
 
 export const Form: Story = {
