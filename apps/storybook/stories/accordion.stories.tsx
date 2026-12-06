@@ -340,6 +340,13 @@ interface RealCommands {
 }
 const realCommands = () =>
   (globalThis as { __realCommands?: RealCommands }).__realCommands;
+/** Vitest's real pointer and keyboard (a pointer click has a detail of 1). */
+interface RealInput {
+  click: (element: Element) => Promise<void>;
+  keyboard: (text: string) => Promise<void>;
+}
+const realInput = () =>
+  (globalThis as { __realUserEvent?: RealInput }).__realUserEvent;
 
 const frames = (count: number) =>
   new Promise<void>((resolve) => {
@@ -351,7 +358,8 @@ const frames = (count: number) =>
 /**
  * Under reduced motion the panel has no transition at all (a `0s` one never
  * starts), so it must open, close and open again without waiting on a
- * `transitionend` that never comes.
+ * `transitionend` that never comes. Pointer clicks, so the keyboard path
+ * (`data-instant`) is not what makes it instant.
  */
 export const ReducedMotionTogglesAtOnce: Story = {
   tags: ["!dev", "!autodocs"],
@@ -359,7 +367,8 @@ export const ReducedMotionTogglesAtOnce: Story = {
   render: BoxVariant.render,
   play: async ({ canvasElement }) => {
     const commands = realCommands();
-    if (!commands) {
+    const input = realInput();
+    if (!(commands && input)) {
       return;
     }
     const trigger = within(canvasElement).getAllByRole("button")[0];
@@ -370,12 +379,13 @@ export const ReducedMotionTogglesAtOnce: Story = {
     await commands.emulateReducedMotion(true);
     try {
       for (const round of [1, 2]) {
-        trigger.click();
         // biome-ignore lint/performance/noAwaitInLoops: one toggle at a time
+        await input.click(trigger);
         await frames(3);
         await expect(`open ${round}: ${panel.hidden}`).toBe(
           `open ${round}: false`
         );
+        await expect(panel).not.toHaveAttribute("data-instant");
         await expect(
           Math.round(
             panel.getBoundingClientRect().height -
@@ -383,7 +393,7 @@ export const ReducedMotionTogglesAtOnce: Story = {
           )
         ).toBe(0);
         await expect(panel.getAnimations()).toEqual([]);
-        trigger.click();
+        await input.click(trigger);
         await frames(3);
         await expect(`closed ${round}: ${panel.hidden}`).toBe(
           `closed ${round}: true`
@@ -392,5 +402,48 @@ export const ReducedMotionTogglesAtOnce: Story = {
     } finally {
       await commands.emulateReducedMotion(false);
     }
+  },
+};
+
+/**
+ * Enter on a trigger opens and closes its panel at once, like a Menu opened
+ * from the keyboard; a pointer press keeps the height glide.
+ */
+export const KeyboardTogglesAtOnce: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: { multiple: false, variant: "box" },
+  render: BoxVariant.render,
+  play: async ({ canvasElement }) => {
+    const input = realInput();
+    if (!input) {
+      return;
+    }
+    const trigger = within(canvasElement).getAllByRole("button")[0];
+    const panel = canvasElement.querySelector(
+      '[data-slot="accordion-panel"]'
+    ) as HTMLElement;
+    const inner = panel.firstElementChild as HTMLElement;
+
+    trigger.focus();
+    await input.keyboard("{Enter}");
+    await frames(3);
+    await expect(panel.hidden).toBe(false);
+    await expect(panel).toHaveAttribute("data-instant");
+    await expect(getComputedStyle(panel).transitionProperty).toBe("none");
+    await expect(
+      Math.round(
+        panel.getBoundingClientRect().height -
+          inner.getBoundingClientRect().height
+      )
+    ).toBe(0);
+    await expect(panel.getAnimations()).toEqual([]);
+    await input.keyboard("{Enter}");
+    await frames(3);
+    await expect(panel.hidden).toBe(true);
+
+    await input.click(trigger);
+    await expect(panel).not.toHaveAttribute("data-instant");
+    await expect(getComputedStyle(panel).transitionProperty).toBe("height");
+    await expect(getComputedStyle(panel).transitionDuration).toBe("0.18s");
   },
 };

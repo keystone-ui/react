@@ -2,6 +2,7 @@
 
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 import type * as React from "react";
+import { createContext, useContext, useState } from "react";
 
 import { cn, mergeClassName } from "./utils";
 
@@ -60,21 +61,52 @@ export type CollapsibleContentProps = CollapsiblePanelBaseProps & {
 // Collapsible (root)
 // ---------------------------------------------------------------------------
 
+/**
+ * Whether a trigger press came from the keyboard: Enter and Space dispatch a
+ * click with no pointer detail, as Base UI tests for Menu and Popover.
+ */
+function isKeyboardToggle(
+  eventDetails: CollapsiblePrimitive.Root.ChangeEventDetails
+): boolean {
+  return (
+    eventDetails.reason === "trigger-press" &&
+    (eventDetails.event as UIEvent | undefined)?.detail === 0
+  );
+}
+
+/** Whether the panel last opened or closed from the keyboard. */
+const CollapsibleInstantContext = createContext(false);
+
+/**
+ * A panel opened or closed from the keyboard shows or hides at once
+ * (`data-instant` on the content, which base.css reads), like a Menu or a
+ * Popover: a keyboard user toggling sections is not kept waiting.
+ */
 const Collapsible = ({
   className,
+  onOpenChange,
   ref,
   ...props
 }: CollapsibleProps &
   React.RefAttributes<
     React.ComponentRef<typeof CollapsiblePrimitive.Root>
-  >) => (
-  <CollapsiblePrimitive.Root
-    className={className}
-    data-slot="collapsible"
-    ref={ref}
-    {...props}
-  />
-);
+  >) => {
+  const [instant, setInstant] = useState(false);
+  return (
+    <CollapsibleInstantContext value={instant}>
+      <CollapsiblePrimitive.Root
+        className={className}
+        data-slot="collapsible"
+        onOpenChange={(open, eventDetails) => {
+          setInstant(isKeyboardToggle(eventDetails));
+          onOpenChange?.(open, eventDetails);
+        }}
+        ref={ref}
+        {...props}
+      />
+    </CollapsibleInstantContext>
+  );
+};
 
 Collapsible.displayName = "Collapsible";
 
@@ -112,10 +144,11 @@ const CollapsibleContent = ({
   React.RefAttributes<
     React.ComponentRef<typeof CollapsiblePrimitive.Panel>
   >) => {
+  const instant = useContext(CollapsibleInstantContext);
   const baseClasses = cn(
     "overflow-hidden",
     // CSS transition on height — smoothly cancellable mid-animation.
-    // Reduced motion is handled globally by base.css.
+    // base.css drops it under reduced motion and on a keyboard toggle.
     "h-[var(--collapsible-panel-height)] transition-[height] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
     // Enter: start from 0 height
     "data-[starting-style]:h-0",
@@ -126,6 +159,7 @@ const CollapsibleContent = ({
   return (
     <CollapsiblePrimitive.Panel
       className={mergeClassName(baseClasses, className)}
+      data-instant={instant ? "" : undefined}
       data-slot="collapsible-content"
       keepMounted
       ref={ref}

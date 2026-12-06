@@ -712,7 +712,8 @@
 /* Base UI sets `data-instant` when a menu or popover is opened from the
    keyboard or dismissed with Escape, and when a tooltip opens on focus,
    closes on press/Escape or hops between triggers in a delay group. Select
-   and Combobox set it themselves, the same way (Base UI does not). A
+   and Combobox set it themselves, the same way (Base UI does not), and so
+   do Accordion and Collapsible panels toggled with Enter or Space. A
    keyboard user is moving fast and already knows where the popup comes
    from, so any duration reads as lag. */
 [data-slot="dropdown-menu-content"][data-instant],
@@ -721,7 +722,9 @@
 [data-slot="hover-card-content"][data-instant],
 [data-slot="select-content"][data-instant],
 [data-slot="combobox-content"][data-instant],
-[data-slot="tooltip-content"][data-instant] {
+[data-slot="tooltip-content"][data-instant],
+[data-slot="accordion-panel"][data-instant],
+[data-slot="collapsible-content"][data-instant] {
   transition: none;
 }
 

@@ -379,3 +379,64 @@ export const WithSwitch: Story = {
     await expect(toggle).not.toBeChecked();
   },
 };
+
+// ---------------------------------------------------------------------------
+// Motion
+// ---------------------------------------------------------------------------
+
+/** Vitest's real pointer and keyboard (a pointer click has a detail of 1). */
+interface RealInput {
+  click: (element: Element) => Promise<void>;
+  keyboard: (text: string) => Promise<void>;
+}
+const realInput = () =>
+  (globalThis as { __realUserEvent?: RealInput }).__realUserEvent;
+
+const frames = (count: number) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) =>
+      left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1));
+    step(count);
+  });
+
+const TOGGLE_DETAILS = /toggle details/i;
+
+/**
+ * Enter on the trigger shows and hides the panel at once, like a Menu opened
+ * from the keyboard; a pointer press keeps the height glide.
+ */
+export const KeyboardTogglesAtOnce: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    const input = realInput();
+    if (!input) {
+      return;
+    }
+    const trigger = within(canvasElement).getByRole("button", {
+      name: TOGGLE_DETAILS,
+    });
+    const panel = canvasElement.querySelector(
+      '[data-slot="collapsible-content"]'
+    ) as HTMLElement;
+
+    trigger.focus();
+    await input.keyboard("{Enter}");
+    await frames(3);
+    await expect(panel.hidden).toBe(false);
+    await expect(panel).toHaveAttribute("data-instant");
+    await expect(getComputedStyle(panel).transitionProperty).toBe("none");
+    await expect(Math.round(panel.getBoundingClientRect().height)).toBe(
+      panel.scrollHeight
+    );
+    await expect(panel.getAnimations()).toEqual([]);
+    await input.keyboard("{Enter}");
+    await frames(3);
+    await expect(panel.hidden).toBe(true);
+
+    await input.click(trigger);
+    await expect(panel).not.toHaveAttribute("data-instant");
+    await expect(getComputedStyle(panel).transitionProperty).toBe("height");
+    await expect(getComputedStyle(panel).transitionDuration).toBe("0.18s");
+  },
+};

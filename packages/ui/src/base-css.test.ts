@@ -362,6 +362,16 @@ describe("keyboard surfaces", () => {
     }
   );
 
+  it.each(["accordion-panel", "collapsible-content"])(
+    "%s drops its height transition when toggled from the keyboard",
+    (slot) => {
+      // Unlayered, so it beats the panel's transition utility.
+      const rule = ruleWith(`[data-slot="${slot}"][data-instant]`);
+      expect(rule.body).toMatch(TRANSITION_NONE);
+      expect(depthAt(rule.index)).toBe(0);
+    }
+  );
+
   it("shows the command palette's content at once, with no from-values", () => {
     const content = ruleWith('[data-slot="modal-content"][data-command]');
     expect(content.body).toMatch(TRANSITION_NONE);
