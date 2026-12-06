@@ -42,16 +42,27 @@ export function useReducedMotion(): boolean {
  * starts together and runs the same duration, so the first end is all of
  * them.
  *
- * Spread the result onto each `<Bar>` / `<Area>` in the card.
+ * The pass runs on the motion tokens' values, which recharts cannot read from
+ * CSS: `--duration-slow` (250ms) and the `--ease-ks-out` curve. Recharts'
+ * own `ease-out` is the weak CSS keyword, and its 400ms ran past the 300ms a
+ * panel's motion gets.
+ *
+ * Spread the result onto each `<Bar>` / `<Area>` in the card. Call it where
+ * the chart stays mounted: a chart that unmounts with its view, as admin-01's
+ * Overview does, takes the props from its parent, or it replays on every
+ * return.
  */
 export function useMountOnlyAnimation(reducedMotion: boolean) {
   const [played, setPlayed] = useState(false);
   const onAnimationEnd = useCallback(() => setPlayed(true), []);
 
   return {
-    animationDuration: 400,
-    animationEasing: "ease-out",
+    animationDuration: 250,
+    animationEasing: "cubic-bezier(0.23,1,0.32,1)",
     isAnimationActive: !(reducedMotion || played),
     onAnimationEnd,
   } as const;
 }
+
+/** The props `useMountOnlyAnimation` returns, for a chart drawn below it. */
+export type ChartAnimation = ReturnType<typeof useMountOnlyAnimation>;

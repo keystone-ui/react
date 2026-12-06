@@ -125,16 +125,15 @@ export function SettingsShell({
   }, []);
 
   // Scroll the pane, never the page around it: inside an iframe or an app
-  // shell, scrollIntoView would also move every scrolling ancestor.
+  // shell, scrollIntoView would also move every scrolling ancestor. The
+  // jump is instant: a pick from search or a deep link is a destination,
+  // not a journey, and the row's highlight already says where you landed.
   // biome-ignore lint/correctness/useExhaustiveDependencies: revealRequest re-runs the reveal on purpose
   useEffect(() => {
     const pane = paneRef.current;
     if (!pane) {
       return;
     }
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
     if (!location.setting) {
       pane.scrollTo({ top: 0 });
       return;
@@ -148,7 +147,7 @@ export function SettingsShell({
       pane.getBoundingClientRect().top +
       pane.scrollTop -
       24;
-    pane.scrollTo({ behavior: reduce ? "auto" : "smooth", top });
+    pane.scrollTo({ top });
     focusableIn(row)?.focus({ preventScroll: true });
     row.setAttribute("data-highlighted", "");
     const timer = window.setTimeout(

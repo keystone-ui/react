@@ -56,7 +56,9 @@ export function SeriesLegend({ hidden, onToggle, series }: SeriesLegendProps) {
             <button
               aria-pressed={!off}
               className={cn(
-                "inline-flex cursor-pointer items-center gap-1.5 rounded-sm text-xs transition-colors focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
+                // The colour and the fade of a hidden series change together,
+                // on the motion tokens.
+                "inline-flex cursor-pointer items-center gap-1.5 rounded-sm text-xs transition-[color,opacity] duration-(--duration-fast) ease-(--ease-ks-out) focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2",
                 off
                   ? "text-muted-foreground line-through opacity-60"
                   : "text-foreground",

@@ -35,6 +35,7 @@ import {
   type CSSProperties,
   type RefObject,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -865,8 +866,12 @@ function measureRows(container: HTMLElement) {
  * moved slides from where it was (FLIP), and a row that arrived fades up
  * 4px. Rows that left just go. `layoutKey` changes whenever the rows do;
  * the glide plays only when `glideKey` changed too, so a search typed
- * letter by letter re-renders at once. The motion tokens drive it, so
- * reduced motion stops it.
+ * letter by letter re-renders at once. A change made from the keyboard
+ * swaps at once as well: someone stepping through sorts and filters with
+ * keys repeats the action, and a glide on every press reads as lag. It runs
+ * on the motion tokens, from script, out of reach of the stylesheet's
+ * reduced-motion rule, so it checks the preference itself and swaps at once
+ * under reduced motion.
  */
 function useRowGlide(
   ref: RefObject<HTMLElement | null>,
@@ -875,6 +880,22 @@ function useRowGlide(
 ) {
   const before = useRef<Map<string, number> | null>(null);
   const lastGlide = useRef(glideKey);
+  // Whether the last press came from a key rather than a pointer.
+  const byKeyboard = useRef(false);
+  useEffect(() => {
+    const onKey = () => {
+      byKeyboard.current = true;
+    };
+    const onPointer = () => {
+      byKeyboard.current = false;
+    };
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("pointerdown", onPointer, true);
+    };
+  }, []);
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the rows change
   useLayoutEffect(() => {
     const container = ref.current;
@@ -884,7 +905,10 @@ function useRowGlide(
     const after = measureRows(container);
     const previous = before.current;
     before.current = after;
-    const glide = lastGlide.current !== glideKey;
+    const glide =
+      lastGlide.current !== glideKey &&
+      !byKeyboard.current &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     lastGlide.current = glideKey;
     if (!(previous && glide) || after.size > GLIDE_LIMIT) {
       return;
@@ -893,7 +917,7 @@ function useRowGlide(
     const easing =
       tokens.getPropertyValue("--ease-ks-out").trim() ||
       "cubic-bezier(0.23, 1, 0.32, 1)";
-    const duration = toMs(tokens.getPropertyValue("--duration-base"), 200);
+    const duration = toMs(tokens.getPropertyValue("--duration-base"), 180);
     for (const row of container.querySelectorAll<HTMLElement>(
       "[data-glide-id]"
     )) {
