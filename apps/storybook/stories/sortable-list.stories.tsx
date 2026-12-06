@@ -115,7 +115,7 @@ export const PointerDropStaysPut: Story = {
     // Lead over Qualified.
     await commands.pointerMoveTo('[aria-label="Reorder Qualified"]');
     await commands.pointerMoveTo('[aria-label="Reorder Qualified"]');
-    await waitFor(() => expect(qualified).toHaveAttribute("data-sorting"));
+    await waitFor(() => expect(qualified.style.transform).toContain("-"));
     // Qualified has made way: let its slide finish.
     await waitMs(400);
     const held = qualified.getBoundingClientRect().top;
