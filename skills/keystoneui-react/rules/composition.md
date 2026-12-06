@@ -257,7 +257,8 @@ action on top — reverse it and the primary ends up buried under the cancel.
 A form's own action row follows the same order even though it is left-aligned —
 `<Field orientation="horizontal">` has no `justify-end`, but `Cancel` still
 comes before `Submit`, so the primary is the rightmost button everywhere in the
-library.
+library. When large text wraps that row, it wraps upwards and `Submit` sits on
+top, as it does in the footers.
 
 ---
 
