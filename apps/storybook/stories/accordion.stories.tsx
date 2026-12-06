@@ -359,7 +359,9 @@ const frames = (count: number) =>
  * Under reduced motion the panel has no transition at all (a `0s` one never
  * starts), so it must open, close and open again without waiting on a
  * `transitionend` that never comes. Pointer clicks, so the keyboard path
- * (`data-instant`) is not what makes it instant.
+ * (`data-instant`) is not what makes it instant. No height transition may
+ * run: a token cut to 0.01ms still runs one, and fires `transitionrun`, on
+ * every toggle.
  */
 export const ReducedMotionTogglesAtOnce: Story = {
   tags: ["!dev", "!autodocs"],
@@ -376,6 +378,13 @@ export const ReducedMotionTogglesAtOnce: Story = {
       '[data-slot="accordion-panel"]'
     ) as HTMLElement;
     const inner = panel.firstElementChild as HTMLElement;
+    const runs: string[] = [];
+    const onRun = (event: TransitionEvent) => {
+      if (event.target === panel) {
+        runs.push(event.propertyName);
+      }
+    };
+    panel.addEventListener("transitionrun", onRun);
     await commands.emulateReducedMotion(true);
     try {
       for (const round of [1, 2]) {
@@ -399,7 +408,11 @@ export const ReducedMotionTogglesAtOnce: Story = {
           `closed ${round}: true`
         );
       }
+      await expect(`transitions run: ${runs.join(", ")}`).toBe(
+        "transitions run: "
+      );
     } finally {
+      panel.removeEventListener("transitionrun", onRun);
       await commands.emulateReducedMotion(false);
     }
   },
