@@ -179,6 +179,16 @@ Interactive elements with background/opacity hover changes (all automatically ha
 - **CalendarDayButton** — inherits Button hover + `dark:hover:text-foreground`
 - **Item** — link hover (`[a]:hover:bg-muted`)
 
+## Motion
+
+- **Time every transition from a token**: `duration-(--duration-fast,125ms)` and `ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))`, with the fallback equal to the token's value in `base.css`. A bare `transition-colors` runs at Tailwind's 150ms default. `motion-props.test.ts` fails on a transition utility with no duration token in its class string or `cn()` call, on a literal duration, on a fallback that disagrees with `base.css`, and on `transform` inside a `transition-[…]` list.
+- **Exits are shorter than enters**, as a fraction of the same token: popups two thirds, Tooltip four fifths, Modal content three fifths.
+- **Reduced motion is gentler, not zero.** The reduce block in `base.css` gives every element `transition-duration: 0s` and no delay, and plays animations once at `0.01ms`. Never a tiny transition duration: `transition-property` defaults to `all`, so it would transition every property nothing declared. A surface that appears and leaves keeps an opacity fade: add its `data-slot` to the fade rules in the reduce block (`--duration-fade`, exit at 0.8x) and keep its movement from-values behind `motion-safe:` (or a `prefers-reduced-motion: no-preference` block in `base.css`). A utility cannot give it the fade, because the unlayered `:where(*)` rule beats every utility.
+- **Keyboard surfaces are instant in every mode.** A popup with `data-instant` drops its transition, in rules that sit after the reduce block. Base UI marks Menu, Popover, PreviewCard and Tooltip; Select and Combobox mark their own popup from `onOpenChange`.
+- **Never wait on `transitionend` alone.** Under reduced motion a `0s` transition never fires it. Back it with a timer sized from the element's computed transition time, as SelectionBar and ColorPicker do.
+- **Motion driven from script checks the preference itself**: `useReducedMotion` from `motion`, or `matchMedia` at the call (Carousel passes Embla's `jump` flag).
+- **Activity indicators keep moving**: `.animate-spin`, `[data-indeterminate]` and `data-slot="message-typing-dot"` are exempt from the reduce block.
+
 ## No Radix UI
 
 Do not use `@radix-ui` packages. Use `@base-ui/react` as the primitive library.

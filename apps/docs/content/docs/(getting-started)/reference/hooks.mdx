@@ -57,4 +57,4 @@ useEffect(() => {
 
 It takes no parameters and returns `boolean`.
 
-`base.css` already stops CSS transitions and animations under this preference, so components need nothing extra. Use the hook only for motion CSS cannot reach: the Web Animations API, or a chart library that animates from script. On the server it returns `false`, so a server-rendered page can play one frame of motion before the client value arrives. [Motion](/docs/concepts/motion) explains the reduced-motion rule in `base.css`.
+`base.css` already handles CSS transitions and animations under this preference, stopping movement and keeping a short fade on popups and dialogs, so components need nothing extra. Use the hook only for motion CSS cannot reach: the Web Animations API, or a chart library that animates from script. On the server it returns `false`, so a server-rendered page can play one frame of motion before the client value arrives. [Motion](/docs/concepts/motion) explains the reduced-motion rule in `base.css`.

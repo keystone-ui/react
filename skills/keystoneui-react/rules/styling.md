@@ -194,7 +194,7 @@ transition-colors                                      /* ComboboxChips */
 
 Defined in `@keystoneui/react/base.css`, which your global CSS imports. Use these instead of hard-coded durations or z-index.
 
-**Duration tokens** — `--duration-fast` (125ms), `--duration-base` (180ms), `--duration-slow` (250ms), `--duration-drawer` (400ms). Every transition in `base.css` derives from one of these, and the reduced-motion rule zeroes them.
+**Duration tokens** — `--duration-fast` (125ms), `--duration-base` (180ms), `--duration-slow` (250ms), `--duration-drawer` (400ms). Every transition in `base.css` derives from one of these, and the reduced-motion rule zeroes them. `--duration-fade` (125ms) is the exception the rule keeps: the opacity fade popups, dialogs, drawers and toasts fall back to under reduced motion. Give every transition a duration token; a bare `transition-colors` runs at Tailwind's 150ms default.
 
 **Easing tokens** — `--ease-ks-out`, `--ease-ks-in-out`, `--ease-drawer`. Use them as `ease-(--ease-ks-out)`; the `ks` prefix exists so the library never shadows Tailwind's own `ease-out` / `ease-in-out` utilities, which keep their default curves in your app.
 

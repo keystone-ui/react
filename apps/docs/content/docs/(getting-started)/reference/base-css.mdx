@@ -34,6 +34,9 @@ Every transition time in `base.css` derives from a `--duration-*` token. Use the
 | `--duration-base` | `180ms` |
 | `--duration-slow` | `250ms` |
 | `--duration-drawer` | `400ms` |
+| `--duration-fade` | `125ms` |
+
+`--duration-fade` times the opacity fade that popups, dialogs, drawers and toasts keep under reduced motion, which leaves it running. Use it for a fade that moves nothing.
 
 [Theming](/docs/concepts/theming#why-library-names-carry-a-ks-prefix) explains the `ks` in the easing names.
 
@@ -88,9 +91,17 @@ The variables are defined from `--spacing`, so they follow it if you rescale spa
 
 ## Reduced motion
 
-Under `prefers-reduced-motion: reduce`, `base.css` sets the 4 `--duration-*` tokens to `0.01ms` and cuts every animation and transition to the same time. Spinners (`.animate-spin`) and `[data-indeterminate]` elements keep animating, because a stopped spinner reads as a hung page.
+Under `prefers-reduced-motion: reduce`, `base.css`:
 
-The rule is unlayered and uses no `!important`, so it beats Tailwind's `duration-*` and `animate-*` utilities while any selector of yours can override it. Your own rules that set a duration, such as `html { scroll-behavior: smooth }`, need their own `prefers-reduced-motion` rule.
+- sets `--duration-fast`, `--duration-base`, `--duration-slow` and `--duration-drawer` to `0.01ms`
+- sets every element's `transition-duration` and `transition-delay` to `0s`, so no transition starts, including on properties nothing declared
+- cuts every animation to `0.01ms` and one iteration, so `animationend` still fires
+- fades Popover, HoverCard, DropdownMenu, Select, Combobox, Tooltip, Modal, AlertDialog, Drawer, Toast, SelectionBar, the MessageScroller jump button and FieldError in and out over `--duration-fade` (125 ms in, 100 ms out), with no scale or slide
+- turns off smooth scrolling and view transitions
+
+Spinners (`.animate-spin`), `[data-indeterminate]` elements and Message's typing dots keep animating, because a stopped activity indicator reads as a hung page. Keyboard-opened popups and the command palette stay instant in both modes.
+
+The rule is unlayered and uses no `!important`, so it beats Tailwind's `duration-*` and `animate-*` utilities while any selector of yours can override it. Your own rules that set a duration, such as `html { scroll-behavior: smooth }`, need their own `prefers-reduced-motion` rule. [Motion](/docs/concepts/motion#one-rule-makes-reduced-motion-gentler) explains the choices.
 
 ## Scrollbar classes
 
