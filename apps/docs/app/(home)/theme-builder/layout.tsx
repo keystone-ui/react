@@ -1,4 +1,35 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
+
+import { THEME_PENDING_ATTRIBUTE } from "./constants";
+
+export const metadata: Metadata = {
+  title: "Theme builder",
+  description:
+    "Pick colors, radius, fonts and density for Keystone UI, preview them live and install the theme with one command.",
+  alternates: { canonical: "/theme-builder" },
+  openGraph: { url: "/theme-builder" },
+};
+
+/**
+ * Runs while the HTML parses, before the preview paints. A link's theme is
+ * in its query string, which the page applies once it has hydrated, so the
+ * preview is hidden until then (app/global.css) instead of painting the
+ * default theme and repainting. The preview clears the mark when the link's
+ * theme is in; the timeout shows it anyway if the page never hydrates. A
+ * page without JavaScript never runs this and shows the default theme.
+ */
+function holdPreviewForLinkTheme(attribute: string, timeout: number) {
+  if (location.search.length > 1) {
+    const root = document.documentElement;
+    root.setAttribute(attribute, "");
+    setTimeout(() => root.removeAttribute(attribute), timeout);
+  }
+}
+
+const SCRIPT = `(${holdPreviewForLinkTheme.toString()})(${JSON.stringify(
+  THEME_PENDING_ATTRIBUTE
+)},3000)`;
 
 /**
  * Nested under `(home)/layout.tsx`, which supplies the shared `HomeLayout`.
@@ -18,11 +49,15 @@ import type { ReactNode } from "react";
  */
 export default function ThemesLayout({ children }: { children: ReactNode }) {
   return (
-    <div
-      className="flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden"
-      data-app-shell=""
-    >
-      {children}
-    </div>
+    <>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: built from a local function and a constant, no user input */}
+      <script dangerouslySetInnerHTML={{ __html: SCRIPT }} />
+      <div
+        className="flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden"
+        data-app-shell=""
+      >
+        {children}
+      </div>
+    </>
   );
 }

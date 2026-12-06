@@ -57,7 +57,8 @@
       "workerd"
     ],
     "patchedDependencies": {
-      "fumadocs-ui@16.17.8": "patches/fumadocs-ui@16.17.8.patch"
+      "fumadocs-ui@16.17.8": "patches/fumadocs-ui@16.17.8.patch",
+      "fumadocs-core@16.17.8": "patches/fumadocs-core@16.17.8.patch"
     }
   }
 }

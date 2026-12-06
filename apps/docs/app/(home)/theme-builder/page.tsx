@@ -63,7 +63,8 @@ function ThemeBuilderInner() {
  * instead of Next's `useSearchParams`. Under Cache Components the Next
  * adapter would suspend during prerendering and turn this route into a
  * partial prerender, which the Worker's cache interception cannot serve.
- * The cost is a brief default-theme flash on shared links.
+ * The cost is that a shared link's theme arrives after hydration; the
+ * layout's script keeps the preview hidden until it has (see layout.tsx).
  */
 export default function ThemeBuilderPage() {
   return (

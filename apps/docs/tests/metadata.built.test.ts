@@ -24,6 +24,9 @@ const PAGES: [file: string, path: string][] = [
   ["docs.html", "/docs"],
   ["gallery.html", "/gallery"],
   ["blocks.html", "/blocks"],
+  // A shared theme link carries its settings in the query; the canonical
+  // page is the builder itself.
+  ["theme-builder.html", "/theme-builder"],
   ["changelog.html", "/changelog"],
   ["blog.html", "/blog"],
 ];

@@ -230,7 +230,7 @@ export default function HomePage() {
                 className="transition-colors hover:text-foreground"
                 href="/theme-builder"
               >
-                Theme Builder
+                Theme builder
               </Link>
               <Link
                 className="transition-colors hover:text-foreground"

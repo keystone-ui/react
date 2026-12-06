@@ -31,7 +31,9 @@ export function baseOptions(): BaseLayoutProps {
         active: "nested-url",
       },
       {
-        text: "Theme Builder",
+        // Sentence case, as the docs write it and as the page's heading
+        // reads right under this link.
+        text: "Theme builder",
         url: "/theme-builder",
       },
       {

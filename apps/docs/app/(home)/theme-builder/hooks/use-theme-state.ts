@@ -1,6 +1,11 @@
 "use client";
 
-import { parseAsFloat, parseAsStringLiteral, useQueryStates } from "nuqs";
+import {
+  createSerializer,
+  parseAsFloat,
+  parseAsStringLiteral,
+  useQueryStates,
+} from "nuqs";
 import { densityIds, fontIds, radiusIds } from "../constants";
 import { baseColorIds } from "../theme-data";
 import type { ThemeSettings } from "../utils/theme-code";
@@ -40,6 +45,22 @@ export function useThemeState() {
 
 export type ThemeState = ReturnType<typeof useThemeState>[0];
 export type SetThemeState = ReturnType<typeof useThemeState>[1];
+
+const serializeThemeState = createSerializer(themeStateParsers);
+
+/**
+ * The link that opens the builder on `state`. Built from the state, not read
+ * from the address bar: nuqs writes the URL a moment after the state
+ * changes, so a link read during render could be one edit behind. Settings
+ * left at their defaults stay out of it, as they do in the address bar.
+ * Browser only.
+ */
+export function themeLink(state: ThemeState): string {
+  return serializeThemeState(
+    `${window.location.origin}${window.location.pathname}`,
+    state
+  );
+}
 
 /**
  * The theme the builder state describes, as the code, the CSS output and

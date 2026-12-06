@@ -50,31 +50,31 @@ async function fetchGitHubStats(): Promise<GitHubStats | null> {
 const countFormat = new Intl.NumberFormat("en");
 
 /**
- * One day's cell. GitHub reports commits per week, so a cell's shade spreads
- * the week's total over its days, and its title gives the week's real total
- * rather than a per-day count nobody measured.
+ * One week's cell. GitHub reports commits per week, so the graph has one
+ * cell per week: there are no daily counts to draw. The height is fixed,
+ * because a square 52nd of a phone's width is 3px.
  */
 function ActivityCell({
-  count,
   maxCount,
+  weekCount,
   weekIndex,
   weekTotal,
 }: {
-  count: number;
   maxCount: number;
+  weekCount: number;
   weekIndex: number;
   weekTotal: number;
 }) {
-  const level = getActivityLevel(count, maxCount);
+  const level = getActivityLevel(weekTotal, maxCount);
 
   return (
     <div
       className={cn(
-        "aspect-square w-full border-[0.5px] border-background border-dashed transition-colors hover:bg-success",
+        "h-8 w-full border-[0.5px] border-background border-dashed transition-colors hover:bg-success",
         ACTIVITY_COLORS[level],
         level === 0 && "border-border/30"
       )}
-      title={`Week ${weekIndex + 1} of 52: ${countFormat.format(weekTotal)} commit${
+      title={`Week ${weekIndex + 1} of ${weekCount}: ${countFormat.format(weekTotal)} commit${
         weekTotal === 1 ? "" : "s"
       }`}
     />
@@ -98,24 +98,7 @@ export async function GitHubActivityGraph() {
     return <ChangelogHeaderFallback />;
   }
   const { weeklyData, totalCommits, prCount } = stats;
-
-  const dailyData: number[][] = weeklyData.map((weekTotal) => {
-    const days: number[] = [];
-    let remaining = weekTotal;
-
-    for (let day = 0; day < 7; day++) {
-      if (day === 6) {
-        days.push(remaining);
-      } else {
-        const portion = Math.floor(remaining / (7 - day));
-        days.push(portion);
-        remaining -= portion;
-      }
-    }
-    return days;
-  });
-
-  const maxDailyCommits = Math.max(...dailyData.flat(), 1);
+  const maxWeeklyCommits = Math.max(...weeklyData, 1);
 
   return (
     <div className="flex flex-col gap-6 pt-3 pb-12">
@@ -136,18 +119,16 @@ export async function GitHubActivityGraph() {
       </div>
 
       <div className="relative w-full">
-        <div className="grid w-full grid-flow-col grid-cols-52 grid-rows-7 gap-0.5">
-          {dailyData.map((week, weekIndex) =>
-            week.map((dayCount, dayIndex) => (
-              <ActivityCell
-                count={dayCount}
-                key={`activity-cell-${weekIndex.toString()}-${dayIndex.toString()}`}
-                maxCount={maxDailyCommits}
-                weekIndex={weekIndex}
-                weekTotal={weeklyData[weekIndex] ?? 0}
-              />
-            ))
-          )}
+        <div className="grid w-full grid-cols-52 gap-px sm:gap-0.5">
+          {weeklyData.map((weekTotal, weekIndex) => (
+            <ActivityCell
+              key={`activity-week-${weekIndex.toString()}`}
+              maxCount={maxWeeklyCommits}
+              weekCount={weeklyData.length}
+              weekIndex={weekIndex}
+              weekTotal={weekTotal}
+            />
+          ))}
         </div>
         <div className="mt-2 flex items-center justify-end gap-2 text-muted-foreground text-xs">
           <span>Less</span>
