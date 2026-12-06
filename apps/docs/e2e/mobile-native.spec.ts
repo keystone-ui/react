@@ -244,6 +244,15 @@ test.describe("the page on a phone", () => {
     // Keystone UI behaves as it does installed: none of the docs' touch
     // rules reach a plain button in a demo, or in a Keystone popup a demo
     // portals to <body>, outside the demo's box.
+    //
+    // The button goes in once React has hydrated the page. A node added to
+    // server HTML React has yet to hydrate is a mismatch (#418): React
+    // renders the page again on the client and the button is gone. The
+    // loader names a demo on <html> once its code has hydrated, and the
+    // preview frames around the demos hydrate with the page, before that.
+    await page.locator("html[data-demo-hydrated]").waitFor({
+      state: "attached",
+    });
     const demo = page.locator("[data-demo]").first();
     await demo.evaluate((element) => {
       const button = document.createElement("button");
