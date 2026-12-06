@@ -8,6 +8,7 @@
 import {
   HoverCard,
   HoverCardContent,
+  type HoverCardProps,
   HoverCardTrigger,
 } from "@keystoneui/react/hover-card";
 import { InputGroupButton } from "@keystoneui/react/input-group";
@@ -110,19 +111,32 @@ function UsageRing({ ratio }: { ratio: number }) {
  * neither, so a tap on its trigger did nothing. This makes a touch or pen
  * tap toggle the card; a tap outside closes it, as any outside press does.
  * Mouse and keyboard keep the card's own behavior.
+ *
+ * Chromium on Linux follows a tap with a mouseleave, which the card reads
+ * as the pointer leaving its trigger, so a card a tap opened ignores a
+ * hover close.
  */
 function useTapToOpen() {
   const [open, setOpen] = useState(false);
   const pointer = useRef<string | null>(null);
+  const tapped = useRef(false);
+  const onOpenChange: HoverCardProps["onOpenChange"] = (next, details) => {
+    if (!next && tapped.current && details.reason === "trigger-hover") {
+      return;
+    }
+    tapped.current = false;
+    setOpen(next);
+  };
   return {
-    root: { onOpenChange: setOpen, open },
+    root: { onOpenChange, open },
     trigger: {
       onClick: (event: MouseEvent) => {
         const type = pointer.current;
         pointer.current = null;
         if (type === "touch" || type === "pen") {
           event.preventDefault();
-          setOpen((current) => !current);
+          tapped.current = !open;
+          setOpen(!open);
         }
       },
       onPointerDown: (event: PointerEvent) => {
