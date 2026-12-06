@@ -3,6 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CopyButton } from "./copy-button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "./tooltip";
 
 // `navigator.clipboard` is a getter-only property in jsdom, so it has to be
 // redefined rather than assigned.
@@ -98,6 +104,82 @@ describe("CopyButton", () => {
     unmount();
 
     expect(clearSpy).toHaveBeenCalled();
+  });
+
+  it("runs a consumer's onClick and still copies", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn(() => Promise.resolve());
+    mockClipboard(writeText);
+    const onClick = vi.fn();
+
+    render(<CopyButton onClick={onClick} value="usr_3f9a2c81" />);
+    await user.click(screen.getByRole("button"));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(writeText).toHaveBeenCalledWith("usr_3f9a2c81");
+  });
+
+  it("skips the copy when a consumer's onClick prevents the default", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn(() => Promise.resolve());
+    mockClipboard(writeText);
+
+    render(
+      <CopyButton
+        onClick={(event) => event.preventDefault()}
+        value="usr_3f9a2c81"
+      />
+    );
+    await user.click(screen.getByRole("button"));
+
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it("copies as a Tooltip's trigger", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn(() => Promise.resolve());
+    mockClipboard(writeText);
+
+    render(
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger
+            render={<CopyButton aria-label="Copy ID" value="usr_3f9a2c81" />}
+          />
+          <TooltipContent>Copy ID</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+    await user.click(screen.getByRole("button", { name: "Copy ID" }));
+
+    expect(writeText).toHaveBeenCalledWith("usr_3f9a2c81");
+  });
+
+  /**
+   * An app names each button when several share a screen ("Copy API key").
+   * Its name then stays, so the confirmation has to be announced another way.
+   */
+  it("announces Copied when the app names the button", async () => {
+    const user = userEvent.setup();
+    render(<CopyButton aria-label="Copy API key" value="usr_3f9a2c81" />);
+
+    const status = screen.getByRole("status");
+    expect(status).toHaveAttribute("aria-live", "polite");
+    expect(status).toHaveTextContent("");
+    await user.click(screen.getByRole("button", { name: "Copy API key" }));
+
+    await waitFor(() => {
+      expect(status).toHaveTextContent("Copied");
+    });
+    expect(
+      screen.getByRole("button", { name: "Copy API key" })
+    ).toBeInTheDocument();
+  });
+
+  it("adds no status region when it names itself", () => {
+    render(<CopyButton value="usr_3f9a2c81" />);
+
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("passes size and variant through to Button", () => {

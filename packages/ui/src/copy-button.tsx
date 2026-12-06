@@ -37,8 +37,12 @@ const ICON_SWAP =
  * Pairs with a value rather than wrapping it, so it composes beside monospace
  * IDs, inside an `InputGroup`, or in a table cell without assuming a layout.
  */
+type ClickEvent = Parameters<NonNullable<CopyButtonProps["onClick"]>>[0];
+
 function CopyButton({
+  "aria-label": ariaLabel,
   className,
+  onClick,
   onCopied,
   resetDelay = RESET_DELAY_MS,
   size = "icon-sm",
@@ -77,13 +81,24 @@ function CopyButton({
     timeout.current = setTimeout(() => setCopied(false), resetDelay);
   };
 
-  return (
+  // An app's own handler runs first, and the merged one of a Base UI trigger
+  // (`<TooltipTrigger render={<CopyButton />} />`) arrives here too; neither
+  // replaces the copy. Calling `preventDefault()` skips it.
+  const handleClick = (event: ClickEvent) => {
+    onClick?.(event);
+    if (event.defaultPrevented) {
+      return;
+    }
+    handleCopy();
+  };
+
+  const button = (
     <Button
-      aria-label={copied ? "Copied" : "Copy"}
+      aria-label={ariaLabel ?? (copied ? "Copied" : "Copy")}
       className={mergeClassName("text-muted-foreground", className)}
       data-copied={copied || undefined}
       data-slot="copy-button"
-      onClick={handleCopy}
+      onClick={handleClick}
       size={size}
       type="button"
       variant={variant}
@@ -106,6 +121,29 @@ function CopyButton({
         />
       </span>
     </Button>
+  );
+
+  if (ariaLabel === undefined) {
+    return button;
+  }
+  // The app's name ("Copy API key") stays on the button, so the confirmation
+  // is announced from a polite region beside it, mounted from the first
+  // render because a region that mounts with its text is often not read. It
+  // sits outside the button, whose children assistive technology may flatten
+  // into the name, and carries no data-slot, so a ButtonGroup's rounding
+  // still finds the button as its last part.
+  return (
+    <>
+      {button}
+      <span
+        aria-atomic="true"
+        aria-live="polite"
+        className="sr-only"
+        role="status"
+      >
+        {copied ? "Copied" : ""}
+      </span>
+    </>
   );
 }
 
