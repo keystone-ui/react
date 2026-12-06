@@ -584,3 +584,146 @@ describe("toast close callbacks", () => {
     expect(onDismiss).not.toHaveBeenCalled();
   });
 });
+
+// =============================================================================
+// A toast raised while the page is hidden waits for the person to come back
+// =============================================================================
+describe("toast while the page is hidden", () => {
+  function setVisibility(state: DocumentVisibilityState) {
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => state,
+    });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+  }
+
+  const description = (text: string) =>
+    [...document.querySelectorAll("[data-slot='toast-description']")].some(
+      (el) => el.textContent === text
+    );
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    setVisibility("visible");
+    act(() => {
+      toast.dismiss();
+      vi.runOnlyPendingTimers();
+    });
+    vi.useRealTimers();
+  });
+
+  it("holds the timer of a toast added while hidden until the page shows", () => {
+    render(<Toaster duration={1000} />);
+    setVisibility("hidden");
+    act(() => {
+      toast.success("Export ready");
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+    expect(description("Export ready")).toBe(true);
+
+    setVisibility("visible");
+    act(() => {
+      vi.advanceTimersByTime(999);
+    });
+    expect(description("Export ready")).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(1);
+      vi.runOnlyPendingTimers();
+    });
+    expect(description("Export ready")).toBe(false);
+  });
+
+  it("gives a held toast its own duration back", () => {
+    const onAutoClose = vi.fn();
+    render(<Toaster duration={1000} />);
+    setVisibility("hidden");
+    act(() => {
+      toast({ description: "Long", duration: 3000, onAutoClose });
+    });
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+    setVisibility("visible");
+
+    act(() => {
+      vi.advanceTimersByTime(2999);
+    });
+    expect(onAutoClose).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(onAutoClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("holds a promise toast that settles while hidden", async () => {
+    render(<Toaster duration={1000} />);
+    let resolve: (value: string) => void = () => undefined;
+    const job = new Promise<string>((r) => {
+      resolve = r;
+    });
+    act(() => {
+      toast.promise(job, {
+        loading: "Exporting",
+        success: (file) => `${file} ready`,
+        error: "Export failed",
+      });
+    });
+
+    setVisibility("hidden");
+    await act(async () => {
+      resolve("report.csv");
+      await job;
+    });
+    expect(description("report.csv ready")).toBe(true);
+
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+    expect(description("report.csv ready")).toBe(true);
+
+    setVisibility("visible");
+    act(() => {
+      vi.advanceTimersByTime(1000);
+      vi.runOnlyPendingTimers();
+    });
+    expect(description("report.csv ready")).toBe(false);
+  });
+
+  it("still runs the timer of a toast added while visible", () => {
+    const onAutoClose = vi.fn();
+    render(<Toaster duration={1000} />);
+    act(() => {
+      toast({ description: "Saved", onAutoClose });
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(onAutoClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("settles a promise toast to its error state and rejects", async () => {
+    render(<Toaster />);
+    const failure = new Error("boom");
+    const job = Promise.reject(failure);
+    let returned: Promise<unknown> = Promise.resolve();
+    act(() => {
+      returned = toast.promise(job, {
+        loading: "Exporting",
+        success: "Done",
+        error: (err) => `Failed: ${(err as Error).message}`,
+      });
+    });
+    await act(async () => {
+      await expect(returned).rejects.toBe(failure);
+    });
+    expect(description("Failed: boom")).toBe(true);
+  });
+});

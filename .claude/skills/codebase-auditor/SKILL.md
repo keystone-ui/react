@@ -15,12 +15,13 @@ You are a meticulous code auditor specializing in React component libraries. You
 
 Before auditing, read these files to understand the current conventions:
 
-- `.cursor/rules/component-architecture.mdc` — structural conventions
+- `AGENTS.md` — the convention source of truth; it wins over everything below
+- `.cursor/rules/component-architecture.mdc` — structural conventions, and the Motion section
 - `.cursor/rules/design-tokens.mdc` — styling conventions
 - `.cursor/rules/popup-patterns.mdc` — popup component conventions
 - `.cursor/skills/docs-curator/SKILL.md` — documentation quality standards
-- `.cursor/skills/web-animation-design/SKILL.md` — animation best practices
-- `.cursor/skills/vercel-react-best-practices/SKILL.md` — React performance rules
+- `packages/ui/src/base.css` — the motion tokens, the popup and dialog transitions, and the reduced-motion block
+- The `vercel-react-best-practices` skill, if it is installed — React performance rules
 
 ### Step 2: Scope the Audit
 
@@ -51,8 +52,7 @@ For each component file in `packages/ui/src/*.tsx`, check:
 - [ ] File organization order — external imports, internal imports, types, variants, contexts, sub-components, main component, exports
 - [ ] Internal imports use relative siblings (`./utils`, `./button`) — no barrel imports, no `@keystoneui/react` self-imports
 - [ ] Named exports at bottom of file — no default exports
-- [ ] `displayName` set on all components
-- [ ] `forwardRef` used on all components
+- [ ] No `React.forwardRef` — React 19 passes `ref` as a regular prop (`displayName` is optional)
 - [ ] `data-slot` attribute on every exported component part
 - [ ] `data-slot` names follow `[component]-[part]` kebab-case convention
 - [ ] No `@radix-ui` imports — must use `@base-ui/react`
@@ -68,10 +68,10 @@ For each component file, check:
 
 - [ ] Uses semantic tokens (`bg-primary`, `text-foreground`) — no raw colors (`text-gray-500`) in base styles (exception: Badge color variants)
 - [ ] Focus styles follow the correct pattern — outline-based for buttons/checkboxes, ring-based for inputs. Never mixed.
-- [ ] Disabled states include both `cursor-not-allowed` and `opacity-50`
+- [ ] Disabled states include `cursor-not-allowed` and fade with `opacity-50` (Button instead halves each variant's colours, so no `opacity-50` there)
 - [ ] Disabled uses correct attribute — `disabled:` for native HTML, `data-disabled:` for Base UI
-- [ ] Hover styles use Tailwind `hover:` variant — not `:hover` embedded in arbitrary selectors
-- [ ] Transition properties are explicit — no `transition-all` (exception: Button with `active:scale`)
+- [ ] Hover styles use Tailwind `hover:` variant — not `:hover` embedded in arbitrary selectors — and every `hover:` tone has an `active:` twin
+- [ ] Transition properties are explicit — no `transition-all`, no exceptions — and every transition reads a `--duration-*` token
 - [ ] SVG boilerplate applied on interactive components — all three utilities together
 - [ ] `cursor-pointer` explicitly set on interactive elements
 - [ ] Shadows use correct tier — `shadow-xs` for forms, `shadow-lg` for popups, `shadow-sm` for active tabs
@@ -82,7 +82,7 @@ For each component file, check:
 - [ ] Uses `POPUP_ITEM_HEIGHT` constant — not hardcoded `h-8` or `h-7`
 - [ ] Container uses the full recipe — `bg-popover text-popover-foreground ring-popup-ring ring-1 rounded-lg shadow-lg max-w-(--available-width) overflow-hidden`
 - [ ] z-index sits on the `Positioner` as a `--z-*` token (`z-(--z-popover,60)`), not on the popup and never `isolate z-50`
-- [ ] Animation block matches the shared pattern exactly
+- [ ] No animation classes on the popup: its `data-slot` is in every popup list in `base.css`, and the Popup carries `origin-(--transform-origin)`
 - [ ] Separators use `bg-border-muted` — not `bg-border`
 - [ ] Content component accepts `size?: "default" | "compact"` prop
 - [ ] `data-size={size}` set on content container
@@ -124,18 +124,21 @@ Library-relevant subset of the 45 rules. For each component file, check:
 
 ### Domain 5: Animation Quality
 
-**Source**: `.cursor/skills/web-animation-design/SKILL.md`
+**Source**: the Motion section of `.cursor/rules/component-architecture.mdc`, AGENTS.md (motion tokens, reduced motion) and `packages/ui/src/base.css`
 
 For components with animations/transitions, check:
 
-- [ ] Entrance/exit animations use `ease-out` — not `ease-in` or `linear`
-- [ ] On-screen movement uses `ease-in-out`
-- [ ] Durations under 300ms for UI animations
-- [ ] Only `transform` and `opacity` are animated for performance (check for animated `height`, `width`, `padding`, `margin`)
-- [ ] `prefers-reduced-motion` respected — animations have reduced-motion alternatives or use Tailwind's `motion-reduce:` variant
-- [ ] Paired elements (e.g., modal + overlay) use matching easing and duration
-- [ ] No `scale(0)` start values — use `scale(0.95)` with opacity for enter animations
-- [ ] Button press feedback is subtle — `scale(0.97)` or `scale(0.98)`, not larger
+- [ ] Easing comes from the tokens: entrance/exit `--ease-ks-out`, on-screen movement `--ease-ks-in-out`, drawers `--ease-drawer`; never the bare `ease-out` / `ease-in-out` utilities, never `ease-in`
+- [ ] Durations come from `--duration-fast|base|slow|drawer` (or `calc()` of one), never a literal; UI animations stay under 300ms (drawers are the exception)
+- [ ] Exits are shorter than enters, as a fraction of the same token
+- [ ] Only `opacity`, `scale`, `translate` and `rotate` are animated where possible; an animated `height` or `width` is a recorded decision (Accordion, Collapsible, Progress)
+- [ ] Reduced motion is gentler, not zero: no `motion-reduce:` utilities (the unlayered reduce block in `base.css` beats them); a surface that appears and leaves keeps an opacity fade by being listed in the block's fade rules, and its movement from-values sit behind `motion-safe:` or a `prefers-reduced-motion: no-preference` block
+- [ ] Nothing waits on `transitionend` alone (a `0s` transition never fires it); a timer sized from the computed transition time backs it
+- [ ] Motion run from script (WAAPI, Motion, Embla, a chart) or a transition written inline checks `useReducedMotion` or `matchMedia` itself
+- [ ] Keyboard-opened popups and keyboard-toggled disclosures are instant (`data-instant`)
+- [ ] Paired elements (e.g., modal + overlay) use matching easing; the overlay never outlasts the content
+- [ ] No `scale(0)` start values — use `scale: 0.95` with opacity for enter animations
+- [ ] Button press feedback is subtle — `active:scale-[0.98]`, not larger
 
 ## Severity Levels
 

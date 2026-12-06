@@ -116,15 +116,17 @@ function EmojiPickerEmoji({
         // sidebar, large text) narrows the squares, and the emoji shrinks
         // with its square. Without it the glyph set the floor, and Noto
         // Color Emoji (Linux, Android), at 1.25em, pushed a row of eleven
-        // past a 280px sidebar. touch-manipulation: quick taps across the
-        // grid each pick an emoji instead of zooming the page.
+        // past a 280px sidebar. The emoji is 20/26 of the square's content
+        // box (28px less its 1px border a side), so a full square draws
+        // the whole 20px. touch-manipulation: quick taps across the grid
+        // each pick an emoji instead of zooming the page.
         "@container flex size-7 min-w-0 cursor-pointer touch-manipulation items-center justify-center rounded-md border border-transparent bg-clip-padding leading-none data-active:bg-accent",
         className
       )}
       data-slot="emoji-picker-emoji"
       type="button"
     >
-      <span className="text-[min(20px,75cqi)]">{emoji.emoji}</span>
+      <span className="text-[min(20px,calc(100cqi*20/26))]">{emoji.emoji}</span>
     </button>
   );
 }

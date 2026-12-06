@@ -117,7 +117,8 @@ function SixWithSpinner() {
 /**
  * A Modal body on a 320px phone: 2rem margin, 1.5rem padding a side. The
  * slots narrow below their 40px to fit, and stay a finger's target, WCAG
- * 2.5.8's 24px. At 200% text they narrow to 16px, still 80px tall.
+ * 2.5.8's 24px. At 200% text they narrow to about 13px, still 80px tall:
+ * the spinner grows with the text, like every icon.
  */
 export const Dialog: Story = {
   render: () => (

@@ -216,10 +216,16 @@ function DrawerBody({ className, ...props }: DrawerBodyProps) {
 // =============================================================================
 export interface DrawerFooterProps extends React.ComponentProps<"div"> {}
 
+// Stacked at every width (a sheet's actions run its full width), reversed
+// like ModalFooter's and AlertDialogFooter's stacked state: children go
+// Cancel first and the primary last, and the primary lands on top.
 function DrawerFooter({ className, ...props }: DrawerFooterProps) {
   return (
     <div
-      className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4", className)}
+      className={cn(
+        "mt-auto flex shrink-0 flex-col-reverse gap-2 p-4",
+        className
+      )}
       data-slot="drawer-footer"
       {...props}
     />

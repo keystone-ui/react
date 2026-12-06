@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+import { Button } from "./button";
 import { Toggle } from "./toggle";
 
 // =============================================================================
@@ -16,6 +17,21 @@ describe("Toggle", () => {
   it("has data-slot attribute", () => {
     render(<Toggle aria-label="Bold">B</Toggle>);
     expect(screen.getByRole("button")).toHaveAttribute("data-slot", "toggle");
+  });
+
+  it("presses to the same depth as the Button beside it", () => {
+    render(
+      <>
+        <Toggle aria-label="Bold">B</Toggle>
+        <Button>Save</Button>
+      </>
+    );
+    expect(screen.getByRole("button", { name: "Save" })).toHaveClass(
+      "active:scale-[0.98]"
+    );
+    expect(screen.getByRole("button", { name: "Bold" })).toHaveClass(
+      "active:scale-[0.98]"
+    );
   });
 
   it("toggles pressed state on click", async () => {
