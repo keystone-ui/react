@@ -31,6 +31,7 @@ import {
   URLS,
 } from "./fixtures";
 import { WorstCaseFrame, worstCaseRoot } from "./frame";
+import { textRects } from "./geometry";
 import { scrollsSideways } from "./readable";
 
 /**
@@ -201,6 +202,33 @@ async function expectReadableChat(root: HTMLElement) {
     footers.filter((footer) => footer.scrollHeight > footer.clientHeight + 1)
       .length
   ).toBe(0);
+
+  // A long name takes the header's whole line and the time drops under it,
+  // whole, rather than both squeezing into columns side by side. The time
+  // only breaks when it is wider than a whole line itself.
+  const times = [
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-slot="message-header"] > span'
+    ),
+  ];
+  const lineOf = (time: HTMLElement) => {
+    const header = time.parentElement as HTMLElement;
+    const style = getComputedStyle(header);
+    return (
+      header.clientWidth -
+      Number.parseFloat(style.paddingLeft) -
+      Number.parseFloat(style.paddingRight)
+    );
+  };
+  await expect(
+    times
+      .filter(
+        (time) =>
+          new Set(textRects(time).map((rect) => Math.round(rect.top))).size >
+            1 && time.getBoundingClientRect().width < lineOf(time) - 1
+      )
+      .map((time) => time.textContent)
+  ).toEqual([]);
 
   // "… are typing…" continues on the names' last line, as a sentence does.
   const typing = root.querySelector('[data-testid="typing"]');

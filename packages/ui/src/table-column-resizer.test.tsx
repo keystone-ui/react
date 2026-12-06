@@ -92,6 +92,34 @@ describe("TableColumnResizer", () => {
     expect(onWidthChange).not.toHaveBeenCalled();
   });
 
+  it("follows the pointer that started a drag, not a second one", () => {
+    const { handle, onWidthChange } = renderResizer();
+    const pointer = (type: string, pointerId: number, clientX: number) =>
+      fireEvent(
+        handle,
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          cancelable: true,
+          clientX,
+          pointerId,
+        })
+      );
+
+    pointer("pointerdown", 1, 100);
+    // A second finger lands on the handle and moves: the column ignores it.
+    pointer("pointerdown", 2, 300);
+    pointer("pointermove", 2, 350);
+    expect(onWidthChange).not.toHaveBeenCalled();
+    pointer("pointerup", 2, 350);
+    // The first is still dragging.
+    pointer("pointermove", 1, 120);
+    expect(onWidthChange).toHaveBeenLastCalledWith(220);
+    pointer("pointerup", 1, 120);
+    pointer("pointermove", 1, 160);
+    expect(onWidthChange).toHaveBeenCalledTimes(1);
+  });
+
   it("leaves other keys alone", () => {
     const { handle, onWidthChange } = renderResizer();
     fireEvent.keyDown(handle, { key: "a" });

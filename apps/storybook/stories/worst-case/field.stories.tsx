@@ -382,9 +382,9 @@ export const HorizontalControlsLargeText: Story = {
 /**
  * A form's own action row, the docs' `<Field orientation="horizontal">`
  * holding Cancel then Save, in German. At 200% text on a phone the two
- * buttons together are wider than the row, so the row wraps. Each label
- * still fits a row alone: a Button label is one line by design (see the
- * Button worst case).
+ * buttons together are wider than the row, so the row wraps, Save on top.
+ * Each label still fits a row alone: a Button label is one line by design
+ * (see the Button worst case).
  */
 function ActionRow() {
   return (
@@ -404,12 +404,16 @@ async function checkActionRow(root: HTMLElement) {
     button.getBoundingClientRect()
   );
   const rtl = getComputedStyle(root).direction === "rtl";
-  // The primary still comes last: on the next line, or after Cancel on the
-  // same one.
-  const last =
-    submit.top >= cancel.bottom ||
-    (rtl ? submit.right <= cancel.left : submit.left >= cancel.right);
-  await expect(last).toBe(true);
+  // The primary still comes last on one line, after Cancel. Wrapped, it
+  // stacks on top, as the Modal, Drawer and AlertDialog footers stack theirs.
+  const wrapped = Math.abs(submit.top - cancel.top) > 1;
+  await expect(
+    wrapped
+      ? submit.bottom <= cancel.top
+      : rtl
+        ? submit.right <= cancel.left
+        : submit.left >= cancel.right
+  ).toBe(true);
 }
 
 export const ActionRowLargeText: Story = {

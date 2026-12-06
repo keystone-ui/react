@@ -177,14 +177,13 @@ focus:ring-1 focus:ring-inset focus:ring-ring focus:border-ring
 Always specify the exact properties. `transition-all` causes unrelated transitions (e.g. shadows fading on hover when only color should).
 
 ```
-transition-[color,box-shadow]                          /* form controls */
-transition-[color,background-color,border-color,box-shadow]  /* TabsTrigger */
-transition-[background-color,border-color]             /* Switch */
-transition-transform duration-150 ease-(--ease-ks-out) /* icon rotations */
-transition-colors                                      /* ComboboxChips */
+transition-[color] duration-(--duration-fast)                              /* form controls */
+transition-colors duration-(--duration-fast)                               /* TabsTrigger, ComboboxChips */
+transition-[background-color,border-color] duration-(--duration-fast)      /* Switch */
+transition-transform duration-(--duration-base) ease-(--ease-ks-out)       /* icon rotations */
 ```
 
-**Exception:** `Button` uses `transition-all` because it combines color, background, border, and `active:scale-[0.98]` press feedback.
+No exceptions: `Button` names its list, `transition-[scale,background-color,color,border-color,box-shadow,outline-color]`, so its `active:scale-[0.98]` press eases with the colours. Tailwind v4's `scale-*` / `translate-*` / `rotate-*` utilities set the standalone `scale` / `translate` / `rotate` properties, so name those in a list (or use `transition-transform`); `transform` in a list leaves them snapping.
 
 `aria-invalid` validation states use `transition-none` on Checkbox / Radio / Switch to prevent flash on error.
 
@@ -194,7 +193,7 @@ transition-colors                                      /* ComboboxChips */
 
 Defined in `@keystoneui/react/base.css`, which your global CSS imports. Use these instead of hard-coded durations or z-index.
 
-**Duration tokens** — `--duration-fast` (125ms), `--duration-base` (180ms), `--duration-slow` (250ms), `--duration-drawer` (400ms). Every transition in `base.css` derives from one of these, and the reduced-motion rule zeroes them. `--duration-fade` (125ms) is the exception the rule keeps: the opacity fade popups, dialogs, drawers and toasts fall back to under reduced motion. Give every transition a duration token; a bare `transition-colors` runs at Tailwind's 150ms default.
+**Duration tokens** — `--duration-fast` (125ms), `--duration-base` (180ms), `--duration-slow` (250ms), `--duration-drawer` (400ms). Every transition in `base.css` derives from one of these, and the reduced-motion rule sets them to `0.01ms` (and every element's own transitions to `0s`). `--duration-fade` (125ms) is the exception the rule keeps: the opacity fade popups, dialogs, drawers and toasts fall back to under reduced motion. Give every transition a duration token; a bare `transition-colors` runs at Tailwind's 150ms default.
 
 **Easing tokens** — `--ease-ks-out`, `--ease-ks-in-out`, `--ease-drawer`. Use them as `ease-(--ease-ks-out)`; the `ks` prefix exists so the library never shadows Tailwind's own `ease-out` / `ease-in-out` utilities, which keep their default curves in your app.
 

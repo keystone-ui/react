@@ -107,37 +107,37 @@ const NO_TWIN: { file: string; token: string; reason: string }[] = [
     file: "toggle.tsx",
     token: "hover:bg-muted",
     reason:
-      "Toggle presses with `active:scale-[0.97]`; a fill would fight the pressed fill",
+      "Toggle presses with `active:scale-[0.98]`; a fill would fight the pressed fill",
   },
   {
     file: "toggle.tsx",
     token: "hover:text-foreground",
-    reason: "Toggle presses with `active:scale-[0.97]`",
+    reason: "Toggle presses with `active:scale-[0.98]`",
   },
   {
     file: "toggle.tsx",
     token: "hover:bg-accent",
-    reason: "Toggle presses with `active:scale-[0.97]`",
+    reason: "Toggle presses with `active:scale-[0.98]`",
   },
   {
     file: "toggle.tsx",
     token: "hover:text-accent-foreground",
-    reason: "Toggle presses with `active:scale-[0.97]`",
+    reason: "Toggle presses with `active:scale-[0.98]`",
   },
   {
     file: "toggle.tsx",
     token: "dark:hover:bg-(--ks-toggle-dark-hover)",
-    reason: "Toggle presses with `active:scale-[0.97]`",
+    reason: "Toggle presses with `active:scale-[0.98]`",
   },
   {
     file: "toggle.tsx",
     token: "hover:bg-secondary-hover",
-    reason: "Toggle presses with `active:scale-[0.97]`",
+    reason: "Toggle presses with `active:scale-[0.98]`",
   },
   {
     file: "toggle.tsx",
     token: "hover:text-secondary-foreground",
-    reason: "Toggle presses with `active:scale-[0.97]`",
+    reason: "Toggle presses with `active:scale-[0.98]`",
   },
   {
     file: "toggle-group.tsx",

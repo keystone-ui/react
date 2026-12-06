@@ -714,9 +714,14 @@ function TableColumnResizer({
   ...props
 }: TableColumnResizerProps) {
   const [resizing, setResizing] = useState(false);
-  const drag = useRef<{ startX: number; startWidth: number; sign: number }>(
-    null
-  );
+  // The pointer that started the drag owns it: a second finger on the
+  // handle neither restarts the drag nor moves the edge.
+  const drag = useRef<{
+    pointerId: number;
+    sign: number;
+    startWidth: number;
+    startX: number;
+  }>(null);
 
   const commit = (next: number) =>
     onWidthChange(clampWidth(next, minWidth, maxWidth));
@@ -730,14 +735,22 @@ function TableColumnResizer({
     event.preventDefault();
     event.stopPropagation();
     const handle = event.currentTarget;
+    // Another pointer is dragging, and still holds the handle.
+    if (
+      drag.current &&
+      handle.hasPointerCapture?.(drag.current.pointerId) !== false
+    ) {
+      return;
+    }
     try {
-      // Keeps the moves coming when the pointer leaves the 8px handle.
+      // Keeps the moves coming when the pointer leaves the handle.
       handle.setPointerCapture(event.pointerId);
     } catch {
       // A synthetic or already-ended pointer can't be captured; the drag
       // still works while the pointer stays over the handle.
     }
     drag.current = {
+      pointerId: event.pointerId,
       // Dragging toward the end edge widens the column, so in RTL a drag to
       // the left does.
       sign: getComputedStyle(handle).direction === "rtl" ? -1 : 1,
@@ -749,19 +762,19 @@ function TableColumnResizer({
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const start = drag.current;
-    if (!start) {
+    if (!start || event.pointerId !== start.pointerId) {
       return;
     }
     commit(start.startWidth + (event.clientX - start.startX) * start.sign);
   };
 
   const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) {
+    if (drag.current?.pointerId !== event.pointerId) {
       return;
     }
     drag.current = null;
     setResizing(false);
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
   };
@@ -795,8 +808,11 @@ function TableColumnResizer({
       aria-valuemin={minWidth}
       aria-valuenow={width}
       className={cn(
-        // 8px hit area on the end edge; the visible line is the ::after.
-        "absolute inset-y-0 end-0 z-1 w-2 cursor-col-resize touch-none select-none outline-none",
+        // 8px hit area on the end edge; the visible line is the ::after. A
+        // finger gets 24px, reaching into the head (a fixed-layout head
+        // clips anything past its edge), but never more than a third of it,
+        // so a narrow column's own label or sort button keeps the rest.
+        "absolute inset-y-0 end-0 z-1 pointer-coarse:w-[min(1.5rem,33%)] w-2 cursor-col-resize touch-none select-none outline-none",
         "after:absolute after:inset-y-2 after:end-0 after:w-0.5 after:rounded-full after:bg-foreground after:opacity-0 after:transition-opacity after:duration-(--duration-fast,125ms)",
         "hover:after:opacity-35 focus-visible:after:opacity-60 data-resizing:after:inset-y-0 data-resizing:after:opacity-50",
         className

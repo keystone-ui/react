@@ -127,6 +127,32 @@ async function expectReadablePrompt(root: HTMLElement) {
       .filter((tool) => overlaps(tool.getBoundingClientRect(), sendBox))
       .map((tool) => tool.textContent || tool.getAttribute("aria-label"))
   ).toEqual([]);
+  // A tool is only cut when it has a whole row to itself: Send does not
+  // narrow the column the tools wrap in.
+  const toolbar = root.querySelector<HTMLElement>(
+    '[data-slot="prompt-input-toolbar"]'
+  );
+  if (toolbar) {
+    const style = getComputedStyle(toolbar);
+    const row =
+      toolbar.clientWidth -
+      Number.parseFloat(style.paddingLeft) -
+      Number.parseFloat(style.paddingRight);
+    await expect(
+      [
+        ...root.querySelectorAll<HTMLElement>(
+          '[data-slot="prompt-input-tools"] span[title]'
+        ),
+      ]
+        .filter((label) => label.scrollWidth > label.clientWidth + 1)
+        .filter(
+          (label) =>
+            (label.closest("button")?.getBoundingClientRect().width ?? 0) <
+            row - 1
+        )
+        .map((label) => label.title)
+    ).toEqual([]);
+  }
   await expect(
     [...root.querySelectorAll<HTMLElement>('[data-slot="attachment-title"]')]
       .filter((title) => !endIsVisible(title))
@@ -236,5 +262,13 @@ export const Huge: Story = {
       '[data-slot="prompt-input-attachments"]'
     );
     await expect(chips?.scrollHeight).toBeGreaterThan(chips?.clientHeight ?? 0);
+    // The cut-off row fades, so the chips read as a list that scrolls.
+    if (!chips) {
+      throw new Error("no chips");
+    }
+    await expect(
+      getComputedStyle(chips).getPropertyValue("--ks-scroll-fade-end")
+    ).toBe("1");
+    await expect(getComputedStyle(chips).maskImage).not.toBe("none");
   },
 };

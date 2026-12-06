@@ -343,10 +343,11 @@ function TransientLabelsBar({ width }: { width: number }) {
 }
 
 /**
- * "Copied" and a confirm prompt go back on a timer, with nobody clicking: if
- * the button changed width for them, the centred bar would shrink and every
- * action in it would slide under the pointer. Checked wide, and below 42rem
- * where a text button collapses to its icon.
+ * "Copied" goes back on a timer, with nobody clicking: if the button changed
+ * width for it, the centred bar would shrink and every action in it would
+ * slide under the pointer. A text button's confirm prompt keeps the width
+ * too. Checked wide, and below 42rem where a text button collapses to its
+ * icon.
  */
 export const TransientLabelsKeepTheBarStill: Story = {
   args: { open: true, position: "inline" },
@@ -361,6 +362,58 @@ export const TransientLabelsKeepTheBarStill: Story = {
     const canvas = within(canvasElement);
     await expectStillBar(canvas.getByTestId("bar-720"), 720);
     await expectStillBar(canvas.getByTestId("bar-360"), 360);
+  },
+};
+
+const SELECT_ONE_MORE = "Select one more";
+const MOVE = "Move";
+
+function CountingBar() {
+  const [count, setCount] = useState(1);
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <Button onClick={() => setCount((n) => n + 1)} variant="outline">
+        {SELECT_ONE_MORE}
+      </Button>
+      <SelectionBar open position="inline">
+        <SelectionBarClose />
+        <SelectionBarGroup>
+          <SelectionBarLabel>{count} selected</SelectionBarLabel>
+        </SelectionBarGroup>
+        <SelectionBarButton>{MOVE}</SelectionBarButton>
+        <SelectionBarButton tone="destructive">Delete</SelectionBarButton>
+      </SelectionBar>
+    </div>
+  );
+}
+
+/**
+ * Selecting one more row changes the count. The centred bar must not shift
+ * its actions under the pointer for that: within a number of digits, every
+ * count takes the same width.
+ */
+export const CountChangesKeepTheBarStill: Story = {
+  args: { open: true, position: "inline" },
+  tags: TEST_ONLY,
+  render: () => <CountingBar />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const more = canvas.getByRole("button", { name: SELECT_ONE_MORE });
+    const actionLeft = () =>
+      canvas.getByRole("button", { name: MOVE }).getBoundingClientRect().left;
+    const rest = actionLeft();
+    for (let count = 2; count <= 9; count++) {
+      // biome-ignore lint/performance/noAwaitInLoops: one count at a time
+      await userEvent.click(more);
+      await expect(
+        canvasElement.querySelector('[data-slot="selection-bar-label"]')
+      ).toHaveTextContent(`${count} selected`);
+      const now = actionLeft();
+      await expect(
+        Math.abs(now - rest),
+        `"${count} selected" moved Move from ${rest} to ${now}`
+      ).toBeLessThanOrEqual(0.25);
+    }
   },
 };
 

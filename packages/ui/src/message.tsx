@@ -84,11 +84,16 @@ function MessageContent({ className, ...props }: React.ComponentProps<"div">) {
 const MESSAGE_META =
   "wrap-anywhere flex min-h-4 min-w-0 max-w-full items-center gap-1.5 px-3 font-medium text-muted-foreground text-xs group-has-data-[variant=ghost]/message:px-0";
 
-/** The author's name and the time above the bubbles. */
+/**
+ * The author's name and the time above the bubbles. When they do not fit on
+ * one line the header wraps between them: a long name takes the whole line
+ * and the time drops under it, whole, instead of both breaking into narrow
+ * columns side by side.
+ */
 function MessageHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn(MESSAGE_META, className)}
+      className={cn(MESSAGE_META, "flex-wrap gap-y-0", className)}
       data-slot="message-header"
       {...props}
     />

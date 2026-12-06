@@ -694,7 +694,10 @@ function gradientsIn(source: string): string[] {
 const normalise = (text: string) =>
   text.replace(CSS_COMMENT, "").replace(/\s+/g, "").trim();
 
-/** The ks-scroll-fade-x utility exactly as Reel shipped it (681a513f). */
+/**
+ * The ks-scroll-fade-x utility exactly as Reel shipped it (681a513f), plus
+ * the animation range that lets a right-to-left row's end fade reach 0.
+ */
 const SCROLL_FADE_X_AT_REEL = `@utility ks-scroll-fade-x {
   @supports (animation-timeline: scroll()) {
     mask-image: linear-gradient(
@@ -713,6 +716,7 @@ const SCROLL_FADE_X_AT_REEL = `@utility ks-scroll-fade-x {
     );
     animation: ks-scroll-fade-edges linear both;
     animation-timeline: scroll(self inline);
+    animation-range-end: calc(100% - 1px);
   }
 }`;
 

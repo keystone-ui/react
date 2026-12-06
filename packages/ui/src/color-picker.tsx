@@ -563,9 +563,13 @@ function CustomPanel({
   );
 }
 
-/** Pointer drag with capture: reports the pointer's position in the element, 0–1. */
+/**
+ * Pointer drag with capture: reports the pointer's position in the element,
+ * 0–1. The pointer that started the drag owns it: a second finger landing or
+ * moving on the field does not make the thumb jump to it.
+ */
 function useDrag(disabled: boolean, onMove: (x: number, y: number) => void) {
-  const dragging = useRef<boolean>(false);
+  const activePointer = useRef<number | null>(null);
   const read = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     onMove(
@@ -573,27 +577,39 @@ function useDrag(disabled: boolean, onMove: (x: number, y: number) => void) {
       clamp((event.clientY - rect.top) / Math.max(rect.height, 1), 0, 1)
     );
   };
+  const end = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerId === activePointer.current) {
+      activePointer.current = null;
+    }
+  };
   return {
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+      const owner = activePointer.current;
       if (disabled || event.button !== 0) {
         return;
       }
-      dragging.current = true;
+      // Another pointer is dragging, and still holds the field.
+      if (
+        owner !== null &&
+        event.currentTarget.hasPointerCapture?.(owner) !== false
+      ) {
+        return;
+      }
       event.currentTarget.setPointerCapture?.(event.pointerId);
+      activePointer.current = event.pointerId;
       event.currentTarget.focus();
       read(event);
     },
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
-      if (dragging.current) {
+      if (event.pointerId === activePointer.current) {
         read(event);
       }
     },
-    onPointerUp: () => {
-      dragging.current = false;
-    },
-    onPointerCancel: () => {
-      dragging.current = false;
-    },
+    onPointerUp: end,
+    onPointerCancel: end,
+    // Capture can be lost without an up or a cancel (the element is hidden
+    // mid-drag); without this the next drag would be refused.
+    onLostPointerCapture: end,
   };
 }
 

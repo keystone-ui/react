@@ -93,9 +93,11 @@ const fieldVariants = cva(
         // of squeezing the control. The control after it takes the rest of
         // the row, so a narrow one still sits at the row's end. A row of
         // nothing but buttons (a form's Cancel and Submit) wraps, so large
-        // text on a phone stacks them instead of pushing the last one out.
+        // text on a phone stacks them instead of pushing the last one out;
+        // it wraps upwards, so the primary (last) lands on top, as the
+        // Modal, Drawer and AlertDialog footers stack theirs.
         horizontal: [
-          "not-has-[>:not([data-slot=button])]:flex-wrap",
+          "not-has-[>:not([data-slot=button])]:flex-wrap-reverse",
           "flex-row items-center has-[>[data-slot=field-content]]:items-start has-[>[role=checkbox],>[role=radio],>[role=switch]]:items-start [&>[data-slot=field-label]]:flex-auto [&>[role=checkbox]]:mt-px [&>[role=radio]]:mt-px",
           "not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]+*]:ms-auto not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]]:max-w-1/2 not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]]:shrink-0",
         ],

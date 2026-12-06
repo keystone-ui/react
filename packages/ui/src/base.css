@@ -977,7 +977,12 @@
    from the nearest element with an explicit `dir` (see the base-layer rule
    above), through an inherited property: no `:dir()` selector, which a
    production optimizer may rewrite into language matches. Without any `dir`
-   the gradient runs `to right`. */
+   the gradient runs `to right`.
+   In right-to-left, Chromium can stop a scroller up to a pixel short of its
+   scroll range, so the end fade never reached 0 and a sliver stayed on a
+   fully scrolled row (deeper the shorter the row). The animation ends a
+   pixel early to absorb it; the range is declared after the shorthand,
+   which resets it. */
 @utility ks-scroll-fade-x {
   @supports (animation-timeline: scroll()) {
     mask-image: linear-gradient(
@@ -996,6 +1001,7 @@
     );
     animation: ks-scroll-fade-edges linear both;
     animation-timeline: scroll(self inline);
+    animation-range-end: calc(100% - 1px);
   }
 }
 

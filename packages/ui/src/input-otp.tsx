@@ -1,11 +1,9 @@
 "use client";
 
 import { OTPField } from "@base-ui/react/otp-field";
-import {
-  LoaderCircle as LoaderCircleIcon,
-  Minus as MinusIcon,
-} from "lucide-react";
+import { Minus as MinusIcon } from "lucide-react";
 import type * as React from "react";
+import { Spinner } from "./spinner";
 import { cn, mergeClassName } from "./utils";
 
 export type InputOTPProps = Omit<OTPField.Root.Props, "render"> & {
@@ -37,12 +35,10 @@ const InputOTP = ({
     >
       {children}
     </OTPField.Root>
+    {/* Hidden from assistive tech: the disabled slots already say the
+        field is busy. */}
     {isLoading && (
-      <LoaderCircleIcon
-        aria-hidden="true"
-        className="shrink-0 animate-spin text-muted-foreground"
-        size={16}
-      />
+      <Spinner aria-hidden="true" className="shrink-0 text-muted-foreground" />
     )}
   </div>
 );

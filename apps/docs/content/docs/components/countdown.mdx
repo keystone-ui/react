@@ -108,10 +108,13 @@ With `animated`, each value is also a RollingNumber that builds its own formatte
 ```text
 Countdown                    data-slot="countdown"
 └── countdown-group          data-unit="days" | "hours" | "minutes" | "seconds"
+    ├── countdown-separator  labelled form: in the gap before every group but the first
     ├── countdown-label      labelled form only
     └── countdown-value      digits, or a RollingNumber when animated
-countdown-separator          between groups
+countdown-separator          compact form: between groups
 ```
+
+In the labelled form each separator belongs to the group after it, so a clock that wraps never ends a line on a colon.
 
 `className` reaches the root only. Style the parts from the root through their slots, for example a tile per group, with `className="[&_[data-slot=countdown-group]]:rounded-md [&_[data-slot=countdown-group]]:bg-muted"`. The root carries `data-variant`, `data-size`, and `data-pending` or `data-complete` while it's in that state.
 

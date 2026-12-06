@@ -524,7 +524,8 @@ interface PromptInputAttachmentsProps
 /**
  * The attached files, above the textarea. Renders nothing with no files.
  * Past about two and a half rows of chips it scrolls, so a pile of pasted
- * files never pushes the textarea off screen.
+ * files never pushes the textarea off screen, and the edge with more chips
+ * past it fades.
  */
 function PromptInputAttachments({
   children,
@@ -539,7 +540,7 @@ function PromptInputAttachments({
     <InputGroupAddon
       align="block-start"
       className={cn(
-        "@container/prompt-input-attachments max-h-36 cursor-default flex-wrap gap-2 overflow-y-auto overscroll-y-contain",
+        "@container/prompt-input-attachments ks-scroll-fade max-h-36 cursor-default flex-wrap gap-2 overflow-y-auto overscroll-y-contain",
         className
       )}
       data-slot="prompt-input-attachments"
@@ -564,7 +565,11 @@ function PromptInputAttachments({
 // Toolbar
 // ---------------------------------------------------------------------------
 
-/** The row under the textarea: tools on the start side, send on the end. */
+/**
+ * The row under the textarea: tools on the start side, send on the end.
+ * When they do not fit on one line the row wraps, and send stays at the end
+ * of the last line.
+ */
 function PromptInputToolbar({
   className,
   ...props
@@ -572,7 +577,7 @@ function PromptInputToolbar({
   return (
     <InputGroupAddon
       align="block-end"
-      className={cn("gap-1", className)}
+      className={cn("flex-wrap gap-1", className)}
       data-slot="prompt-input-toolbar"
       {...props}
     />
@@ -580,13 +585,15 @@ function PromptInputToolbar({
 }
 
 /**
- * Groups the tool buttons at the start of the toolbar. Tools that do not
- * fit beside send wrap onto another line instead of running under it.
+ * Groups the tool buttons at the start of the toolbar. It draws no box of
+ * its own (`display: contents`): each tool wraps in the toolbar itself, so a
+ * long tool gets the whole width of a line instead of the column left beside
+ * send, and no tool runs under send.
  */
 function PromptInputTools({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("flex min-w-0 flex-wrap items-center gap-1", className)}
+      className={cn("contents", className)}
       data-slot="prompt-input-tools"
       {...props}
     />

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -134,6 +134,32 @@ describe("ColorPicker", () => {
     hue.focus();
     await userEvent.keyboard("{Shift>}{ArrowDown}{/Shift}");
     expect(hue).toHaveAttribute("aria-valuenow", "10");
+  });
+
+  it("follows the finger that started a drag, not a second one", async () => {
+    render(<ColorPicker aria-label="c" defaultValue="#808080" />);
+    await userEvent.click(screen.getByRole("button", { name: "Custom color" }));
+    const hue = screen.getByRole("slider", { name: "Hue" });
+    hue.getBoundingClientRect = () => new DOMRect(0, 0, 10, 100);
+    const pointer = (type: string, pointerId: number, clientY: number) =>
+      fireEvent(
+        hue,
+        new PointerEvent(type, { bubbles: true, button: 0, clientY, pointerId })
+      );
+
+    pointer("pointerdown", 1, 50);
+    expect(hue).toHaveAttribute("aria-valuenow", "180");
+    // A second finger lands and moves: the thumb stays with the first.
+    pointer("pointerdown", 2, 90);
+    pointer("pointermove", 2, 95);
+    expect(hue).toHaveAttribute("aria-valuenow", "180");
+    // The second lifts; the first is still dragging.
+    pointer("pointerup", 2, 95);
+    pointer("pointermove", 1, 25);
+    expect(hue).toHaveAttribute("aria-valuenow", "90");
+    pointer("pointerup", 1, 25);
+    pointer("pointermove", 1, 75);
+    expect(hue).toHaveAttribute("aria-valuenow", "90");
   });
 
   it("can leave out the custom color", () => {
