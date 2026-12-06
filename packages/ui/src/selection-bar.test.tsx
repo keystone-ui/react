@@ -475,32 +475,36 @@ describe("SelectionBarButton", () => {
     expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
   });
 
-  it("never shows doneLabel when an async handler fails", async () => {
-    // A thenable that never fulfils stands in for a rejected copy; the bar
-    // only listens for fulfilment, so the handler's own error still reaches
-    // the page's unhandled-rejection reporting.
-    let fulfilled: unknown = null;
-    const failing = {
-      // biome-ignore lint/suspicious/noThenProperty: a thenable on purpose
-      then(onFulfilled: unknown) {
-        fulfilled = onFulfilled;
-      },
-    };
-    // An async onClick is typed as returning void, as a consumer's would be.
-    const onClick = (() => failing) as unknown as () => undefined;
-    render(
-      <SelectionBar open>
-        <SelectionBarButton doneLabel="Copied" onClick={onClick}>
-          Copy
-        </SelectionBarButton>
-      </SelectionBar>
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(typeof fulfilled).toBe("function");
-    expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
+  it("never shows doneLabel when an async handler fails, and adds no unhandled rejection", async () => {
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    try {
+      // The handler reports its own failure and rethrows, so the bar does
+      // not say "Copied". The bar takes the rejection as its answer: the
+      // page should not also log it as unhandled.
+      const report = vi.fn();
+      const onClick = (() =>
+        Promise.reject(new Error("Clipboard denied")).catch((error) => {
+          report(error);
+          throw error;
+        })) as unknown as () => undefined;
+      render(
+        <SelectionBar open>
+          <SelectionBarButton doneLabel="Copied" onClick={onClick}>
+            Copy
+          </SelectionBarButton>
+        </SelectionBar>
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(report).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off("unhandledRejection", unhandled);
+    }
   });
 
   it("keeps a disabled button focusable and describes why", () => {

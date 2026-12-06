@@ -41,6 +41,11 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
   );
 }
 
+function ignoreRejection(): void {
+  // The bar only reads whether the action happened; the handler reports why
+  // it did not.
+}
+
 /** Longest computed transition on the bar, plus a frame of slack. */
 function getExitFallbackMs(element: HTMLElement | null): number {
   if (!element) {
@@ -712,7 +717,9 @@ interface SelectionBarButtonProps
    * and this one; an icon button, or a text button collapsed to its icon,
    * shows the check alone. Skipped when the click handler calls
    * `preventDefault()`. When the handler returns a promise, shown once it
-   * fulfils, and never if it rejects.
+   * fulfils, and never if it rejects. The bar takes a rejection as "not done"
+   * and does not report it, so report the failure in the handler (a toast,
+   * say) before rethrowing.
    */
   doneLabel?: string;
   shape?: SelectionBarButtonShape;
@@ -841,9 +848,10 @@ const SelectionBarButton = ({
       return;
     }
     if (isThenable(result)) {
-      // "Copied" only once the copy happened. Fulfilment only: a rejection
-      // stays the handler's own, so the page still reports it.
-      result.then(showDone);
+      // "Copied" only once the copy happened. A rejection is the answer "not
+      // done" and stops here: a handler that reports its failure and
+      // rethrows would otherwise log it a second time as unhandled.
+      result.then(showDone, ignoreRejection);
     } else {
       showDone();
     }
