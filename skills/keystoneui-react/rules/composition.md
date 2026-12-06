@@ -222,9 +222,10 @@ For accessibility. Use `ModalTitle` / `DrawerTitle` / `AlertDialogTitle`. If the
 
 ## Footer actions: cancel first, primary last
 
-`ModalFooter`, `DrawerFooter` and `AlertDialogFooter` right-align on `sm:` and
-up, so the last child sits furthest right — where the eye lands and the thumb
-rests. Put the primary action there and the dismissive one before it.
+`ModalFooter` and `AlertDialogFooter` right-align on `sm:` and up, so the last
+child sits furthest right — where the eye lands and the thumb rests. Put the
+primary action there and the dismissive one before it. `DrawerFooter` takes the
+same order.
 
 **Incorrect:**
 
@@ -249,9 +250,9 @@ The same order applies to `AlertDialogCancel` before `AlertDialogAction`, to
 `ModalFooter`'s built-in `showCloseButton` renders ahead of `children` for the
 same reason.
 
-These footers are `flex-col-reverse` below `sm:`, so this DOM order also stacks
-the primary action on top on mobile — reverse it and the primary ends up buried
-under the cancel.
+`ModalFooter` and `AlertDialogFooter` are `flex-col-reverse` below `sm:`, and
+`DrawerFooter` is at every width, so this DOM order also stacks the primary
+action on top — reverse it and the primary ends up buried under the cancel.
 
 A form's own action row follows the same order even though it is left-aligned —
 `<Field orientation="horizontal">` has no `justify-end`, but `Cancel` still
