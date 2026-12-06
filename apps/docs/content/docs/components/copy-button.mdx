@@ -48,7 +48,7 @@ Pass the text to copy as `value`. The button pairs with a value rather than wrap
 
 The confirmation is in the accessible name, which changes from `Copy` to `Copied`, because an icon swap alone announces nothing.
 
-Give each button its own `aria-label` when several share a screen, such as `Copy API key` beside `Copy secret`. Your name then stays on the button, and a polite status region beside it announces `Copied`.
+Give each button its own `aria-label` when several share a screen, such as `Copy API key` beside `Copy secret`. Your name then stays on the button, and a polite live region beside it announces `Copied`. The region has no `status` role, so a page's own status, such as a typing indicator, stays the only one.
 
 Writing to the clipboard **fails** whenever the document isn't focused or the page is served over an insecure origin. When it fails, the button stays in its idle state rather than showing a tick, so it never confirms a copy that didn't happen.
 
@@ -89,7 +89,7 @@ Accepts every [Button](/docs/components/button) prop except `children`.
 | `value` | `string` | - | The text placed on the clipboard |
 | `onCopied` | `(value: string) => void` | - | Called after the value reaches the clipboard, not before |
 | `onClick` | `(event) => void` | - | Runs before the copy. Call `event.preventDefault()` to skip the copy. A Tooltip trigger's handler arrives here too, so `<TooltipTrigger render={<CopyButton />} />` still copies |
-| `aria-label` | `string` | `"Copy"` | Your own name for the button. It stays while the button confirms, and a status region announces `Copied` |
+| `aria-label` | `string` | `"Copy"` | Your own name for the button. It stays while the button confirms, and a live region announces `Copied` |
 | `resetDelay` | `number` | `2000` | How long the confirmed state lasts, in milliseconds |
 | `size` | Button sizes | `"icon-sm"` | Passed through to Button |
 | `variant` | Button variants | `"ghost"` | Passed through to Button |

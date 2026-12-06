@@ -131,16 +131,13 @@ function CopyButton({
   // render because a region that mounts with its text is often not read. It
   // sits outside the button, whose children assistive technology may flatten
   // into the name, and carries no data-slot, so a ButtonGroup's rounding
-  // still finds the button as its last part.
+  // still finds the button as its last part. A live region, not a `status`:
+  // a thread of messages holds a copy button per message, and the page's own
+  // status (a typing indicator) should stay the only one.
   return (
     <>
       {button}
-      <span
-        aria-atomic="true"
-        aria-live="polite"
-        className="sr-only"
-        role="status"
-      >
+      <span aria-atomic="true" aria-live="polite" className="sr-only">
         {copied ? "Copied" : ""}
       </span>
     </>

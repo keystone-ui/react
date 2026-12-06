@@ -161,25 +161,29 @@ describe("CopyButton", () => {
    */
   it("announces Copied when the app names the button", async () => {
     const user = userEvent.setup();
-    render(<CopyButton aria-label="Copy API key" value="usr_3f9a2c81" />);
+    const { container } = render(
+      <CopyButton aria-label="Copy API key" value="usr_3f9a2c81" />
+    );
 
-    const status = screen.getByRole("status");
-    expect(status).toHaveAttribute("aria-live", "polite");
-    expect(status).toHaveTextContent("");
+    const region = container.querySelector('[aria-live="polite"]');
+    expect(region).not.toBeNull();
+    expect(region).toHaveTextContent("");
     await user.click(screen.getByRole("button", { name: "Copy API key" }));
 
     await waitFor(() => {
-      expect(status).toHaveTextContent("Copied");
+      expect(region).toHaveTextContent("Copied");
     });
     expect(
       screen.getByRole("button", { name: "Copy API key" })
     ).toBeInTheDocument();
+    // A live region, not a status: a page's own status query stays unique.
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
-  it("adds no status region when it names itself", () => {
-    render(<CopyButton value="usr_3f9a2c81" />);
+  it("adds no live region when it names itself", () => {
+    const { container } = render(<CopyButton value="usr_3f9a2c81" />);
 
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(container.querySelector("[aria-live]")).toBeNull();
   });
 
   it("passes size and variant through to Button", () => {
