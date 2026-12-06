@@ -68,4 +68,41 @@ test.describe("bet slip", () => {
     await expect(page.getByRole("tab", { name: "Accumulator" })).toBeDisabled();
     await expect(page.getByLabel("Stake on Arsenal")).toBeVisible();
   });
+
+  test("gives the 24px remove button a 40px press target of its own", async ({
+    page,
+  }) => {
+    const remove = page.getByRole("button", { name: "Remove Over 2.5" });
+    const box = await remove.boundingBox();
+    if (!box) {
+      throw new Error("no remove button");
+    }
+    expect(Math.round(box.width)).toBe(24);
+    const hits = await remove.evaluate((button) => {
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      // 7px outside each edge: inside a 40px target, outside the 24px one.
+      const points = [
+        [rect.left - 7, y],
+        [rect.right + 7, y],
+        [x, rect.top - 7],
+        [x, rect.bottom + 7],
+      ];
+      return points.map(([px, py]) =>
+        button.contains(document.elementFromPoint(px, py))
+      );
+    });
+    expect(hits).toEqual([true, true, true, true]);
+    // The press target stays out of the stake input's way below it.
+    const stake = await page.getByLabel("Stake on Over 2.5").boundingBox();
+    if (!stake) {
+      throw new Error("no stake input");
+    }
+    const atStake = await page.evaluate(
+      ([sx, sy]) => document.elementFromPoint(sx, sy)?.tagName,
+      [stake.x + stake.width / 2, stake.y + 2]
+    );
+    expect(atStake).toBe("INPUT");
+  });
 });

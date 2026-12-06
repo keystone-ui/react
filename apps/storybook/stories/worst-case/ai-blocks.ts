@@ -104,25 +104,15 @@ const CLIP_CHECKED = [
   ":not([data-slot=trace-description] *)",
 ].join("");
 
-/**
- * Everything a worst-case AI block must hold at its width. `knownClipped`
- * leaves out a part clipped by a component outside the block, written up for
- * that component's owner; drop it once the component is fixed.
- */
-export async function expectBlockHolds(
-  root: HTMLElement,
-  { knownClipped }: { knownClipped?: string } = {}
-): Promise<void> {
+/** Everything a worst-case AI block must hold at its width. */
+export async function expectBlockHolds(root: HTMLElement): Promise<void> {
   await layoutSettled();
   await motionSettled(root);
   await expectNoRawValues(root);
   await expectFullTitles(root);
   expectReadableEllipsis(root);
-  expectNotClipped(
-    root,
-    knownClipped ? `${CLIP_CHECKED}:not(${knownClipped})` : CLIP_CHECKED
-  );
-  expectNoOverflow(root, knownClipped ? { ignore: knownClipped } : undefined);
+  expectNotClipped(root, CLIP_CHECKED);
+  expectNoOverflow(root);
 }
 
 /**

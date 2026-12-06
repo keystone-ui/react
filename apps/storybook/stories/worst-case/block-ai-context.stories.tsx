@@ -696,7 +696,7 @@ export const FileTreeWorstCaseRtl: Story = {
 export const FileTreeWorstCaseLargeText: Story = {
   render: fileTree("phone", undefined, 2),
   play: async ({ canvasElement }) => {
-    await expectFileTreeHolds(worstCaseRoot(canvasElement), { ends: false });
+    await expectFileTreeHolds(worstCaseRoot(canvasElement));
   },
 };
 

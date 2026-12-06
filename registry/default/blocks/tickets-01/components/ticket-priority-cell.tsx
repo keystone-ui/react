@@ -13,10 +13,10 @@ const priorityStyles: Record<
   TicketPriority,
   { icon: React.ComponentType<{ className?: string }>; tone: string }
 > = {
-  urgent: { icon: ArrowUpIcon, tone: "text-rose-500 dark:text-rose-400" },
-  high: { icon: ArrowUpIcon, tone: "text-orange-500 dark:text-orange-400" },
+  urgent: { icon: ArrowUpIcon, tone: "text-destructive" },
+  high: { icon: ArrowUpIcon, tone: "text-(--warning-text,var(--warning))" },
   medium: { icon: MinusIcon, tone: "text-muted-foreground" },
-  low: { icon: ArrowDownIcon, tone: "text-sky-500 dark:text-sky-400" },
+  low: { icon: ArrowDownIcon, tone: "text-info" },
   todo: { icon: CircleDashedIcon, tone: "text-muted-foreground" },
 };
 

@@ -245,8 +245,12 @@ export function BetSlip({ liveOdds = true }: { liveOdds?: boolean }) {
                     <OddsMovement selection={s} />
                     {formatOdds(s.odds)}
                   </span>
+                  {/* 24px to look at, 40px to hit: the pseudo-element
+                      widens the press target 8px on every side, into the
+                      row's own gaps. */}
                   <Button
                     aria-label={`Remove ${s.pick}`}
+                    className="overflow-visible before:absolute before:-inset-2 before:content-['']"
                     onClick={() => remove(s.id)}
                     size="icon-xs"
                     variant="ghost"

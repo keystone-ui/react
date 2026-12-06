@@ -402,7 +402,7 @@ export default function TestResults01({
   const [run, setRun] = useState(0);
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-6 p-4 sm:p-6">
       <Button
         className="self-start"
         onClick={() => setRun(run + 1)}

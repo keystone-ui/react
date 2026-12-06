@@ -5,8 +5,7 @@ import {
   DndContext,
   type DragEndEvent,
   KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
+  PointerSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -91,6 +90,14 @@ interface ColumnDef {
   label: string;
   /** Whether this column is hidden on small screens. */
   responsive?: boolean;
+  /**
+   * Classes for the column's cells: its width. Every column but the subject
+   * declares one, as both `w-*` and `min-w-*` (a table wider than its card
+   * shrinks a column to its content without the minimum), wide enough for
+   * its header with a sort arrow and the widest value in the data. So the
+   * columns stay put across a page, a sort or an edit, and the subject takes
+   * the rest.
+   */
   width?: string;
 }
 
@@ -110,40 +117,46 @@ const PHONE_COLUMN: Partial<Record<TicketColumnId, string>> = {
 const AFTER_HANDLE = `${PINNED_BELOW_MD} max-md:[--ks-pin-offset:37px]`;
 
 export const ticketColumns: ColumnDef[] = [
-  { id: "ticketNumber", label: "ID", icon: HashIcon, width: "w-[88px]" },
-  { id: "subject", label: "Subject", icon: TagIcon },
+  {
+    id: "ticketNumber",
+    label: "ID",
+    icon: HashIcon,
+    width: "w-[88px] min-w-[88px]",
+  },
+  // Never narrower than 14rem from md up, however many columns are shown.
+  { id: "subject", label: "Subject", icon: TagIcon, width: "md:min-w-56" },
   {
     id: "status",
     label: "Status",
     icon: ChevronsUpDownIcon,
-    width: "w-[140px]",
+    width: "w-28 min-w-28",
   },
   {
     id: "priority",
     label: "Priority",
     icon: TriangleAlertIcon,
-    width: "w-[140px]",
+    width: "w-30 min-w-30",
   },
-  { id: "assignee", label: "Assignee", icon: UserDot, width: "w-[180px]" },
+  { id: "assignee", label: "Assignee", icon: UserDot, width: "w-36 min-w-36" },
   {
     id: "category",
     label: "Category",
     icon: TagIcon,
-    width: "w-[140px]",
+    width: "w-32 min-w-32",
     responsive: true,
   },
   {
     id: "channel",
     label: "Channel",
     icon: MailIcon,
-    width: "w-[120px]",
+    width: "w-32 min-w-32",
     responsive: true,
   },
   {
     id: "health",
     label: "Health",
     icon: TimerIcon,
-    width: "w-[140px]",
+    width: "w-28 min-w-28",
     responsive: true,
   },
 ];
@@ -295,9 +308,11 @@ export function TicketsTable({
   );
 
   const sortableId = useId();
+  // A few pixels of travel before a row lifts, as Keystone's SortableList
+  // does, so a press or a tap on the grip stays a press. The pointer sensor
+  // follows the first finger only.
   const sensors = useSensors(
-    useSensor(MouseSensor, {}),
-    useSensor(TouchSensor, {}),
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, {})
   );
   const ticketIds = useMemo(() => tickets.map((t) => t.id), [tickets]);
@@ -501,8 +516,11 @@ function DragHandle({ id, disabled }: { id: string; disabled: boolean }) {
         disabled ? "Switch to Manual sort to reorder" : "Drag to reorder"
       }
       className={cn(
-        "inline-flex size-7 cursor-grab touch-manipulation select-none items-center justify-center rounded-md text-muted-foreground hover:bg-muted/60 active:cursor-grabbing active:bg-muted/60",
-        disabled && "cursor-not-allowed opacity-40 hover:bg-transparent"
+        "inline-flex size-7 cursor-grab select-none items-center justify-center rounded-md text-muted-foreground hover:bg-muted/60 active:cursor-grabbing active:bg-muted/60",
+        // A finger on the grip drags the row instead of scrolling the page.
+        disabled
+          ? "cursor-not-allowed touch-manipulation opacity-40 hover:bg-transparent"
+          : "touch-none"
       )}
       disabled={disabled}
       type="button"
@@ -631,11 +649,14 @@ function renderCell({
           />
         );
       }
-      // Capped at every width: a subject pasted from an email would otherwise
-      // widen its column until the row's actions scroll out of view. The
-      // full text is in the title, the inline editor and the drawer.
+      // A subject never sizes its column: from md up it fills whatever the
+      // other columns leave (`w-0 min-w-full`), so a long one cannot widen
+      // the table until the row's actions scroll out of view, and a page of
+      // short ones cannot shift every column after it. Below md, where the
+      // subject is pinned, it stops at 40% of the screen. The full text is in
+      // the title, the inline editor and the drawer.
       return (
-        <div className="flex max-w-md items-center justify-between gap-2 max-md:max-w-[40vw]">
+        <div className="flex items-center justify-between gap-2 max-md:max-w-[40vw] md:w-0 md:min-w-full">
           <button
             className="min-w-0 flex-1 cursor-text truncate rounded-md py-1 text-left text-sm hover:bg-muted/60 active:bg-muted/60"
             onClick={() =>

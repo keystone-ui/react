@@ -20,14 +20,19 @@ const money = new Intl.NumberFormat("en-US", {
   style: "currency",
 });
 
+/**
+ * The risk level and its status text token. Status text paints the text
+ * tokens, which fall back to the fills for a theme without them: the
+ * success and warning fills are too light to read as text on white.
+ */
 function getRiskInfo(value: number) {
   if (value < 33) {
-    return { label: "Low", color: "text-emerald-500" };
+    return { label: "Low", color: "text-(--success-text,var(--success))" };
   }
   if (value < 66) {
-    return { label: "Medium", color: "text-amber-500" };
+    return { label: "Medium", color: "text-(--warning-text,var(--warning))" };
   }
-  return { label: "High", color: "text-red-500" };
+  return { label: "High", color: "text-destructive" };
 }
 
 function BettingPanel({ className, ...props }: React.ComponentProps<"div">) {
@@ -110,7 +115,7 @@ function BettingPanel({ className, ...props }: React.ComponentProps<"div">) {
               >
                 <SliderControl>
                   <SliderTrack>
-                    <SliderIndicator className="bg-gradient-to-r from-emerald-500 via-amber-500 to-red-500" />
+                    <SliderIndicator className="bg-gradient-to-r from-success via-warning to-destructive" />
                     <SliderThumb />
                   </SliderTrack>
                 </SliderControl>

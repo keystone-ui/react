@@ -81,6 +81,40 @@ test.describe("admin-01 sidebar motion", () => {
     durationOf(await motion(rail, "::after"), "background-color");
   });
 
+  test("shows the collapsed rail's next label at once after the first", async ({
+    page,
+  }) => {
+    const { button } = await open(page);
+    await page.keyboard.press("ControlOrMeta+b");
+    await expect(
+      page.locator('[data-slot="sidebar"][data-state="collapsed"]')
+    ).toHaveCount(1);
+    const buttons = page.locator(
+      '[data-slot="sidebar-content"] [data-slot="sidebar-menu-button"]'
+    );
+    const label = (index: number) =>
+      buttons
+        .nth(index)
+        .evaluate((node) => node.textContent?.trim() ?? "")
+        .then((text) =>
+          page
+            .locator('[data-slot="tooltip-content"][data-open]')
+            .filter({ hasText: text })
+        );
+
+    await button.hover();
+    // The first label waits for the delay, as any tooltip does.
+    const first = await label(0);
+    await expect(first).toBeVisible();
+    expect(await first.getAttribute("data-instant")).toBeNull();
+
+    // The next one is in the same delay group, so it opens at once.
+    await buttons.nth(1).hover();
+    const second = await label(1);
+    await expect(second).toBeVisible();
+    await expect(second).toHaveAttribute("data-instant", "delay");
+  });
+
   test.describe("with motion allowed", () => {
     test.use({ reducedMotion: "no-preference" });
 

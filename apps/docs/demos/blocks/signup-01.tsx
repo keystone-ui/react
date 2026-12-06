@@ -181,12 +181,11 @@ function SignupForm({
               />
               {/* The meter keeps its row while the password is empty, so the
                   first key typed does not push the hint, the next field and
-                  the submit button down. Until then it is invisible, which
-                  also takes it out of the accessibility tree, and describes
-                  nothing. */}
+                  the submit button down. Until then it shows as an empty
+                  track under its label, not a blank gap, and stays out of
+                  the accessibility tree, since it measures nothing yet. */}
               <Progress
                 aria-hidden={strength ? undefined : true}
-                className={strength ? undefined : "invisible"}
                 color={strength?.color}
                 getAriaValueText={() => strength?.label ?? ""}
                 value={strength ? strength.level * 25 : 0}

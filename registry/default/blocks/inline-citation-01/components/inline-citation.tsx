@@ -2,14 +2,17 @@
 
 // Adapted from shadcn/ui's AI Elements Inline Citation (MIT). Keystone
 // changes: for an http or https source the chip is the HoverCard's own link
-// to it, so it is phrasing content that can sit inside a <p>, it takes
-// keyboard focus, and on a touch screen, where there is no hover, a tap
-// follows the link. Any other URL gets no link: the chip is a button.
+// to it, so it is phrasing content that can sit inside a <p> and takes
+// keyboard focus. On a touch screen, where there is no hover, a tap opens
+// the card rather than leaving the reply, and the card's Open source link
+// follows it. Any other URL gets no link: the chip is a button.
 
 import { ArrowUpRight } from "lucide-react";
+import { type MouseEvent, type PointerEvent, useRef, useState } from "react";
 import {
   HoverCard,
   HoverCardContent,
+  type HoverCardProps,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { cn } from "@/lib/utils";
@@ -57,9 +60,50 @@ function firstLetter(text: string) {
 }
 
 /**
+ * A hover card opens on hover and on keyboard focus, and a touch screen has
+ * neither, so a tap on the chip followed its link and the card never
+ * showed. This makes a touch or pen tap toggle the card instead; a tap
+ * outside closes it, as any outside press does. Mouse and keyboard keep the
+ * card's own behavior, and a click or Enter on the chip still follows it.
+ *
+ * Chromium on Linux follows a tap with a mouseleave, which the card reads
+ * as the pointer leaving its trigger, so a card a tap opened ignores a
+ * hover close.
+ */
+function useTapToOpen() {
+  const [open, setOpen] = useState(false);
+  const pointer = useRef<string | null>(null);
+  const tapped = useRef(false);
+  const onOpenChange: HoverCardProps["onOpenChange"] = (next, details) => {
+    if (!next && tapped.current && details.reason === "trigger-hover") {
+      return;
+    }
+    tapped.current = false;
+    setOpen(next);
+  };
+  return {
+    root: { onOpenChange, open },
+    trigger: {
+      onClick: (event: MouseEvent) => {
+        const type = pointer.current;
+        pointer.current = null;
+        if (type === "touch" || type === "pen") {
+          event.preventDefault();
+          tapped.current = !open;
+          setOpen(!open);
+        }
+      },
+      onPointerDown: (event: PointerEvent) => {
+        pointer.current = event.pointerType;
+      },
+    },
+  };
+}
+
+/**
  * A numbered source chip inside a sentence of a reply. It is a link to the
- * source, so it can sit inside a `<p>`; resting the pointer on it, or
- * focusing it with the keyboard, opens a card with the source's title, a
+ * source, so it can sit inside a `<p>`; resting the pointer on it, focusing
+ * it with the keyboard or tapping it opens a card with the source's title, a
  * snippet and a link. A source whose URL is not http or https gets no link:
  * the chip is a button that opens the same card, without the link. Number
  * the chips in the order the sources first appear in the reply.
@@ -81,9 +125,11 @@ export function InlineCitation({
   const triggerProps = href
     ? { href, rel: "noreferrer", target: "_blank" }
     : { render: <button type="button" /> };
+  const tap = useTapToOpen();
   return (
-    <HoverCard>
+    <HoverCard {...tap.root}>
       <HoverCardTrigger
+        {...tap.trigger}
         className={cn(
           "mx-0.5 inline-flex h-4.5 min-w-4.5 cursor-pointer items-center justify-center rounded-full bg-muted px-1.5 align-middle font-medium text-[0.6875rem] text-muted-foreground tabular-nums leading-none no-underline",
           "transition-[background-color,color] duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",

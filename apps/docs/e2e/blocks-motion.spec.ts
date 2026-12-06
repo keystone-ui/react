@@ -12,6 +12,14 @@ import { gotoPreview } from "./preview";
  */
 
 const STRONG_EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+/** `--ease-ks-in-out`, for something already on screen that moves. */
+const EASE_IN_OUT = "cubic-bezier(0.77, 0, 0.175, 1)";
+const CURVE_NUMBER = /-?\d*\.?\d+/g;
+
+/** A cubic-bezier's four numbers, however the curve was written. */
+function curve(value: string): string {
+  return (value.match(CURVE_NUMBER) ?? []).map(Number).join();
+}
 
 /**
  * What `startSampling` reads on each frame, in px: the first chart bar's
@@ -457,6 +465,42 @@ test.describe("block motion, with motion allowed", () => {
     await expect.poll(glides).toBeGreaterThan(0);
   });
 
+  test("leads-01 rows that move on screen ease in and out", async ({
+    page,
+  }) => {
+    await gotoPreview(page, "block-leads-01");
+    // A sort only moves rows that are already on screen, so every glide it
+    // starts is a move.
+    await page.evaluate(() => {
+      const holder = window as unknown as { easings: string[] };
+      holder.easings = [];
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (
+        this: Element,
+        ...args: Parameters<Element["animate"]>
+      ) {
+        if (this instanceof HTMLElement && this.dataset.glideId) {
+          const options = args[1];
+          holder.easings.push(
+            typeof options === "object" ? String(options.easing) : ""
+          );
+        }
+        return animate.apply(this, args);
+      };
+    });
+    await page
+      .locator('[data-slot="table-sort-button"]')
+      .filter({ hasText: "Value" })
+      .click();
+    const easings = () =>
+      page.evaluate(() => (window as unknown as { easings: string[] }).easings);
+    await expect.poll(async () => (await easings()).length).toBeGreaterThan(0);
+    // The stylesheet may minify the token ("cubic-bezier(.77,0,.175,1)").
+    expect(new Set((await easings()).map(curve))).toEqual(
+      new Set([curve(EASE_IN_OUT)])
+    );
+  });
+
   test("leads-01's docked composer leaves faster than it arrives", async ({
     page,
   }) => {
@@ -526,16 +570,34 @@ test.describe("block motion, with reduced motion", () => {
     expect(await runningOn(page, "h2[tabindex='-1']", true)).toBe(0);
   });
 
-  test("leads-01's docked composer closes at once when there is no exit to wait for", async ({
+  test("leads-01's docked composer fades in place, in and out", async ({
     page,
   }) => {
     const dialog = await openComposer(page);
-    // The reduced-motion rule leaves no transition at all, so no
-    // transitionend comes: the close must not wait on its fallback timer.
-    expect(durationFor(await transitionOf(dialog), "opacity")).toBe(0);
-    await page.clock.install();
-    await page.clock.pauseAt(Date.now() + 1000);
-    await dialog.getByRole("button", { name: "Close" }).click();
+    // In over --duration-fade, as the library's own surfaces do, and only
+    // its opacity: nothing rises.
+    const entering = await transitionOf(dialog);
+    expect(entering.property).toBe("opacity");
+    expect(durationFor(entering, "opacity")).toBe(0.125);
+    expect(entering.timing).toBe(STRONG_EASE_OUT);
+    // Read a frame after the click, well inside the exit.
+    const leaving = await dialog.evaluate(async (node) => {
+      node.querySelector<HTMLElement>('button[aria-label="Close"]')?.click();
+      await new Promise(requestAnimationFrame);
+      const style = getComputedStyle(node);
+      return {
+        connected: node.isConnected,
+        duration: style.transitionDuration,
+        property: style.transitionProperty,
+        timing: style.transitionTimingFunction,
+        translate: style.translate,
+      };
+    });
+    // Still there, fading out at four fifths of the fade, in place.
+    expect(leaving.connected).toBe(true);
+    expect(leaving.property).toBe("opacity");
+    expect(durationFor(leaving, "opacity")).toBe(0.1);
+    expect(leaving.translate).toBe("none");
     await expect(dialog).toHaveCount(0);
   });
 });

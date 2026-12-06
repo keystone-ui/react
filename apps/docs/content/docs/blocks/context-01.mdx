@@ -15,6 +15,7 @@ npx shadcn@latest add https://keystoneui.io/r/context-01.json
 - A compact trigger for a [Prompt Input](/docs/components/prompt-input) toolbar: a 16 px ring filled to the share used, and the percentage. It's an `InputGroupButton` on the toolbar's 32 px rung, so it lines up with the attach and send buttons.
 - Its accessible name carries the numbers, "42% of context used, 53.8K of 128K tokens", so a screen reader gets the essentials without the card.
 - Resting the pointer on it, or focusing it with the keyboard, opens a [Hover Card](/docs/components/hover-card) with a [Progress](/docs/components/progress) bar, used and total tokens, and the input, output and cached counts. The breakdown is a description list (`<dl>`).
+- On a touch screen, which has no hover, a tap on the ring opens the card, and a second tap or a tap outside closes it.
 - Two thresholds change the color. From `warningAt` (70% by default) the ring, the percentage and the bar turn to the warning color, and the card says "Filling up". From `criticalAt` (90%) they turn destructive and the card says "Almost full". The words come with the color, so the level never rests on color alone, and the text paints the status text tokens (`--warning-text`, `--destructive`), which keep their contrast as text.
 - Token counts are compact (53.8K, 128K) and formatted the same way on the server and in the browser.
 - The preview switches between three fixed conversations so you can see each level. Pass your own counts in `usage`; `limit` is the model's context window, which your provider's docs list.

@@ -1,8 +1,10 @@
+import { Trace } from "@keystoneui/react/trace";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { type ComponentProps, useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import StackTrace01 from "../../docs/demos/blocks/stack-trace-01";
-import Terminal01 from "../../docs/demos/blocks/terminal-01";
+import Terminal01, { CommandRow } from "../../docs/demos/blocks/terminal-01";
 import TestResults01 from "../../docs/demos/blocks/test-results-01";
 import Tool01 from "../../docs/demos/blocks/tool-01";
 import { outsideVitest } from "./real-browser";
@@ -297,6 +299,59 @@ export const TerminalStreaming: Story = {
       RUN_TIMEOUT
     );
     await expect(failed).toHaveAttribute("aria-expanded", "true");
+  },
+};
+
+const STREAMED: ComponentProps<typeof CommandRow>["command"] = {
+  command: "pnpm test",
+  exitCode: 0,
+  id: "streamed",
+  output: ["RUN  v3.2.4", "✓ src/cart.test.ts (8 tests) 12ms"],
+};
+
+/** One running command whose lines arrive when "Next line" is pressed. */
+function StreamedRow() {
+  const [revealed, setRevealed] = useState(0);
+  return (
+    <div className="flex max-w-lg flex-col gap-4 p-6">
+      <button
+        className="self-start"
+        onClick={() => setRevealed(revealed + 1)}
+        type="button"
+      >
+        Next line
+      </button>
+      <Trace>
+        <CommandRow command={STREAMED} revealed={revealed} running />
+      </Trace>
+    </div>
+  );
+}
+
+/**
+ * A running command is a collapsible row before its first line arrives, so
+ * the line only opens the panel below it: the row and its title stay put.
+ * It used to be a plain line that turned into a row with a chevron.
+ */
+export const TerminalRowBeforeOutput: Story = {
+  render: () => <StreamedRow />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const row = canvas.getByRole("button", named("Running pnpm test"));
+    await expect(row).toHaveAttribute("aria-expanded", "false");
+    const title = row.querySelector<HTMLElement>('[data-slot="trace-title"]');
+    const before = title?.getBoundingClientRect();
+
+    await userEvent.click(canvas.getByRole("button", named("Next line")));
+    await waitFor(() => expect(row).toHaveAttribute("aria-expanded", "true"));
+    // The same row, not a new one, with its title where it was.
+    await expect(canvas.getByRole("button", named("Running pnpm test"))).toBe(
+      row
+    );
+    const after = title?.getBoundingClientRect();
+    await expect(after?.left).toBe(before?.left);
+    await expect(after?.top).toBe(before?.top);
+    await expect(after?.width).toBe(before?.width);
   },
 };
 

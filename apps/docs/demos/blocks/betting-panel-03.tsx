@@ -111,19 +111,19 @@ function BettingPanel({ className, ...props }: React.ComponentProps<"div">) {
                 variant="secondary"
               >
                 <ToggleGroupItem
-                  className="flex-1 aria-pressed:bg-emerald-500 aria-pressed:text-white dark:aria-pressed:bg-emerald-600"
+                  className="flex-1 aria-pressed:bg-success aria-pressed:text-success-foreground"
                   value="low"
                 >
                   Low
                 </ToggleGroupItem>
                 <ToggleGroupItem
-                  className="flex-1 aria-pressed:bg-amber-500 aria-pressed:text-white dark:aria-pressed:bg-amber-600"
+                  className="flex-1 aria-pressed:bg-warning aria-pressed:text-warning-foreground"
                   value="medium"
                 >
                   Medium
                 </ToggleGroupItem>
                 <ToggleGroupItem
-                  className="flex-1 aria-pressed:bg-red-500 aria-pressed:text-white dark:aria-pressed:bg-red-600"
+                  className="flex-1 aria-pressed:bg-destructive aria-pressed:text-destructive-foreground"
                   value="high"
                 >
                   High

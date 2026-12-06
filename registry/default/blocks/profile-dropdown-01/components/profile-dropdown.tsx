@@ -46,6 +46,18 @@ const defaultUser: ProfileUser = {
   notifications: 7,
 };
 
+/** The trigger's name: the user, and the unread count in words. */
+function triggerLabel({ name, notifications }: ProfileUser) {
+  if (notifications <= 0) {
+    return name;
+  }
+  if (notifications > 99) {
+    return `${name}, more than 99 unread notifications`;
+  }
+  const noun = notifications === 1 ? "notification" : "notifications";
+  return `${name}, ${notifications} unread ${noun}`;
+}
+
 export function ProfileDropdown({
   user = defaultUser,
 }: {
@@ -53,13 +65,18 @@ export function ProfileDropdown({
 }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="relative cursor-pointer">
+      {/* Named by the user and the unread count, so it is not announced as
+          "User 7". The avatar and the count inside it are decoration. */}
+      <DropdownMenuTrigger
+        aria-label={triggerLabel(user)}
+        className="relative cursor-pointer"
+      >
         <CircularProgress className="size-13" color="default" value={42}>
           <CircularProgressTrack />
           <CircularProgressIndicator />
           <Avatar className="relative" size="lg">
             <AvatarImage
-              alt="User"
+              alt=""
               src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=80&h=80&fit=crop&crop=face"
             />
             <AvatarFallback>{user.initials}</AvatarFallback>
@@ -67,7 +84,10 @@ export function ProfileDropdown({
           {user.notifications > 0 ? (
             // A 20px circle that widens into a pill past one digit; 99+
             // above 99, as in bottom-nav-01.
-            <span className="absolute right-0 bottom-0 z-10 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 font-bold text-[10px] text-primary-foreground tabular-nums ring-2 ring-background">
+            <span
+              aria-hidden="true"
+              className="absolute right-0 bottom-0 z-10 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 font-bold text-[10px] text-primary-foreground tabular-nums ring-2 ring-background"
+            >
               {user.notifications > 99 ? "99+" : user.notifications}
             </span>
           ) : null}
@@ -76,9 +96,10 @@ export function ProfileDropdown({
       <DropdownMenuContent align="end" className="w-88 p-3">
         <div className="-mx-3 -mt-3 bg-gradient-to-b from-primary/5 to-transparent p-4 pt-5">
           <div className="flex items-center gap-3">
+            {/* The name beside it says who this is. */}
             <Avatar size="lg">
               <AvatarImage
-                alt="User"
+                alt=""
                 src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=80&h=80&fit=crop&crop=face"
               />
               <AvatarFallback>{user.initials}</AvatarFallback>
@@ -105,11 +126,7 @@ export function ProfileDropdown({
                   <Gem className="size-3" />
                   VIP User
                 </Badge>
-                <Badge
-                  className="border-emerald-500/20 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                  size="sm"
-                  variant="outline"
-                >
+                <Badge size="sm" variant="success">
                   <MailCheck className="size-3" />
                   Email Verified
                 </Badge>
