@@ -310,16 +310,17 @@ export const LabelledLayout: Story = {
     const centre = (r: DOMRect) => r.left + r.width / 2;
     for (const id of ["ltr", "rtl", "days", "default-size"]) {
       const scope = byTestId(canvasElement, id);
-      // The groups sit 0.75em apart and each colon is raised by 0.1em from
-      // the middle of the figures, at every size.
+      // The groups sit 1.75em apart, each colon centred in that gap (about
+      // 0.75em of space either side of it) and raised by 0.1em from the
+      // middle of the figures, at every size.
       const run = scope.querySelector(
         '[data-slot="countdown"] > [aria-hidden="true"]'
       ) as HTMLElement;
       const em = Number.parseFloat(getComputedStyle(run).fontSize);
       const gap = Number.parseFloat(getComputedStyle(run).columnGap);
       check(
-        Math.abs(gap - 0.75 * em) < 0.01,
-        `${id}: gap ${gap}px is not 0.75em of ${em}px`
+        Math.abs(gap - 1.75 * em) < 0.01,
+        `${id}: gap ${gap}px is not 1.75em of ${em}px`
       );
       const units =
         id === "days" ? ALL_UNITS : (["hours", "minutes", "seconds"] as const);
@@ -368,6 +369,17 @@ export const LabelledLayout: Story = {
         check(
           Math.abs(lift - 0.1 * em) <= 0.5,
           `${id} colon ${i}: raised ${lift.toFixed(2)}px, not 0.1em of ${em}px`
+        );
+        const before = box(
+          scope.querySelector(`[data-unit="${units[i]}"]`) as Element
+        );
+        const after = box(
+          scope.querySelector(`[data-unit="${units[i + 1]}"]`) as Element
+        );
+        check(
+          Math.abs(colon.left - before.right) <= 0.5 &&
+            Math.abs(colon.right - after.left) <= 0.5,
+          `${id} colon ${i}: ${colon.left}-${colon.right} does not fill the gap ${before.right}-${after.left}`
         );
         for (const unit of [units[i], units[i + 1]]) {
           const value = box(part(scope, unit as string, "value"));

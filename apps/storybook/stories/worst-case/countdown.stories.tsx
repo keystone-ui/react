@@ -128,7 +128,44 @@ async function expectClocksHold(canvasElement: HTMLElement) {
         ).toBeLessThanOrEqual(1);
       }
     }
+    await expect(strandedSeparators(root)).toEqual([]);
   }
+}
+
+/**
+ * Separators that show with no value beside them on their line: a colon
+ * ending a wrapped line, or starting the next. A separator outside its run
+ * is clipped, so it does not show.
+ */
+function strandedSeparators(root: HTMLElement): string[] {
+  const stranded: string[] = [];
+  for (const separator of root.querySelectorAll<HTMLElement>(
+    '[data-slot="countdown-separator"]'
+  )) {
+    const run = separator.closest('[dir="ltr"]') as HTMLElement;
+    const box = separator.getBoundingClientRect();
+    const runBox = run.getBoundingClientRect();
+    if (box.right <= runBox.left + 1 || box.left >= runBox.right - 1) {
+      continue;
+    }
+    const values = [
+      ...run.querySelectorAll('[data-slot="countdown-value"]'),
+    ].map((value) => value.getBoundingClientRect());
+    const sameLine = values.filter(
+      (value) => Math.abs(value.bottom - box.bottom) < value.height
+    );
+    const before = sameLine.some((value) => value.right <= box.left + 1);
+    const after = sameLine.some((value) => value.left >= box.right - 1);
+    if (!(before && after)) {
+      const unit = separator
+        .closest('[data-slot="countdown-group"]')
+        ?.getAttribute("data-unit");
+      stranded.push(
+        `${separator.textContent} ${unit ? `before ${unit}` : ""} at ${Math.round(box.left)},${Math.round(box.top)}`
+      );
+    }
+  }
+  return stranded;
 }
 
 /**
