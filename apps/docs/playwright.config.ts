@@ -29,7 +29,10 @@ export default defineConfig({
     // Charts animate SVG attributes from JS, which moves geometry while a
     // measurement is being taken. The blocks honour this setting through
     // `useReducedMotion`, so the tests exercise a real code path rather than a
-    // test-only flag.
+    // test-only flag. It also puts base.css's reduced-motion rule under test:
+    // `leads-01-keyboard.spec.ts` fails if a keyboard step starts any CSS
+    // transition, as every element did when the rule gave them a 0.01ms
+    // duration instead of 0s.
     reducedMotion: "reduce",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

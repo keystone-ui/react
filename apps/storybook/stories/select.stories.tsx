@@ -1546,6 +1546,7 @@ interface RealInput {
   keyboard: (text: string) => Promise<void>;
 }
 interface RealCommands {
+  emulateReducedMotion: (reduce: boolean) => Promise<void>;
   pointerDown: () => Promise<void>;
   pointerMoveTo: (selector: string) => Promise<void>;
   pointerUp: () => Promise<void>;
@@ -1789,5 +1790,66 @@ export const Ghost: Story = {
     const rest = getComputedStyle(chevron).color;
     await userEvent.hover(trigger);
     await waitFor(() => expect(getComputedStyle(chevron).color).not.toBe(rest));
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Motion
+// ---------------------------------------------------------------------------
+
+/**
+ * Opened from the keyboard, the list appears at once in both motion modes,
+ * as a menu does. Opened with the pointer it keeps its enter, and under
+ * reduced motion that enter is an opacity fade over `--duration-fade`.
+ */
+export const KeyboardOpensAtOnce: Story = {
+  tags: TEST_ONLY,
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    const commands = realCommands();
+    const input = realInput();
+    if (!(commands && input)) {
+      return;
+    }
+    const trigger = within(canvasElement).getByRole("combobox");
+    const body = within(document.body);
+    const opened = async () => {
+      await waitFor(() => expect(body.getByRole("listbox")).toBeVisible());
+      return document.querySelector(
+        '[data-slot="select-content"]'
+      ) as HTMLElement;
+    };
+    const close = async () => {
+      await input.keyboard("{Escape}");
+      await waitFor(() =>
+        expect(body.queryByRole("listbox")).not.toBeInTheDocument()
+      );
+    };
+    for (const reduce of [false, true]) {
+      // biome-ignore lint/performance/noAwaitInLoops: one mode at a time
+      await commands.emulateReducedMotion(reduce);
+      try {
+        trigger.focus();
+        await input.keyboard("{ArrowDown}");
+        const keyed = await opened();
+        await expect(keyed).toHaveAttribute("data-instant");
+        await expect(getComputedStyle(keyed).transitionDuration).toBe("0s");
+        await close();
+
+        await input.click(trigger);
+        const clicked = await opened();
+        await expect(clicked).not.toHaveAttribute("data-instant");
+        const style = getComputedStyle(clicked);
+        if (reduce) {
+          await expect(style.transitionProperty).toBe("opacity");
+          await expect(style.transitionDuration).toBe("0.125s");
+        } else {
+          await expect(style.transitionProperty).toContain("scale");
+        }
+        await close();
+      } finally {
+        await commands.emulateReducedMotion(false);
+      }
+    }
   },
 };

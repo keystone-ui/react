@@ -10,14 +10,17 @@ import {
   Children,
   type ComponentPropsWithRef,
   cloneElement,
+  createContext,
   Fragment,
   isValidElement,
   type ReactElement,
   type ReactNode,
   type RefAttributes,
   type RefObject,
+  use,
   useId,
   useRef,
+  useState,
 } from "react";
 import { Button } from "./button";
 import {
@@ -120,7 +123,58 @@ function wrapElement(child: ReactNode, className: string): ReactNode {
 // =============================================================================
 // Combobox (Root)
 // =============================================================================
-const Combobox = ComboboxPrimitive.Root;
+
+/**
+ * Whether an open change came from the keyboard: typing in the input, the
+ * arrow keys (`list-navigation`), Escape, Enter on the input, or the click
+ * with no pointer detail that Enter and Space dispatch on the trigger or an
+ * option. Base UI applies the same click test to Menu and Popover.
+ */
+function isKeyboardChange(reason: string, event: Event | undefined): boolean {
+  if (
+    reason === "input-change" ||
+    reason === "list-navigation" ||
+    reason === "escape-key" ||
+    event?.type === "keydown"
+  ) {
+    return true;
+  }
+  return (
+    (reason === "trigger-press" || reason === "item-press") &&
+    (event as UIEvent | undefined)?.detail === 0
+  );
+}
+
+/** Whether the popup opened or is closing from the keyboard. */
+const ComboboxInstantContext = createContext(false);
+
+/**
+ * Base UI marks a Menu or Popover opened or dismissed from the keyboard
+ * `data-instant`, and base.css drops its transition. It does not mark a
+ * Combobox, so the root tracks it here and ComboboxContent sets the
+ * attribute: the list someone is typing into appears and leaves at once.
+ */
+function Combobox<
+  Value,
+  Multiple extends boolean | undefined = false,
+  Item = Value,
+>({
+  onOpenChange,
+  ...props
+}: ComboboxPrimitive.Root.Props<Value, Multiple, Item>) {
+  const [instant, setInstant] = useState(false);
+  return (
+    <ComboboxInstantContext value={instant}>
+      <ComboboxPrimitive.Root
+        {...props}
+        onOpenChange={(open, eventDetails) => {
+          setInstant(isKeyboardChange(eventDetails.reason, eventDetails.event));
+          onOpenChange?.(open, eventDetails);
+        }}
+      />
+    </ComboboxInstantContext>
+  );
+}
 
 // =============================================================================
 // ComboboxValue
@@ -294,6 +348,7 @@ function ComboboxContent({
   size = "default",
   ...props
 }: ComboboxContentProps) {
+  const instant = use(ComboboxInstantContext);
   return (
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner
@@ -319,6 +374,7 @@ function ComboboxContent({
             className
           )}
           data-chips={!!anchor}
+          data-instant={instant ? "" : undefined}
           data-size={size}
           data-slot="combobox-content"
           {...props}
@@ -477,7 +533,7 @@ const ComboboxChips = ({
   <ComboboxPrimitive.Chips
     className={mergeClassName(
       cn(
-        "flex min-h-(--ks-control-md,2.5rem) flex-wrap items-center gap-1 rounded-md border border-input bg-input-bg bg-clip-padding px-2.5 py-1 pointer-fine:text-sm text-base shadow-xs transition-colors",
+        "flex min-h-(--ks-control-md,2.5rem) flex-wrap items-center gap-1 rounded-md border border-input bg-input-bg bg-clip-padding px-2.5 py-1 pointer-fine:text-sm text-base shadow-xs transition-colors duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
         "focus-within:border-ring focus-within:ring-1 focus-within:ring-ring/50",
         "has-aria-invalid:border-destructive has-aria-invalid:ring-1 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
         "has-data-[slot=combobox-chip]:px-1"

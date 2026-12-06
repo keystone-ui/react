@@ -456,9 +456,8 @@ function Reel({
           // The hit area: a plain span, so no arrow can take focus. It is the
           // full height of the row, at least the 24px target size wide, and
           // shows, takes presses and hides the strip beneath it in the same
-          // frame: no transition at all, not even the near-zero one the
-          // reduced-motion rule gives every property, which would leave the
-          // arrow hidden for a frame after its strip appears.
+          // frame: no transition at all, so the arrow is never hidden for a
+          // frame after its strip appears.
           <span
             aria-hidden="true"
             className={cn(

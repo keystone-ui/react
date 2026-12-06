@@ -7,7 +7,7 @@ import {
   ChevronUp as ChevronUpIcon,
 } from "lucide-react";
 import type * as React from "react";
-import { isValidElement } from "react";
+import { createContext, isValidElement, use, useState } from "react";
 import { cn, mergeClassName, POPUP_ITEM_HEIGHT } from "./utils";
 
 /**
@@ -30,7 +30,49 @@ function textOf(node: React.ReactNode): string {
 // =============================================================================
 // Select (Root)
 // =============================================================================
-const Select = SelectPrimitive.Root;
+
+/**
+ * Whether an open change came from the keyboard: the arrow keys
+ * (`list-navigation`), Escape, or the click with no pointer detail that
+ * Enter and Space dispatch on the trigger or an option. The same test Base
+ * UI applies to Menu and Popover.
+ */
+function isKeyboardChange(reason: string, event: Event | undefined): boolean {
+  if (reason === "list-navigation" || reason === "escape-key") {
+    return true;
+  }
+  return (
+    (reason === "trigger-press" || reason === "item-press") &&
+    (event as UIEvent | undefined)?.detail === 0
+  );
+}
+
+/** Whether the popup opened or is closing from the keyboard. */
+const SelectInstantContext = createContext(false);
+
+/**
+ * Base UI marks a Menu or Popover opened or dismissed from the keyboard
+ * `data-instant`, and base.css drops its transition. It does not mark a
+ * Select, so the root tracks it here and SelectContent sets the attribute:
+ * a keyboard user stepping through a form gets the list at once.
+ */
+function Select<Value, Multiple extends boolean | undefined = false>({
+  onOpenChange,
+  ...props
+}: SelectPrimitive.Root.Props<Value, Multiple>) {
+  const [instant, setInstant] = useState(false);
+  return (
+    <SelectInstantContext value={instant}>
+      <SelectPrimitive.Root
+        {...props}
+        onOpenChange={(open, eventDetails) => {
+          setInstant(isKeyboardChange(eventDetails.reason, eventDetails.event));
+          onOpenChange?.(open, eventDetails);
+        }}
+      />
+    </SelectInstantContext>
+  );
+}
 
 // =============================================================================
 // SelectGroup
@@ -172,6 +214,7 @@ function SelectContent({
   size = "default",
   ...props
 }: SelectContentProps) {
+  const instant = use(SelectInstantContext);
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
@@ -188,6 +231,7 @@ function SelectContent({
             className
           )}
           data-align-trigger={alignItemWithTrigger}
+          data-instant={instant ? "" : undefined}
           data-size={size}
           data-slot="select-content"
           {...props}

@@ -414,7 +414,7 @@ export const Form: Story = {
           </InputOTP>
           <FieldDescription>
             <a
-              className="underline underline-offset-4 transition-colors hover:text-primary"
+              className="underline underline-offset-4 transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:text-primary"
               href="#"
             >
               I no longer have access to this email address.
@@ -430,7 +430,7 @@ export const Form: Story = {
           <div className="text-center text-muted-foreground text-sm">
             Having trouble signing in?{" "}
             <a
-              className="underline underline-offset-4 transition-colors hover:text-primary"
+              className="underline underline-offset-4 transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:text-primary"
               href="#"
             >
               Contact support

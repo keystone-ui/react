@@ -112,5 +112,5 @@ Only the handle starts a drag, so a switch, a button or an input inside an item 
 ### Styling hooks
 
 - the list: `data-slot="sortable-list"`, with `data-disabled` when disabled
-- an item: `data-slot="sortable-item"`, with `data-dragging` while it moves
+- an item: `data-slot="sortable-item"`, with `data-dragging` while it moves and `data-sorting` on every item while a drag is under way (its transform transition runs only then)
 - a handle: `data-slot="sortable-handle"`

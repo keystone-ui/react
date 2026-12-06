@@ -11,7 +11,7 @@ export default function TypographyDefault() {
         inline styles. Designers had little control, and users had even less
         expectation. Then came a quiet revolution.
       </p>
-      <h2 className="mt-10 scroll-m-20 border-b pb-2 font-semibold text-3xl tracking-tight transition-colors first:mt-0">
+      <h2 className="mt-10 scroll-m-20 border-b pb-2 font-semibold text-3xl tracking-tight first:mt-0">
         The Component Era
       </h2>
       <p className="not-first:mt-6 leading-7">

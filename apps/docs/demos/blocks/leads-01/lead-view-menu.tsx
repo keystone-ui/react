@@ -40,7 +40,7 @@ import {
   ArrowUpDown as SortIcon,
   SlidersHorizontal as ViewIcon,
 } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { FilterPanel, pruneFilters } from "./lead-filter-menu";
 import { type AppliedFilter, isComplete } from "./lead-filters";
 import {
@@ -211,9 +211,28 @@ export function ViewMenu({
 }: ViewMenuProps) {
   const [open, setOpen] = useState(false);
   const pages = useMenuPages<Page>();
-  // Closing from an action (save, delete, export) skips onOpenChange; the
-  // page stack resets once the close animation ends, as for any close.
-  const close = () => setOpen(false);
+  // A close is settled once the menu has faded out, not while: settling
+  // earlier jumped it back to its first page and dropped unfinished filter
+  // rows mid-fade. A reopen during the fade cancels the close, and Base UI
+  // then never reports it complete, so the menu settles it as it opens
+  // instead of coming back on the page it closed on.
+  const closing = useRef(false);
+  const settleClose = () => {
+    closing.current = false;
+    pages.reset();
+    pruneFilters(filters, onFiltersChange);
+  };
+  const changeOpen = (next: boolean) => {
+    if (next && closing.current) {
+      settleClose();
+    }
+    if (!next && open) {
+      closing.current = true;
+    }
+    setOpen(next);
+  };
+  // Closing from an action (save, delete, export) skips onOpenChange.
+  const close = () => changeOpen(false);
   // The new view's name and icon live here, not in its page, so they survive
   // a trip to the icon page and back.
   const [draft, setDraft] = useState<NewViewDraft>({ icon: null, label: "" });
@@ -243,13 +262,10 @@ export function ViewMenu({
   return (
     <MenuSurface
       label="View settings"
-      onOpenChange={setOpen}
-      // Once the menu has faded out, not while: resetting earlier jumped it
-      // back to its first page and dropped unfinished filter rows mid-fade.
+      onOpenChange={changeOpen}
       onOpenChangeComplete={(next) => {
         if (!next) {
-          pages.reset();
-          pruneFilters(filters, onFiltersChange);
+          settleClose();
         }
       }}
       open={open}

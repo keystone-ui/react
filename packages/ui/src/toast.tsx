@@ -464,18 +464,21 @@ const TOAST_STACK_BASE = [
   // Fade on exit / exceed limit
   "data-[ending-style]:opacity-0",
   "data-[limited]:opacity-0",
+  // The off-screen from-values below are movement, so they apply only
+  // without a reduced-motion preference. With one, base.css fades the toast
+  // in place over `--duration-fade` instead.
   // Swipe exit: down
-  "data-[ending-style]:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
-  "data-[expanded]:data-[ending-style]:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
+  "motion-safe:data-[ending-style]:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
+  "motion-safe:data-[expanded]:data-[ending-style]:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
   // Swipe exit: up
-  "data-[ending-style]:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
-  "data-[expanded]:data-[ending-style]:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
+  "motion-safe:data-[ending-style]:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
+  "motion-safe:data-[expanded]:data-[ending-style]:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
   // Swipe exit: left
-  "data-[ending-style]:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
-  "data-[expanded]:data-[ending-style]:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
+  "motion-safe:data-[ending-style]:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
+  "motion-safe:data-[expanded]:data-[ending-style]:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
   // Swipe exit: right
-  "data-[ending-style]:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
-  "data-[expanded]:data-[ending-style]:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
+  "motion-safe:data-[ending-style]:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
+  "motion-safe:data-[expanded]:data-[ending-style]:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
 ];
 
 /** Bottom position: anchor to bottom edge, peek upward. */
@@ -483,8 +486,8 @@ const TOAST_BOTTOM_CLASSES = [
   "[--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))]",
   "bottom-0 origin-bottom",
   "[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))]",
-  "data-[starting-style]:[transform:translateY(150%)]",
-  "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(150%)]",
+  "motion-safe:data-[starting-style]:[transform:translateY(150%)]",
+  "motion-safe:[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(150%)]",
 ];
 
 /** Top position: anchor to top edge, peek downward. */
@@ -492,8 +495,8 @@ const TOAST_TOP_CLASSES = [
   "[--offset-y:calc(var(--toast-offset-y)+calc(var(--toast-index)*var(--gap))+var(--toast-swipe-movement-y))]",
   "top-0 origin-top",
   "[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--peek))+(var(--shrink)*var(--height))))_scale(var(--scale))]",
-  "data-[starting-style]:[transform:translateY(-150%)]",
-  "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(-150%)]",
+  "motion-safe:data-[starting-style]:[transform:translateY(-150%)]",
+  "motion-safe:[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(-150%)]",
 ];
 
 /**
@@ -674,7 +677,7 @@ function ToastItem({
             {data.cancel && (
               <button
                 className={cn(
-                  "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-md px-2.5 font-medium text-muted-foreground text-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:bg-accent active:text-accent-foreground",
+                  "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-md px-2.5 font-medium text-muted-foreground text-xs transition-colors duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:bg-accent active:text-accent-foreground",
                   TOAST_BUTTON_TAP_AREA,
                   TOAST_BUTTON_TOUCH
                 )}
@@ -691,7 +694,7 @@ function ToastItem({
             {t.actionProps && (
               <Toast.Action
                 className={cn(
-                  "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-md border border-border bg-background px-2.5 font-medium text-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:bg-accent active:text-accent-foreground",
+                  "relative inline-flex h-7 cursor-pointer items-center justify-center rounded-md border border-border bg-background px-2.5 font-medium text-xs transition-colors duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 active:bg-accent active:text-accent-foreground",
                   TOAST_BUTTON_TAP_AREA,
                   TOAST_BUTTON_TOUCH
                 )}
@@ -713,7 +716,7 @@ function ToastItem({
               "relative shrink-0",
               // 28×28 ghost icon button
               "inline-flex size-7 cursor-pointer items-center justify-center rounded-md p-0",
-              "text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:bg-accent active:text-foreground",
+              "text-muted-foreground transition-colors duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) hover:bg-accent hover:text-foreground active:bg-accent active:text-foreground",
               TOAST_BUTTON_TOUCH,
               // 44px tap target via invisible pseudo (28 + 2×8). `after:` is free
               // here — the root's `after:` hover strip is a different element.

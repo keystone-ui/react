@@ -907,7 +907,7 @@ function ThumbnailsExample() {
           {slides.map((bg, i) => (
             <CarouselItem className="basis-1/5" key={i}>
               <button
-                className={`flex aspect-video w-full cursor-pointer items-center justify-center rounded-lg font-medium text-muted-foreground text-sm transition-opacity ${bg} ${
+                className={`flex aspect-video w-full cursor-pointer items-center justify-center rounded-lg font-medium text-muted-foreground text-sm transition-opacity duration-(--duration-fast) ease-(--ease-ks-out) ${bg} ${
                   i === selectedIndex
                     ? "opacity-100 ring-2 ring-ring"
                     : "opacity-50"
@@ -1077,5 +1077,87 @@ export const OneSnapKeepsItsRows: Story = {
     );
     await expectEmptyRows(carouselIn(canvasElement, "one-slide"), reference);
     await expectEmptyRows(carouselIn(canvasElement, "all-fit"), reference);
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Reduced motion
+// ---------------------------------------------------------------------------
+
+/** Vitest's browser commands; absent when Storybook itself runs the play. */
+interface RealCommands {
+  emulateReducedMotion: (reduce: boolean) => Promise<void>;
+}
+const realCommands = () =>
+  (globalThis as { __realCommands?: RealCommands }).__realCommands;
+
+const frames = (count: number) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) =>
+      left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1));
+    step(count);
+  });
+
+/**
+ * Under reduced motion the arrows and the dots change slide in one step.
+ * Embla scrolls with its own physics, which the CSS `scroll-behavior` reset
+ * cannot reach, so the carousel asks Embla to jump.
+ */
+export const ReducedMotionJumps: Story = {
+  tags: TEST_ONLY,
+  render: () => (
+    <div className="mx-auto max-w-lg">
+      <Carousel>
+        <CarouselContent>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <CarouselItem key={i}>
+              <SlideBox index={i} />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious />
+        <CarouselNext />
+        <CarouselDots />
+      </Carousel>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const commands = realCommands();
+    if (!commands) {
+      return;
+    }
+    const canvas = within(canvasElement);
+    const track = canvasElement.querySelector(
+      '[data-slot="carousel-content"] > div'
+    ) as HTMLElement;
+    const offset = () =>
+      Math.round(new DOMMatrix(getComputedStyle(track).transform).m41);
+    const dot = (index: number) =>
+      canvasElement.querySelectorAll<HTMLElement>(
+        "[data-slot='carousel-dots'] button"
+      )[index] as HTMLElement;
+    const controls: [string, () => HTMLElement][] = [
+      ["next", () => canvas.getByRole("button", { name: /next/i })],
+      ["dot 4", () => dot(3)],
+      ["previous", () => canvas.getByRole("button", { name: /previous/i })],
+    ];
+    await commands.emulateReducedMotion(true);
+    try {
+      for (const [name, control] of controls) {
+        const before = offset();
+        control().click();
+        // biome-ignore lint/performance/noAwaitInLoops: one slide change at a time
+        await frames(3);
+        const landed = offset();
+        await expect(`${name} moved: ${landed !== before}`).toBe(
+          `${name} moved: true`
+        );
+        // A glide would still be travelling; a jump has already landed.
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        await expect(`${name}: ${offset()}`).toBe(`${name}: ${landed}`);
+      }
+    } finally {
+      await commands.emulateReducedMotion(false);
+    }
   },
 };

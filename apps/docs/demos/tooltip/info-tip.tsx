@@ -37,9 +37,6 @@ import { useId, useState } from "react";
  * the label, mirrors in right-to-left text, and moves nothing. Each row's
  * `pb-1` and the list's `pb-1` make room for its lower 4px, so the target
  * stays inside the example and a control placed after it keeps its taps.
- * `transition-none` keeps the reduced-motion rule from animating its insets
- * when the page's direction changes, which would leave it on the label's
- * side for a frame.
  */
 function InfoTip({ content, label }: { content: string; label: string }) {
   const descriptionId = useId();
@@ -54,7 +51,7 @@ function InfoTip({ content, label }: { content: string; label: string }) {
             <button
               aria-describedby={descriptionId}
               aria-label={`${label} definition`}
-              className="relative inline-flex cursor-pointer items-center rounded-sm text-muted-foreground after:absolute after:-start-1 after:-end-2 after:-top-1 after:-bottom-2 after:transition-none focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0"
+              className="relative inline-flex cursor-pointer items-center rounded-sm text-muted-foreground after:absolute after:-start-1 after:-end-2 after:-top-1 after:-bottom-2 focus-visible:outline-2 focus-visible:outline-ring/50 focus-visible:outline-offset-2 [&_svg:not([class*='size-'])]:size-3 [&_svg]:pointer-events-none [&_svg]:shrink-0"
               onClick={() => setOpen((previous) => !previous)}
               type="button"
             />

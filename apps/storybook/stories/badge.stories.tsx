@@ -1294,7 +1294,7 @@ export const RemovableBadges: Story = {
               <Badge className="gap-0" variant="outline">
                 Removable
                 <button
-                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-foreground/60 outline-none transition-[color,box-shadow] hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-foreground/60 outline-none transition-[color,box-shadow] duration-(--duration-fast) ease-(--ease-ks-out) hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   onClick={(e) => handleRemove("default", e.currentTarget)}
                 >
                   <XIcon aria-hidden="true" size={12} />
@@ -1306,7 +1306,7 @@ export const RemovableBadges: Story = {
               <Badge className="gap-0 border-transparent bg-blue-500/15 text-blue-700 dark:text-blue-400">
                 Info
                 <button
-                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-blue-700/60 outline-none transition-[color,box-shadow] hover:text-blue-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-blue-400/60 dark:hover:text-blue-400"
+                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-blue-700/60 outline-none transition-[color,box-shadow] duration-(--duration-fast) ease-(--ease-ks-out) hover:text-blue-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-blue-400/60 dark:hover:text-blue-400"
                   onClick={(e) => handleRemove("blue", e.currentTarget)}
                 >
                   <XIcon aria-hidden="true" size={12} />
@@ -1318,7 +1318,7 @@ export const RemovableBadges: Story = {
               <Badge className="gap-0 border-transparent bg-green-500/15 text-green-700 dark:bg-green-500/10 dark:text-green-400">
                 Success
                 <button
-                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-green-700/60 outline-none transition-[color,box-shadow] hover:text-green-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-green-400/60 dark:hover:text-green-400"
+                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-green-700/60 outline-none transition-[color,box-shadow] duration-(--duration-fast) ease-(--ease-ks-out) hover:text-green-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-green-400/60 dark:hover:text-green-400"
                   onClick={(e) => handleRemove("green", e.currentTarget)}
                 >
                   <XIcon aria-hidden="true" size={12} />
@@ -1330,7 +1330,7 @@ export const RemovableBadges: Story = {
               <Badge className="gap-0 border-transparent bg-red-500/15 text-red-700 dark:bg-red-500/10 dark:text-red-400">
                 Error
                 <button
-                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-red-700/60 outline-none transition-[color,box-shadow] hover:text-red-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-red-400/60 dark:hover:text-red-400"
+                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-red-700/60 outline-none transition-[color,box-shadow] duration-(--duration-fast) ease-(--ease-ks-out) hover:text-red-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-red-400/60 dark:hover:text-red-400"
                   onClick={(e) => handleRemove("red", e.currentTarget)}
                 >
                   <XIcon aria-hidden="true" size={12} />
@@ -1342,7 +1342,7 @@ export const RemovableBadges: Story = {
               <Badge className="gap-0 border-transparent bg-purple-500/15 text-purple-700 dark:text-purple-400">
                 Tag
                 <button
-                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-purple-700/60 outline-none transition-[color,box-shadow] hover:text-purple-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-purple-400/60 dark:hover:text-purple-400"
+                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-purple-700/60 outline-none transition-[color,box-shadow] duration-(--duration-fast) ease-(--ease-ks-out) hover:text-purple-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-purple-400/60 dark:hover:text-purple-400"
                   onClick={(e) => handleRemove("purple", e.currentTarget)}
                 >
                   <XIcon aria-hidden="true" size={12} />
@@ -1354,7 +1354,7 @@ export const RemovableBadges: Story = {
               <Badge className="gap-0 border-transparent bg-amber-400/20 text-amber-700 dark:bg-amber-400/10 dark:text-amber-400">
                 Warning
                 <button
-                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-amber-700/60 outline-none transition-[color,box-shadow] hover:text-amber-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-amber-400/60 dark:hover:text-amber-400"
+                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-amber-700/60 outline-none transition-[color,box-shadow] duration-(--duration-fast) ease-(--ease-ks-out) hover:text-amber-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-amber-400/60 dark:hover:text-amber-400"
                   onClick={(e) => handleRemove("amber", e.currentTarget)}
                 >
                   <XIcon aria-hidden="true" size={12} />
@@ -1366,7 +1366,7 @@ export const RemovableBadges: Story = {
               <Badge className="gap-0 border-transparent bg-indigo-500/15 text-indigo-700 dark:text-indigo-400">
                 Indigo
                 <button
-                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-indigo-700/60 outline-none transition-[color,box-shadow] hover:text-indigo-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-indigo-400/60 dark:hover:text-indigo-400"
+                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-indigo-700/60 outline-none transition-[color,box-shadow] duration-(--duration-fast) ease-(--ease-ks-out) hover:text-indigo-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-indigo-400/60 dark:hover:text-indigo-400"
                   onClick={(e) => handleRemove("indigo", e.currentTarget)}
                 >
                   <XIcon aria-hidden="true" size={12} />
@@ -1378,7 +1378,7 @@ export const RemovableBadges: Story = {
               <Badge className="gap-0 border-transparent bg-pink-400/15 text-pink-700 dark:bg-pink-400/10 dark:text-pink-400">
                 Pink
                 <button
-                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-pink-700/60 outline-none transition-[color,box-shadow] hover:text-pink-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-pink-400/60 dark:hover:text-pink-400"
+                  className="-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0 text-pink-700/60 outline-none transition-[color,box-shadow] duration-(--duration-fast) ease-(--ease-ks-out) hover:text-pink-700 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-pink-400/60 dark:hover:text-pink-400"
                   onClick={(e) => handleRemove("pink", e.currentTarget)}
                 >
                   <XIcon aria-hidden="true" size={12} />

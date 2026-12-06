@@ -17,6 +17,41 @@ const tab = (page: Page, name: RegExp) =>
   page.getByRole("group", { name: "Saved views" }).getByRole("button", {
     name,
   });
+const closingMenu = (page: Page) =>
+  page.locator('[data-slot="popover-content"][data-ending-style]');
+
+/** A draft of Open where the owner is Ada, saved as a view of its own. */
+async function saveAdaView(page: Page) {
+  await page.getByRole("button", { name: FILTER }).click();
+  await menu(page).getByRole("option", { name: OWNER }).click();
+  await menu(page).getByRole("option", { name: "Ada Okonkwo" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: FILTER })).toHaveAccessibleName(
+    NOT_SAVED
+  );
+
+  await page.getByRole("button", { name: VIEW }).click();
+  await menu(page).getByRole("option", { name: SAVE_AS_NEW }).click();
+  const name = menu(page).getByLabel("View name");
+  await expect(name).toBeFocused();
+  await page.keyboard.type("Ada's pipeline");
+  await page.keyboard.press("Enter");
+  await expect(tab(page, ADA)).toHaveAttribute("aria-pressed", "true");
+}
+
+/**
+ * Slows every animation on the page twentyfold, so the next step lands while
+ * a menu is still fading out. Returns the call that puts the speed back.
+ */
+async function slowAnimations(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Animation.enable");
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.05 });
+  return async () => {
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
+    await cdp.detach();
+  };
+}
 
 /**
  * Save as new view: a draft becomes a tab of its own, which can be renamed in
@@ -27,26 +62,10 @@ test.describe("leads-01 saved views", () => {
     page,
   }) => {
     await gotoPreview(page, "block-leads-01");
-
-    // A draft of Open: owner is Ada.
-    await page.getByRole("button", { name: FILTER }).click();
-    await menu(page).getByRole("option", { name: OWNER }).click();
-    await menu(page).getByRole("option", { name: "Ada Okonkwo" }).click();
-    await page.keyboard.press("Escape");
-    await expect(
-      page.getByRole("button", { name: FILTER })
-    ).toHaveAccessibleName(NOT_SAVED);
-
-    await page.getByRole("button", { name: VIEW }).click();
-    await menu(page).getByRole("option", { name: SAVE_AS_NEW }).click();
-    const name = menu(page).getByLabel("View name");
-    await expect(name).toBeFocused();
-    await page.keyboard.type("Ada's pipeline");
-    await page.keyboard.press("Enter");
+    await saveAdaView(page);
 
     // The new tab is open and saved; Open is back to all its leads.
     const saved = tab(page, ADA);
-    await expect(saved).toHaveAttribute("aria-pressed", "true");
     await expect(saved).toContainText("6");
     await expect(tab(page, OPEN_TAB)).toContainText("26");
     await expect(
@@ -70,6 +89,53 @@ test.describe("leads-01 saved views", () => {
     await menu(page).getByRole("option", { name: "Delete view" }).click();
     await expect(tab(page, ADA_HOT)).toHaveCount(0);
     await expect(tab(page, OPEN_TAB)).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+/**
+ * A menu opened again while it is still fading out comes back on its first
+ * page, as it does once the fade has ended. Base UI never reports a close
+ * that a reopen cut short as complete, so the menus settle it as they open.
+ */
+test.describe("leads-01 menus reopened mid-fade", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("renames a view whose menu reopened as it closed", async ({ page }) => {
+    await gotoPreview(page, "block-leads-01");
+    const restore = await slowAnimations(page);
+    await saveAdaView(page);
+    await expect(closingMenu(page)).toHaveCount(1);
+    await page.getByRole("button", { name: VIEW }).click();
+    await restore();
+
+    await expect(menu(page).getByRole("button", { name: "Back" })).toHaveCount(
+      0
+    );
+    await expect(menu(page).getByLabel("View name")).toHaveValue(
+      "Ada's pipeline"
+    );
+    await menu(page).getByLabel("View name").fill("Ada, hot");
+    await expect(tab(page, ADA_HOT)).toBeVisible();
+  });
+
+  test("reopens the Filter menu on its list", async ({ page }) => {
+    await gotoPreview(page, "block-leads-01");
+    await page.getByRole("button", { name: FILTER }).click();
+    await menu(page).getByRole("option", { name: OWNER }).click();
+    await menu(page).getByRole("option", { name: "Ada Okonkwo" }).click();
+    // Pressed twice: closed, then opened again before the fade ends. Escape
+    // would not do, as a close from the keyboard skips the fade.
+    const restore = await slowAnimations(page);
+    await page.getByRole("button", { name: FILTER }).click();
+    await expect(closingMenu(page)).toHaveCount(1);
+    await page.getByRole("button", { name: FILTER }).click();
+    await restore();
+
+    // The list, where the applied Owner filter reads its value.
+    await expect(menu(page).getByPlaceholder("Filter by…")).toBeVisible();
+    await expect(menu(page).getByRole("option", { name: OWNER })).toContainText(
+      "Ada Okonkwo"
+    );
   });
 });
 

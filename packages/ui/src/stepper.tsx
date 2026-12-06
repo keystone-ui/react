@@ -186,6 +186,19 @@ function StepperContent({
   const shouldReduceMotion = useReducedMotion();
   const [ref, bounds] = useMeasure();
 
+  // The height glides only while a step change plays, from the change until
+  // the new step has settled: there it explains the swap. A resize inside a
+  // step (an error line appearing, a section expanding) follows the content
+  // at once, because a glide there only lags and clips it. Reduced motion
+  // never glides: growing height moves everything below.
+  const [stepChanging, setStepChanging] = useState(false);
+  const [shownValue, setShownValue] = useState(value);
+  if (value !== shownValue) {
+    setShownValue(value);
+    setStepChanging(true);
+  }
+  const glide = stepChanging && !shouldReduceMotion;
+
   const variants = shouldReduceMotion ? reducedMotionVariants : stepVariants;
   const customValue = shouldReduceMotion ? undefined : direction;
 
@@ -212,12 +225,13 @@ function StepperContent({
       <motion.div
         animate={
           animateHeight
-            ? { height: bounds.height > 0 ? bounds.height : "auto" }
+            ? { height: glide && bounds.height > 0 ? bounds.height : "auto" }
             : undefined
         }
         className={cn("relative overflow-hidden", className)}
         data-direction={direction}
         data-slot="stepper-content"
+        transition={glide ? undefined : { height: { duration: 0 } }}
       >
         <div ref={ref}>
           <AnimatePresence
@@ -231,6 +245,11 @@ function StepperContent({
               exit="exit"
               initial="initial"
               key={value}
+              onAnimationComplete={(definition) => {
+                if (definition === "active") {
+                  setStepChanging(false);
+                }
+              }}
               variants={variants}
             >
               {activeStep}

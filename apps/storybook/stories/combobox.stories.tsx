@@ -2057,3 +2057,82 @@ export const MultipleInPopover: Story = {
     },
   },
 };
+
+// =============================================================================
+// Motion
+// =============================================================================
+
+const TEST_ONLY: Story["tags"] = ["!dev", "!autodocs"];
+
+/** Vitest's real input and browser commands; absent outside Vitest. */
+interface RealInput {
+  click: (element: Element) => Promise<void>;
+  keyboard: (text: string) => Promise<void>;
+}
+interface RealCommands {
+  emulateReducedMotion: (reduce: boolean) => Promise<void>;
+}
+const realInput = () =>
+  (globalThis as { __realUserEvent?: RealInput }).__realUserEvent;
+const realCommands = () =>
+  (globalThis as { __realCommands?: RealCommands }).__realCommands;
+
+/**
+ * Opened by typing, the list appears at once in both motion modes, as a
+ * menu does from the keyboard. Opened with the pointer it keeps its enter,
+ * and under reduced motion that enter is an opacity fade over
+ * `--duration-fade`.
+ */
+export const TypingOpensAtOnce: Story = {
+  tags: TEST_ONLY,
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    const commands = realCommands();
+    const input = realInput();
+    if (!(commands && input)) {
+      return;
+    }
+    const field =
+      within(canvasElement).getByPlaceholderText(/select a framework/i);
+    const body = within(document.body);
+    const opened = async () => {
+      await waitFor(() => expect(body.getByRole("listbox")).toBeVisible());
+      return document.querySelector(
+        '[data-slot="combobox-content"]'
+      ) as HTMLElement;
+    };
+    const close = async () => {
+      await input.keyboard("{Escape}");
+      await waitFor(() =>
+        expect(body.queryByRole("listbox")).not.toBeInTheDocument()
+      );
+    };
+    for (const reduce of [false, true]) {
+      // biome-ignore lint/performance/noAwaitInLoops: one mode at a time
+      await commands.emulateReducedMotion(reduce);
+      try {
+        field.focus();
+        // "e" matches with or without the "n" an Escape may leave behind.
+        await input.keyboard(reduce ? "e" : "n");
+        const typed = await opened();
+        await expect(typed).toHaveAttribute("data-instant");
+        await expect(getComputedStyle(typed).transitionDuration).toBe("0s");
+        await close();
+
+        await input.click(field);
+        const clicked = await opened();
+        await expect(clicked).not.toHaveAttribute("data-instant");
+        const style = getComputedStyle(clicked);
+        if (reduce) {
+          await expect(style.transitionProperty).toBe("opacity");
+          await expect(style.transitionDuration).toBe("0.125s");
+        } else {
+          await expect(style.transitionProperty).toContain("scale");
+        }
+        await close();
+      } finally {
+        await commands.emulateReducedMotion(false);
+      }
+    }
+  },
+};

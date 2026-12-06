@@ -160,7 +160,7 @@ If your token represents a background+foreground pair, follow the convention: `-
 
 Defined in `base.css`. Use in custom code rather than hard-coded durations or z-indexes.
 
-- Durations — `--duration-fast`, `--duration-base`, `--duration-slow`, `--duration-drawer`
+- Durations — `--duration-fast`, `--duration-base`, `--duration-slow`, `--duration-drawer`, and `--duration-fade` for an opacity-only fade
 - Easings — `--ease-ks-out`, `--ease-ks-in-out`, `--ease-drawer`
 - Z-scale — `--z-sticky`, `--z-drawer` (40), `--z-modal` (50), `--z-dropdown`, `--z-popover` (60), `--z-tooltip` (70), `--z-toast` (80)
 
@@ -170,7 +170,7 @@ Library overlay components manage their own stacking; don't add `z-50` manually.
 
 ## Reduced motion
 
-`base.css` stops movement and looping animations under `prefers-reduced-motion: reduce` with one unlayered, `!important`-free rule, and zeroes the `--duration-*` tokens so the library's own transitions stop too. Spinners (`.animate-spin`) and indeterminate progress (`[data-indeterminate]`) keep animating, and the view-transition pseudo-elements are zeroed as well. To keep one of your own animations running, any selector of your own wins — the rule has zero specificity:
+`base.css` makes motion gentler, not zero, under `prefers-reduced-motion: reduce` with one unlayered, `!important`-free block. Every element's transitions get `0s` (never a tiny duration, which would transition every property nothing declared), animations play once at `0.01ms`, and the motion `--duration-*` tokens drop to `0.01ms` so the library's own transitions stop too. Popups, dialogs, drawers, toasts, SelectionBar, the MessageScroller jump button and FieldError keep a short opacity fade over `--duration-fade` and drop their scale and slide. Keyboard-opened popups stay instant. Spinners (`.animate-spin`), indeterminate progress (`[data-indeterminate]`) and Message's typing dots keep animating, and the view-transition pseudo-elements are zeroed as well. For a surface of your own that appears and leaves, put its movement behind `motion-safe:` and keep an opacity fade. To keep one of your own animations running, any selector of your own wins — the rule has zero specificity:
 
 ```css
 .live-chart-cursor {

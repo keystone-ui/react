@@ -97,7 +97,7 @@ export default function DrawerFloating() {
       <div className="flex flex-col gap-1 rounded-md border bg-background p-1">
         {CUSTOMERS.map((customer) => (
           <button
-            className="flex items-center gap-3 rounded-sm px-2 py-2 text-left transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none"
+            className="flex items-center gap-3 rounded-sm px-2 py-2 text-left transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none"
             key={customer.id}
             onClick={() => setActive(customer)}
             type="button"

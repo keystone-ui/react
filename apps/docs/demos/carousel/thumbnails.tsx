@@ -62,7 +62,7 @@ export default function CarouselThumbnails() {
             // biome-ignore lint/suspicious/noArrayIndexKey: static list
             <CarouselItem className="basis-1/5" key={`thumb-${i}`}>
               <button
-                className={`flex aspect-video w-full cursor-pointer items-center justify-center rounded-lg font-medium text-muted-foreground text-sm transition-opacity ${bg} ${
+                className={`flex aspect-video w-full cursor-pointer items-center justify-center rounded-lg font-medium text-muted-foreground text-sm transition-opacity duration-(--duration-fast) ease-(--ease-ks-out) ${bg} ${
                   i === selectedIndex
                     ? "opacity-100 ring-2 ring-ring"
                     : "opacity-50"

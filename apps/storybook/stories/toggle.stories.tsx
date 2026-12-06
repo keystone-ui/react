@@ -319,6 +319,11 @@ export const WithCheckbox: Story = {
     await waitFor(() =>
       expect(getComputedStyle(path).strokeDashoffset).toBe("0px")
     );
+    // The check draws as Checkbox's does: the same picture at the same speed.
+    await expect({
+      delay: getComputedStyle(path).transitionDelay,
+      duration: getComputedStyle(path).transitionDuration,
+    }).toEqual({ delay: "0.075s", duration: "0.18s" });
     await expect(box.getBoundingClientRect().width).toBe(before);
     const fill = box.querySelector(
       '[data-slot="toggle-indicator"]'
