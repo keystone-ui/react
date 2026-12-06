@@ -365,19 +365,22 @@ export const TransientLabelsKeepTheBarStill: Story = {
   },
 };
 
+const SELECT_ONE_MORE = "Select one more";
+const MOVE = "Move";
+
 function CountingBar() {
   const [count, setCount] = useState(1);
   return (
     <div className="flex flex-col items-center gap-6">
       <Button onClick={() => setCount((n) => n + 1)} variant="outline">
-        Select one more
+        {SELECT_ONE_MORE}
       </Button>
       <SelectionBar open position="inline">
         <SelectionBarClose />
         <SelectionBarGroup>
           <SelectionBarLabel>{count} selected</SelectionBarLabel>
         </SelectionBarGroup>
-        <SelectionBarButton>Move</SelectionBarButton>
+        <SelectionBarButton>{MOVE}</SelectionBarButton>
         <SelectionBarButton tone="destructive">Delete</SelectionBarButton>
       </SelectionBar>
     </div>
@@ -395,9 +398,9 @@ export const CountChangesKeepTheBarStill: Story = {
   render: () => <CountingBar />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const more = canvas.getByRole("button", { name: "Select one more" });
+    const more = canvas.getByRole("button", { name: SELECT_ONE_MORE });
     const actionLeft = () =>
-      canvas.getByRole("button", { name: "Move" }).getBoundingClientRect().left;
+      canvas.getByRole("button", { name: MOVE }).getBoundingClientRect().left;
     const rest = actionLeft();
     for (let count = 2; count <= 9; count++) {
       // biome-ignore lint/performance/noAwaitInLoops: one count at a time
