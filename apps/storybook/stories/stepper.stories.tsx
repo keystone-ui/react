@@ -297,7 +297,7 @@ function StepIndicator() {
     <div className="mb-4 flex items-center justify-center gap-1.5">
       {Array.from({ length: totalSteps }).map((_, i) => (
         <div
-          className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
+          className={`h-1.5 rounded-full transition-[width,background-color] duration-(--duration-base) ease-(--ease-ks-out) ${
             i === value
               ? "w-6 bg-primary"
               : i < value
@@ -499,5 +499,121 @@ export const Controlled: Story = {
           "Navigate to any step directly using external controls. The Stepper automatically determines slide direction based on whether the target step is ahead or behind the current one.",
       },
     },
+  },
+};
+
+// =============================================================================
+// Motion
+// =============================================================================
+
+const TEST_ONLY: Story["tags"] = ["!dev", "!autodocs"];
+
+/** Vitest's browser commands; absent when Storybook itself runs the play. */
+interface RealCommands {
+  emulateReducedMotion: (reduce: boolean) => Promise<void>;
+}
+const realCommands = () =>
+  (globalThis as { __realCommands?: RealCommands }).__realCommands;
+
+const frames = (count: number) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) =>
+      left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1));
+    step(count);
+  });
+
+function GrowingStepDemo() {
+  const [step, setStep] = useState(0);
+  const [details, setDetails] = useState(false);
+  // motion reads the reduced-motion preference once, at mount; a remount
+  // lets the play change it between checks.
+  const [mount, setMount] = useState(0);
+  return (
+    <div className="mx-auto w-full max-w-[550px] rounded-xl border p-6 shadow-sm">
+      <Button onClick={() => setMount((m) => m + 1)} size="sm" variant="ghost">
+        Remount
+      </Button>
+      <Stepper key={mount} onValueChange={setStep} value={step}>
+        <StepperContent>
+          <StepperStep>
+            <h2 className="mb-2 font-semibold text-base">Account</h2>
+            <Button
+              onClick={() => setDetails((open) => !open)}
+              size="sm"
+              variant="outline"
+            >
+              {details ? "Hide details" : "Show details"}
+            </Button>
+            {details ? <div className="mt-4 h-40 rounded-md bg-muted" /> : null}
+          </StepperStep>
+          <StepperStep>
+            <h2 className="mb-2 font-semibold text-base">Profile</h2>
+            <div className="mt-4 h-64 rounded-md bg-muted" />
+          </StepperStep>
+        </StepperContent>
+        <StepperNav />
+      </Stepper>
+    </div>
+  );
+}
+
+/**
+ * The height glides only while a step change plays. A resize inside a step
+ * follows the content at once, and under reduced motion a step change does
+ * too, because a growing box moves everything below it.
+ */
+export const HeightGlidesOnlyBetweenSteps: Story = {
+  tags: TEST_ONLY,
+  render: () => <GrowingStepDemo />,
+  play: async ({ canvasElement }) => {
+    const commands = realCommands();
+    if (!commands) {
+      return;
+    }
+    const canvas = within(canvasElement);
+    const content = () =>
+      canvasElement.querySelector(
+        '[data-slot="stepper-content"]'
+      ) as HTMLElement;
+    const gap = () => {
+      const box = content();
+      const inner = box.firstElementChild as HTMLElement;
+      return Math.round(
+        Math.abs(
+          box.getBoundingClientRect().height -
+            inner.getBoundingClientRect().height
+        )
+      );
+    };
+    const press = async (name: RegExp) => {
+      await userEvent.click(canvas.getByRole("button", { name }));
+      await frames(3);
+    };
+
+    // Inside a step: the box matches its content three frames later.
+    await press(/^show details$/i);
+    await expect(`grow: ${gap()}`).toBe("grow: 0");
+    await press(/^hide details$/i);
+    await expect(`shrink: ${gap()}`).toBe("shrink: 0");
+
+    // A step change still glides, and settles.
+    await press(/^continue$/i);
+    await expect(gap()).toBeGreaterThan(0);
+    await waitFor(() => expect(gap()).toBe(0), { timeout: 3000 });
+    await press(/^back$/i);
+    await waitFor(() => expect(gap()).toBe(0), { timeout: 3000 });
+
+    // Under reduced motion a step change follows its content at once. The
+    // media query reports the change at the next rendering step, so wait
+    // for it before the remount reads the preference.
+    await commands.emulateReducedMotion(true);
+    try {
+      await frames(2);
+      await press(/^remount$/i);
+      await press(/^continue$/i);
+      await expect(`reduced: ${gap()}`).toBe("reduced: 0");
+    } finally {
+      await commands.emulateReducedMotion(false);
+    }
   },
 };
