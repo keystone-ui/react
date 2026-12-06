@@ -140,6 +140,8 @@ export const Disabled: Story = {
 // Motion
 // ---------------------------------------------------------------------------
 
+const DONE = /^done$/i;
+
 /** Vitest's browser commands; absent when Storybook itself runs the play. */
 interface RealCommands {
   emulateReducedMotion: (reduce: boolean) => Promise<void>;
@@ -170,7 +172,7 @@ export const ReducedMotionDoneIsImmediate: Story = {
         expect(canvas.getByLabelText("Hex color")).toBeInTheDocument()
       );
       const pressed = performance.now();
-      canvas.getByRole("button", { name: "Done" }).click();
+      canvas.getByRole("button", { name: DONE }).click();
       await waitFor(
         () => expect(canvas.queryByLabelText("Hex color")).toBeNull(),
         { interval: 10 }

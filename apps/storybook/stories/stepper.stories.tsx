@@ -113,7 +113,7 @@ function StepperNav() {
 ## Features
 
 - Direction-aware slide and fade transitions
-- Smooth animated height as content changes
+- Animated height between steps; inside a step the height follows the content at once
 - Respects \`prefers-reduced-motion\` via \`useReducedMotion()\`
 - Composable: works standalone, inside a Modal, Drawer, or any container
 - \`useStepper()\` hook for full navigation control
