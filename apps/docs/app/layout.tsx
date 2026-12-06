@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { IntentLink } from "@/components/intent-link";
 import { DocsSearchDialog } from "@/components/search-dialog";
 import { ThemeColorSync } from "@/components/theme-color-sync";
+import { ThemeHotKey } from "@/components/theme-hotkey";
 import { THEME_COLOR } from "@/lib/theme-color";
 import "./global.css";
 
@@ -82,11 +83,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Every fumadocs link (sidebar, navbar, breadcrumbs, cards, MDX)
             prefetches the route's shared App Shell on sight and the page
             itself on hover/focus/touch. See components/intent-link.tsx. */}
+        {/* Fumadocs' D hotkey crossfades the page; ThemeHotKey keeps the
+            key and drops the animation. */}
         <RootProvider
           components={{ Link: IntentLink }}
           search={{ SearchDialog: DocsSearchDialog }}
+          theme={{ hotKey: false }}
         >
           <ThemeColorSync />
+          <ThemeHotKey />
           {children}
         </RootProvider>
       </body>

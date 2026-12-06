@@ -157,11 +157,12 @@ test.describe("the page on a phone", () => {
     await page.goto("/docs/installation");
     await expect(page.locator("html")).toHaveClass(DARK_CLASS);
     await expect.poll(() => themeColor(page)).toBe(DARK);
-    // Polled: under reduced motion base.css gives every element a 0.01ms
-    // transition, so the body reads its old color until the next frame.
+    // Under reduced motion base.css stops transitions (0s), so the body
+    // takes the color as soon as the class lands; polled like the paint
+    // checks after it.
     await expect.poll(() => paintedBackground(page)).toBe(DARK);
 
-    // Fumadocs' theme hotkey.
+    // The theme hotkey (components/theme-hotkey.tsx).
     await page.keyboard.press("d");
     await expect(page.locator("html")).not.toHaveClass(DARK_CLASS);
     await expect.poll(() => themeColor(page)).toBe(LIGHT);
@@ -304,8 +305,7 @@ test.describe("the page on a phone", () => {
     });
     await page.mouse.move(line.x, line.y);
     await page.mouse.down();
-    // At once: prose links ease opacity over 200ms, which a short tap
-    // would end before it showed.
+    // At once: a short tap would end before a fade showed.
     expect(await opacity()).toBe("0.6");
     // Release away from the link, so the press doesn't navigate.
     await page.mouse.move(1, 1);
@@ -377,7 +377,8 @@ test.describe("the search dialog on a short screen", () => {
       const dialog = page.getByRole("dialog");
       const results = dialog.getByRole("option");
       await expect(results.first()).toBeVisible();
-      // The list grows to its height over a transition.
+      // The list takes its rows' height from a ResizeObserver, a frame or
+      // so after they render.
       await page.waitForTimeout(500);
 
       const box = await dialog.boundingBox();
