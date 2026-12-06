@@ -343,10 +343,11 @@ function TransientLabelsBar({ width }: { width: number }) {
 }
 
 /**
- * "Copied" and a confirm prompt go back on a timer, with nobody clicking: if
- * the button changed width for them, the centred bar would shrink and every
- * action in it would slide under the pointer. Checked wide, and below 42rem
- * where a text button collapses to its icon.
+ * "Copied" goes back on a timer, with nobody clicking: if the button changed
+ * width for it, the centred bar would shrink and every action in it would
+ * slide under the pointer. A text button's confirm prompt keeps the width
+ * too. Checked wide, and below 42rem where a text button collapses to its
+ * icon.
  */
 export const TransientLabelsKeepTheBarStill: Story = {
   args: { open: true, position: "inline" },

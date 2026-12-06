@@ -13,6 +13,7 @@ import {
   type RefAttributes,
   type TransitionEvent,
   use,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -30,6 +31,14 @@ function clearTimer(ref: { current: number | null }) {
     window.clearTimeout(ref.current);
     ref.current = null;
   }
+}
+
+function isThenable(value: unknown): value is PromiseLike<unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as { then?: unknown }).then === "function"
+  );
 }
 
 /** Longest computed transition on the bar, plus a frame of slack. */
@@ -57,8 +66,6 @@ const ESCAPE_OWNERS =
 /** Popups opened from the bar; focus inside one counts as inside the bar. */
 const BAR_POPUPS = "[role=menu], [role=listbox]";
 
-/** How long a confirm step waits for the second click. */
-const CONFIRM_TIMEOUT_MS = 4000;
 /** How long a done label shows. */
 const DONE_TIMEOUT_MS = 1500;
 
@@ -688,9 +695,10 @@ interface SelectionBarButtonProps
   /**
    * Ask for a second click first. The button shows this text (and takes it
    * as its accessible name) until it is clicked again, loses focus, gets
-   * Escape, or four seconds pass: `"Delete 3?"`. A text button is always as
-   * wide as the longer of its label and this prompt; an icon button widens to
-   * show it. For an action that cannot be undone, open an AlertDialog instead.
+   * Escape, or a press lands outside it: `"Delete 3?"`. A new prompt (the
+   * count changed) asks again. A text button is always as wide as the longer
+   * of its label and this prompt; an icon button widens to show it. For an
+   * action that cannot be undone, open an AlertDialog instead.
    */
   confirmLabel?: string;
   /**
@@ -703,7 +711,8 @@ interface SelectionBarButtonProps
    * `"Copied"`. A text button is always as wide as the longer of its label
    * and this one; an icon button, or a text button collapsed to its icon,
    * shows the check alone. Skipped when the click handler calls
-   * `preventDefault()`.
+   * `preventDefault()`. When the handler returns a promise, shown once it
+   * fulfils, and never if it rejects.
    */
   doneLabel?: string;
   shape?: SelectionBarButtonShape;
@@ -742,46 +751,101 @@ const SelectionBarButton = ({
   "data-slot"?: string;
 } & RefAttributes<HTMLButtonElement>) => {
   const context = use(SelectionBarContext);
-  const [confirming, setConfirming] = useState(false);
+  // The prompt the button is waiting on a second click for, or null.
+  const [armedFor, setArmedFor] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const confirmTimerRef = useRef<number | null>(null);
   const doneTimerRef = useRef<number | null>(null);
+  const mountedRef = useRef(false);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
   const reasonId = useId();
 
-  useEffect(
-    () => () => {
-      clearTimer(confirmTimerRef);
-      clearTimer(doneTimerRef);
+  // A new prompt means the selection changed under it ("Delete 3?" became
+  // "Delete 4?"): the next click asks again rather than confirming a count
+  // the person never saw. Reset while rendering, so the old prompt never
+  // paints with the new count.
+  if (armedFor !== null && armedFor !== confirmLabel) {
+    setArmedFor(null);
+  }
+  const confirming = armedFor !== null && armedFor === confirmLabel;
+
+  const setButtonRef = useCallback(
+    (node: HTMLButtonElement | null) => {
+      buttonRef.current = node;
+      if (typeof ref === "function") {
+        return ref(node);
+      }
+      if (ref) {
+        ref.current = node;
+      }
     },
-    []
+    [ref]
   );
 
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      clearTimer(doneTimerRef);
+    };
+  }, []);
+
+  // No timer takes the prompt back: reverting by itself would change the
+  // button's width with nobody touching it, and the centred bar would slide
+  // under a pointer on its way to confirm. A press anywhere else cancels it,
+  // which also covers browsers where a click does not focus the button, so
+  // blur never fires.
+  useEffect(() => {
+    if (!confirming) {
+      return;
+    }
+    const doc = buttonRef.current?.ownerDocument ?? document;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Node && buttonRef.current?.contains(target)) {
+        return;
+      }
+      setArmedFor(null);
+    };
+    doc.addEventListener("pointerdown", handlePointerDown, true);
+    return () => {
+      doc.removeEventListener("pointerdown", handlePointerDown, true);
+    };
+  }, [confirming]);
+
   const cancelConfirm = () => {
-    clearTimer(confirmTimerRef);
-    setConfirming(false);
+    setArmedFor(null);
+  };
+
+  const showDone = () => {
+    if (!(doneLabel && mountedRef.current)) {
+      return;
+    }
+    setDone(true);
+    context?.announce(doneLabel);
+    clearTimer(doneTimerRef);
+    doneTimerRef.current = window.setTimeout(() => {
+      doneTimerRef.current = null;
+      setDone(false);
+    }, DONE_TIMEOUT_MS);
   };
 
   const handleClick = (event: ClickEvent) => {
     if (confirmLabel && !confirming) {
-      setConfirming(true);
+      setArmedFor(confirmLabel);
       context?.announce(confirmLabel);
-      clearTimer(confirmTimerRef);
-      confirmTimerRef.current = window.setTimeout(() => {
-        confirmTimerRef.current = null;
-        setConfirming(false);
-      }, CONFIRM_TIMEOUT_MS);
       return;
     }
     cancelConfirm();
-    onClick?.(event);
-    if (doneLabel && !event.defaultPrevented) {
-      setDone(true);
-      context?.announce(doneLabel);
-      clearTimer(doneTimerRef);
-      doneTimerRef.current = window.setTimeout(() => {
-        doneTimerRef.current = null;
-        setDone(false);
-      }, DONE_TIMEOUT_MS);
+    const result: unknown = onClick?.(event);
+    if (!doneLabel || event.defaultPrevented) {
+      return;
+    }
+    if (isThenable(result)) {
+      // "Copied" only once the copy happened. Fulfilment only: a rejection
+      // stays the handler's own, so the page still reports it.
+      result.then(showDone);
+    } else {
+      showDone();
     }
   };
 
@@ -826,7 +890,7 @@ const SelectionBarButton = ({
         }
         onKeyDown?.(event);
       }}
-      ref={ref}
+      ref={setButtonRef}
       render={
         <Button
           className={mergeClassName(

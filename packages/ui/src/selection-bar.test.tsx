@@ -367,7 +367,9 @@ describe("SelectionBarButton", () => {
     expect(onClear).not.toHaveBeenCalled();
   });
 
-  it("cancels the confirm step after a timeout", () => {
+  it("keeps the confirm prompt until the person acts, not on a timer", () => {
+    // Reverting by itself changed the button's width with nobody touching
+    // it, so the centred bar shifted under a pointer on its way to confirm.
     vi.useFakeTimers();
     render(
       <SelectionBar open>
@@ -376,9 +378,53 @@ describe("SelectionBarButton", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     act(() => {
-      vi.advanceTimersByTime(4000);
+      vi.advanceTimersByTime(10_000);
     });
+    expect(screen.getByRole("button", { name: "Delete 3?" })).toBeTruthy();
+  });
+
+  it("cancels the confirm step on a press outside the button", () => {
+    render(
+      <>
+        <p>Outside</p>
+        <SelectionBar open>
+          <SelectionBarButton confirmLabel="Delete 3?">
+            Delete
+          </SelectionBarButton>
+        </SelectionBar>
+      </>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const confirm = screen.getByRole("button", { name: "Delete 3?" });
+    // A press on the prompt itself is the confirm, not a cancel.
+    fireEvent.pointerDown(confirm);
+    expect(screen.getByRole("button", { name: "Delete 3?" })).toBeTruthy();
+    fireEvent.pointerDown(screen.getByText("Outside"));
     expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
+  });
+
+  it("cancels the confirm step when the prompt changes", () => {
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <SelectionBar open>
+        <SelectionBarButton confirmLabel="Delete 3?" onClick={onClick}>
+          Delete
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(screen.getByRole("button", { name: "Delete 3?" })).toBeTruthy();
+    rerender(
+      <SelectionBar open>
+        <SelectionBarButton confirmLabel="Delete 4?" onClick={onClick}>
+          Delete
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+    // The selection changed under the prompt: the next click asks again.
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(onClick).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Delete 4?" })).toBeTruthy();
   });
 
   it("shows and announces doneLabel, then reverts", () => {
@@ -405,6 +451,55 @@ describe("SelectionBarButton", () => {
       </SelectionBar>
     );
     fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
+  });
+
+  it("waits for an async handler before showing doneLabel", async () => {
+    let finish: () => void = () => undefined;
+    const copying = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    render(
+      <SelectionBar open>
+        <SelectionBarButton doneLabel="Copied" onClick={() => copying}>
+          Copy
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
+    await act(async () => {
+      finish();
+      await copying;
+    });
+    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
+  });
+
+  it("never shows doneLabel when an async handler fails", async () => {
+    // A thenable that never fulfils stands in for a rejected copy; the bar
+    // only listens for fulfilment, so the handler's own error still reaches
+    // the page's unhandled-rejection reporting.
+    let fulfilled: unknown = null;
+    const failing = {
+      // biome-ignore lint/suspicious/noThenProperty: a thenable on purpose
+      then(onFulfilled: unknown) {
+        fulfilled = onFulfilled;
+      },
+    };
+    // An async onClick is typed as returning void, as a consumer's would be.
+    const onClick = (() => failing) as unknown as () => undefined;
+    render(
+      <SelectionBar open>
+        <SelectionBarButton doneLabel="Copied" onClick={onClick}>
+          Copy
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(typeof fulfilled).toBe("function");
     expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
   });
 
