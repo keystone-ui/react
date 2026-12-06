@@ -364,6 +364,55 @@ export const TransientLabelsKeepTheBarStill: Story = {
   },
 };
 
+function CountingBar() {
+  const [count, setCount] = useState(1);
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <Button onClick={() => setCount((n) => n + 1)} variant="outline">
+        Select one more
+      </Button>
+      <SelectionBar open position="inline">
+        <SelectionBarClose />
+        <SelectionBarGroup>
+          <SelectionBarLabel>{count} selected</SelectionBarLabel>
+        </SelectionBarGroup>
+        <SelectionBarButton>Move</SelectionBarButton>
+        <SelectionBarButton tone="destructive">Delete</SelectionBarButton>
+      </SelectionBar>
+    </div>
+  );
+}
+
+/**
+ * Selecting one more row changes the count. The centred bar must not shift
+ * its actions under the pointer for that: within a number of digits, every
+ * count takes the same width.
+ */
+export const CountChangesKeepTheBarStill: Story = {
+  args: { open: true, position: "inline" },
+  tags: TEST_ONLY,
+  render: () => <CountingBar />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const more = canvas.getByRole("button", { name: "Select one more" });
+    const actionLeft = () =>
+      canvas.getByRole("button", { name: "Move" }).getBoundingClientRect().left;
+    const rest = actionLeft();
+    for (let count = 2; count <= 9; count++) {
+      // biome-ignore lint/performance/noAwaitInLoops: one count at a time
+      await userEvent.click(more);
+      await expect(
+        canvasElement.querySelector('[data-slot="selection-bar-label"]')
+      ).toHaveTextContent(`${count} selected`);
+      const now = actionLeft();
+      await expect(
+        Math.abs(now - rest),
+        `"${count} selected" moved Move from ${rest} to ${now}`
+      ).toBeLessThanOrEqual(0.25);
+    }
+  },
+};
+
 async function expectStillBar(root: HTMLElement, width: number) {
   const scope = within(root);
   const pill = () =>

@@ -393,9 +393,11 @@ function SelectionBarLabel({
     }
   }, [open, announce, children]);
 
+  // Tabular digits: the count changes with every row picked, and the bar is
+  // centred, so a narrower digit would slide every action under the pointer.
   return (
     <span
-      className={cn("font-medium text-xs sm:text-sm", className)}
+      className={cn("font-medium text-xs tabular-nums sm:text-sm", className)}
       data-slot="selection-bar-label"
       id={id ?? context?.labelId}
       ref={ref}
