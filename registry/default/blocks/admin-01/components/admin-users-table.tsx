@@ -7,7 +7,7 @@ import {
   HashIcon,
   Ellipsis as MoreHorizontalIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import {
   defaultDirection,
   hasActiveFilters,
@@ -426,52 +426,72 @@ function UserSelectionBar({
   users: readonly User[];
 }) {
   const rows = users.filter((user) => selected.has(user.id));
+  const [copyFailed, setCopyFailed] = useState(false);
 
   return (
-    // Sticky, last in the page column: it centres on the table beside the
-    // sidebar, where a fixed bar would centre on the window. The column's
-    // gap-6 would otherwise put 24px under the table while the bar shows.
-    <SelectionBar
-      className="-mt-6"
-      onClear={onClear}
-      open={selected.size > 0}
-      position="sticky"
-    >
-      <SelectionBarClose />
-      <SelectionBarGroup>
-        <SelectionBarLabel>
-          {formatCount(selected.size)} {selected.size === 1 ? "user" : "users"}{" "}
-          selected
-        </SelectionBarLabel>
-      </SelectionBarGroup>
-      <SelectionBarButton
-        onClick={() => downloadCsv("users-selected.csv", toUsersCsv(rows))}
+    <>
+      {/* Sticky, last in the page column: it centres on the table beside the
+          sidebar, where a fixed bar would centre on the window. The column's
+          gap-6 would otherwise put 24px under the table while the bar
+          shows. */}
+      <SelectionBar
+        className="-mt-6"
+        onClear={onClear}
+        open={selected.size > 0}
+        position="sticky"
       >
-        <DownloadIcon />
-        Export
-      </SelectionBarButton>
-      {/* `doneLabel` stacks "Copied" with "Copy IDs" in one cell, so the
-          button, and the bar centred around it, keep their width while the
-          label comes and goes on its timer. */}
-      <SelectionBarButton
-        doneLabel="Copied"
-        onClick={(event) => {
-          // No clipboard outside a secure context: skip "Copied".
-          if (!window.isSecureContext) {
-            event.preventDefault();
-            return;
-          }
-          navigator.clipboard
-            .writeText(rows.map((row) => row.id).join("\n"))
-            .catch(() => {
-              // Permission denied; nothing to undo.
-            });
-        }}
-      >
-        <CopyIcon />
-        Copy IDs
-      </SelectionBarButton>
-    </SelectionBar>
+        <SelectionBarClose />
+        <SelectionBarGroup>
+          <SelectionBarLabel>
+            {formatCount(selected.size)}{" "}
+            {selected.size === 1 ? "user" : "users"} selected
+          </SelectionBarLabel>
+        </SelectionBarGroup>
+        <SelectionBarButton
+          onClick={() => downloadCsv("users-selected.csv", toUsersCsv(rows))}
+        >
+          <DownloadIcon />
+          Export
+        </SelectionBarButton>
+        {/* `doneLabel` stacks "Copied" with "Copy IDs" in one cell, so the
+            button, and the bar centred around it, keep their width while the
+            label comes and goes on its timer. */}
+        <SelectionBarButton
+          doneLabel="Copied"
+          onClick={(event) => {
+            // No clipboard outside a secure context: skip "Copied".
+            if (!window.isSecureContext) {
+              event.preventDefault();
+              return;
+            }
+            setCopyFailed(false);
+            const write = navigator.clipboard
+              .writeText(rows.map((row) => row.id).join("\n"))
+              .catch((error: unknown) => {
+                setCopyFailed(true);
+                throw error;
+              });
+            // An older @keystoneui/react drops the returned promise; marked
+            // handled, the refusal still never surfaces as an error.
+            write.catch(() => undefined);
+            // Returned, so "Copied" waits for the write, and a refused one
+            // (no permission, a page without focus) never shows it.
+            return write;
+          }}
+        >
+          <CopyIcon />
+          Copy IDs
+        </SelectionBarButton>
+      </SelectionBar>
+      {/* A refused copy is said, not shown: text in the bar would change its
+          width under the pointer. Mounted before any message, so a screen
+          reader hears the message arrive. */}
+      <span className="sr-only" role="status">
+        {copyFailed
+          ? "Couldn't copy the IDs. The browser blocked the clipboard."
+          : ""}
+      </span>
+    </>
   );
 }
 
