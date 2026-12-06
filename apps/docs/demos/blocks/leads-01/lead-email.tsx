@@ -25,6 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@keystoneui/react/dropdown-menu";
+import { useReducedMotion } from "@keystoneui/react/hooks";
 import { Input } from "@keystoneui/react/input";
 import { Modal, ModalContent } from "@keystoneui/react/modal";
 import { Spinner } from "@keystoneui/react/spinner";
@@ -166,21 +167,17 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
   const [leaving, setLeaving] = useState(false);
   const animated = mode === "drawer" || mode === "full";
   // The docked pop-up and the minimized bar leave the same way, with a short
-  // fade and drop that ends in onClose (see DOCKED_MOTION). Escape is
-  // repeated too often to wait on motion, so it closes them at once, and so
-  // does any close under reduced motion, where there is no fade to wait for.
-  const close = () => {
-    if (!animated && prefersReducedMotion()) {
-      onClose();
-      return;
-    }
-    setLeaving(true);
-  };
+  // fade and drop that ends in onClose (see DOCKED_MOTION); under reduced
+  // motion they only fade. Escape is repeated too often to wait on motion,
+  // so it closes them at once.
+  const close = () => setLeaving(true);
   const closeByKey = animated ? close : onClose;
-  const { dockedClass, onDockedExit } = useDockedExit(
+  const reducedMotion = useReducedMotion();
+  const { dockedClass, dockedStyle, onDockedExit } = useDockedExit(
     leaving,
     animated,
-    onClose
+    onClose,
+    reducedMotion
   );
   const [minimized, setMinimized] = useState(false);
   const [to, setTo] = useState<string[]>([lead.contact.name]);
@@ -550,6 +547,7 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
           onTransitionEnd={onDockedExit}
           ref={escapeRef}
           role="dialog"
+          style={dockedStyle}
         >
           <SendIcon
             aria-hidden
@@ -632,7 +630,7 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
         onTransitionEnd={onDockedExit}
         ref={frameRef}
         role="dialog"
-        style={frame ?? undefined}
+        style={{ ...frame, ...dockedStyle }}
       >
         {/* The clipping lives on this inner box, not the dialog: a rounded,
             clipped box also clips where it can be clicked, which would cut
@@ -660,12 +658,13 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
  * Ends a docked shell's exit: onClose once its own fade has finished, or,
  * if no transitionend comes (a background tab, or styles that drop the
  * transition), once the exit's own time has passed with a margin. Returns
- * the shells' classes and their onTransitionEnd.
+ * the shells' classes, their reduced-motion style and their onTransitionEnd.
  */
 function useDockedExit(
   leaving: boolean,
   animated: boolean,
-  onClose: () => void
+  onClose: () => void,
+  reducedMotion: boolean
 ) {
   // The drawer and full screen run their own exit; this is for the rest.
   const docked = leaving && !animated;
@@ -673,19 +672,23 @@ function useDockedExit(
     if (!docked) {
       return;
     }
-    // The exit is two thirds of --duration-base (DOCKED_GONE); 120ms at the
-    // default token, so the timer fires at 220ms.
-    const base = toMs(
-      getComputedStyle(document.documentElement).getPropertyValue(
-        "--duration-base"
-      ),
-      180
-    );
-    const timer = setTimeout(onClose, (base * 2) / 3 + EXIT_MARGIN_MS);
+    // The exit is two thirds of --duration-base (DOCKED_GONE), 120ms at the
+    // default token, or under reduced motion four fifths of --duration-fade
+    // (DOCKED_FADE), 100ms; the timer fires 100ms after either.
+    const root = getComputedStyle(document.documentElement);
+    const exit = reducedMotion
+      ? toMs(root.getPropertyValue("--duration-fade"), 125) * 0.8
+      : (toMs(root.getPropertyValue("--duration-base"), 180) * 2) / 3;
+    const timer = setTimeout(onClose, exit + EXIT_MARGIN_MS);
     return () => clearTimeout(timer);
-  }, [docked, onClose]);
+  }, [docked, onClose, reducedMotion]);
+  let dockedStyle: React.CSSProperties | undefined;
+  if (reducedMotion) {
+    dockedStyle = docked ? DOCKED_FADE_OUT : DOCKED_FADE;
+  }
   return {
     dockedClass: cn(DOCKED_MOTION, docked && DOCKED_GONE),
+    dockedStyle,
     onDockedExit: (event: React.TransitionEvent<HTMLElement>) => {
       if (docked && event.target === event.currentTarget) {
         onClose();
@@ -702,9 +705,22 @@ function useDockedExit(
  * Keystone's popups do: a dismissal should get out of the way.
  */
 const DOCKED_MOTION =
-  "transition-[opacity,translate] duration-(--duration-base) ease-(--ease-ks-out) starting:translate-y-2 starting:opacity-0";
+  "transition-[opacity,translate] duration-(--duration-base) ease-(--ease-ks-out) motion-safe:starting:translate-y-2 starting:opacity-0";
 const DOCKED_GONE =
-  "pointer-events-none translate-y-2 opacity-0 duration-[calc(var(--duration-base)*2/3)]";
+  "pointer-events-none motion-safe:translate-y-2 opacity-0 duration-[calc(var(--duration-base)*2/3)]";
+
+/**
+ * Under reduced motion the shells fade in place over `--duration-fade` and
+ * out at four fifths of it, as Keystone's own popups and dialogs do. The
+ * stylesheet's reduced-motion rule zeroes every transition it can reach, so
+ * the fade is an inline style, the one thing that outranks that rule.
+ */
+const DOCKED_FADE: React.CSSProperties = {
+  transition: "opacity var(--duration-fade) var(--ease-ks-out)",
+};
+const DOCKED_FADE_OUT: React.CSSProperties = {
+  transition: "opacity calc(var(--duration-fade) * 0.8) var(--ease-ks-out)",
+};
 
 /** How long past its own time the docked exit's fallback timer waits. */
 const EXIT_MARGIN_MS = 100;
@@ -716,14 +732,6 @@ function toMs(value: string, fallback: number) {
     return fallback;
   }
   return value.trim().endsWith("ms") ? number : number * 1000;
-}
-
-/** Whether the reader asked for reduced motion, read at the moment of use. */
-function prefersReducedMotion() {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
 }
 
 /** Where the pop-up sits once it has been moved or resized, in viewport px. */
@@ -841,7 +849,9 @@ function useWindowFrame(ref: RefObject<HTMLElement | null>) {
    * While the pointer moves, the pop-up is moved on the element itself, not
    * through state: a re-render per frame would redraw the whole composer. A
    * move is a transform, which skips layout; a resize has to change the size.
-   * The frame goes into state once, on release.
+   * The frame goes into state once, on release. Only the first finger down
+   * drags: a second one landing on the pop-up neither starts another drag
+   * nor moves this one.
    */
   const follow = (
     event: React.PointerEvent<HTMLElement>,
@@ -851,6 +861,7 @@ function useWindowFrame(ref: RefObject<HTMLElement | null>) {
     const box = ref.current?.getBoundingClientRect();
     if (
       event.button !== 0 ||
+      !event.isPrimary ||
       !box ||
       !window.matchMedia(MOVABLE_QUERY).matches
     ) {
@@ -878,6 +889,9 @@ function useWindowFrame(ref: RefObject<HTMLElement | null>) {
     // A press that never moves leaves a docked pop-up docked.
     let moving = false;
     const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== pointerId) {
+        return;
+      }
       if (!moving) {
         moving = true;
         // The first move takes the pop-up out of its docked corner: give it
@@ -897,7 +911,10 @@ function useWindowFrame(ref: RefObject<HTMLElement | null>) {
         element.style.height = `${last.height}px`;
       }
     };
-    const onEnd = () => {
+    const onEnd = (end: PointerEvent) => {
+      if (end.pointerId !== pointerId) {
+        return;
+      }
       target.removeEventListener("pointermove", onMove);
       target.removeEventListener("pointerup", onEnd);
       target.removeEventListener("pointercancel", onEnd);
@@ -1050,19 +1067,21 @@ function ComposerDrawer({
   };
   const isRtl = (el: Element) => getComputedStyle(el).direction === "rtl";
 
+  // Only the first finger down resizes; a second one on the handle is ignored.
   const startResize = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) {
+    if (event.button !== 0 || !event.isPrimary) {
       return;
     }
     event.preventDefault();
     const handle = event.currentTarget;
+    const { pointerId } = event;
     const startX = event.clientX;
     const startWidth = panelRef.current?.offsetWidth ?? width;
     // The handle is on the inline-start edge, so moving towards the page
     // widens the drawer: left in LTR, right in RTL.
     const sign = isRtl(handle) ? 1 : -1;
     try {
-      handle.setPointerCapture(event.pointerId);
+      handle.setPointerCapture(pointerId);
     } catch {
       // A pointer that is already gone ends the drag at its release.
     }
@@ -1072,13 +1091,19 @@ function ComposerDrawer({
     const panel = panelRef.current;
     let last = startWidth;
     const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== pointerId) {
+        return;
+      }
       last = fit(startWidth + sign * (move.clientX - startX));
       if (panel) {
         panel.style.width = `${last}px`;
       }
       handle.setAttribute("aria-valuenow", String(last));
     };
-    const onEnd = () => {
+    const onEnd = (end: PointerEvent) => {
+      if (end.pointerId !== pointerId) {
+        return;
+      }
       handle.removeEventListener("pointermove", onMove);
       handle.removeEventListener("pointerup", onEnd);
       handle.removeEventListener("pointercancel", onEnd);

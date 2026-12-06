@@ -5,9 +5,11 @@
 // accessible name carries the token counts, and the warning and critical
 // levels add a word and the status text tokens rather than colour alone.
 
+import { type MouseEvent, type PointerEvent, useRef, useState } from "react";
 import {
   HoverCard,
   HoverCardContent,
+  type HoverCardProps,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { InputGroupButton } from "@/components/ui/input-group";
@@ -96,9 +98,50 @@ function UsageRing({ ratio }: { ratio: number }) {
 }
 
 /**
+ * A hover card opens on hover and on keyboard focus, and a touch screen has
+ * neither, so a tap on its trigger did nothing. This makes a touch or pen
+ * tap toggle the card; a tap outside closes it, as any outside press does.
+ * Mouse and keyboard keep the card's own behavior.
+ *
+ * Chromium on Linux follows a tap with a mouseleave, which the card reads
+ * as the pointer leaving its trigger, so a card a tap opened ignores a
+ * hover close.
+ */
+function useTapToOpen() {
+  const [open, setOpen] = useState(false);
+  const pointer = useRef<string | null>(null);
+  const tapped = useRef(false);
+  const onOpenChange: HoverCardProps["onOpenChange"] = (next, details) => {
+    if (!next && tapped.current && details.reason === "trigger-hover") {
+      return;
+    }
+    tapped.current = false;
+    setOpen(next);
+  };
+  return {
+    root: { onOpenChange, open },
+    trigger: {
+      onClick: (event: MouseEvent) => {
+        const type = pointer.current;
+        pointer.current = null;
+        if (type === "touch" || type === "pen") {
+          event.preventDefault();
+          tapped.current = !open;
+          setOpen(!open);
+        }
+      },
+      onPointerDown: (event: PointerEvent) => {
+        pointer.current = event.pointerType;
+      },
+    },
+  };
+}
+
+/**
  * How much of the model's context window the conversation has used: a ring
  * and a percentage for a prompt toolbar, opening a card with a progress
  * bar, used and total tokens, and the input, output and cached breakdown.
+ * On a touch screen a tap opens the card.
  * From `warningAt` the ring and the card turn to the warning color and say
  * "Filling up"; from `criticalAt` they turn destructive and say "Almost
  * full".
@@ -138,12 +181,14 @@ export function ContextUsage({
     { label: "Output", value: output },
     { label: "Cached", value: cached },
   ];
+  const tap = useTapToOpen();
 
   return (
-    <HoverCard>
+    <HoverCard {...tap.root}>
       <HoverCardTrigger
         closeDelay={150}
         delay={300}
+        {...tap.trigger}
         render={
           <InputGroupButton
             className={cn(

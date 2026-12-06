@@ -41,6 +41,11 @@ const NAME_TAIL = 10;
 /**
  * A file or folder name that gives way from its middle, keeping its end
  * (the extension, the last folder) in view. Its `title` is the full path.
+ *
+ * In a tree narrower than 14em of its own text (a phone at large text
+ * sizes), even the end no longer fits beside the icons, and a cut name
+ * cannot be read on a touch screen, which never shows a `title`. There the
+ * name wraps instead, whole, and its row grows a line.
  */
 function NodeName({
   className,
@@ -56,7 +61,14 @@ function NodeName({
   const chars = Array.from(name);
   if (chars.length <= NAME_TAIL + 2) {
     return (
-      <span className={cn("min-w-0 truncate", className)} id={id} title={path}>
+      <span
+        className={cn(
+          "@max-[14em]/tree:wrap-anywhere min-w-0 @max-[14em]/tree:overflow-visible truncate @max-[14em]/tree:whitespace-normal",
+          className
+        )}
+        id={id}
+        title={path}
+      >
         {name}
       </span>
     );
@@ -64,10 +76,14 @@ function NodeName({
   // The start gives way first, down to room for its ellipsis (1em); the
   // end is cut only when the row is narrower than the end itself.
   // `whitespace-pre` keeps a space at the cut. Assistive tech reads the
-  // whole name once, not the two halves as two words.
+  // whole name once, not the two halves as two words. In a narrow tree the
+  // halves run on as one wrapping line.
   return (
     <span
-      className={cn("flex min-w-0", className)}
+      className={cn(
+        "@max-[14em]/tree:wrap-anywhere @max-[14em]/tree:block flex min-w-0",
+        className
+      )}
       dir="auto"
       id={id}
       title={path}
@@ -75,13 +91,13 @@ function NodeName({
       <span className="sr-only">{name}</span>
       <span
         aria-hidden="true"
-        className="min-w-[min(1em,100%)] truncate whitespace-pre"
+        className="@max-[14em]/tree:inline min-w-[min(1em,100%)] @max-[14em]/tree:overflow-visible truncate whitespace-pre @max-[14em]/tree:whitespace-pre-wrap"
       >
         {chars.slice(0, -NAME_TAIL).join("")}
       </span>
       <span
         aria-hidden="true"
-        className="max-w-[max(0px,calc(100%-1em))] shrink-0 truncate whitespace-pre"
+        className="@max-[14em]/tree:inline @max-[14em]/tree:max-w-none max-w-[max(0px,calc(100%-1em))] shrink-0 @max-[14em]/tree:overflow-visible truncate whitespace-pre @max-[14em]/tree:whitespace-pre-wrap"
       >
         {chars.slice(-NAME_TAIL).join("")}
       </span>
@@ -468,9 +484,11 @@ function FileTree({
       {files.length === 0 ? (
         <p className="px-2 text-muted-foreground text-sm">No changed files</p>
       ) : (
+        // A size container in its rows' text size, so a name can tell when
+        // the tree is too narrow for that text (see `NodeName`).
         <div
           aria-labelledby={labelId}
-          className="group/tree flex flex-col"
+          className="group/tree @container/tree flex flex-col text-sm"
           data-instant={instant || undefined}
           role="tree"
         >

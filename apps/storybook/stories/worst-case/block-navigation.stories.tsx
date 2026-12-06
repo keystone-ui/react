@@ -242,6 +242,10 @@ export const ProfileDropdownPhone: Story = {
     await atViewport(320, 720, async () => {
       await layoutSettled();
       const trigger = within(canvasElement).getByRole("button");
+      // Named by the user and the count in words, never "User 99+".
+      await expect(trigger).toHaveAccessibleName(
+        `${PROFILE.name}, more than 99 unread notifications`
+      );
       // The count on the trigger stays inside its circle: 99+ past 99.
       const count = [...trigger.querySelectorAll("span")].find(
         (span) => span.childElementCount === 0 && /\d/.test(span.textContent)
