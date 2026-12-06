@@ -9,6 +9,12 @@ import {
 import { Separator } from "@keystoneui/react/separator";
 import { ToggleGroup, ToggleGroupItem } from "@keystoneui/react/toggle-group";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@keystoneui/react/tooltip";
+import {
   ChevronDown as ChevronDownIcon,
   ExternalLink as ExternalLinkIcon,
   Monitor as MonitorIcon,
@@ -80,53 +86,78 @@ export function BlockPreviewContainer({
         <span className="font-mono text-fd-muted-foreground text-xs">
           {name}
         </span>
-        <div className="ml-auto flex items-center gap-1.5 rounded-md border border-border bg-background p-[3px]">
-          {/* From md up, like the resize handle: on a phone the frame is
-              already phone width, and 30% of it is about 100px. */}
-          <ToggleGroup
-            aria-label="Viewport size"
-            className="max-md:hidden"
-            onValueChange={handleViewportChange}
-            value={[viewport]}
-          >
-            {VIEWPORT_PRESETS.map(({ value, label, Icon }) => (
-              <ToggleGroupItem
-                aria-label={label}
-                key={value}
-                size="sm"
-                title={label}
-                value={value}
+        {/* One tooltip group: the first tooltip waits, and moving to the
+            next button opens its tooltip at once, where a native `title`
+            made each one wait again and never showed on focus. */}
+        <TooltipProvider>
+          <div className="ml-auto flex items-center gap-1.5 rounded-md border border-border bg-background p-[3px]">
+            {/* From md up, like the resize handle: on a phone the frame is
+                already phone width, and 30% of it is about 100px. */}
+            <ToggleGroup
+              aria-label="Viewport size"
+              className="max-md:hidden"
+              onValueChange={handleViewportChange}
+              value={[viewport]}
+            >
+              {VIEWPORT_PRESETS.map(({ value, label, Icon }) => (
+                <Tooltip key={value}>
+                  <TooltipTrigger
+                    render={
+                      <ToggleGroupItem
+                        aria-label={label}
+                        size="sm"
+                        value={value}
+                      />
+                    }
+                  >
+                    <Icon className="size-4" />
+                  </TooltipTrigger>
+                  <TooltipContent>{label}</TooltipContent>
+                </Tooltip>
+              ))}
+            </ToggleGroup>
+            <Separator
+              className="mx-0.5 h-4 max-md:hidden"
+              orientation="vertical"
+            />
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label="Refresh preview"
+                    onClick={() => setIframeKey((k) => k + 1)}
+                    size="icon-sm"
+                    variant="ghost"
+                  />
+                }
               >
-                <Icon className="size-4" />
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-          <Separator
-            className="mx-0.5 h-4 max-md:hidden"
-            orientation="vertical"
-          />
-          <Button
-            aria-label="Refresh preview"
-            onClick={() => setIframeKey((k) => k + 1)}
-            size="icon-sm"
-            title="Refresh"
-            variant="ghost"
-          >
-            <RotateCwIcon className="size-4" />
-          </Button>
-          <Button
-            aria-label="Open preview in new tab"
-            render={
-              // biome-ignore lint/a11y/useAnchorContent: children are forwarded by Base UI's render prop
-              <a href={`/preview/${name}`} rel="noreferrer" target="_blank" />
-            }
-            size="icon-sm"
-            title="Open in new tab"
-            variant="ghost"
-          >
-            <ExternalLinkIcon className="size-4" />
-          </Button>
-        </div>
+                <RotateCwIcon className="size-4" />
+              </TooltipTrigger>
+              <TooltipContent>Refresh preview</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label="Open preview in new tab"
+                    render={
+                      <a
+                        href={`/preview/${name}`}
+                        rel="noreferrer"
+                        target="_blank"
+                      />
+                    }
+                    size="icon-sm"
+                    variant="ghost"
+                  />
+                }
+              >
+                <ExternalLinkIcon className="size-4" />
+              </TooltipTrigger>
+              <TooltipContent>Open preview in new tab</TooltipContent>
+            </Tooltip>
+          </div>
+        </TooltipProvider>
         {v0Href && (
           <Button
             render={
@@ -184,8 +215,9 @@ export function BlockPreviewContainer({
                 : "h-24 bg-linear-to-t from-fd-card to-transparent"
             )}
           >
+            {/* The press is Button's, on Button's timing. */}
             <button
-              className="mb-2 inline-flex cursor-pointer items-center gap-1 rounded-lg border bg-fd-card px-3 py-1.5 font-medium text-fd-muted-foreground text-xs shadow-sm transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+              className="mb-2 inline-flex cursor-pointer items-center gap-1 rounded-lg border bg-fd-card px-3 py-1.5 font-medium text-fd-muted-foreground text-xs shadow-sm transition-[scale,background-color,color] duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-fd-accent hover:text-fd-accent-foreground active:scale-[0.98] active:bg-fd-accent active:text-fd-accent-foreground"
               onClick={() => setExpanded((prev) => !prev)}
               type="button"
             >

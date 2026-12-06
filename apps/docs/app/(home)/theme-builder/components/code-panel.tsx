@@ -1,13 +1,11 @@
 "use client";
 
+import { Button } from "@keystoneui/react/button";
 import { CopyButton } from "@keystoneui/react/copy-button";
-import {
-  Check as CheckIcon,
-  Clipboard as ClipboardIcon,
-  X as XIcon,
-} from "lucide-react";
-import { useDeferredValue, useState } from "react";
+import { X as XIcon } from "lucide-react";
+import { useDeferredValue } from "react";
 
+import { THEME_CODE_PANEL_ID } from "../constants";
 import { type ThemeState, themeSettingsOf } from "../hooks/use-theme-state";
 import { themeContrast } from "../utils/contrast";
 import { generateCssOutput } from "../utils/generate-css-output";
@@ -23,7 +21,6 @@ interface CodePanelProps {
 }
 
 export function CodePanel({ state, isVisible, onClose }: CodePanelProps) {
-  const [copied, setCopied] = useState(false);
   const settings = themeSettingsOf(state);
   const cssCode = generateCssOutput(settings);
   const deferredCss = useDeferredValue(cssCode);
@@ -32,42 +29,36 @@ export function CodePanel({ state, isVisible, onClose }: CodePanelProps) {
   const contrast = themeContrast(settings);
   const failing = contrast.filter((r) => !r.pass);
 
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(deferredCss);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   if (!isVisible) {
     return null;
   }
 
   return (
-    <div className="absolute inset-0 z-20 flex flex-col overflow-hidden rounded-xl border border-border bg-background">
-      {/* Header */}
+    <div
+      className="absolute inset-0 z-20 flex flex-col overflow-hidden rounded-xl border border-border bg-background"
+      id={THEME_CODE_PANEL_ID}
+    >
+      {/* Header. The same copy control as the install rows below, which
+          confirms only once the CSS is on the clipboard. It copies the CSS
+          shown, which may trail a fast edit by a render. */}
       <div className="flex items-center justify-between border-border border-b px-4 py-2">
         <span className="font-medium text-foreground text-sm">global.css</span>
-        <div className="flex items-center gap-2">
-          <button
-            className="flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            onClick={handleCopy}
-            title="Copy to clipboard"
-            type="button"
-          >
-            {copied ? (
-              <CheckIcon className="size-4" />
-            ) : (
-              <ClipboardIcon className="size-4" />
-            )}
-          </button>
-          <button
-            className="flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        <div className="flex items-center gap-1">
+          <CopyButton
+            aria-label="Copy CSS"
+            title="Copy CSS"
+            value={deferredCss}
+          />
+          <Button
+            aria-label="Close CSS code"
+            className="text-muted-foreground"
             onClick={onClose}
-            title="Close"
-            type="button"
+            size="icon-sm"
+            title="Close CSS code"
+            variant="ghost"
           >
-            <XIcon className="size-4" />
-          </button>
+            <XIcon />
+          </Button>
         </div>
       </div>
 

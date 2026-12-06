@@ -1,11 +1,23 @@
 "use client";
 
-import { Code as CodeIcon, Share as ShareIcon } from "lucide-react";
-import Link from "next/link";
+import { Button } from "@keystoneui/react/button";
+import { CopyButton } from "@keystoneui/react/copy-button";
+import { Code as CodeIcon } from "lucide-react";
 
-import type { SetThemeState, ThemeState } from "../hooks/use-theme-state";
+import { THEME_CODE_PANEL_ID } from "../constants";
+import {
+  type SetThemeState,
+  type ThemeState,
+  themeLink,
+} from "../hooks/use-theme-state";
 
 import { ModeSwitcher } from "./mode-switcher";
+
+/**
+ * The builder is a dense screen, so its header buttons sit on the control
+ * row's 32px rung with a mouse, and take the ladder's 40px under a finger.
+ */
+const HEADER_BUTTON = "any-pointer-coarse:size-(--ks-control-md,2.5rem)";
 
 interface BuilderHeaderProps {
   isCodeVisible: boolean;
@@ -14,46 +26,49 @@ interface BuilderHeaderProps {
   state: ThemeState;
 }
 
+/**
+ * The builder's own row, under the site header. It names the page; the
+ * site's logo above is the way home, so the brand isn't repeated here.
+ */
 export function BuilderHeader({
   state,
   setState,
   isCodeVisible,
   onToggleCode,
 }: BuilderHeaderProps) {
-  const handleShare = async () => {
-    await navigator.clipboard.writeText(window.location.href);
-  };
-
   return (
     <header className="flex h-14 items-center justify-between px-4">
-      <Link className="font-semibold text-foreground text-sm" href="/">
-        Keystone UI
-      </Link>
+      <h1 className="font-semibold text-foreground text-sm">Theme builder</h1>
 
       <div className="flex items-center gap-2">
-        <ModeSwitcher setState={setState} state={state} />
+        <ModeSwitcher
+          className={HEADER_BUTTON}
+          setState={setState}
+          state={state}
+        />
 
-        <button
-          className="flex size-8 cursor-pointer items-center justify-center rounded-md border border-border text-foreground transition-colors hover:bg-muted"
-          onClick={handleShare}
-          title="Share theme link"
-          type="button"
-        >
-          <ShareIcon className="size-4" />
-        </button>
+        {/* Confirms only once the link is on the clipboard. The server has
+            no window to build the link from; every render in the browser,
+            the only place a click can happen, does. */}
+        <CopyButton
+          aria-label="Copy theme link"
+          className={`text-foreground ${HEADER_BUTTON}`}
+          title="Copy theme link"
+          value={typeof window === "undefined" ? "" : themeLink(state)}
+          variant="outline"
+        />
 
-        <button
-          className={`flex size-8 cursor-pointer items-center justify-center rounded-md border transition-colors ${
-            isCodeVisible
-              ? "border-foreground bg-foreground text-background"
-              : "border-border text-foreground hover:bg-muted"
-          }`}
+        <Button
+          aria-controls={THEME_CODE_PANEL_ID}
+          aria-expanded={isCodeVisible}
+          className={HEADER_BUTTON}
           onClick={onToggleCode}
+          size="icon-sm"
           title="View CSS code"
-          type="button"
+          variant="outline"
         >
-          <CodeIcon className="size-4" />
-        </button>
+          <CodeIcon />
+        </Button>
       </div>
     </header>
   );

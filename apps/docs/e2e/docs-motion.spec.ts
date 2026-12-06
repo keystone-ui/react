@@ -277,8 +277,39 @@ test.describe("the code expand", () => {
         easing: EASE_OUT,
       });
     });
+
+    // The pill answered a hover and nothing else: a mouse press showed no
+    // sign that it was heard. It presses like the library's Button now.
+    test(`presses like the library's Button in the ${surface}`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await expectMotionOn(page);
+      const expand = page.getByRole("button", { name: "Expand" }).first();
+      await expect(expand).toBeVisible();
+      expect(await transitionOf(expand)).toEqual({
+        property: "scale, background-color, color",
+        duration: "0.125s",
+        easing: EASE_OUT,
+      });
+      await expectPressed(page, expand);
+    });
   }
 });
+
+/**
+ * Holds the mouse down on `control` until it has scaled to Button's press,
+ * then slides off before letting go, so no click fires.
+ */
+async function expectPressed(page: Page, control: Locator) {
+  await control.hover();
+  await page.mouse.down();
+  await expect
+    .poll(() => control.evaluate((element) => getComputedStyle(element).scale))
+    .toBe("0.98");
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+}
 
 test.describe("the docs sidebar", () => {
   const sidebar = (page: Page) => page.locator("#nd-sidebar");
@@ -651,5 +682,59 @@ test.describe("the theme builder preview", () => {
       property: "margin, translate",
       ...timing,
     });
+  });
+
+  // Hand-rolled squares on Tailwind's default 150ms, with no press at all
+  // with a mouse. They are the library's Button now.
+  test("the header buttons press like the library's Button", async ({
+    page,
+  }) => {
+    await motionOn(page);
+    await page.goto("/theme-builder");
+    await expectMotionOn(page);
+    for (const name of [
+      "Show the preview in light mode",
+      "Copy theme link",
+      "View CSS code",
+    ]) {
+      const button = page.getByRole("button", { name, exact: true });
+      // biome-ignore lint/performance/noAwaitInLoops: one press at a time, on the one mouse
+      expect(await transitionOf(button), name).toMatchObject({
+        duration: "0.125s",
+        easing: EASE_OUT,
+      });
+      expect((await transitionOf(button)).property, name).toContain("scale");
+      await expectPressed(page, button);
+    }
+  });
+});
+
+test.describe("the block preview toolbar", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  // Five icon buttons in a row, each named by a native `title`: every one
+  // waited out the system's tooltip delay again, and none showed on focus.
+  // In one tooltip group the first waits and the next opens at once.
+  test("names its buttons in tooltips, and the next one opens at once", async ({
+    page,
+  }) => {
+    await motionOn(page);
+    await page.goto("/docs/blocks/signin-01");
+    await expectMotionOn(page);
+    const toolbar = page.locator('[data-name="block-signin-01"]');
+    const tooltip = (name: string) =>
+      page.locator('[data-slot="tooltip-content"]', { hasText: name });
+
+    await toolbar.getByRole("button", { name: "Desktop" }).hover();
+    await expect(tooltip("Desktop")).toBeVisible();
+    expect(
+      await tooltip("Desktop").evaluate((el) => el.hasAttribute("data-instant"))
+    ).toBe(false);
+
+    await toolbar.getByRole("button", { name: "Tablet" }).hover();
+    await expect(tooltip("Tablet")).toBeVisible();
+    await expect(tooltip("Tablet")).toHaveAttribute("data-instant", "delay");
+    // No native tooltip on top of it.
+    await expect(toolbar.locator("button[title], a[title]")).toHaveCount(0);
   });
 });

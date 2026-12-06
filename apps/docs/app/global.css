@@ -339,6 +339,29 @@
   z-index: var(--z-sticky, 30);
 }
 
+/* Fumadocs sizes the header's icon buttons for a mouse: search, the sidebar
+ * and the home menu are 34px squares, and the GitHub link 30px. Under a
+ * finger each takes the control ladder's 40px; the box grows and the icon
+ * stays put. "Icon-only" is a button or link holding an SVG and no other
+ * element, so the logo, the nav links and the search field keep their size.
+ * Unlayered, so it wins over Fumadocs' size utilities. */
+@media (any-pointer: coarse) {
+  :is(#nd-nav, #nd-subnav)
+    :is(button, a[href]):has(svg):not(:has(:not(svg, svg *))) {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+}
+
+/* A theme builder link carries its theme in the query string, which the
+ * page reads once it has hydrated. Until then the preview would paint the
+ * default theme and repaint, so an inline script in the builder's layout
+ * marks <html> while a query is waiting to be applied, and the preview
+ * shows once the link's theme is in (app/(home)/theme-builder). */
+html[data-theme-pending] #theme-preview {
+  visibility: hidden;
+}
+
 /* `viewport-fit=cover` (app/layout.tsx) lets the page reach under the notch,
  * the home indicator and Android's gesture bar. The sidebar's foot sits on
  * the bottom edge of the screen, and the phone drawer covers the screen top

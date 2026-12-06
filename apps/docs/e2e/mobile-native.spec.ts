@@ -140,6 +140,46 @@ async function openSearch(page: Page) {
 test.describe("the page on a phone", () => {
   test.use(PHONE);
 
+  // Fumadocs sizes the header's icon buttons for a mouse: search, the
+  // sidebar and the home menu were 34px squares under a thumb, and the
+  // theme builder's own buttons 32px. Under a finger every icon-only
+  // control in a header takes the control ladder's 40px.
+  test("gives a finger 40px on every icon button in a header", async ({
+    page,
+  }) => {
+    for (const path of ["/docs/components/button", "/", "/theme-builder"]) {
+      // biome-ignore lint/performance/noAwaitInLoops: one page at a time
+      await page.goto(path);
+      const icons = await page.locator("header").evaluateAll((headers) =>
+        headers.flatMap((header) =>
+          [...header.querySelectorAll("button, a[href]")]
+            .filter(
+              (control) =>
+                control.getClientRects().length > 0 &&
+                !control.textContent?.trim() &&
+                !control.querySelector("img")
+            )
+            .map((control) => {
+              const box = control.getBoundingClientRect();
+              return {
+                name:
+                  control.getAttribute("aria-label") ??
+                  control.getAttribute("title"),
+                width: box.width,
+                height: box.height,
+              };
+            })
+        )
+      );
+      // Search and the menu everywhere, plus the builder's three.
+      expect(icons.length, path).toBeGreaterThanOrEqual(2);
+      expect(
+        icons.filter((box) => box.width < 40 || box.height < 40),
+        path
+      ).toEqual([]);
+    }
+  });
+
   test("gives the browser chrome the page's background, in the mode the page shows", async ({
     page,
   }) => {

@@ -101,8 +101,9 @@ export function ComponentPreviewContainer({
                 : "h-24 bg-linear-to-t from-fd-card to-transparent"
             )}
           >
+            {/* The press is Button's, on Button's timing. */}
             <button
-              className="mb-2 inline-flex cursor-pointer items-center gap-1 rounded-lg border bg-fd-card px-3 py-1.5 font-medium text-fd-muted-foreground text-xs shadow-sm transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+              className="mb-2 inline-flex cursor-pointer items-center gap-1 rounded-lg border bg-fd-card px-3 py-1.5 font-medium text-fd-muted-foreground text-xs shadow-sm transition-[scale,background-color,color] duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-fd-accent hover:text-fd-accent-foreground active:scale-[0.98] active:bg-fd-accent active:text-fd-accent-foreground"
               onClick={() => setExpanded((prev) => !prev)}
               type="button"
             >
