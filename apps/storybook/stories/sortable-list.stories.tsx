@@ -25,8 +25,9 @@ const order = (root: HTMLElement) =>
 
 /**
  * Keyboard reorder on a handle: Space picks the item up, ArrowDown moves it,
- * Space drops it. The settle animates with the duration tokens, so the
- * reduced-motion rule stops it.
+ * Space drops it. While an item is up, the others make way with the duration
+ * tokens, so the reduced-motion rule stops them; once it is dropped, nothing
+ * transitions.
  */
 export const Default: Story = {
   render: () => <SortableListDefault />,
@@ -37,21 +38,94 @@ export const Default: Story = {
 
     const handle = canvas.getByRole("button", { name: LEAD });
     await expect(handle).toHaveAttribute("aria-roledescription", "sortable");
+    const sibling = list.querySelectorAll<HTMLElement>(
+      '[data-slot="sortable-item"]'
+    )[1];
     handle.focus();
     await userEvent.keyboard(" ");
+    await waitFor(() => expect(sibling).toHaveAttribute("data-sorting"));
+    await expect(getComputedStyle(sibling).transitionProperty).toContain(
+      "transform"
+    );
+    await expect(getComputedStyle(sibling).transitionDuration).toBe("0.18s");
     await userEvent.keyboard("{ArrowDown}");
     await userEvent.keyboard(" ");
     await waitFor(() =>
       expect(order(list).slice(0, 2)).toEqual(["Qualified", "Lead"])
     );
+    await waitFor(() => expect(sibling).not.toHaveAttribute("data-sorting"));
+    await expect(getComputedStyle(sibling).transitionProperty).toBe("none");
+  },
+};
 
-    const item = list.querySelector(
+interface PointerCommands {
+  emulateReducedMotion: (reduce: boolean) => Promise<void>;
+  pointerDown: () => Promise<void>;
+  pointerMoveTo: (selector: string) => Promise<void>;
+  pointerUp: () => Promise<void>;
+}
+const pointerCommands = () =>
+  (globalThis as { __realCommands?: PointerCommands }).__realCommands;
+
+const waitMs = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
+
+/** Every frame's top of `element` for `ms` from now, to catch a jump. */
+const tops = (element: HTMLElement, ms: number) =>
+  new Promise<number[]>((resolve) => {
+    const seen: number[] = [];
+    const end = performance.now() + ms;
+    const sample = () => {
+      seen.push(element.getBoundingClientRect().top);
+      if (performance.now() < end) {
+        requestAnimationFrame(sample);
+      } else {
+        resolve(seen);
+      }
+    };
+    sample();
+  });
+
+/**
+ * A pointer drag of Lead below Qualified. Qualified makes way while Lead is
+ * held; on the drop it is already in its new place, so it stays there
+ * instead of jumping back a row and sliding home.
+ */
+export const PointerDropStaysPut: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: () => <SortableListDefault />,
+  play: async ({ canvasElement }) => {
+    const commands = pointerCommands();
+    if (!commands) {
+      return;
+    }
+    await commands.emulateReducedMotion(false);
+    const list = within(canvasElement).getByRole("list", {
+      name: STAGES_LIST,
+    });
+    const qualified = list.querySelectorAll<HTMLElement>(
       '[data-slot="sortable-item"]'
-    ) as HTMLElement;
-    await expect(getComputedStyle(item).transitionProperty).toContain(
-      "transform"
-    );
-    await expect(getComputedStyle(item).transitionDuration).toBe("0.18s");
+    )[1];
+
+    await commands.pointerMoveTo('[aria-label="Reorder Lead"]');
+    await commands.pointerDown();
+    // The first move past the threshold starts the drag; the second moves
+    // Lead over Qualified.
+    await commands.pointerMoveTo('[aria-label="Reorder Qualified"]');
+    await commands.pointerMoveTo('[aria-label="Reorder Qualified"]');
+    await waitFor(() => expect(qualified).toHaveAttribute("data-sorting"));
+    // Qualified has made way: let its slide finish.
+    await waitMs(400);
+    const held = qualified.getBoundingClientRect().top;
+
+    const during = tops(qualified, 300);
+    await commands.pointerUp();
+    const seen = await during;
+    await expect(order(list).slice(0, 2)).toEqual(["Qualified", "Lead"]);
+    const drift = Math.max(...seen.map((top) => Math.abs(top - held)));
+    await expect(drift).toBeLessThan(2);
   },
 };
 
