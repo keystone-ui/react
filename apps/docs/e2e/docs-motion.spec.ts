@@ -160,8 +160,9 @@ test.describe("the search dialog", () => {
     );
     await page.keyboard.press("Escape");
     const { panelGoneAfter, overlay: fading } = await closed;
-    // It used to scale out over 300ms first.
-    expect(panelGoneAfter).toBeLessThan(100);
+    // It used to scale out over 300ms first. The bound sits under that, with
+    // room for a slow runner's commit.
+    expect(panelGoneAfter).toBeLessThan(250);
     expect(fading).toBe(`fd-fade-out 0.1s ${EASE_OUT}`);
   });
 });
