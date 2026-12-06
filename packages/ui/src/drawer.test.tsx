@@ -251,6 +251,28 @@ describe("DrawerFooter", () => {
     });
   });
 
+  it("stacks the last child (the primary action) on top, like ModalFooter", async () => {
+    // Footers take Cancel first and the primary last; a stacked footer
+    // reverses that order so the primary is on top.
+    render(
+      <Drawer defaultOpen>
+        <DrawerContent>
+          <DrawerTitle>Title</DrawerTitle>
+          <DrawerFooter>
+            <button type="button">Cancel</button>
+            <button type="button">Submit</button>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    );
+
+    await waitFor(() => {
+      const footer = document.querySelector("[data-slot='drawer-footer']");
+      expect(footer).toHaveClass("flex-col-reverse");
+      expect(footer).not.toHaveClass("flex-col");
+    });
+  });
+
   it("applies custom className", async () => {
     render(
       <Drawer defaultOpen>

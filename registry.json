@@ -1553,6 +1553,9 @@
         "@base-ui/react",
         "lucide-react"
       ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/spinner.json"
+      ],
       "files": [
         {
           "path": "packages/ui/src/input-otp.tsx",

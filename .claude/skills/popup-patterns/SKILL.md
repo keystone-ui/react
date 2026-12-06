@@ -97,22 +97,22 @@ Always apply these classes together. Do NOT mix shadow or ring values across pop
 
 ## Animation Pattern
 
-All four popup components share identical enter/exit animations:
+The popup components carry **no animation classes**. `packages/ui/src/base.css` animates every popup by its `data-slot` (`popover-content`, `hover-card-content`, `dropdown-menu-content`, `dropdown-menu-sub-content`, `select-content`, `combobox-content`, `tooltip-content`), as CSS transitions driven by Base UI's `data-starting-style` / `data-ending-style` attributes. Transitions, not keyframes: a popup reopened mid-close retargets from where it is instead of restarting.
 
-```
-data-open:animate-in data-closed:animate-out
-data-closed:fade-out-0 data-open:fade-in-0
-data-closed:zoom-out-95 data-open:zoom-in-95
-data-[side=bottom]:slide-in-from-top-2
-data-[side=left]:slide-in-from-right-2
-data-[side=right]:slide-in-from-left-2
-data-[side=top]:slide-in-from-bottom-2
-data-[side=inline-start]:slide-in-from-right-2
-data-[side=inline-end]:slide-in-from-left-2
-duration-100
-```
+| | Popups | Tooltip |
+|---|---|---|
+| Properties | `opacity`, `scale`, `translate` | same |
+| Enter | `--duration-base` (180ms), `--ease-ks-out` | `--duration-fast` (125ms) |
+| From-values | `opacity: 0`, `scale: 0.95`, 4px toward the trigger by `data-side` | `scale: 0.95`, 2px |
+| Exit | two thirds of the enter (120ms) | four fifths (100ms) |
 
-Copy this block exactly. Do not modify individual animation values across popup types — they must stay in sync.
+The only class the Popup itself needs is `origin-(--transform-origin)`, so it scales from its trigger (Base UI sets the variable on the Positioner). A Select in `alignItemWithTrigger` mode skips the scale and slide so the selected item stays over the trigger.
+
+**Reduced motion.** The scale and slide from-values sit inside `@media (prefers-reduced-motion: no-preference)`. Under `reduce`, the block at the bottom of `base.css` gives each popup slot an opacity fade over `--duration-fade` (exit at 0.8x) and every other transition `0s`.
+
+**Keyboard opens are instant in every mode.** `[data-instant]` on a popup slot sets `transition: none`, in rules placed after the reduce block. Base UI sets `data-instant` on Menu, Popover, PreviewCard and Tooltip; Select and Combobox set it on their own popup from `onOpenChange` when the open came from the keyboard.
+
+Do not add `animate-in` / `zoom-in-95` / `duration-*` classes to a popup: they would fight the transition and skip the reduce and instant rules. `base-css.test.ts` and `popup-layering.test.ts` pin the rules.
 
 ## Separator Pattern
 
@@ -160,7 +160,7 @@ If you ever need to add a new popup-based component:
 1. Import `POPUP_ITEM_HEIGHT` from `./utils` for item sizing
 2. Accept `size?: "default" | "compact"` on the content component
 3. Set `data-size={size}` on the content container
-4. Apply the container recipe classes exactly as listed above
-5. Apply the animation pattern exactly as listed above
+4. Apply the container recipe classes exactly as listed above, plus `origin-(--transform-origin)`
+5. Add its `data-slot` to every popup list in `base.css`: the transition, the from-values and side slides, the exit duration, the reduce block's fade and exit lists, and the `[data-instant]` list
 6. Use `bg-border-muted` for separators inside the popup
 7. Use `ring-popup-ring` for the container ring — not `ring-border/10`

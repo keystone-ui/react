@@ -52,6 +52,12 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     const search = await canvas.findByPlaceholderText("Search emoji");
     await waitFor(() => expect(canvas.getByLabelText("rocket")).toBeVisible());
+    // A full 28px square draws its emoji at 20px.
+    const cell = canvas.getByLabelText("rocket");
+    await expect(cell.getBoundingClientRect().width).toBe(28);
+    await expect(
+      getComputedStyle(cell.querySelector("span") as HTMLElement).fontSize
+    ).toBe("20px");
     // Before anything is highlighted, the footer says what to do, at 12px,
     // with the skin-tone button at its end by default.
     const bar = canvasElement.querySelector(

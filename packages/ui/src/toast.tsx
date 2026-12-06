@@ -112,6 +112,79 @@ interface ToastFn {
 const toastManager = Toast.createToastManager();
 
 // ---------------------------------------------------------------------------
+// Hold timers while the page is hidden
+// ---------------------------------------------------------------------------
+
+/**
+ * Timeouts held back from toasts raised while the page is hidden, by id. The
+ * value is the toast's own timeout; `undefined` means the Toaster's default.
+ *
+ * Base UI pauses timers when the window blurs, but it only listens once a
+ * toast exists. So a toast raised in a background tab (a job that finishes
+ * while the person is elsewhere) would run its timer and be gone before they
+ * come back. Such a toast is added with no timer and gets its timeout back
+ * when the page shows again.
+ */
+const heldTimeouts = new Map<string, number | undefined>();
+let heldIdCount = 0;
+
+function isPageHidden(): boolean {
+  return (
+    typeof document !== "undefined" && document.visibilityState === "hidden"
+  );
+}
+
+function releaseHeldTimeouts(): void {
+  if (isPageHidden()) {
+    return;
+  }
+  document.removeEventListener("visibilitychange", releaseHeldTimeouts);
+  const held = [...heldTimeouts];
+  heldTimeouts.clear();
+  for (const [id, timeout] of held) {
+    // An own `timeout` key makes Base UI schedule the timer afresh, and
+    // `undefined` falls back to the Toaster's default. A toast closed in the
+    // meantime ignores the update.
+    toastManager.update(id, { timeout });
+  }
+}
+
+/** Strip the timer from a toast that would auto-close while the page is hidden. */
+function holdWhileHidden<P extends { timeout?: number; type?: string }>(
+  id: string,
+  payload: P
+): P {
+  if (!isPageHidden() || payload.type === "loading" || payload.timeout === 0) {
+    heldTimeouts.delete(id);
+    return payload;
+  }
+  heldTimeouts.set(id, payload.timeout);
+  // Adding the same listener twice is a no-op.
+  document.addEventListener("visibilitychange", releaseHeldTimeouts);
+  return { ...payload, timeout: 0 };
+}
+
+/** Add a toast, holding its timer if the page is hidden. */
+function addToast<P extends { timeout?: number; type?: string }>(
+  payload: P
+): string {
+  if (!isPageHidden()) {
+    return toastManager.add(payload);
+  }
+  heldIdCount += 1;
+  const id = `toast-held-${heldIdCount}`;
+  return toastManager.add({ ...holdWhileHidden(id, payload), id });
+}
+
+/** Update a toast, holding its timer if the page is hidden. */
+function updateToast<P extends { timeout?: number; type?: string }>(
+  id: string,
+  payload: P
+): void {
+  toastManager.update(id, holdWhileHidden(id, payload));
+}
+
+// ---------------------------------------------------------------------------
 // Imperative toast API
 // ---------------------------------------------------------------------------
 
@@ -235,11 +308,11 @@ function createToast(input: ToastInput, type?: string): string {
   const payload = toPayload(input, type);
 
   if (input.id) {
-    toastManager.update(input.id, payload);
+    updateToast(input.id, payload);
     return input.id;
   }
 
-  return toastManager.add(payload);
+  return addToast(payload);
 }
 
 // --- Main callable + attached methods ---
@@ -289,30 +362,41 @@ function createToastFn(type?: string): ToastFn {
  * vocabulary (`duration`, `action`, `cancel`) works the same as everywhere
  * else — and non-string nodes (`<Spinner />`) resolve correctly.
  *
- * `type` is not passed: Base UI overrides it per state
- * (`loading` → `success`/`error`) after spreading what we return.
+ * The flow is Base UI's `promise` (a loading toast, updated to success or
+ * error when the promise settles), run here so a toast that settles while the
+ * page is hidden holds its timer like any other.
  */
-function resolvePromiseState(state: ReactNode | ToastInput) {
-  return toPayload(isToastInput(state) ? state : { description: state });
-}
-
-function mapPromiseState<A>(state: ToastPromiseState<A>) {
-  if (typeof state === "function") {
-    return (arg: A) =>
-      resolvePromiseState((state as (a: A) => ReactNode | ToastInput)(arg));
-  }
-  return resolvePromiseState(state);
+function resolvePromiseState<A>(state: ToastPromiseState<A>, arg?: A) {
+  const input =
+    typeof state === "function"
+      ? (state as (a: A) => ReactNode | ToastInput)(arg as A)
+      : state;
+  return toPayload(isToastInput(input) ? input : { description: input });
 }
 
 function promise<T>(
   value: Promise<T>,
   options: ToastPromiseOptions<T>
 ): Promise<T> {
-  return toastManager.promise(value, {
-    error: mapPromiseState(options.error),
-    loading: resolvePromiseState(options.loading),
-    success: mapPromiseState(options.success),
-  } as Parameters<typeof toastManager.promise>[1]);
+  const id = addToast({
+    ...resolvePromiseState(options.loading),
+    type: "loading",
+  });
+  return value
+    .then((result) => {
+      updateToast(id, {
+        ...resolvePromiseState(options.success, result),
+        type: "success",
+      });
+      return result;
+    })
+    .catch((error: unknown) => {
+      updateToast(id, {
+        ...resolvePromiseState(options.error, error as Error),
+        type: "error",
+      });
+      return Promise.reject(error);
+    });
 }
 
 /**
@@ -336,11 +420,11 @@ function custom(
   };
 
   if (id) {
-    toastManager.update(id, payload);
+    updateToast(id, payload);
     return id;
   }
 
-  return toastManager.add(payload);
+  return addToast(payload);
 }
 
 /**

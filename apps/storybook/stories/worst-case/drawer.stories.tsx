@@ -63,9 +63,10 @@ function Inspector({
         <DrawerBody>
           <p>Refund requested from the payments page 12 days ago.</p>
         </DrawerBody>
+        {/* Dismissive first, primary last: the footer stacks it on top. */}
         <DrawerFooter>
-          <Button>Refund</Button>
           <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
+          <Button>Refund</Button>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>
