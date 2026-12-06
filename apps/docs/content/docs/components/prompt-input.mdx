@@ -178,7 +178,7 @@ An [Input Group button](/docs/components/input-group) at `size="sm"` and `varian
 
 ### PromptInputToolbar, PromptInputTools
 
-`PromptInputToolbar` is the row under the textarea. `PromptInputTools` groups the tools on its start side. Tools that do not fit beside the send button wrap onto another line, and the send button stays on their last line.
+`PromptInputToolbar` is the row under the textarea. `PromptInputTools` groups the tools on its start side. It draws no box of its own (`display: contents`), so each tool wraps in the toolbar row: a long tool can take the whole width of a line, and the send button stays at the end of the last line. Style the tools themselves, or the toolbar, rather than `PromptInputTools`.
 
 ### usePromptInput
 
