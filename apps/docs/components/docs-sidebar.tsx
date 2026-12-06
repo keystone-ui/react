@@ -26,7 +26,9 @@ import { isCurrent, type Row, sectionFor, sidebarViews } from "@/lib/sidebar";
  * where a section is a row with a chevron, or one section's pages under a
  * row that goes back. Opening a section slides the list 12px to the start
  * and fades it out while the section comes in from the end; going back
- * reverses it. A page loads with its own section open.
+ * reverses it. Only a pointer press slides: a keyboard press, or a page
+ * change that opens another section, swaps the views at once. A page loads
+ * with its own section open.
  *
  * Fumadocs keeps the sidebar's header, tab switcher, drawer and footer.
  * Only the page tree inside it changes: Fumadocs renders the tab's
@@ -56,10 +58,12 @@ function FirstNode({ item }: { item: PageTree.Node; children?: ReactNode }) {
 
 // A view at rest sits in the flow, so the sidebar scrolls to its height; a
 // view out of sight lies over it, 12px to the side, faded out, and can't be
-// clicked or tabbed into. The tokens come from @keystoneui/react/base.css,
-// whose reduced-motion rule zeroes them.
-const layer =
-  "flex flex-col gap-0.5 transition-[opacity,translate] duration-(--duration-base) ease-(--ease-ks-out)";
+// clicked or tabbed into.
+const layer = "flex flex-col gap-0.5";
+// The slide, on tokens from @keystoneui/react/base.css. Under reduced motion
+// only the fade is left: the views stop moving whatever the tokens say.
+const motion =
+  "transition-[opacity,translate] duration-(--duration-base) ease-(--ease-ks-out) motion-reduce:transition-opacity";
 const shown = "relative translate-x-0 opacity-100";
 const hidden = "pointer-events-none absolute inset-x-0 top-0 opacity-0";
 
@@ -76,6 +80,11 @@ function Views({ root }: { root: { children: PageTree.Node[] } }) {
   const [view, setView] = useState(() => sectionFor(views, pathname));
   // The last section opened stays drawn while it fades out on the way back.
   const [opened, setOpened] = useState(view);
+  // Set when the last switch came from the keyboard or a page change: the
+  // views then swap at once. A keyboard user moves fast and already knows
+  // where the list went, as with Base UI's `data-instant` menus, and a page
+  // change is not a press on the sidebar at all.
+  const [instant, setInstant] = useState(false);
   const [seen, setSeen] = useState(pathname);
   if (seen !== pathname) {
     // Moving to another page shows the view it is in. Only then, so going
@@ -83,6 +92,7 @@ function Views({ root }: { root: { children: PageTree.Node[] } }) {
     const next = sectionFor(views, pathname);
     setSeen(pathname);
     setView(next);
+    setInstant(true);
     if (next) {
       setOpened(next);
     }
@@ -90,22 +100,34 @@ function Views({ root }: { root: { children: PageTree.Node[] } }) {
 
   const container = useRef<HTMLDivElement>(null);
   const focusTarget = useRef<string | null>(null);
-  const go = useCallback((next: string | undefined, from?: string) => {
-    setView(next);
-    if (next) {
-      setOpened(next);
-    }
-    focusTarget.current = next ? "back" : (from ?? null);
-    container.current
-      ?.closest("[data-radix-scroll-area-viewport]")
-      ?.scrollTo({ top: 0 });
-  }, []);
+  const go = useCallback(
+    (
+      event: MouseEvent<HTMLButtonElement>,
+      next: string | undefined,
+      from?: string
+    ) => {
+      setView(next);
+      // A click from Enter or Space has no pointer behind it.
+      setInstant(event.detail === 0);
+      if (next) {
+        setOpened(next);
+      }
+      focusTarget.current = next ? "back" : (from ?? null);
+      container.current
+        ?.closest("[data-radix-scroll-area-viewport]")
+        ?.scrollTo({ top: 0 });
+    },
+    []
+  );
   const open = useCallback(
     (event: MouseEvent<HTMLButtonElement>) =>
-      go(event.currentTarget.dataset.focus),
+      go(event, event.currentTarget.dataset.focus),
     [go]
   );
-  const back = useCallback(() => go(undefined, opened), [go, opened]);
+  const back = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) => go(event, undefined, opened),
+    [go, opened]
+  );
   // After a click, focus follows into the view that came in: the back row,
   // or the section row just left.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the view changes; the target is read from a ref
@@ -120,11 +142,12 @@ function Views({ root }: { root: { children: PageTree.Node[] } }) {
   }, [view]);
 
   const section = views.sections.find((s) => s.id === opened);
+  const base = instant ? layer : `${layer} ${motion}`;
 
   return (
     <div className="relative" data-docs-sidebar="" ref={container}>
       <div
-        className={`${layer} ${view ? `${hidden} -translate-x-3 rtl:translate-x-3` : shown}`}
+        className={`${base} ${view ? `${hidden} -translate-x-3 rtl:translate-x-3` : shown}`}
         data-view="main"
         inert={view !== undefined}
       >
@@ -148,7 +171,7 @@ function Views({ root }: { root: { children: PageTree.Node[] } }) {
       </div>
 
       <div
-        className={`${layer} ${view ? shown : `${hidden} translate-x-3 rtl:-translate-x-3`}`}
+        className={`${base} ${view ? shown : `${hidden} translate-x-3 rtl:-translate-x-3`}`}
         data-view="section"
         inert={view === undefined}
       >

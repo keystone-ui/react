@@ -59,8 +59,9 @@ test.describe("docs search dialog", () => {
         exact: true,
       });
       await expect(filter).toBeVisible();
-      // The dialog opens from 106% scale. Measured on its first frame, the
-      // filter sat 2.5px (390) to 5.5px (1440) off its resting place.
+      // Wait out any open animation. The panel has none now, but Fumadocs'
+      // own opened from 106% scale: on its first frame the filter sat 2.5px
+      // (390) to 5.5px (1440) off its resting place.
       await dialog.evaluate((element) =>
         Promise.all(element.getAnimations().map((a) => a.finished))
       );
@@ -69,7 +70,8 @@ test.describe("docs search dialog", () => {
       const input = dialog.getByRole("combobox", { name: "Search" });
       await input.fill("button");
       await expect(dialog.getByRole("option").first()).toBeVisible();
-      // The list grows to its height over a transition.
+      // The list takes its rows' height from a ResizeObserver, a frame or
+      // so after they render.
       await page.waitForTimeout(500);
       const withResults = await filter.boundingBox();
 
