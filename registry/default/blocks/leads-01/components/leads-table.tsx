@@ -914,9 +914,14 @@ function useRowGlide(
       return;
     }
     const tokens = getComputedStyle(container);
+    // A row arriving eases out, like anything that enters; a row already on
+    // screen that moves eases in and out, so it starts as gently as it lands.
     const easing =
       tokens.getPropertyValue("--ease-ks-out").trim() ||
       "cubic-bezier(0.23, 1, 0.32, 1)";
+    const moveEasing =
+      tokens.getPropertyValue("--ease-ks-in-out").trim() ||
+      "cubic-bezier(0.77, 0, 0.175, 1)";
     const duration = toMs(tokens.getPropertyValue("--duration-base"), 180);
     for (const row of container.querySelectorAll<HTMLElement>(
       "[data-glide-id]"
@@ -934,7 +939,7 @@ function useRowGlide(
       } else if (Math.abs(from - to) >= 1) {
         row.animate([{ translate: `0 ${from - to}px` }, { translate: "0 0" }], {
           duration,
-          easing,
+          easing: moveEasing,
         });
       }
     }

@@ -10,7 +10,7 @@
  * Sheet — installing it replaced keystone's files at those paths with Radix
  * ones. Found by scripts/smoke-install.mjs.
  *
- * Adapted from the upstream file in five ways:
+ * Adapted from the upstream file in these ways:
  *
  *  - Imports point at keystone primitives instead of shadcn's.
  *  - The mobile Sheet is keystone's `Drawer`. Its side comes from the root's
@@ -30,6 +30,12 @@
  *    reads as lag. The wrapper carries `data-instant` for the frames that
  *    toggle takes to land. Hover and active colours fade over
  *    `--duration-fast` like keystone's Button, where upstream snaps them.
+ *  - `SidebarProvider` holds a `TooltipProvider` at keystone's default delay,
+ *    so the collapsed rail's labels share one delay group: the first waits,
+ *    the next shows at once. Upstream's base port has none, so each label
+ *    waited its own delay.
+ *  - A `showOnHover` menu action stays visible on a touch screen, which has
+ *    no hover to reveal it.
  */
 "use client";
 
@@ -52,6 +58,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -193,24 +200,28 @@ function SidebarProvider({
 
   return (
     <SidebarContext.Provider value={contextValue}>
-      <div
-        data-slot="sidebar-wrapper"
-        style={
-          {
-            "--sidebar-width": SIDEBAR_WIDTH,
-            "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
-            ...style,
-          } as React.CSSProperties
-        }
-        className={cn(
-          "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
-          className
-        )}
-        data-instant={instant ? "" : undefined}
-        {...props}
-      >
-        {children}
-      </div>
+      {/* One delay group for the collapsed rail's tooltips: the first waits
+          its delay, and moving to the next button shows its label at once. */}
+      <TooltipProvider>
+        <div
+          data-slot="sidebar-wrapper"
+          style={
+            {
+              "--sidebar-width": SIDEBAR_WIDTH,
+              "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
+              ...style,
+            } as React.CSSProperties
+          }
+          className={cn(
+            "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
+            className
+          )}
+          data-instant={instant ? "" : undefined}
+          {...props}
+        >
+          {children}
+        </div>
+      </TooltipProvider>
     </SidebarContext.Provider>
   );
 }
@@ -655,6 +666,9 @@ function SidebarMenuAction({
   React.ComponentProps<"button"> & {
     showOnHover?: boolean;
   }) {
+  // `showOnHover` hides the action only where a hover can bring it back:
+  // the same fine, hovering pointer that `hover:` is gated on. On a touch
+  // screen it stays visible, or it could not be found at all.
   return useRender({
     defaultTagName: "button",
     props: mergeProps<"button">(
@@ -662,7 +676,7 @@ function SidebarMenuAction({
         className: cn(
           "absolute top-1.5 right-1 flex aspect-square w-5 touch-manipulation select-none items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-[transform,translate,scale,rotate,background-color,color] duration-(--duration-fast) ease-(--ease-ks-out) after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground peer-hover/menu-button:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1 md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0",
           showOnHover &&
-            "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 aria-expanded:opacity-100 peer-data-active/menu-button:text-sidebar-accent-foreground md:opacity-0",
+            "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 aria-expanded:opacity-100 peer-data-active/menu-button:text-sidebar-accent-foreground md:[@media(hover:hover)_and_(pointer:fine)]:opacity-0",
           className
         ),
       },

@@ -22,7 +22,7 @@ import {
 } from "@keystoneui/react/prompt-input";
 import { ToggleGroup, ToggleGroupItem } from "@keystoneui/react/toggle-group";
 import { cn } from "@keystoneui/react/utils";
-import { useState } from "react";
+import { type MouseEvent, type PointerEvent, useRef, useState } from "react";
 
 /** Token counts for the conversation so far. */
 interface ContextUsageData {
@@ -106,9 +106,37 @@ function UsageRing({ ratio }: { ratio: number }) {
 }
 
 /**
+ * A hover card opens on hover and on keyboard focus, and a touch screen has
+ * neither, so a tap on its trigger did nothing. This makes a touch or pen
+ * tap toggle the card; a tap outside closes it, as any outside press does.
+ * Mouse and keyboard keep the card's own behavior.
+ */
+function useTapToOpen() {
+  const [open, setOpen] = useState(false);
+  const pointer = useRef<string | null>(null);
+  return {
+    root: { onOpenChange: setOpen, open },
+    trigger: {
+      onClick: (event: MouseEvent) => {
+        const type = pointer.current;
+        pointer.current = null;
+        if (type === "touch" || type === "pen") {
+          event.preventDefault();
+          setOpen((current) => !current);
+        }
+      },
+      onPointerDown: (event: PointerEvent) => {
+        pointer.current = event.pointerType;
+      },
+    },
+  };
+}
+
+/**
  * How much of the model's context window the conversation has used: a ring
  * and a percentage for a prompt toolbar, opening a card with a progress
  * bar, used and total tokens, and the input, output and cached breakdown.
+ * On a touch screen a tap opens the card.
  * From `warningAt` the ring and the card turn to the warning color and say
  * "Filling up"; from `criticalAt` they turn destructive and say "Almost
  * full".
@@ -148,12 +176,14 @@ function ContextUsage({
     { label: "Output", value: output },
     { label: "Cached", value: cached },
   ];
+  const tap = useTapToOpen();
 
   return (
-    <HoverCard>
+    <HoverCard {...tap.root}>
       <HoverCardTrigger
         closeDelay={150}
         delay={300}
+        {...tap.trigger}
         render={
           <InputGroupButton
             className={cn(

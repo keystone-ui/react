@@ -77,12 +77,21 @@ test.describe("signup-01", () => {
     );
   });
 
-  test("the strength bar follows the password and is hidden while it is empty", async ({
+  test("the strength bar follows the password and is empty and unannounced while it is empty", async ({
     page,
   }) => {
     const password = page.locator("#password");
     const bar = page.getByRole("progressbar", { name: "Password strength" });
 
+    // On screen as an empty track under its label, so the row under the
+    // field is never a blank gap; out of the accessibility tree, since it
+    // measures nothing yet.
+    await expect(
+      page.locator('form [data-slot="progress-track"]')
+    ).toBeVisible();
+    await expect(page.locator('form [data-slot="progress-label"]')).toHaveText(
+      "Password strength"
+    );
     await expect(bar).toHaveCount(0);
     await expect(password).toHaveAttribute("aria-describedby", "password-hint");
 

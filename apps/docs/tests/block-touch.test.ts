@@ -46,7 +46,11 @@ const BASE_CSS = join(
  * `peer-hover` are skipped: they style a part from its parent's hover, which
  * is not the element being pressed.
  */
-const HOVER_TOKEN = /(?<![\w-])((?:[^\s"'`]+?:)?)hover:([^\s"'`]+)/g;
+/**
+ * A `hover:` variant and its utility. Not the `(hover:hover)` feature of an
+ * arbitrary media variant, which gates on the device, not on a hover.
+ */
+const HOVER_TOKEN = /(?<![\w(-])((?:[^\s"'`]+?:)?)hover:([^\s"'`]+)/g;
 /** A `:hover` pseudo-class written into an arbitrary selector. */
 const RAW_HOVER = /(?<!\(hover):hover(?=[\])_,>+~\s])/;
 /** A class that makes a box scroll vertically. */
@@ -175,6 +179,12 @@ describe("blocks on a phone", () => {
       []
     );
     expect(untwinned('"group-hover/pill:opacity-0"')).toEqual([]);
+    expect(
+      untwinned('"md:[@media(hover:hover)_and_(pointer:fine)]:opacity-0"')
+    ).toEqual([]);
+    expect(
+      untwinned('"[@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"')
+    ).toEqual(["[@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"]);
     expect(RAW_HOVER.test("[&>a:hover]:bg-accent")).toBe(true);
     expect(RAW_HOVER.test("[&_a]:hover:bg-accent")).toBe(false);
     expect(STATUS_FILL_TEXT.test('"text-success"')).toBe(true);

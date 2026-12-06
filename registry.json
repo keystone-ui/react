@@ -3283,7 +3283,8 @@
         "https://keystoneui.io/r/timeline.json",
         "https://keystoneui.io/r/toggle.json",
         "https://keystoneui.io/r/tooltip.json",
-        "https://keystoneui.io/r/use-media-query.json"
+        "https://keystoneui.io/r/use-media-query.json",
+        "https://keystoneui.io/r/use-reduced-motion.json"
       ],
       "files": [
         {

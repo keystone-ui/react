@@ -45,6 +45,31 @@ test.describe("tickets pagination footer", () => {
     // `Page 2 of 2` reads the same whether this page holds ten rows or three.
     await expect(info).toHaveText("Showing 11–20 of 20 tickets");
   });
+
+  // Every column but the subject holds its width, so the next-page button a
+  // reader just pressed, and the columns above it, stay where they were. The
+  // widths are checked where the table overflows its card, which is where a
+  // column with no minimum shrinks to whatever the page's values need.
+  for (const width of [1024, 1280, 1440]) {
+    test(`keeps the columns where they are on the next page at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ height: 900, width });
+      await gotoPreview(page, "block-tickets-01");
+      const info = page.locator(INFO);
+      const edges = () =>
+        page
+          .locator('[data-slot="table-header"] th')
+          .evaluateAll((cells) =>
+            cells.map((cell) => Math.round(cell.getBoundingClientRect().left))
+          );
+
+      const first = await edges();
+      await page.getByRole("button", { name: NEXT_PAGE }).first().click();
+      await expect(info).toHaveText("Showing 11–20 of 20 tickets");
+      expect(await edges()).toEqual(first);
+    });
+  }
 });
 
 /**
@@ -162,5 +187,46 @@ test.describe("tickets selection bar", () => {
     await expect(page.locator('[data-slot="selection-bar"]')).toHaveCount(0);
     await expect(checkbox).toBeFocused();
     await expect(checkbox).toHaveAttribute("aria-checked", "false");
+  });
+});
+
+/**
+ * The grip lifts a row once the pointer has travelled a few pixels, as
+ * Keystone's SortableList does. A press that does not move, or a tap on a
+ * phone, stays a press: it used to lift the row at once.
+ */
+test.describe("tickets drag grip", () => {
+  test("lifts the row only once the pointer moves", async ({ page }) => {
+    await gotoPreview(page, "block-tickets-01");
+    const grip = page.getByRole("button", { name: "Drag to reorder" }).first();
+    const box = await grip.boundingBox();
+    if (!box) {
+      throw new Error("no grip");
+    }
+    const dragging = page.locator("[data-dragging]");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        )
+    );
+    await expect(dragging).toHaveCount(0);
+
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 12, {
+      steps: 3,
+    });
+    await expect(dragging).toHaveCount(1);
+    await page.mouse.up();
+    await expect(dragging).toHaveCount(0);
+  });
+
+  test("keeps a finger on the grip from scrolling the page", async ({
+    page,
+  }) => {
+    await gotoPreview(page, "block-tickets-01");
+    const grip = page.getByRole("button", { name: "Drag to reorder" }).first();
+    await expect(grip).toHaveCSS("touch-action", "none");
   });
 });

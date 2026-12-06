@@ -102,9 +102,11 @@ const LAST = stepsFor(COMMANDS);
 const STEP_MS = 140;
 
 /**
- * One command. The row opens when the first output arrives, so the output is
- * visible while it streams, and a command that failed stays open. Once the
- * reader opens or closes the row, their choice wins.
+ * One command. A running command is a collapsible row from its first frame,
+ * and it opens when the first output arrives, so the output is visible while
+ * it streams and the row itself never changes under the reader. A command
+ * that failed stays open. Once the reader opens or closes the row, their
+ * choice wins.
  */
 export function CommandRow({
   command,
@@ -143,9 +145,11 @@ export function CommandRow({
     </TraceLine>
   );
 
-  // Until a line arrives, or for a command that printed nothing, there is
-  // no output to open on.
-  if (!output) {
+  // A command that finished without printing anything has nothing to open
+  // on. One still running may print yet, so it keeps the collapsible row it
+  // will need: turning a plain line into one when the first line arrives
+  // would move the title under the reader.
+  if (!(output || running)) {
     return row;
   }
 
@@ -157,9 +161,11 @@ export function CommandRow({
       <TraceCollapsibleTrigger>{row}</TraceCollapsibleTrigger>
       <TraceCollapsibleContent>
         {/* `code` is what a copy would take, so it drops the color codes. */}
-        <CodeBlock code={stripAnsi(output)} size="sm" wrap>
-          <CodeBlockContent className="max-h-64" lines={lines} />
-        </CodeBlock>
+        {output ? (
+          <CodeBlock code={stripAnsi(output)} size="sm" wrap>
+            <CodeBlockContent className="max-h-64" lines={lines} />
+          </CodeBlock>
+        ) : null}
       </TraceCollapsibleContent>
     </TraceCollapsible>
   );
@@ -216,7 +222,7 @@ export default function Terminal01() {
   const [run, setRun] = useState(0);
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-6 p-4 sm:p-6">
       <Button
         className="self-start"
         onClick={() => setRun(run + 1)}
