@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /**
  * The preview has to show the two k2 settings, which no unit test can see:
@@ -340,6 +340,11 @@ test("a font that never arrives switches after a wait", async ({ page }) => {
   release();
 });
 
+// The buttons keep their names ("Copy theme link"), so a screen reader hears
+// the confirmation from the polite region CopyButton puts beside a named one.
+const announcement = (button: Locator) =>
+  button.locator("xpath=following-sibling::*[@aria-live='polite'][1]");
+
 test.describe("copying", () => {
   test("the theme link and the CSS confirm once they are on the clipboard", async ({
     context,
@@ -348,8 +353,10 @@ test.describe("copying", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/theme-builder?radius=large");
     const link = page.getByRole("button", { name: "Copy theme link" });
+    await expect(announcement(link)).toHaveText("");
     await link.click();
     await expect(link).toHaveAttribute("data-copied", "true");
+    await expect(announcement(link)).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       page.url()
     );
@@ -358,6 +365,7 @@ test.describe("copying", () => {
     const css = page.getByRole("button", { name: "Copy CSS" });
     await css.click();
     await expect(css).toHaveAttribute("data-copied", "true");
+    await expect(announcement(css)).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
       "--radius: 0.875rem;"
     );
@@ -400,6 +408,8 @@ test.describe("copying", () => {
     await expect.poll(writes).toBe(2);
     await expect(link).not.toHaveAttribute("data-copied");
     await expect(css).not.toHaveAttribute("data-copied");
+    await expect(announcement(link)).toHaveText("");
+    await expect(announcement(css)).toHaveText("");
     expect(errors).toEqual([]);
   });
 });
