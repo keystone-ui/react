@@ -70,7 +70,7 @@ function ActivityCell({
   return (
     <div
       className={cn(
-        "h-8 w-full border-[0.5px] border-background border-dashed transition-colors hover:bg-success",
+        "h-8 w-full border-[0.5px] border-background border-dashed transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-success",
         ACTIVITY_COLORS[level],
         level === 0 && "border-border/30"
       )}

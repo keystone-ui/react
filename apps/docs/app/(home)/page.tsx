@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { IntentLink as Link } from "@/components/intent-link";
+import { BUTTON_PRESS } from "./button-press";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -91,14 +92,14 @@ export default function HomePage() {
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto"
+              className={`${BUTTON_PRESS} inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 font-medium text-primary-foreground hover:bg-primary/90 active:bg-primary/90 sm:w-auto`}
               href="/docs/installation"
             >
               Get Started
               <ArrowRight className="size-4" />
             </Link>
             <Link
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background px-6 font-medium transition-colors hover:bg-accent sm:w-auto"
+              className={`${BUTTON_PRESS} inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background px-6 font-medium hover:bg-accent active:bg-accent sm:w-auto`}
               href="/gallery"
             >
               Browse Components
@@ -127,7 +128,7 @@ export default function HomePage() {
           <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature) => (
               <div
-                className="group rounded-xl border border-border/50 bg-card p-6 transition-colors hover:border-border hover:bg-card/80"
+                className="group rounded-xl border border-border/50 bg-card p-6 transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:border-border hover:bg-card/80"
                 key={feature.title}
               >
                 <div className="mb-4 inline-flex rounded-lg bg-primary/10 p-2.5">
@@ -158,12 +159,12 @@ export default function HomePage() {
           <div className="mt-16 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {components.map((component) => (
               <Link
-                className="group flex items-center justify-between rounded-lg border border-border/50 bg-card px-4 py-3 transition-[border-color,background-color] hover:border-border hover:bg-accent/50"
+                className="group flex items-center justify-between rounded-lg border border-border/50 bg-card px-4 py-3 transition-[border-color,background-color] duration-(--duration-fast) ease-(--ease-ks-out) hover:border-border hover:bg-accent/50"
                 href={component.href}
                 key={component.name}
               >
                 <span className="font-medium text-sm">{component.name}</span>
-                <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight className="size-4 text-muted-foreground transition-transform duration-(--duration-fast) ease-(--ease-ks-out) group-hover:translate-x-0.5" />
               </Link>
             ))}
           </div>
@@ -190,14 +191,14 @@ export default function HomePage() {
           </p>
           <div className="mt-10 flex items-center justify-center gap-4">
             <Link
-              className="inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-6 font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              className={`${BUTTON_PRESS} inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-6 font-medium text-primary-foreground hover:bg-primary/90 active:bg-primary/90`}
               href="/docs/installation"
             >
               Read the Docs
               <ArrowRight className="size-4" />
             </Link>
             <a
-              className="inline-flex h-12 items-center gap-2 rounded-lg border border-border bg-background px-6 font-medium transition-colors hover:bg-accent"
+              className={`${BUTTON_PRESS} inline-flex h-12 items-center gap-2 rounded-lg border border-border bg-background px-6 font-medium hover:bg-accent active:bg-accent`}
               href="https://github.com/keystone-ui/react"
               rel="noopener noreferrer"
               target="_blank"
@@ -221,31 +222,31 @@ export default function HomePage() {
             </div>
             <div className="flex items-center gap-6 text-muted-foreground text-sm">
               <Link
-                className="transition-colors hover:text-foreground"
+                className="transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:text-foreground"
                 href="/docs"
               >
                 Docs
               </Link>
               <Link
-                className="transition-colors hover:text-foreground"
+                className="transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:text-foreground"
                 href="/theme-builder"
               >
                 Theme builder
               </Link>
               <Link
-                className="transition-colors hover:text-foreground"
+                className="transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:text-foreground"
                 href="/gallery"
               >
                 Gallery
               </Link>
               <Link
-                className="transition-colors hover:text-foreground"
+                className="transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:text-foreground"
                 href="/changelog"
               >
                 Changelog
               </Link>
               <a
-                className="transition-colors hover:text-foreground"
+                className="transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:text-foreground"
                 href="https://github.com/keystone-ui/react"
                 rel="noopener noreferrer"
                 target="_blank"

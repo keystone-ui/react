@@ -95,7 +95,7 @@ export function PrimaryColorPicker({
             <div className="flex flex-wrap gap-1.5">
               {Object.values(primaryPresets).map((preset) => (
                 <button
-                  className="relative size-6 cursor-pointer rounded-full transition-transform hover:scale-110"
+                  className="relative size-6 cursor-pointer rounded-full transition-transform duration-(--duration-fast) ease-(--ease-ks-out) hover:scale-110"
                   key={preset.id}
                   onClick={() => applyPreset(preset.id)}
                   style={{ backgroundColor: preset.swatch }}
