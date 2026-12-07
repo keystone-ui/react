@@ -384,7 +384,7 @@ export default function GalleryPage() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {category.components.map((component) => (
                 <Link
-                  className="group flex flex-col rounded-lg border border-border/50 bg-card p-4 transition-[border-color,background-color] hover:border-border hover:bg-accent/30"
+                  className="group flex flex-col rounded-lg border border-border/50 bg-card p-4 transition-[border-color,background-color] duration-(--duration-fast) ease-(--ease-ks-out) hover:border-border hover:bg-accent/30"
                   href={`/docs/components/${component.slug}`}
                   key={component.slug}
                 >
@@ -392,7 +392,7 @@ export default function GalleryPage() {
                     <span className="min-w-0 font-medium text-sm">
                       {component.name}
                     </span>
-                    <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                    <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-fast) ease-(--ease-ks-out) group-hover:translate-x-0.5" />
                   </div>
                   <p className="mt-1 text-muted-foreground text-xs">
                     {component.description}

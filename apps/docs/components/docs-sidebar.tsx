@@ -67,9 +67,10 @@ const motion =
 const shown = "relative translate-x-0 opacity-100";
 const hidden = "pointer-events-none absolute inset-x-0 top-0 opacity-0";
 
-// The notebook layout's own item look, so rows read the way they did.
+// The notebook layout's own item look, so rows read the way they did, with
+// the fade off a hovered row on the library's hover timing.
 const row =
-  "relative flex w-full flex-row items-center gap-2 rounded-lg p-2 text-start text-fd-muted-foreground wrap-anywhere transition-colors hover:bg-fd-accent/50 hover:text-fd-accent-foreground/80 hover:transition-none data-[active=true]:bg-fd-primary/10 data-[active=true]:text-fd-primary [&_svg]:size-4 [&_svg]:shrink-0";
+  "relative flex w-full flex-row items-center gap-2 rounded-lg p-2 text-start text-fd-muted-foreground wrap-anywhere transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-fd-accent/50 hover:text-fd-accent-foreground/80 hover:transition-none data-[active=true]:bg-fd-primary/10 data-[active=true]:text-fd-primary [&_svg]:size-4 [&_svg]:shrink-0";
 
 function Views({ root }: { root: { children: PageTree.Node[] } }) {
   const views = useMemo(() => sidebarViews(root), [root]);
@@ -179,7 +180,7 @@ function Views({ root }: { root: { children: PageTree.Node[] } }) {
           <>
             {/* The whole row goes back: chevron, then the section name. */}
             <button
-              className="mb-1 flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-start font-medium text-fd-foreground transition-colors hover:bg-fd-accent/50 hover:transition-none"
+              className="mb-1 flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-start font-medium text-fd-foreground transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-fd-accent/50 hover:transition-none"
               data-focus="back"
               onClick={back}
               type="button"
