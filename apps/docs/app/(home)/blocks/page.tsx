@@ -109,7 +109,7 @@ export default function BlocksGalleryPage() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {entries.map((block) => (
                 <Link
-                  className="group relative flex flex-col rounded-lg border border-border/50 bg-card p-4 transition-[border-color,background-color] hover:border-border hover:bg-accent/30"
+                  className="group relative flex flex-col rounded-lg border border-border/50 bg-card p-4 transition-[border-color,background-color] duration-(--duration-fast) ease-(--ease-ks-out) hover:border-border hover:bg-accent/30"
                   href={`/docs/blocks/${block.name}`}
                   key={block.name}
                 >
@@ -117,7 +117,7 @@ export default function BlocksGalleryPage() {
                     <span className="min-w-0 font-medium text-sm">
                       {block.title}
                     </span>
-                    <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                    <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-fast) ease-(--ease-ks-out) group-hover:translate-x-0.5" />
                   </div>
                   {/* Three lines at most (the block's page has the rest),
                       and the tag on the card's foot: descriptions run from

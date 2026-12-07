@@ -708,3 +708,79 @@ test.describe("the theme builder preview", () => {
     }
   });
 });
+
+// The home page's 48px links are drawn as buttons but answered a hover and
+// nothing else, on Tailwind's default 150ms. They press like the library's
+// Button now, and on a phone, which never hovers, the press shows the hover
+// color while the finger is down.
+test.describe("the home page calls to action", () => {
+  const BUTTON_TRANSITION =
+    "scale, background-color, color, border-color, box-shadow, outline-color";
+  const calls = (page: Page) => [
+    page.getByRole("link", { name: "Get Started" }),
+    page.getByRole("link", { name: "Browse Components" }),
+    page.getByRole("link", { name: "Read the Docs" }),
+    // The footer has a GitHub link too; the call to action is in a section.
+    page.locator("section").getByRole("link", { name: "GitHub" }),
+  ];
+
+  test("press like the library's Button, on its timing", async ({ page }) => {
+    await motionOn(page);
+    await page.goto("/");
+    await expectMotionOn(page);
+    for (const link of calls(page)) {
+      // biome-ignore lint/performance/noAwaitInLoops: one press at a time, on the one mouse
+      const name = await link.innerText();
+      expect(await transitionOf(link), name).toEqual({
+        property: BUTTON_TRANSITION,
+        duration: "0.125s",
+        easing: EASE_OUT,
+      });
+      await expectPressed(page, link);
+    }
+  });
+
+  test.describe("on a phone", () => {
+    test.use(PHONE);
+
+    test("show their pressed color and scale while held", async ({ page }) => {
+      await page.goto("/");
+      const look = (link: Locator) =>
+        link.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return {
+            background: style.backgroundColor,
+            scale: style.scale,
+            touchAction: style.touchAction,
+          };
+        });
+      for (const link of calls(page)) {
+        // biome-ignore lint/performance/noAwaitInLoops: one press at a time, on the one pointer
+        const name = await link.innerText();
+        await link.scrollIntoViewIfNeeded();
+        const rest = await look(link);
+        expect(rest, name).toMatchObject({
+          scale: "none",
+          touchAction: "manipulation",
+        });
+        const box = await link.boundingBox();
+        if (!box) {
+          throw new Error(`${name} has no box`);
+        }
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        const pressed = await look(link);
+        // Slide off before letting go, so no click fires.
+        await page.mouse.move(1, 1);
+        await page.mouse.up();
+        expect(
+          {
+            scale: pressed.scale,
+            colorChanged: pressed.background !== rest.background,
+          },
+          name
+        ).toEqual({ scale: "0.98", colorChanged: true });
+      }
+    });
+  });
+});
