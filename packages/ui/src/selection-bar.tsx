@@ -2,7 +2,11 @@
 
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Check as CheckIcon, X as XIcon } from "lucide-react";
+import {
+  Check as CheckIcon,
+  CircleAlert as CircleAlertIcon,
+  X as XIcon,
+} from "lucide-react";
 import {
   Children,
   createContext,
@@ -41,11 +45,6 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
   );
 }
 
-function ignoreRejection(): void {
-  // The bar only reads whether the action happened; the handler reports why
-  // it did not.
-}
-
 /** Longest computed transition on the bar, plus a frame of slack. */
 function getExitFallbackMs(element: HTMLElement | null): number {
   if (!element) {
@@ -71,11 +70,17 @@ const ESCAPE_OWNERS =
 /** Popups opened from the bar; focus inside one counts as inside the bar. */
 const BAR_POPUPS = "[role=menu], [role=listbox]";
 
-/** How long a done label shows. */
+/** How long a done or failed label shows. */
 const DONE_TIMEOUT_MS = 1500;
 
 interface SelectionBarContextValue {
   announce: (message: string) => void;
+  /**
+   * Empties the live region if it still holds `message`. A region whose text
+   * does not change is not read again, so a second "Copy failed" would be
+   * silent if the first were left in it.
+   */
+  clearAnnouncement: (message: string) => void;
   labelId: string;
   onClear?: () => void;
   open: boolean;
@@ -226,6 +231,8 @@ function SelectionBar({
 
   const context: SelectionBarContextValue = {
     announce: setMessage,
+    clearAnnouncement: (announced) =>
+      setMessage((current) => (current === announced ? "" : current)),
     labelId,
     onClear,
     open,
@@ -518,6 +525,13 @@ const selectionBarButtonVariants = cva(
 const confirmingClass =
   "bg-destructive/15 text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))] hover:bg-destructive/25 hover:text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))] active:bg-destructive/25 active:text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))]";
 
+/**
+ * A failed label reads as a failure whatever the tone: the destructive ink,
+ * mixed toward the bar as the destructive tone is.
+ */
+const failedClass =
+  "text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))]";
+
 // Below 42rem of room (a phone, or a narrow column) an action that has an icon
 // shows the icon alone: its text stays as the accessible name, visually
 // hidden. Keyboard hints go too; a phone has no keys to press.
@@ -566,65 +580,134 @@ function collapsibleContent(children: ReactNode): {
 const layerClass =
   "col-start-1 row-start-1 inline-flex items-center justify-center gap-2";
 
-/**
- * What the button shows: its children, the done label, or the confirm prompt.
- *
- * "Copied" and the prompt go back on a timer, with nobody clicking. A button
- * that changed width for them would shrink the centred bar under the pointer,
- * so a text button stacks every label in one grid cell, hides the inactive
- * ones, and is always as wide as the longest. Where the text collapses to its
- * icon, done shows the check alone. An icon button shows the check alone too,
- * and widens only for the prompt, which has to be read.
- */
-function buttonContent({
-  children,
-  collapseLabel,
+/** What a click came to: done, failed, or nothing to show. */
+type ButtonOutcome = "done" | "failed" | null;
+
+/** Which label a button shows. */
+type ButtonLayer = "rest" | "done" | "failed" | "confirm";
+
+/** The icon beside each outcome's label. */
+const OUTCOME_ICON = {
+  done: <CheckIcon />,
+  failed: <CircleAlertIcon className={failedClass} />,
+} as const;
+
+interface ButtonLabels {
+  children: ReactNode;
+  confirming: boolean;
+  confirmLabel?: string;
+  doneLabel?: string;
+  failedLabel?: string;
+  kbd: ReactNode;
+  outcome: ButtonOutcome;
+}
+
+/** The label showing now: the prompt first, then the outcome, if it has one. */
+function activeLayer({
   confirmLabel,
   confirming,
   doneLabel,
-  done,
-  kbd,
+  failedLabel,
+  outcome,
+}: ButtonLabels): ButtonLayer {
+  if (confirming && confirmLabel) {
+    return "confirm";
+  }
+  if (outcome === "done" && doneLabel) {
+    return "done";
+  }
+  if (outcome === "failed" && failedLabel) {
+    return "failed";
+  }
+  return "rest";
+}
+
+/**
+ * An icon button shows the outcome's icon alone, its label for a screen
+ * reader, and widens only for the prompt, which has to be read.
+ */
+function iconButtonContent(labels: ButtonLabels): ReactNode {
+  const active = activeLayer(labels);
+  if (active === "confirm") {
+    return labels.confirmLabel;
+  }
+  if (active === "rest") {
+    return (
+      <>
+        {labels.children}
+        {labels.kbd}
+      </>
+    );
+  }
+  return (
+    <>
+      {OUTCOME_ICON[active]}
+      <span className="sr-only">
+        {active === "done" ? labels.doneLabel : labels.failedLabel}
+      </span>
+    </>
+  );
+}
+
+/** The props that stack a label in the grid cell; inactive ones hide. */
+function layerProps(
+  name: ButtonLayer,
+  active: ButtonLayer,
+  className?: string | false
+) {
+  // The inactive labels keep their width but leave the accessible name.
+  return {
+    "aria-hidden": name === active ? undefined : true,
+    className: cn(layerClass, name !== active && "invisible", className),
+  };
+}
+
+/** A done or failed label, with its text hidden where the button collapses. */
+function outcomeLayer(
+  name: "done" | "failed",
+  label: string | undefined,
+  active: ButtonLayer,
+  collapses: boolean
+): ReactNode {
+  if (!label) {
+    return null;
+  }
+  return (
+    <span {...layerProps(name, active, name === "failed" && failedClass)}>
+      {OUTCOME_ICON[name]}
+      {collapses ? <span className={NARROW_LABEL}>{label}</span> : label}
+    </span>
+  );
+}
+
+/**
+ * What the button shows: its children, the done or failed label, or the
+ * confirm prompt.
+ *
+ * "Copied", "Copy failed" and the prompt go back on a timer, with nobody
+ * clicking. A button that changed width for them would shrink the centred bar
+ * under the pointer, so a text button stacks every label in one grid cell,
+ * hides the inactive ones, and is always as wide as the longest. Where the
+ * text collapses to its icon, done shows the check alone and failed the alert
+ * alone. An icon button shows the icon alone too (`iconButtonContent`).
+ */
+function buttonContent({
+  collapseLabel,
   shape,
-}: {
-  children: ReactNode;
+  ...labels
+}: ButtonLabels & {
   collapseLabel: boolean;
-  confirmLabel?: string;
-  confirming: boolean;
-  doneLabel?: string;
-  done: boolean;
-  kbd: ReactNode;
   shape: SelectionBarButtonShape;
 }): { content: ReactNode; collapses: boolean } {
+  const { children, confirmLabel, doneLabel, failedLabel, kbd } = labels;
   if (shape === "icon") {
-    if (confirming && confirmLabel) {
-      return { content: confirmLabel, collapses: false };
-    }
-    if (done && doneLabel) {
-      return {
-        collapses: false,
-        content: (
-          <>
-            <CheckIcon />
-            <span className="sr-only">{doneLabel}</span>
-          </>
-        ),
-      };
-    }
-    return {
-      collapses: false,
-      content: (
-        <>
-          {children}
-          {kbd}
-        </>
-      ),
-    };
+    return { collapses: false, content: iconButtonContent(labels) };
   }
 
   const rest = collapseLabel
     ? collapsibleContent(children)
     : { content: children, collapses: false };
-  if (!(doneLabel || confirmLabel)) {
+  if (!(doneLabel || failedLabel || confirmLabel)) {
     return {
       collapses: rest.collapses,
       content: (
@@ -636,17 +719,9 @@ function buttonContent({
     };
   }
 
-  let active: "rest" | "done" | "confirm" = "rest";
-  if (confirming && confirmLabel) {
-    active = "confirm";
-  } else if (done && doneLabel) {
-    active = "done";
-  }
-  // The inactive labels keep their width but leave the accessible name.
-  const layer = (name: typeof active, className?: string | false) => ({
-    "aria-hidden": name === active ? undefined : true,
-    className: cn(layerClass, name !== active && "invisible", className),
-  });
+  const active = activeLayer(labels);
+  const layer = (name: ButtonLayer, className?: string | false) =>
+    layerProps(name, active, className);
 
   return {
     collapses: rest.collapses,
@@ -656,16 +731,8 @@ function buttonContent({
           {rest.content}
           {kbd}
         </span>
-        {doneLabel ? (
-          <span {...layer("done")}>
-            <CheckIcon />
-            {rest.collapses ? (
-              <span className={NARROW_LABEL}>{doneLabel}</span>
-            ) : (
-              doneLabel
-            )}
-          </span>
-        ) : null}
+        {outcomeLayer("done", doneLabel, active, rest.collapses)}
+        {outcomeLayer("failed", failedLabel, active, rest.collapses)}
         {confirmLabel ? (
           // Where the button collapses to its icon, the prompt can't fit in
           // it: the button widens to show it instead, as an icon button does.
@@ -713,15 +780,24 @@ interface SelectionBarButtonProps
   disabledReason?: string;
   /**
    * Shown with a check for a moment after the click, and announced:
-   * `"Copied"`. A text button is always as wide as the longer of its label
-   * and this one; an icon button, or a text button collapsed to its icon,
-   * shows the check alone. Skipped when the click handler calls
+   * `"Copied"`. A text button is always as wide as the longest of its label
+   * and the labels it can show; an icon button, or a text button collapsed to
+   * its icon, shows the check alone. Skipped when the click handler calls
    * `preventDefault()`. When the handler returns a promise, shown once it
-   * fulfils, and never if it rejects. The bar takes a rejection as "not done"
-   * and does not report it, so report the failure in the handler (a toast,
-   * say) before rethrowing.
+   * fulfils, and never if it rejects: `failedLabel` shows instead, or nothing
+   * without one.
    */
   doneLabel?: string;
+  /**
+   * Shown with an alert icon for the same moment when the click handler's
+   * promise rejects, and announced: `"Copy failed"`. It takes part in the
+   * width as `doneLabel` does: a text button is always as wide as the longest
+   * of its labels, and an icon button, or a text button collapsed to its
+   * icon, shows the icon alone. The bar handles the rejection, so a handler
+   * that reports its failure and rethrows is not also logged as unhandled.
+   * Without it, a rejection shows nothing.
+   */
+  failedLabel?: string;
   shape?: SelectionBarButtonShape;
   /**
    * A keyboard shortcut to show beside the label, such as `"E"`. Rendered as
@@ -741,6 +817,7 @@ const SelectionBarButton = ({
   shortcut,
   confirmLabel,
   doneLabel,
+  failedLabel,
   disabledReason,
   collapseLabel = true,
   disabled,
@@ -760,7 +837,7 @@ const SelectionBarButton = ({
   const context = use(SelectionBarContext);
   // The prompt the button is waiting on a second click for, or null.
   const [armedFor, setArmedFor] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const [outcome, setOutcome] = useState<ButtonOutcome>(null);
   const doneTimerRef = useRef<number | null>(null);
   const mountedRef = useRef(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -823,16 +900,18 @@ const SelectionBarButton = ({
     setArmedFor(null);
   };
 
-  const showDone = () => {
-    if (!(doneLabel && mountedRef.current)) {
+  const showOutcome = (next: "done" | "failed") => {
+    const label = next === "done" ? doneLabel : failedLabel;
+    if (!(label && mountedRef.current)) {
       return;
     }
-    setDone(true);
-    context?.announce(doneLabel);
+    setOutcome(next);
+    context?.announce(label);
     clearTimer(doneTimerRef);
     doneTimerRef.current = window.setTimeout(() => {
       doneTimerRef.current = null;
-      setDone(false);
+      setOutcome(null);
+      context?.clearAnnouncement(label);
     }, DONE_TIMEOUT_MS);
   };
 
@@ -844,16 +923,20 @@ const SelectionBarButton = ({
     }
     cancelConfirm();
     const result: unknown = onClick?.(event);
-    if (!doneLabel || event.defaultPrevented) {
+    if (!(doneLabel || failedLabel) || event.defaultPrevented) {
       return;
     }
     if (isThenable(result)) {
       // "Copied" only once the copy happened. A rejection is the answer "not
-      // done" and stops here: a handler that reports its failure and
-      // rethrows would otherwise log it a second time as unhandled.
-      result.then(showDone, ignoreRejection);
+      // done", shown as `failedLabel` if there is one, and stops here: a
+      // handler that reports its failure and rethrows would otherwise log it
+      // a second time as unhandled.
+      result.then(
+        () => showOutcome("done"),
+        () => showOutcome("failed")
+      );
     } else {
-      showDone();
+      showOutcome("done");
     }
   };
 
@@ -864,12 +947,13 @@ const SelectionBarButton = ({
     confirmLabel,
     confirming,
     doneLabel,
-    done,
+    failedLabel,
     kbd: shortcut ? (
       <Kbd aria-hidden="true" className={kbdClass}>
         {shortcut}
       </Kbd>
     ) : null,
+    outcome,
     shape,
   });
   const content = collapsible.content;
@@ -884,7 +968,8 @@ const SelectionBarButton = ({
       aria-keyshortcuts={ariaKeyShortcuts ?? shortcut}
       aria-label={confirming && ariaLabel ? confirmLabel : ariaLabel}
       data-confirming={confirming || undefined}
-      data-done={done || undefined}
+      data-done={outcome === "done" || undefined}
+      data-failed={outcome === "failed" || undefined}
       disabled={disabled}
       onBlur={(event) => {
         cancelConfirm();
@@ -947,7 +1032,7 @@ SelectionBarButton.displayName = "SelectionBarButton";
 interface SelectionBarCloseProps
   extends Omit<
     SelectionBarButtonProps,
-    "shape" | "tone" | "children" | "confirmLabel" | "doneLabel"
+    "shape" | "tone" | "children" | "confirmLabel" | "doneLabel" | "failedLabel"
   > {
   "aria-label"?: string;
 }

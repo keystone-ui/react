@@ -4,8 +4,9 @@ import { gotoPreview } from "./preview";
 
 /**
  * admin-01's selection bars say "Copied" only once the clipboard has the IDs.
- * A refused write (no permission, or a page without focus) leaves "Copy IDs"
- * as it is and tells a screen reader why, without changing the bar's width.
+ * A refused write (no permission, or a page without focus) says "Copy failed"
+ * in the button instead, and the bar announces it, without changing the
+ * bar's width.
  *
  * The clipboard is stubbed: Chromium cannot be made to refuse a write, and
  * each test needs a known outcome.
@@ -13,10 +14,10 @@ import { gotoPreview } from "./preview";
 
 /** A row's own checkbox, not the header's "Select all … on this page". */
 const SELECT_ROW = /^Select (?!all )/;
-/** The copy button by either of its names, so one locator covers both. */
-const COPY_BUTTON = /^(Copy IDs|Copied)$/;
+/** The copy button by any of its names, so one locator covers them all. */
+const COPY_BUTTON = /^(Copy IDs|Copied|Copy failed)$/;
+/** The page-level message the bar's own failed label replaced. */
 const COULD_NOT_COPY = /Couldn't copy the IDs/;
-const SR_ONLY = /\bsr-only\b/;
 
 /**
  * Replace the clipboard before the page runs: every write succeeds, or every
@@ -59,7 +60,7 @@ async function copyButton(page: Page, view: string) {
   return copy;
 }
 
-/** Two frames after the write settled: any "Copied" would have rendered. */
+/** Two frames after the write settled: any label would have rendered. */
 async function afterTheWrite(page: Page) {
   await expect
     .poll(() =>
@@ -85,10 +86,10 @@ for (const view of ["users", "payments"]) {
       await copy.click();
       await afterTheWrite(page);
       await expect(copy).toHaveAccessibleName("Copied");
-      await expect(page.getByText(COULD_NOT_COPY)).toHaveCount(0);
+      await expect(copy).not.toHaveAttribute("data-failed");
     });
 
-    test("does not say Copied when the clipboard refuses, and says why", async ({
+    test("says Copy failed when the clipboard refuses, and keeps the bar's box", async ({
       page,
     }) => {
       await stubClipboard(page, "refuse");
@@ -100,17 +101,18 @@ for (const view of ["users", "payments"]) {
 
       await copy.click();
       await afterTheWrite(page);
-      // Read once, at once: "Copied" goes back to "Copy IDs" on a timer, so a
-      // retrying check would wait it out and pass.
+      // Read at once: the label goes back to "Copy IDs" on a timer.
       expect(await copy.getAttribute("data-done")).toBeNull();
-      await expect(copy).toHaveAccessibleName("Copy IDs", { timeout: 100 });
+      expect(await copy.getAttribute("data-failed")).not.toBeNull();
+      await expect(copy).toHaveAccessibleName("Copy failed", { timeout: 1000 });
+      // Said as well as shown, by the bar's own live region.
+      await expect(
+        page.locator('[data-slot="selection-bar-status"]')
+      ).toHaveText("Copy failed");
+      // The bar says it; no second message of the page's own.
+      await expect(page.getByText(COULD_NOT_COPY)).toHaveCount(0);
 
-      const status = page.getByRole("status").filter({
-        hasText: COULD_NOT_COPY,
-      });
-      await expect(status).toHaveCount(1);
-      // Said, not shown: text in the bar would change its width.
-      await expect(status).toHaveClass(SR_ONLY);
+      // The label was reserved beside "Copy IDs", so nothing moved for it.
       const after = await bar.boundingBox();
       for (const key of ["x", "y", "width", "height"] as const) {
         expect(
@@ -118,7 +120,7 @@ for (const view of ["users", "payments"]) {
           `bar ${key}`
         ).toBeLessThanOrEqual(1);
       }
-      // The handler rethrows for the bar; nothing reaches the page uncaught.
+      // The bar handles the rejection; nothing reaches the page uncaught.
       expect(errors).toEqual([]);
     });
   });

@@ -8,9 +8,20 @@ import type { SortState } from "@/components/sort";
  * show — before any rows are involved. `useTableState` needs only this, so a
  * table whose rows come from somewhere else can keep the same controls.
  */
-export interface TableStateConfig<F, K extends string, S extends string> {
+export interface TableStateConfig<
+  F,
+  K extends string,
+  S extends string,
+  C extends string = string,
+> {
   /** A filter's reset patch, for removing its pill. */
   clearFor: (key: K) => Partial<F>;
+  /**
+   * The columns hidden on a fresh table, which the Columns menu can show
+   * again. For a table wider than its usual room: a column that is rarely
+   * read can start hidden rather than make every row scroll sideways.
+   */
+  defaultHiddenColumns?: readonly C[];
   /** The pills on a fresh row; `Clear all` puts these back. */
   defaultKeys: readonly K[];
   defaultPageSize: number;
@@ -27,8 +38,13 @@ export interface TableStateConfig<F, K extends string, S extends string> {
  * selection. What differs — the rows, the filter vocabulary, how a row matches
  * and sorts — comes in through `config`.
  */
-export interface DataTableConfig<Row, F, K extends string, S extends string>
-  extends TableStateConfig<F, K, S> {
+export interface DataTableConfig<
+  Row,
+  F,
+  K extends string,
+  S extends string,
+  C extends string = string,
+> extends TableStateConfig<F, K, S, C> {
   /**
    * How long the stand-in request takes. The rows are local, so without one
    * the loading state would never be seen — a real table swaps
@@ -66,7 +82,7 @@ export function useTableState<
   K extends string,
   S extends string,
   C extends string = string,
->(config: TableStateConfig<F, K, S>) {
+>(config: TableStateConfig<F, K, S, C>) {
   const [filters, setFilters] = useState<F>(config.emptyFilters);
   const [sort, setSortState] = useState(config.defaultSort);
   const [pageIndex, setPageIndex] = useState(0);
@@ -78,7 +94,9 @@ export function useTableState<
   // Kept across pages and filters: selecting rows on page one, then page two,
   // then exporting is the whole point of a selection that outlives a page.
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const [hiddenColumns, setHiddenColumns] = useState<ReadonlySet<C>>(new Set());
+  const [hiddenColumns, setHiddenColumns] = useState<ReadonlySet<C>>(
+    () => new Set(config.defaultHiddenColumns)
+  );
 
   const query: DataTableQuery<F, S> = { filters, pageIndex, pageSize, sort };
 
@@ -164,7 +182,7 @@ export function useDataTable<
   K extends string,
   S extends string,
   C extends string = string,
->(config: DataTableConfig<Row, F, K, S>) {
+>(config: DataTableConfig<Row, F, K, S, C>) {
   const { setRowsSelected, ...state } = useTableState<F, K, S, C>(config);
   const { pageIndex, query, setPageIndex } = state;
 

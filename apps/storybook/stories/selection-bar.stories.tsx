@@ -23,7 +23,7 @@ import {
   Link as LinkIcon,
   Trash as TrashIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 
 const meta = {
@@ -308,24 +308,48 @@ const TEST_ONLY: Story["tags"] = ["!dev", "!autodocs"];
 
 const COPY = /^Copy$/;
 const COPIED = /^Copied$/;
+const COPY_FAILED = /^Copy failed$/;
 const COPY_LINK = /^Copy link$/;
 const DELETE = /^Delete$/;
 const DELETE_PROMPT = /^Delete 2 customers\?$/;
 
+/**
+ * A copy that works, then is refused, then works: a browser refuses a
+ * clipboard write from a page without focus.
+ */
+function useAlternatingCopy() {
+  const attempts = useRef(0);
+  return () => {
+    attempts.current += 1;
+    return attempts.current % 2 === 1
+      ? Promise.resolve()
+      : Promise.reject(new Error("Clipboard blocked"));
+  };
+}
+
 function TransientLabelsBar({ width }: { width: number }) {
+  const copy = useAlternatingCopy();
+  const copyLink = useAlternatingCopy();
   return (
     <div data-testid={`bar-${width}`} style={{ width }}>
       <SelectionBar open position="inline">
         <SelectionBarGroup>
           <SelectionBarLabel>2 selected</SelectionBarLabel>
         </SelectionBarGroup>
-        <SelectionBarButton doneLabel="Copied" shortcut="C">
+        <SelectionBarButton
+          doneLabel="Copied"
+          failedLabel="Copy failed"
+          onClick={copy}
+          shortcut="C"
+        >
           <CopyIcon />
           Copy
         </SelectionBarButton>
         <SelectionBarButton
           aria-label="Copy link"
           doneLabel="Link copied"
+          failedLabel="Couldn't copy the link"
+          onClick={copyLink}
           shape="icon"
         >
           <LinkIcon />
@@ -343,11 +367,12 @@ function TransientLabelsBar({ width }: { width: number }) {
 }
 
 /**
- * "Copied" goes back on a timer, with nobody clicking: if the button changed
- * width for it, the centred bar would shrink and every action in it would
- * slide under the pointer. A text button's confirm prompt keeps the width
- * too. Checked wide, and below 42rem where a text button collapses to its
- * icon.
+ * "Copied" and "Copy failed" go back on a timer, with nobody clicking: if the
+ * button changed width for them, the centred bar would shrink and every
+ * action in it would slide under the pointer. A text button's confirm prompt
+ * keeps the width too. Checked wide, and below 42rem where a text button
+ * collapses to its icon. A failure is also named, announced and drawn with an
+ * alert in the failure tone.
  */
 export const TransientLabelsKeepTheBarStill: Story = {
   args: { open: true, position: "inline" },
@@ -439,14 +464,37 @@ async function expectStillBar(root: HTMLElement, width: number) {
     ).toBe(true);
   };
 
-  await userEvent.click(scope.getByRole("button", { name: COPY }));
+  const copy = scope.getByRole("button", { name: COPY });
+  await userEvent.click(copy);
   await scope.findByRole("button", { name: COPIED });
   still("Copied");
+
+  // The second copy is refused.
+  await userEvent.click(copy);
+  await scope.findByRole("button", { name: COPY_FAILED });
+  await expect(copy).toHaveAttribute("data-failed");
+  await expect(copy).not.toHaveAttribute("data-done");
+  still("Copy failed");
+  await expect(
+    root.querySelector('[data-slot="selection-bar-status"]')
+  ).toHaveTextContent("Copy failed");
+  // In the failure tone, not the bar's own ink.
+  const alert = copy.querySelector("svg.lucide-circle-alert");
+  await expect(alert).not.toBeNull();
+  await expect(getComputedStyle(alert as Element).color).not.toBe(
+    getComputedStyle(copy).color
+  );
 
   const link = scope.getByRole("button", { name: COPY_LINK });
   await userEvent.click(link);
   await expect(link).toHaveAttribute("data-done");
   still("link copied");
+
+  // An icon button shows the alert alone, and keeps its size.
+  await userEvent.click(link);
+  await expect(link).toHaveAttribute("data-failed");
+  await expect(link.querySelector("svg.lucide-circle-alert")).not.toBeNull();
+  still("link copy failed");
 
   if (width >= 672) {
     // Where it collapses to its icon, the prompt widens the button instead.

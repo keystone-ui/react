@@ -34,6 +34,11 @@ export function usePaymentsTable() {
     PaymentColumnId
   >({
     clearFor: (key) => filterDef(key).clear,
+    // With every column on, the table is wider than a laptop window leaves it
+    // beside the sidebar, so every row scrolled sideways. Finished is the one
+    // a ledger reads least; the Columns menu brings it back, and the Sort menu
+    // still sorts by it.
+    defaultHiddenColumns: ["finishedAt"],
     defaultKeys: DEFAULT_KEYS,
     defaultPageSize: DEFAULT_PAGE_SIZE,
     defaultSort: DEFAULT_SORT,

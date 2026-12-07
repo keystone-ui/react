@@ -17,7 +17,7 @@ npx shadcn@latest add https://keystoneui.io/r/admin-01.json
 - **Overview** with a KPI row and a stacked signups chart sharing the same toggleable legend as [`dashboard-01`](/docs/blocks/dashboard-01).
 - **Two tables, one design**: Users and Payments share the same toolbar, header, skeleton, empty state, footer and selection bar, built from the same parts over two filter vocabularies.
 - **Filter pills**: every filter is a self-describing pill (`Role: Admin`, `Action: Deposit`). Two are on the row from the start, and you add the rest from `+ Add filter`. Payments' Currency, Amount and Player are Notion-style operator chips (`Currency is not: BTC`, `Amount: > 100`, `Player does not contain: gmail`).
-- **View controls**: at the far end of the row, `Columns` hides and shows columns, `Export` downloads the filtered result as CSV, and `Sort` orders by any sortable column in words that fit it (`Newest first`, `Largest first`, `A–Z`). The headers sort the same state.
+- **View controls**: at the far end of the row, `Columns` hides and shows columns, `Export` downloads the filtered result as CSV, and `Sort` orders by any sortable column in words that fit it (`Newest first`, `Largest first`, `A–Z`). The headers sort the same state. Payments starts with `Finished` hidden; `Columns` shows it and `Sort` still sorts by it.
 - **Row selection**: a checkbox column and a [`SelectionBar`](/docs/components/selection-bar) whose actions (export the selection, copy its ids) run.
 - **Loading**: every change goes through a stand-in request, with [`Skeleton`](/docs/components/skeleton) rows at the real rows' height while it's in flight.
 - **Shareable views**: the open section, filters, sort and page live in the URL, so a link or a reload lands on the same rows.
@@ -91,6 +91,7 @@ Both tables get their state from `useDataTable` in `use-data-table.ts`.
 - `defaultPageSize`: the page size the table opens on.
 - `clearFor(key)`: a filter's reset patch, applied when its pill is removed.
 - `latency`: how long the stand-in request takes, in milliseconds. Optional; 300 when left out.
+- `defaultHiddenColumns`: the columns hidden on a fresh table, which `Columns` can show again. Optional; none when left out. Payments passes `["finishedAt"]`, so its table fits beside the open sidebar in a 1440px window.
 
 ### Where filtering runs
 

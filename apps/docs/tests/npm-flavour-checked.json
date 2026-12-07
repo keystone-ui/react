@@ -8,7 +8,7 @@
     "digest": "e70cda5254c46dbe58407f7c73e5816d0f27a1a575be8d93224d32f6ad0ad07e"
   },
   "npm/users-01": {
-    "checkedAgainst": "1.0.0-beta.20",
-    "digest": "74cb6507b4a60722127713c410e3c245d8fad4c9a8b7e0ddb639abfdd1c96fa6"
+    "checkedAgainst": "1.0.0-beta.27",
+    "digest": "ae095995cf613bab5173cf86556f3f45ae4ca7c4239513b588c939e32bfcb279"
   }
 }
