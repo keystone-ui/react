@@ -501,10 +501,188 @@ describe("SelectionBarButton", () => {
       });
       expect(report).toHaveBeenCalledTimes(1);
       expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
+      // Without a failedLabel, a rejection shows and announces nothing.
+      const copy = screen.getByRole("button", { name: "Copy" });
+      expect(copy.hasAttribute("data-failed")).toBe(false);
+      expect(copy.textContent).toBe("CopyCopied");
+      expect(screen.getByRole("status").textContent).toBe("");
       expect(unhandled).not.toHaveBeenCalled();
     } finally {
       process.off("unhandledRejection", unhandled);
     }
+  });
+
+  /** Lets a settled promise's handlers run, and React commit what they set. */
+  async function settle() {
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+  }
+
+  function CopyBar({
+    onClick,
+    shape,
+  }: {
+    onClick: () => Promise<void>;
+    shape?: "icon";
+  }) {
+    return (
+      <SelectionBar open>
+        <SelectionBarButton
+          doneLabel="Copied"
+          failedLabel="Copy failed"
+          onClick={onClick}
+          shape={shape}
+        >
+          {shape === "icon" ? <svg aria-hidden="true" /> : "Copy"}
+          {shape === "icon" ? <span className="sr-only">Copy</span> : null}
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+  }
+
+  it("shows doneLabel, not failedLabel, when the handler's promise fulfils", async () => {
+    render(<CopyBar onClick={() => Promise.resolve()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await settle();
+    const button = screen.getByRole("button", { name: "Copied" });
+    expect(button.hasAttribute("data-done")).toBe(true);
+    expect(button.hasAttribute("data-failed")).toBe(false);
+    expect(screen.getByRole("status").textContent).toBe("Copied");
+  });
+
+  it("shows and announces failedLabel when the handler's promise rejects, then reverts", async () => {
+    vi.useFakeTimers();
+    render(
+      <CopyBar onClick={() => Promise.reject(new Error("Clipboard denied"))} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await settle();
+    const button = screen.getByRole("button", { name: "Copy failed" });
+    expect(button.hasAttribute("data-failed")).toBe(true);
+    expect(button.hasAttribute("data-done")).toBe(false);
+    expect(screen.getByRole("status").textContent).toBe("Copy failed");
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(screen.getByRole("button", { name: "Copy" })).toBe(button);
+    expect(button.hasAttribute("data-failed")).toBe(false);
+  });
+
+  it("adds no unhandled rejection when it shows failedLabel", async () => {
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    try {
+      render(
+        <CopyBar
+          onClick={() => Promise.reject(new Error("Clipboard denied"))}
+        />
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(screen.getByRole("button", { name: "Copy failed" })).toBeTruthy();
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off("unhandledRejection", unhandled);
+    }
+  });
+
+  it("announces a second failure after the first one's label has gone", async () => {
+    // The live region keeps its text, and a region whose text does not change
+    // is not read again: a person who tries again and is refused again heard
+    // nothing the second time.
+    vi.useFakeTimers();
+    render(
+      <CopyBar onClick={() => Promise.reject(new Error("Clipboard denied"))} />
+    );
+    const status = screen.getByRole("status");
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await settle();
+    expect(status.textContent).toBe("Copy failed");
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(status.textContent).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await settle();
+    expect(status.textContent).toBe("Copy failed");
+  });
+
+  it("reserves the failed label's width on a text button", () => {
+    render(<CopyBar onClick={() => Promise.resolve()} />);
+    const button = screen.getByRole("button", { name: "Copy" });
+    // Every label sits in one grid cell; the inactive ones are hidden but
+    // keep their width, so the button is as wide as the longest.
+    const failed = [...button.querySelectorAll('[aria-hidden="true"]')].find(
+      (layer) => layer.textContent === "Copy failed"
+    );
+    expect(failed?.className).toContain("invisible");
+    expect(failed?.parentElement?.className).toBe("grid");
+  });
+
+  it("shows the alert icon alone on an icon button, with the label for a screen reader", async () => {
+    render(
+      <CopyBar
+        onClick={() => Promise.reject(new Error("Clipboard denied"))}
+        shape="icon"
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await settle();
+    const button = screen.getByRole("button", { name: "Copy failed" });
+    expect(button.querySelector(".sr-only")?.textContent).toBe("Copy failed");
+    const icon = button.querySelector("svg");
+    expect(icon?.getAttribute("class")).toContain("lucide-circle-alert");
+    // A failure tone drawn from the destructive token, mixed for the
+    // inverted bar as the destructive tone is.
+    expect(icon?.getAttribute("class")).toContain(
+      "text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))]"
+    );
+  });
+
+  it("shows failedLabel without a doneLabel, and nothing when the promise fulfils", async () => {
+    const outcomes = [Promise.resolve(), Promise.reject(new Error("No"))];
+    outcomes[1].catch(() => undefined);
+    let attempt = 0;
+    render(
+      <SelectionBar open>
+        <SelectionBarButton
+          failedLabel="Copy failed"
+          onClick={() => outcomes[attempt++]}
+        >
+          Copy
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await settle();
+    expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await settle();
+    expect(screen.getByRole("button", { name: "Copy failed" })).toBeTruthy();
+  });
+
+  it("skips failedLabel when the handler prevents default", async () => {
+    render(
+      <SelectionBar open>
+        <SelectionBarButton
+          failedLabel="Copy failed"
+          onClick={(event) => {
+            event.preventDefault();
+            return Promise.reject(new Error("No")).catch(() => undefined);
+          }}
+        >
+          Copy
+        </SelectionBarButton>
+      </SelectionBar>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await settle();
+    expect(screen.queryByRole("button", { name: "Copy failed" })).toBeNull();
   });
 
   it("keeps a disabled button focusable and describes why", () => {

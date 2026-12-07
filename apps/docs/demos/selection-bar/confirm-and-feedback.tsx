@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+const CUSTOMER_IDS = ["cus_8f2k41", "cus_3m9q07"];
+
 export default function SelectionBarConfirmAndFeedback() {
   const [count, setCount] = useState(2);
   const open = count > 0;
@@ -55,9 +57,19 @@ export default function SelectionBarConfirmAndFeedback() {
           <FilePlusIcon />
           New contract
         </SelectionBarButton>
-        <SelectionBarButton doneLabel="Copied">
+        {/* The promise decides the label: "Copied" once the clipboard has
+            the IDs, "Copy failed" if the browser refuses the write. */}
+        <SelectionBarButton
+          doneLabel="Copied"
+          failedLabel="Copy failed"
+          onClick={async () => {
+            await navigator.clipboard.writeText(
+              CUSTOMER_IDS.slice(0, count).join("\n")
+            );
+          }}
+        >
           <CopyIcon />
-          Copy
+          Copy IDs
         </SelectionBarButton>
         <SelectionBarSeparator />
         <SelectionBarButton
