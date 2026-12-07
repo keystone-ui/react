@@ -73,15 +73,36 @@ const BAR_POPUPS = "[role=menu], [role=listbox]";
 /** How long a done or failed label shows. */
 const DONE_TIMEOUT_MS = 1500;
 
+/**
+ * What the bar's live region says. A screen reader reads a live region when
+ * its text changes, so the same message said again carries a trailing
+ * no-break space, which is not spoken, and the repeat after that drops it.
+ */
+interface Announcement {
+  repeat: boolean;
+  text: string;
+}
+
+const SILENT: Announcement = { repeat: false, text: "" };
+
 interface SelectionBarContextValue {
+  /**
+   * Says `message`, even when the region already holds it: a second
+   * "Copy failed" inside the moment the first one shows is read too.
+   */
   announce: (message: string) => void;
   /**
-   * Empties the live region if it still holds `message`. A region whose text
-   * does not change is not read again, so a second "Copy failed" would be
-   * silent if the first were left in it.
+   * Empties the live region if it still holds `message`, so the region does
+   * not keep saying a label that has gone back.
    */
   clearAnnouncement: (message: string) => void;
   labelId: string;
+  /**
+   * Puts the bar's label in the region. Unlike `announce`, unchanged text
+   * changes nothing: the label mirrors itself on every render of the page,
+   * and only a new count is news.
+   */
+  mirrorLabel: (message: string) => void;
   onClear?: () => void;
   open: boolean;
 }
@@ -129,7 +150,7 @@ function SelectionBar({
   if (open && shownChildren !== children) {
     setShownChildren(children);
   }
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<Announcement>(SILENT);
   const labelId = useId();
   const innerRef = useRef<HTMLDivElement>(null);
   const exitTimeoutRef = useRef<number | null>(null);
@@ -150,7 +171,7 @@ function SelectionBar({
     }
 
     setIsVisible(false);
-    setMessage("");
+    setMessage(SILENT);
     // Unmount on `transitionend`; this timer is the fallback for when no
     // transition runs (reduced motion, display:none ancestors).
     exitTimeoutRef.current = window.setTimeout(() => {
@@ -229,17 +250,40 @@ function SelectionBar({
     }
   };
 
+  // Stable, so the label's effect does not run again for a new function.
+  const announce = useCallback((next: string) => {
+    setMessage((current) => {
+      if (current.text !== next) {
+        return { repeat: false, text: next };
+      }
+      return next === "" ? current : { repeat: !current.repeat, text: next };
+    });
+  }, []);
+  const clearAnnouncement = useCallback((announced: string) => {
+    setMessage((current) => (current.text === announced ? SILENT : current));
+  }, []);
+  const mirrorLabel = useCallback((next: string) => {
+    setMessage((current) =>
+      current.text === next ? current : { repeat: false, text: next }
+    );
+  }, []);
+
   const context: SelectionBarContextValue = {
-    announce: setMessage,
-    clearAnnouncement: (announced) =>
-      setMessage((current) => (current === announced ? "" : current)),
+    announce,
+    clearAnnouncement,
     labelId,
+    mirrorLabel,
     onClear,
     open,
   };
 
   // Mounted for the page's whole life, so the first count is announced too:
   // a live region that mounts together with its text is often not read.
+  // A repeat changes the text in the same update that says it, so there is
+  // nothing to time: emptying the region and refilling it later depends on a
+  // delay long enough for each screen reader to see it empty, and the refill
+  // would race the bar closing and the label going back. `aria-atomic` reads
+  // the whole text, not the one character that changed.
   const liveRegion = (
     <span
       aria-atomic="true"
@@ -248,7 +292,7 @@ function SelectionBar({
       data-slot="selection-bar-status"
       role="status"
     >
-      {message}
+      {message.repeat ? `${message.text} ` : message.text}
     </span>
   );
 
@@ -402,15 +446,15 @@ function SelectionBarLabel({
   const context = use(SelectionBarContext);
   const ref = useRef<HTMLSpanElement>(null);
   const open = context?.open ?? false;
-  const announce = context?.announce;
+  const mirrorLabel = context?.mirrorLabel;
 
   // Mirror the label into the bar's live region, which outlives the bar.
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-read the text whenever the children change
   useEffect(() => {
-    if (open && announce) {
-      announce(ref.current?.textContent ?? "");
+    if (open && mirrorLabel) {
+      mirrorLabel(ref.current?.textContent ?? "");
     }
-  }, [open, announce, children]);
+  }, [open, mirrorLabel, children]);
 
   // Tabular digits: the count changes with every row picked, and the bar is
   // centred, so a narrower digit would slide every action under the pointer.
