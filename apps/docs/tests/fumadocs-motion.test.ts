@@ -9,11 +9,17 @@
  * An override only works while Fumadocs still declares the token and the
  * keyframes it names. An upgrade that renames either would silently bring
  * the old timing back, so this reads the installed stylesheet.
+ *
+ * The site's own pages and components time their transitions from the same
+ * tokens. A bare `transition-colors` ran on Tailwind's 150ms and its default
+ * curve, beside Fumadocs surfaces and library parts that ease 125ms on
+ * `--ease-ks-out`. That half reads the source line by line, like the blocks'
+ * guard (`block-motion.test.ts`).
  */
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -173,5 +179,88 @@ describe("Fumadocs motion tokens", () => {
       expect(reducedBlock).toContain(`[class*="animate-fd-${family}-"]`);
     }
     expect(reducedBlock).toContain("animation-duration: revert-layer;");
+  });
+});
+
+const DOCS_ROOT = join(import.meta.dirname, "..");
+/** The site's own source: its routes, components and helpers. */
+const SITE_SOURCE = ["app", "components", "lib", "mdx-components.tsx"];
+const SOURCE_FILE = /\.tsx?$/;
+const TEST_FILE = /\.test\.tsx?$/;
+const COMMENT_LINE = /^\s*(?:\/\/|\/?\*|\{\/\*)/;
+/** A transition utility that animates something (the blocks' pattern). */
+const TRANSITION = /(?<![\w-])transition(?:-(?!none\b)[^\s"'`]+)?(?=[\s"'`])/;
+const TOKEN_DURATION = /duration-\(--duration-[a-z]+[,)]/;
+const TOKEN_EASE = /ease-\(--ease-[a-z-]+[,)]/;
+const LITERAL_DURATION = /\bduration-(?:\d+|\[\d+(?:\.\d+)?m?s\])(?![\w-])/;
+
+function siteFiles(): string[] {
+  return SITE_SOURCE.flatMap((entry) => {
+    const path = join(DOCS_ROOT, entry);
+    if (SOURCE_FILE.test(entry)) {
+      return [path];
+    }
+    return readdirSync(path, { recursive: true, withFileTypes: true })
+      .filter(
+        (file) =>
+          file.isFile() &&
+          SOURCE_FILE.test(file.name) &&
+          !TEST_FILE.test(file.name)
+      )
+      .map((file) => join(file.parentPath, file.name));
+  });
+}
+
+/** Each source line that is code, not a comment, with its place. */
+function siteLines(file: string) {
+  const path = relative(DOCS_ROOT, file);
+  return readFileSync(file, "utf-8")
+    .split("\n")
+    .map((text, index) => ({ at: `${path}:${index + 1}`, text }))
+    .filter(({ text }) => !COMMENT_LINE.test(text));
+}
+
+describe("docs site transitions", () => {
+  const files = siteFiles();
+  const lines = files.flatMap(siteLines);
+
+  it("scans the site's pages and components", () => {
+    expect(files.length).toBeGreaterThan(50);
+    const scanned = new Set(files.map((file) => relative(DOCS_ROOT, file)));
+    expect(scanned).toContain("app/(home)/page.tsx");
+    expect(scanned).toContain("components/docs-sidebar.tsx");
+  });
+
+  it("the patterns catch what they claim to", () => {
+    expect(TRANSITION.test('"transition-colors hover:bg-accent"')).toBe(true);
+    expect(TRANSITION.test('"transition-[border-color,scale] x"')).toBe(true);
+    expect(TRANSITION.test('"x transition-transform"')).toBe(true);
+    expect(TRANSITION.test('"hover:transition-none"')).toBe(false);
+    expect(TRANSITION.test('const LIST = "transition-none";')).toBe(false);
+    expect(TRANSITION.test("next-themes turns transitions off")).toBe(false);
+    expect(TOKEN_DURATION.test("duration-(--duration-fast)")).toBe(true);
+    expect(TOKEN_DURATION.test("duration-(--duration-fast,125ms)")).toBe(true);
+    expect(TOKEN_EASE.test("ease-(--ease-ks-out)")).toBe(true);
+    expect(TOKEN_EASE.test("ease-out")).toBe(false);
+    expect(LITERAL_DURATION.test("duration-200")).toBe(true);
+    expect(LITERAL_DURATION.test("duration-[160ms]")).toBe(true);
+  });
+
+  it("times every transition from a duration and an easing token", () => {
+    const offenders = lines
+      .filter(
+        ({ text }) =>
+          TRANSITION.test(text) &&
+          !(TOKEN_DURATION.test(text) && TOKEN_EASE.test(text))
+      )
+      .map(({ at, text }) => `${at} ${text.trim()}`);
+    expect(offenders).toEqual([]);
+  });
+
+  it("never hard-codes a duration", () => {
+    const offenders = lines
+      .filter(({ text }) => LITERAL_DURATION.test(text))
+      .map(({ at, text }) => `${at} ${text.trim()}`);
+    expect(offenders).toEqual([]);
   });
 });

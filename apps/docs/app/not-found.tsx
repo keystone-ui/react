@@ -11,6 +11,11 @@ export const metadata: Metadata = {
  * its own minimal chrome instead of relying on a section layout. `svh`, so
  * on a phone it centers in the screen the reader sees and doesn't scroll by
  * the height of the URL bar.
+ *
+ * Every page's server-component payload carries this tree, so each class
+ * here counts against the docs page budget in `tests/bundle.built.test.ts`.
+ * The outline link's border takes its color from the base layer's
+ * `* { border-border }`.
  */
 export default function NotFound() {
   return (
@@ -22,13 +27,13 @@ export default function NotFound() {
       </p>
       <div className="flex flex-wrap gap-3">
         <Link
-          className="inline-flex h-10 items-center rounded-lg bg-primary px-5 font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          className="inline-flex h-10 items-center rounded-lg bg-primary px-5 font-medium text-primary-foreground transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-primary/90"
           href="/docs"
         >
           Browse the docs
         </Link>
         <Link
-          className="inline-flex h-10 items-center rounded-lg border border-border bg-background px-5 font-medium transition-colors hover:bg-accent"
+          className="inline-flex h-10 items-center rounded-lg border bg-background px-5 font-medium transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-accent"
           href="/"
         >
           Go home

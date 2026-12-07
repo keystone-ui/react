@@ -70,7 +70,7 @@ export default function ChangelogPage() {
                     {entry.version ? (
                       <>
                         <a
-                          className="inline-flex rounded-full border border-border border-dashed px-3 py-1 font-mono text-sm transition-colors hover:border-foreground"
+                          className="inline-flex rounded-full border border-border border-dashed px-3 py-1 font-mono text-sm transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:border-foreground"
                           href={`https://www.npmjs.com/package/@keystoneui/react/v/${entry.version}`}
                           rel="noreferrer"
                           target="_blank"

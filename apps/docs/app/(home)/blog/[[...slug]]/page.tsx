@@ -41,7 +41,7 @@ async function BlogContent({ params }: PageProps) {
         <div className="space-y-8">
           {blogPosts.map((post) => (
             <article
-              className="group rounded-xl border border-border/50 p-6 transition-colors hover:border-border hover:bg-muted/30"
+              className="group rounded-xl border border-border/50 p-6 transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:border-border hover:bg-muted/30"
               key={post.info.path}
             >
               <Link href={`/blog/${getPostSlug(post.info.path)}`}>

@@ -229,7 +229,7 @@ export function DemoComponents() {
               </InputOTPGroup>
             </InputOTP>
             <FieldDescription>
-              <span className="cursor-pointer underline underline-offset-4 transition-colors hover:text-primary">
+              <span className="cursor-pointer underline underline-offset-4 transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:text-primary">
                 I no longer have access to this email address.
               </span>
             </FieldDescription>
@@ -242,7 +242,7 @@ export function DemoComponents() {
             </Button>
             <div className="text-center text-muted-foreground text-sm">
               Having trouble signing in?{" "}
-              <span className="cursor-pointer underline underline-offset-4 transition-colors hover:text-primary">
+              <span className="cursor-pointer underline underline-offset-4 transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:text-primary">
                 Contact support
               </span>
             </div>
