@@ -17,6 +17,13 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
  * turn motion back on and check that it took.
  */
 
+/** What the search dialog watcher reports once the panel has gone. */
+interface SearchClose {
+  overlay: string;
+  panelGoneAfter: number;
+  pressed: boolean;
+}
+
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const EASE_DRAWER = "cubic-bezier(0.32, 0.72, 0, 1)";
 const SEARCH_TRIGGER = /search/i;
@@ -137,38 +144,53 @@ test.describe("the search dialog", () => {
     const list = dialog.locator(":has(> #fd-search-list)");
     expect((await transitionOf(list)).property).toBe("none");
 
-    // Escape removes the panel at once while the overlay fades out.
-    const closed = page.evaluate(
-      () =>
-        new Promise<{ panelGoneAfter: number; overlay: string }>((resolve) => {
-          let pressed = 0;
-          window.addEventListener(
-            "keydown",
-            () => {
-              pressed = performance.now();
-            },
-            { capture: true, once: true }
-          );
-          const observer = new MutationObserver(() => {
-            if (!document.querySelector('[role="dialog"]')) {
-              observer.disconnect();
-              const overlayElement = document.querySelector(
-                ".fixed.inset-0[data-state]"
-              );
-              const style = overlayElement && getComputedStyle(overlayElement);
-              resolve({
-                panelGoneAfter: performance.now() - pressed,
-                overlay: style
-                  ? `${style.animationName} ${style.animationDuration} ${style.animationTimingFunction}`
-                  : "gone",
-              });
-            }
-          });
-          observer.observe(document.body, { childList: true, subtree: true });
-        })
-    );
+    // Escape removes the panel at once while the overlay fades out. The
+    // watcher is installed, and awaited, before the key goes down. Started
+    // without an await, it raced the key press: when the keydown won, the
+    // start time stayed 0 and the test measured the time since navigation
+    // (991ms and 1970ms on one CI run) instead of the close.
+    await page.evaluate(() => {
+      const target = window as Window & { searchClosed?: Promise<SearchClose> };
+      target.searchClosed = new Promise<SearchClose>((resolve) => {
+        let pressed = 0;
+        window.addEventListener(
+          "keydown",
+          () => {
+            pressed = performance.now();
+          },
+          { capture: true, once: true }
+        );
+        const observer = new MutationObserver(() => {
+          if (!document.querySelector('[role="dialog"]')) {
+            observer.disconnect();
+            const overlayElement = document.querySelector(
+              ".fixed.inset-0[data-state]"
+            );
+            const style = overlayElement && getComputedStyle(overlayElement);
+            resolve({
+              panelGoneAfter: performance.now() - pressed,
+              pressed: pressed > 0,
+              overlay: style
+                ? `${style.animationName} ${style.animationDuration} ${style.animationTimingFunction}`
+                : "gone",
+            });
+          }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+      });
+    });
     await page.keyboard.press("Escape");
-    const { panelGoneAfter, overlay: fading } = await closed;
+    const {
+      panelGoneAfter,
+      pressed,
+      overlay: fading,
+    } = await page.evaluate(
+      () =>
+        (window as Window & { searchClosed?: Promise<SearchClose> })
+          .searchClosed as Promise<SearchClose>
+    );
+    // The watcher saw the key, so the time below runs from the press.
+    expect(pressed).toBe(true);
     // It used to scale out over 300ms first. The bound sits under that, with
     // room for a slow runner's commit.
     expect(panelGoneAfter).toBeLessThan(250);
