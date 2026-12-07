@@ -370,6 +370,23 @@ test("block-admin-01?view=payments fits every date in its date columns", async (
   await gotoPreview(page, "block-admin-01", "?view=payments");
   const next = () => page.getByRole("button", NEXT_PAGE).first();
 
+  // Finished starts hidden: show it from the Columns menu, as a person would.
+  // Showing a column asks for no rows, so nothing waits on the clock.
+  await answer(page);
+  await page.getByRole("button", { name: "Columns" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Finished" }).click();
+  await expect(
+    page.getByRole("columnheader", { name: "Finished" })
+  ).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  // The menu's exit runs on the paused clock's frames.
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(100);
+      return page.locator('[data-slot="dropdown-menu-content"]').count();
+    })
+    .toBe(0);
+
   for (let pageNumber = 1; ; pageNumber++) {
     // biome-ignore lint/performance/noAwaitInLoops: one page at a time
     await answer(page);
