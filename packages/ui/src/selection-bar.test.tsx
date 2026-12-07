@@ -72,6 +72,35 @@ function Harness({
   );
 }
 
+/**
+ * Watches the bar's live region. A screen reader reads the region when its
+ * content changes, so `changed()` answers "was anything read since the last
+ * call", whatever form the change takes.
+ */
+function watchRegion() {
+  const status = screen.getByRole("status");
+  // Records reach the callback at the next microtask checkpoint (an awaited
+  // act), and `takeRecords()` has the ones still queued: count both.
+  let changes = 0;
+  const observer = new MutationObserver((records) => {
+    changes += records.length;
+  });
+  observer.observe(status, {
+    characterData: true,
+    childList: true,
+    subtree: true,
+  });
+  return {
+    changed: () => {
+      const changed = changes + observer.takeRecords().length > 0;
+      changes = 0;
+      return changed;
+    },
+    status,
+    stop: () => observer.disconnect(),
+  };
+}
+
 describe("SelectionBar", () => {
   it("is a toolbar named by its label", () => {
     render(<Harness />);
@@ -184,6 +213,22 @@ describe("SelectionBar", () => {
     );
     expect(screen.getByRole("status")).toBe(status);
     expect(status.textContent).toBe("3 selected");
+  });
+
+  // The label mirrors itself into the region on every render of the page,
+  // and only a new count is news: a re-render with the same selection must
+  // not read the count again.
+  it("does not say the count again when the page re-renders with the same selection", () => {
+    const { rerender } = render(<Harness />);
+    const region = watchRegion();
+    expect(region.status.textContent).toBe("2 selected");
+    rerender(<Harness />);
+    rerender(<Harness />);
+    expect(region.changed()).toBe(false);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Row c" }));
+    expect(region.changed()).toBe(true);
+    expect(region.status.textContent).toBe("3 selected");
+    region.stop();
   });
 
   it("clears on Escape", () => {
@@ -365,6 +410,26 @@ describe("SelectionBarButton", () => {
     });
     expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
     expect(onClear).not.toHaveBeenCalled();
+  });
+
+  it("announces the confirm prompt again when it asks again", () => {
+    // Cancelled and asked again, the prompt is the text the region already
+    // held, and a region whose text does not change is not read.
+    render(
+      <SelectionBar open>
+        <SelectionBarButton confirmLabel="Delete 3?">Delete</SelectionBarButton>
+      </SelectionBar>
+    );
+    const region = watchRegion();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(region.changed()).toBe(true);
+    fireEvent.keyDown(screen.getByRole("button", { name: "Delete 3?" }), {
+      key: "Escape",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(region.changed()).toBe(true);
+    expect(region.status.textContent?.trim()).toBe("Delete 3?");
+    region.stop();
   });
 
   it("keeps the confirm prompt until the person acts, not on a timer", () => {
@@ -609,6 +674,67 @@ describe("SelectionBarButton", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy" }));
     await settle();
     expect(status.textContent).toBe("Copy failed");
+  });
+
+  it("announces a second failure while the first one's label still shows", async () => {
+    // A refusal inside the 1.5 seconds the first label shows put the same
+    // text in the region again, which changed nothing, so the person who
+    // tried again heard nothing.
+    vi.useFakeTimers();
+    render(
+      <CopyBar onClick={() => Promise.reject(new Error("Clipboard denied"))} />
+    );
+    const region = watchRegion();
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await settle();
+    expect(region.changed()).toBe(true);
+    expect(region.status.textContent).toBe("Copy failed");
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy failed" }));
+    await settle();
+    expect(region.changed(), "second refusal").toBe(true);
+    expect(region.status.textContent?.trim()).toBe("Copy failed");
+
+    // Every repeat, not only the first.
+    fireEvent.click(screen.getByRole("button", { name: "Copy failed" }));
+    await settle();
+    expect(region.changed(), "third refusal").toBe(true);
+    expect(region.status.textContent?.trim()).toBe("Copy failed");
+
+    // The region still empties when the label goes back, timed from the last.
+    act(() => {
+      vi.advanceTimersByTime(1499);
+    });
+    expect(screen.getByRole("button", { name: "Copy failed" })).toBeTruthy();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
+    expect(region.status.textContent).toBe("");
+    region.stop();
+  });
+
+  it("announces Copied again on a second copy while the first still shows", () => {
+    vi.useFakeTimers();
+    render(<Harness />);
+    const region = watchRegion();
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    expect(region.changed()).toBe(true);
+    expect(region.status.textContent).toBe("Copied");
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Copied" }));
+    expect(region.changed()).toBe(true);
+    expect(region.status.textContent?.trim()).toBe("Copied");
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(region.status.textContent).toBe("");
+    region.stop();
   });
 
   it("reserves the failed label's width on a text button", () => {
