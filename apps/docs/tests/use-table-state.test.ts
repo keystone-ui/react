@@ -90,6 +90,32 @@ describe("useTableState", () => {
     });
   });
 
+  it("hides no columns unless it is told to", () => {
+    const { result } = renderHook(useUsersState);
+    expect(sorted(result.current.hiddenColumns)).toEqual([]);
+  });
+
+  it("starts with the default hidden columns, and shows one again on toggle", () => {
+    const { result } = renderHook(() =>
+      useTableState<Filters, Key, "name" | "email", "email" | "finished">({
+        clearFor: (key) => ({ [key]: "" }),
+        defaultHiddenColumns: ["finished"],
+        defaultKeys: ["search"],
+        defaultPageSize: 10,
+        defaultSort: { direction: "asc", key: "name" },
+        emptyFilters: EMPTY,
+      })
+    );
+    expect(sorted(result.current.hiddenColumns)).toEqual(["finished"]);
+
+    act(() => result.current.toggleColumn("finished"));
+    expect(sorted(result.current.hiddenColumns)).toEqual([]);
+    act(() => result.current.toggleColumn("email"));
+    expect(sorted(result.current.hiddenColumns)).toEqual(["email"]);
+    // A view preference, not a query: no request would carry it.
+    expect(result.current.query).not.toHaveProperty("hiddenColumns");
+  });
+
   it("adds and removes exactly the ids it is given and keeps the rest", () => {
     const { result } = renderHook(useUsersState);
     act(() => result.current.toggleRow("other-page"));

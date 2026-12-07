@@ -100,7 +100,7 @@ describe("meta.keystoneui in registry.json", () => {
       expect(meta.flavourOf, item.name).toBe(parent);
       expect(byName.has(parent), `${item.name} parent`).toBe(true);
       expect(meta.minPackageVersion, item.name).toBe(
-        item.name === "npm/users-01" ? "1.0.0-beta.20" : undefined
+        item.name === "npm/users-01" ? "1.0.0-beta.27" : undefined
       );
     }
   });

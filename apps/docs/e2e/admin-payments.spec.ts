@@ -431,7 +431,9 @@ test.describe("payments filter pills", () => {
       .locator('[data-slot="table-head"]')
       .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("aria-sort")));
 
-    expect(sortStates.filter(Boolean)).toHaveLength(5);
+    // Four headers: Finished sorts too, but starts hidden (the Sort menu
+    // still offers it).
+    expect(sortStates.filter(Boolean)).toHaveLength(4);
     expect(sortStates.filter((state) => state && state !== "none")).toEqual([
       "ascending",
     ]);
@@ -607,8 +609,10 @@ test.describe("payments filter pills", () => {
   }) => {
     await openPayments(page);
 
-    // Eight columns need more room than the content area has. That is fine —
-    // the container is the scroller — but the document must never scroll.
+    // At the default 1280px window, beside the sidebar, the columns need more
+    // room than the content area has, even with Finished hidden. That is
+    // fine (the container is the scroller), but the document must never
+    // scroll.
     const { needs, has, docOverflow } = await page.evaluate(() => {
       const container = document.querySelector('[data-slot="table-container"]');
       return {
@@ -697,7 +701,8 @@ test.describe("payments filters on a phone", () => {
       "Amount",
       "Sort Created (Newest first)",
       // The desktop's view controls, which the phone toolbar has no room for.
-      "Columns 7 of 7",
+      // Finished starts hidden.
+      "Columns 6 of 7",
       "Export 18 rows",
     ]);
     expect(await appliedRows(page)).toEqual([]);
@@ -777,7 +782,8 @@ test.describe("payments filters on a phone", () => {
     ).toHaveCount(0);
 
     await page.getByRole("button", { name: "Back" }).click();
-    expect(await drawerRows(page)).toContain("Columns 6 of 7");
+    // Finished starts hidden, so Currency leaves five of the seven.
+    expect(await drawerRows(page)).toContain("Columns 5 of 7");
   });
 
   test("a step's Clear empties the value and keeps the operator", async ({
@@ -1443,6 +1449,26 @@ test.describe("payments view controls", () => {
     await expect(page.locator('td[data-column="currency"]')).toHaveCount(0);
   });
 
+  test("Finished starts hidden, and the Columns menu brings it back", async ({
+    page,
+  }) => {
+    await openPayments(page);
+    const finishedHeader = page.getByRole("columnheader", { name: "Finished" });
+    const finishedCells = page.locator('td[data-column="finishedAt"]');
+    await expect(finishedHeader).toHaveCount(0);
+    await expect(finishedCells).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Columns" }).click();
+    const item = page.getByRole("menuitemcheckbox", { name: "Finished" });
+    await expect(item).toHaveAttribute("aria-checked", "false");
+    await item.click();
+    await expect(item).toHaveAttribute("aria-checked", "true");
+    await closeMenu(page);
+
+    await expect(finishedHeader).toHaveCount(1);
+    await expect(finishedCells.first()).toBeVisible();
+  });
+
   test("a selection survives paging and exports only what was ticked", async ({
     page,
   }) => {
@@ -1531,6 +1557,33 @@ test.describe("payments view controls", () => {
       "Sort:Created(Newest first)"
     );
     expect(await rowCount(page)).toBe(10);
+  });
+});
+
+/**
+ * A laptop-sized window with the sidebar open leaves the payments card 1088px
+ * for its table. With every column on, the table needs 1160px and scrolled
+ * sideways from the first paint, so Finished starts hidden.
+ */
+test.describe("payments at 1440 with the sidebar open", () => {
+  test.use({ viewport: { height: 900, width: 1440 } });
+
+  test("the table fits without scrolling sideways", async ({ page }) => {
+    await openPayments(page);
+    await expect(
+      page.locator('[data-slot="sidebar"][data-state="expanded"]')
+    ).toBeVisible();
+
+    const { has, needs } = await page
+      .locator('[data-slot="table-container"]')
+      .evaluate((container) => ({
+        has: container.clientWidth,
+        needs: container.scrollWidth,
+      }));
+    expect(
+      needs,
+      `the table needs ${needs}px and has ${has}px`
+    ).toBeLessThanOrEqual(has);
   });
 });
 
