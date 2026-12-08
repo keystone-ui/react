@@ -79,22 +79,28 @@ test("the preview's pill titles stay on one line", async ({ page }) => {
     `${PREVIEW} [data-slot="field-label"][for^="demo-pill-"] [data-slot="field-title"]`
   );
   await expect(titles).toHaveCount(4);
-  const lines = await titles.evaluateAll((elements) =>
-    elements.map((element) => {
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      const tops = new Set(
-        [...range.getClientRects()].map((rect) => Math.round(rect.top))
-      );
-      return `${element.textContent}: ${tops.size}`;
-    })
-  );
-  expect(lines).toEqual([
-    "Social Media: 1",
-    "Search Engine: 1",
-    "Referral: 1",
-    "Other: 1",
-  ]);
+  // The preview lays out once its theme is applied and it is on screen;
+  // before that a title has no line boxes, so read until it has some.
+  await titles.first().scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      titles.evaluateAll((elements) =>
+        elements.map((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const tops = new Set(
+            [...range.getClientRects()].map((rect) => Math.round(rect.top))
+          );
+          return `${element.textContent}: ${tops.size}`;
+        })
+      )
+    )
+    .toEqual([
+      "Social Media: 1",
+      "Search Engine: 1",
+      "Referral: 1",
+      "Other: 1",
+    ]);
 });
 
 test("a heading font reaches the preview's titles", async ({ page }) => {
