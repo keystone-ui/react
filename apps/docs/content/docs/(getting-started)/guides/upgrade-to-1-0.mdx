@@ -62,7 +62,7 @@ Update style snapshots or read the bounding box. During a glide the pill sets in
 
 Remove positional and size transitions, including `transition-all`, from the pill slot. Color and opacity transitions can remain. The controller samples author insets when the switch starts, and its inline geometry takes precedence while moving. Percentage insets and the line's bar height are sampled when the switch starts; a change to them during the switch shows when it ends.
 
-At rest, inserting, reordering or closing tabs moves the pill with its tab immediately. Removing the active tab as its neighbour becomes active places the pill directly on the neighbour.
+At rest, inserting, reordering or closing tabs moves the pill with its tab immediately. Removing the active tab as its neighbor becomes active places the pill directly on the neighbor.
 
 A rapid selection starts the next glide from the pill's current box, clipped to the span of the tabs after the selection commits. If the boxes no longer overlap, the pill appears on the selected tab. If a participating tab is disconnected or belongs to another list when the controller next checks, the glide ends and the pill returns to its CSS position.
 
