@@ -69,6 +69,34 @@ test("titles inherit the body font until a heading font is set", async ({
     .toBe(body);
 });
 
+test("the preview's pill titles stay on one line", async ({ page }) => {
+  // Each pill hides its checkbox behind a negative margin. When that margin
+  // outweighed the box and the gap, every unchecked title got 2px less than
+  // its text, and FieldLabel's overflow-wrap: anywhere broke "Referral" and
+  // "Other" mid-word.
+  await page.goto("/theme-builder");
+  const titles = page.locator(
+    `${PREVIEW} [data-slot="field-label"][for^="demo-pill-"] [data-slot="field-title"]`
+  );
+  await expect(titles).toHaveCount(4);
+  const lines = await titles.evaluateAll((elements) =>
+    elements.map((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const tops = new Set(
+        [...range.getClientRects()].map((rect) => Math.round(rect.top))
+      );
+      return `${element.textContent}: ${tops.size}`;
+    })
+  );
+  expect(lines).toEqual([
+    "Social Media: 1",
+    "Search Engine: 1",
+    "Referral: 1",
+    "Other: 1",
+  ]);
+});
+
 test("a heading font reaches the preview's titles", async ({ page }) => {
   await page.goto("/theme-builder?heading=source-serif");
   const { title } = preview(page);

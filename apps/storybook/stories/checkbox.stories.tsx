@@ -14,6 +14,11 @@ import { Label } from "@keystoneui/react/label";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { layoutSettled } from "./worst-case/assertions";
+import {
+  animationsFinished,
+  expectWholePillTitles,
+} from "./worst-case/geometry";
 
 const meta = {
   title: "Components/Checkbox",
@@ -409,7 +414,7 @@ export const PillCheckboxGroup: Story = {
                       orientation="horizontal"
                     >
                       <Checkbox
-                        className="-ml-6 -translate-x-1 rounded-full transition-[margin,translate] duration-(--duration-fast) ease-(--ease-ks-out) data-checked:ml-0 data-checked:translate-x-0"
+                        className="-ms-5.5 -translate-x-2 rounded-full transition-[margin,translate] duration-(--duration-fast) ease-(--ease-ks-out) data-checked:ms-0 data-checked:translate-x-0 rtl:translate-x-2"
                         defaultChecked={option.value === "social-media"}
                         id={`pill-${option.value}`}
                         value={option.value}
@@ -429,9 +434,25 @@ export const PillCheckboxGroup: Story = {
     docs: {
       description: {
         story:
-          "Pill-style checkboxes with animated check indicator. The checkbox slides in from the left using CSS transitions on `margin-left` and `translate-x` when checked.",
+          "Pill-style checkboxes with animated check indicator. The checkbox slides in from the start edge using CSS transitions on `margin-inline-start` and `translate` when checked. Unchecked, its negative margin equals its width plus the gap, so it takes no room and each title keeps its own width.",
       },
     },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await layoutSettled();
+    expectWholePillTitles(canvasElement);
+
+    // Checking a pill slides its box in; the titles stay whole at rest.
+    const referral = canvas
+      .getByText("Referral")
+      .closest('[data-slot="field-label"]');
+    await userEvent.click(canvas.getByText("Referral"));
+    await expect(referral?.querySelector('[role="checkbox"]')).toHaveAttribute(
+      "data-checked"
+    );
+    await animationsFinished(canvasElement);
+    expectWholePillTitles(canvasElement);
   },
 };
 
