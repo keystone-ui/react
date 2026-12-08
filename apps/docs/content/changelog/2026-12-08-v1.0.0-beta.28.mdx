@@ -1,0 +1,20 @@
+---
+version: "1.0.0-beta.28"
+date: "2026-12-08"
+description: "What shipped in v1.0.0-beta.28"
+excerpt: "1 change in this release."
+---
+
+## Patch changes
+
+### A `FieldTitle` in a horizontal `Field` sizes from its own text
+
+Before, it was `w-fit`, which resolves against the whole row and ignores a sibling's negative margin. Pill recipes that hide a checkbox behind a margin larger than the box and its gap gave the title less width than its text, and `FieldLabel`'s word breaking then split a word like "Referral" mid-way. The title now takes its text's width and still wraps when the row is too narrow.
+
+## Blocks and registry
+
+Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
+
+### checkbox-pill-group: labels stay on one line
+
+The hidden checkbox in each pill took 2px more than its own width, so unchecked labels wrapped ("Search Engine") or broke mid-word ("Referral"). It now takes no width, and it also stays hidden in right-to-left layouts.
