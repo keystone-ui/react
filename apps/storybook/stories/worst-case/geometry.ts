@@ -53,6 +53,60 @@ export function textRects(element: Element): DOMRect[] {
   return rects;
 }
 
+/** How many lines the text under `element` paints on. */
+export function lineCount(element: Element): number {
+  const tops = textRects(element)
+    .map((rect) => rect.top)
+    .sort((a, b) => a - b);
+  // Rects on one line can differ by a fraction of a pixel.
+  return tops.filter((top, i) => i === 0 || top - tops[i - 1] > 2).length;
+}
+
+/**
+ * Every pill title under `root` that wraps while its pill is narrower than
+ * its row. A pill in a wrapping row is sized from its own text, so its title
+ * fits on one line unless something beside the title takes width the title
+ * was sized for, such as a hidden checkbox whose negative margin outweighs
+ * its box and the gap. FieldLabel's `overflow-wrap: anywhere` then breaks a
+ * word where the width runs out ("Referra|l"). A pill as wide as its row may
+ * wrap: its label is longer than the row.
+ */
+export function findSqueezedPillTitles(root: Element): string[] {
+  const out: string[] = [];
+  for (const title of root.querySelectorAll(
+    '[data-slot="field-label"] [data-slot="field-title"]'
+  )) {
+    const label = title.closest('[data-slot="field-label"]');
+    const row = label?.parentElement;
+    if (!(label && row) || getComputedStyle(row).flexWrap !== "wrap") {
+      continue;
+    }
+    const style = getComputedStyle(row);
+    const room =
+      row.clientWidth -
+      Number.parseFloat(style.paddingLeft) -
+      Number.parseFloat(style.paddingRight);
+    const width = label.getBoundingClientRect().width;
+    const lines = lineCount(title);
+    if (lines > 1 && width < room - 1) {
+      out.push(
+        `"${title.textContent?.trim()}" wraps onto ${lines} lines in a ${width.toFixed(1)}px pill, in a ${room.toFixed(1)}px row`
+      );
+    }
+  }
+  return out;
+}
+
+/** Throws, naming each, when a pill title wraps with room left in its row. */
+export function expectWholePillTitles(root: Element): void {
+  const squeezed = findSqueezedPillTitles(root);
+  if (squeezed.length > 0) {
+    throw new Error(
+      `expectWholePillTitles: ${squeezed.length} squeezed title(s)\n${squeezed.map((line) => `  - ${line}`).join("\n")}`
+    );
+  }
+}
+
 const intersects = (a: DOMRect, b: DOMRect, tolerance: number) =>
   a.left < b.right - tolerance &&
   b.left < a.right - tolerance &&

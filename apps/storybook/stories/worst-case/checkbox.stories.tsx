@@ -13,6 +13,7 @@ import { expectNoOverflow, layoutSettled } from "./assertions";
 import { expectReadableEllipses } from "./content-assertions";
 import { LABELS, TAGS } from "./fixtures";
 import { WorstCaseFrame, worstCaseRoot } from "./frame";
+import { expectWholePillTitles, lineCount } from "./geometry";
 
 /**
  * Checkbox under worst-case data, in a 320px frame. The box renders no text;
@@ -50,7 +51,7 @@ function Pills({ labels }: { labels: readonly string[] }) {
               orientation="horizontal"
             >
               <Checkbox
-                className="-ml-6 -translate-x-1 rounded-full data-checked:ml-0 data-checked:translate-x-0"
+                className="-ms-5.5 -translate-x-2 rounded-full data-checked:ms-0 data-checked:translate-x-0 rtl:translate-x-2"
                 id={`pill-${label}`}
                 value={label}
               />
@@ -67,6 +68,7 @@ async function check(root: HTMLElement) {
   await layoutSettled();
   expectNoOverflow(root);
   expectReadableEllipses(root);
+  expectWholePillTitles(root);
 }
 
 export const Demo: Story = {
@@ -90,7 +92,15 @@ export const WorstCase: Story = {
     </WorstCaseFrame>
   ),
   play: async ({ canvasElement }) => {
-    await check(worstCaseRoot(canvasElement));
+    const root = worstCaseRoot(canvasElement);
+    await check(root);
+    // The positive control for expectWholePillTitles: a label longer than
+    // the row still wraps, so the check above is not passing on pills that
+    // cannot wrap at all.
+    const titles = [...root.querySelectorAll('[data-slot="field-title"]')];
+    if (!titles.some((title) => lineCount(title) > 1)) {
+      throw new Error("No pill title wraps, though one is wider than the row");
+    }
   },
 };
 
