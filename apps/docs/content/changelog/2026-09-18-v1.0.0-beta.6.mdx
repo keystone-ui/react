@@ -21,7 +21,7 @@ Other notes:
 - `InputOTP` is no longer built on a preview API. Base UI un-previewed OTP Field in 1.6.0 (`OTPFieldPreview` → `OTPField`, #5029); no keystoneui API changes as a result, since the alias was internal. With Drawer un-previewed back in 1.3.0, this library now consumes zero preview APIs.
 - Across the three releases Base UI added, removed, or renamed **no** components — the exported surface is identical to 1.4.1. These were the only two breaking changes.
 - Accessibility output changed in a few places upstream, all corrections rather than regressions: the `region` role moved off `Accordion.Root` to the panel where APG prescribes it (#4961), redundant ARIA attributes were dropped from `Radio.Root` (#5213), an invalid `aria-orientation` was dropped from `ToggleGroup`'s `role="group"` (#4628), and listbox separator semantics were fixed in `Select` / `Combobox` (#5399). If you assert on any of these in tests, expect to update them.
-- Form behaviour: `CheckboxGroup` and `RadioGroup` now submit values matching native form submission (#5218, #5238), and `disabled` cascades from Root to Item in `Menu` / `Select` / `Combobox` (#5363, #5365).
+- Form behavior: `CheckboxGroup` and `RadioGroup` now submit values matching native form submission (#5218, #5238), and `disabled` cascades from Root to Item in `Menu` / `Select` / `Combobox` (#5363, #5365).
 - `input-otp` was removed from the `input-otp` registry entry's dependencies — that npm package stopped being used when the component moved to Base UI, so shadcn-CLI installs were pulling an unused package and missing `@base-ui/react`.
 
 ---
@@ -72,7 +72,7 @@ measured 3.10:1 on the success green — a WCAG failure, and exactly the mistake
 already documented for `--warning-foreground`. Dark text gives 4.60 light /
 6.55 dark. If you have already copied the token block, re-copy it.
 
-**The chart ramp separates by lightness, not hue.** Every form of colour-vision
+**The chart ramp separates by lightness, not hue.** Every form of color-vision
 deficiency preserves lightness while collapsing hue, so the ramp staggers
 lightness deliberately rather than pairing each hue with the lightness that
 looks natural for it. That is not a theoretical concern: a straight port of a
@@ -97,7 +97,7 @@ fails on regression rather than asserting compliance.
 
 One thing it records rather than fixes: `--destructive-foreground` on
 `--destructive` is 4.47:1 light and 2.63:1 dark, below AA. That predates these
-tokens and is the label colour on every destructive Button in every theme, so
+tokens and is the label color on every destructive Button in every theme, so
 re-picking it deserves its own decision. The test pins it so it cannot get
 worse.
 
@@ -143,7 +143,7 @@ The visible failure was worse than a menu that lingers: Base UI keeps a fullscre
 
 `DropdownMenuRadioItem` therefore re-defaults `closeOnClick` to `true`, which is also what Radix — and so shadcn — does on select, so a ported menu behaves the way its author expects. `DropdownMenuCheckboxItem` keeps Base UI's `false`; the asymmetry is the decision.
 
-Pass `closeOnClick={false}` to restore the previous behaviour, for a menu that reveals further controls once a choice is made.
+Pass `closeOnClick={false}` to restore the previous behavior, for a menu that reveals further controls once a choice is made.
 
 ---
 
@@ -238,7 +238,7 @@ Between them these make a read-only detail view possible. The library had no way
 
 Columns deliberately stay in `className`. A multi-column record is four classes on the element you already style, `grid` supersedes the component's default `flex`, and the stacked row gap survives alongside your own `gap-x-*`. Layout belongs at the call site here.
 
-Both default to today's behaviour, and that is verified rather than asserted: across all six existing demos — 85 elements — no class was removed and no element changed size. Only inert `group-data-[orientation=stacked]` classes were added.
+Both default to today's behavior, and that is verified rather than asserted: across all six existing demos — 85 elements — no class was removed and no element changed size. Only inert `group-data-[orientation=stacked]` classes were added.
 
 **`CopyButton`** copies a value and confirms it, pairing with a value rather than wrapping it so it composes beside a monospace ID, inside an `InputGroup`, or in a table cell. The affordance is trivial; the reason it is a component is that the hand-rolled version was not. The same snippet appeared five times in this repo, and every copy shared three defects: the reset timer was never cleared, so a click followed by an unmount set state on a dead component; `writeText` was not awaited, so a rejection surfaced as an unhandled promise; and the failure path showed a tick anyway. Clipboard writes fail whenever the document is unfocused or the origin is insecure, and a false confirmation is worse than none — the user finds out when they paste.
 
@@ -253,11 +253,11 @@ helper rather than a full tile: a KPI tile is a `Card` with a label, a number
 and a change, and `Card` already provides the surface system, so giving `Stat`
 its own root would duplicate it.
 
-The part that carries real logic is the tone. Colour comes from what the metric
+The part that carries real logic is the tone. Color comes from what the metric
 *means*, not from the sign of the delta — revenue rising is good, p95 latency
 rising is not, a headcount moving is neither. `StatDelta` takes a `direction`
 (`"up-is-good"` | `"down-is-good"` | `"neutral"`) and derives the tone from the
-direction and the sign together. The arrow follows the **sign** while the colour
+direction and the sign together. The arrow follows the **sign** while the color
 follows the **tone**, so a green down-arrow is correct for a `down-is-good`
 metric that improved.
 
@@ -272,7 +272,7 @@ digit count, a sign convention and a unit, none of which a component should
 decide for every consumer. `deltaTone` is exported for the same decision outside
 a `StatDelta`.
 
-Tone by colour alone fails WCAG 1.4.1, so `StatDelta` also renders a visually
+Tone by color alone fails WCAG 1.4.1, so `StatDelta` also renders a visually
 hidden "improving" / "declining" / "needs attention" qualifier, suppressed when
 the caller supplies their own `aria-label`.
 
@@ -447,13 +447,13 @@ from 74px to 54px, and title + description from 82px to 66px.
 
 Alongside it:
 
-- Row children are vertically centred. The text block previously stretched to
+- Row children are vertically centered. The text block previously stretched to
   the row height (set by the close button) and left the title hanging at its
   top edge — 12px above it, 21px below.
-- The leading semantic icon is centred rather than pinned to the first line.
+- The leading semantic icon is centered rather than pinned to the first line.
 - The description is `text-sm` (14px), matching every other description in the
   library; it was the lone `text-xs`.
-- Semantic types colour only their icon. The title and description stay
+- Semantic types color only their icon. The title and description stay
   neutral, so the icon carries the signal instead of the type tinting the text.
 - Dropped the `max-sm:` wrap, so the text column and the button column hold at
   every width: the message wraps short of the buttons instead of one of them
@@ -461,7 +461,7 @@ Alongside it:
 
 Docs fix: the `toast()` reference listed `duration` as defaulting to `4000`
 (it is `5000`) and documented a `richColors` prop on `Toaster` that has never
-existed — semantic colours are always applied.
+existed — semantic colors are always applied.
 
 ---
 
@@ -661,7 +661,7 @@ the rule it names is being out-specified by another — which is precisely how
 `Card`'s `--card-spacing` API first shipped broken. These assert resolved
 values instead: the flush card's padding really computes to `0px` at every
 size, the two Card variants differ in fill while sharing interior geometry, and
-a `down-is-good` metric that fell resolves to the *same* colour as an
+a `down-is-good` metric that fell resolves to the *same* color as an
 `up-is-good` metric that rose.
 
 They live in `apps/storybook` rather than `packages/ui` because that jsdom
@@ -677,7 +677,7 @@ now; everywhere else says `50+`, and the policy is written down.
 
 ### `NativeSelect`'s dropdown no longer renders white in dark mode.
 
-The closed control was always correct — it computes the same background and colour as `Input` in both themes. The open list was not. Chromium paints a `<select>` popup from the control's own background, and `--input-bg` is `transparent` in light and a 5% white wash in dark, so there was nothing opaque to paint the list against and Chromium fell back to its default white. In dark mode that put near-white option text on a white popup.
+The closed control was always correct — it computes the same background and color as `Input` in both themes. The open list was not. Chromium paints a `<select>` popup from the control's own background, and `--input-bg` is `transparent` in light and a 5% white wash in dark, so there was nothing opaque to paint the list against and Chromium fell back to its default white. In dark mode that put near-white option text on a white popup.
 
 The options now name `--popover` and `--popover-foreground` themselves, which is the same surface `Select`'s listbox uses — so the two selects' dropdowns match. The control keeps `--input-bg`, because matching `Input` is the whole point of it.
 
@@ -826,7 +826,7 @@ The `[data-slot=table-container]` wrapper set only `overflow-x: auto`. Per CSS O
 
 `TablePagination` accepts `children` to replace its default composition, and five of its six structural elements were already named, `data-slot`-bearing parts. The sixth — the wrapper holding the page size, the status and the buttons — was a bare `div`, so anyone taking the composition path had no way to reproduce it except by copying `flex w-full items-center gap-6 lg:w-fit lg:gap-8`. All three blocks in this repo had copied it verbatim.
 
-`TablePaginationControls` names it, with `data-slot="table-pagination-controls"`. No props, no behaviour, no new dependency — it makes the compound complete rather than larger. The default composition renders exactly what it did before, which is what the test asserts.
+`TablePaginationControls` names it, with `data-slot="table-pagination-controls"`. No props, no behavior, no new dependency — it makes the compound complete rather than larger. The default composition renders exactly what it did before, which is what the test asserts.
 
 ---
 

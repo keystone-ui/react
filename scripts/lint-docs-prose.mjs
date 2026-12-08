@@ -159,14 +159,20 @@ const ELLIPSIS_RE = /\.{3}/g;
 const BANNED_RE = /\b(?:easy|simple|simply|quick|just|very|really)\b/gi;
 // British spellings, with their American form. The docs follow the CSS
 // (`color`, `--color-*`), so prose and code read the same way.
-const US_SPELLING = new Map([
+// `tests/changelog-spelling.test.ts` holds the changelogs and changesets to
+// the same list.
+export const US_SPELLING = new Map([
   ["colour", "color"],
   ["colours", "colors"],
   ["coloured", "colored"],
+  ["colouring", "coloring"],
   ["behaviour", "behavior"],
   ["behaviours", "behaviors"],
   ["centre", "center"],
+  ["centres", "centers"],
   ["centred", "centered"],
+  ["neighbour", "neighbor"],
+  ["neighbours", "neighbors"],
   ["favour", "favor"],
   ["favourite", "favorite"],
   ["grey", "gray"],

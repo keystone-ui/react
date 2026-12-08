@@ -23,7 +23,7 @@ On a Tag with `remove`, `className`, `style`, `dir` and `hidden` go to the pill,
 
 What a removable Tag costs compared with the child form:
 
-- `justify-*`, `gap-*` and `cursor-*` classes act on the pill, not on the label row inside the toggle. In a stretched pill the label stays centred; `[&>[data-slot=tag-toggle]]:justify-start` puts it at the start (the X stays at the end).
+- `justify-*`, `gap-*` and `cursor-*` classes act on the pill, not on the label row inside the toggle. In a stretched pill the label stays centered; `[&>[data-slot=tag-toggle]]:justify-start` puts it at the start (the X stays at the end).
 - `ref` lands on the toggle and `style` on the pill, so a library that measures the ref and moves the styled element (drag and drop, an anchored popup) sees two different elements.
 - A custom control that is not a `TagRemove` is not disabled with the Tag: it stays tabbable and clickable.
 - A `Tag remove` placed directly in a plain Base UI `ToggleGroup` gets none of the X's key handling: arrows, Home and End pressed on the X act from the group's current item rather than from the X's own Tag, and Shift+Tab goes to the previous tab stop rather than to the X's own toggle. Inside a group, use `TagGroup` with `onRemove`.
@@ -50,7 +50,7 @@ Unchanged: a Tag without `remove` renders exactly as before, and `<Tag>React<Tag
 
 ### Carousel auto-hide arrows keep Button's transitions
 
-With `autoHideArrows`, the previous and next arrows transitioned only `opacity`: the fade's `transition-opacity` replaced Button's own transition list, so the hover colour and press scale snapped. The arrows now fade and keep every transition Button has.
+With `autoHideArrows`, the previous and next arrows transitioned only `opacity`: the fade's `transition-opacity` replaced Button's own transition list, so the hover color and press scale snapped. The arrows now fade and keep every transition Button has.
 
 ---
 

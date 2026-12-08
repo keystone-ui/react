@@ -15,7 +15,7 @@ Breaking:
 - The `prefers-reduced-motion` rule no longer uses `!important`. It still stops every Tailwind utility and every library transition, but your own rules that set a duration themselves — `a { transition: color 200ms }`, `html { scroll-behavior: smooth }`, or a `--duration-*` override placed after the import — are no longer forced to zero; give them a reduced-motion rule of their own.
 - `Drawer` now layers at `--z-drawer` (40), below `Modal` (50). A drawer opened from inside a modal renders behind it; before, both sat at 50 and DOM order decided.
 - `Progress` and `CircularProgress` fill transitions run at `--duration-slow` (250ms) instead of 500ms.
-- The thin, token-coloured scrollbar skin no longer applies to every element. Add `ks-scrollbar` to `<html>` to restore it everywhere, or to a single scroll container.
+- The thin, token-colored scrollbar skin no longer applies to every element. Add `ks-scrollbar` to `<html>` to restore it everywhere, or to a single scroll container.
 
 Reduced motion:
 
@@ -33,4 +33,4 @@ Component fixes:
 
 ## Patch changes
 
-### Modal, AlertDialog and Drawer now use the popover surface.** They painted with `bg-background`, the page's own colour, so in dark mode a modal over its dimmed backdrop all but disappeared. They now paint `bg-popover text-popover-foreground` like every other floating surface, and Modal and AlertDialog take the same `ring-popup-ring` hairline as the popups. Light mode is unchanged: both tokens are white in every shipped theme.
+### Modal, AlertDialog and Drawer now use the popover surface.** They painted with `bg-background`, the page's own color, so in dark mode a modal over its dimmed backdrop all but disappeared. They now paint `bg-popover text-popover-foreground` like every other floating surface, and Modal and AlertDialog take the same `ring-popup-ring` hairline as the popups. Light mode is unchanged: both tokens are white in every shipped theme.
