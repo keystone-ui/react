@@ -6,7 +6,7 @@
     "clean": "turbo run clean && rm -rf node_modules",
     "changeset": "changeset",
     "sync-unreleased": "node scripts/sync-unreleased.mjs",
-    "version-packages": "node scripts/sync-unreleased.mjs && changeset version && node scripts/rotate-changelog.mjs",
+    "version-packages": "node scripts/sync-unreleased.mjs && changeset version && node scripts/rotate-changelog.mjs && node scripts/sync-unreleased.mjs",
     "release": "turbo run build --filter=@keystoneui/storybook^... --filter=@keystoneui/mcp && node scripts/publish-latest.mjs",
     "preview-storybook": "turbo run preview-storybook",
     "test": "turbo run test",

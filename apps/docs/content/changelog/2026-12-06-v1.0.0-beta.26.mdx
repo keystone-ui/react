@@ -24,3 +24,15 @@ A wrapped labelled `Countdown` no longer ends a line on a separator: each colon 
 `InputOTP`'s loading state uses `Spinner`, hidden from assistive technology. An emoji in `EmojiPicker` now draws at the full 20px in a 28px cell. `Toggle` presses to the same 0.98 scale as `Button`. The end fade of `ks-scroll-fade-x` now reaches zero in a right-to-left row scrolled to its end.
 
 `TableColumnResizer` gives a finger a 24px handle, reaching inward from the head's end edge and capped at a third of the head, so a narrow column keeps the rest for its own label or sort button. The handle stays 8px under a mouse. On touch, a sort button that fills its head gives the last 12px of its width (16px in a small table) to the handle, so a tap there no longer sorts. A column resize and a `ColorPicker` drag now follow the pointer that started them: a second finger landing on the handle or the field no longer moves it, and lifting that finger no longer ends the drag.
+
+## Blocks and registry
+
+Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
+
+- **admin-01**: on the collapsed sidebar rail, only the first icon label waits for the tooltip delay and the next ones show at once. A `showOnHover` menu action stays visible on touch tablets, and Copy IDs shows "Copied" only once the clipboard write lands, announcing a refusal to screen readers.
+- **leads-01**: only the first finger drags the composer, so a second touch no longer pulls it. Rows that change place after a sort or filter ease in and out, and under reduced motion the composer fades in place instead of appearing at once.
+- **tickets-01**: a press on a row's grip stays a press until it travels 4px, as in `SortableList`. Columns keep their widths across pages and sorts, and the table fits without scrolling sideways from 1280px.
+- **context-01, inline-citation-01**: a tap opens and closes the hover card on a phone, and a tap outside closes it. A citation tap no longer leaves the reply; the card's Open source link follows the source.
+- **terminal-01, file-tree-01**: a running command is a collapsible row from its first frame instead of reshaping when output arrives. In a narrow file tree at large text, deep names wrap whole so their ends stay readable.
+- **bet-slip-01, signup-01**: the remove button has a 40px press target while still looking 24px. signup-01 shows an empty strength track before a password instead of a blank gap.
+- **tickets-01, betting-panel-01 to 04, profile-dropdown-01**: status, health, risk and verified colors use Badge tones and the status tokens instead of palette colors, so they follow the theme and hold contrast. The profile trigger is announced by the user's name and the unread count.
