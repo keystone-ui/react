@@ -38,9 +38,9 @@
 
 - 5e436bd: Reduced motion is gentler and stops animating what nobody declared, keyboard-opened Select and Combobox lists and keyboard-toggled Accordion and Collapsible panels appear at once, and every transition reads a motion token
   
-  The `prefers-reduced-motion: reduce` rule in `base.css` gave every element a 0.01ms transition. An element's `transition-property` defaults to `all`, so every style change on the page became a real transition: a layout, an outline, a theme switch, a colour the element never asked to animate. The rule now sets `transition-duration: 0s` and `transition-delay: 0s`, and a `0s` transition never starts. Animations keep their 0.01ms duration and a single iteration, so `animationend` still fires. Spinners and indeterminate progress keep moving, and so do Message's typing dots now.
+  The `prefers-reduced-motion: reduce` rule in `base.css` gave every element a 0.01ms transition. An element's `transition-property` defaults to `all`, so every style change on the page became a real transition: a layout, an outline, a theme switch, a color the element never asked to animate. The rule now sets `transition-duration: 0s` and `transition-delay: 0s`, and a `0s` transition never starts. Animations keep their 0.01ms duration and a single iteration, so `animationend` still fires. Spinners and indeterminate progress keep moving, and so do Message's typing dots now.
   
-  Under reduced motion, the surfaces that appear and leave keep a short opacity fade instead of popping in: Popover, HoverCard, DropdownMenu, Select, Combobox, Tooltip, Modal, AlertDialog, Drawer, Toast, SelectionBar, the MessageScroller jump button and FieldError. They fade in place over the new `--duration-fade` token (125ms in, 100ms out) and drop their scale, slide and off-screen transform. Hover and press colours change at once. If your own CSS overrides these surfaces' transitions, check it under reduced motion.
+  Under reduced motion, the surfaces that appear and leave keep a short opacity fade instead of popping in: Popover, HoverCard, DropdownMenu, Select, Combobox, Tooltip, Modal, AlertDialog, Drawer, Toast, SelectionBar, the MessageScroller jump button and FieldError. They fade in place over the new `--duration-fade` token (125ms in, 100ms out) and drop their scale, slide and off-screen transform. Hover and press colors change at once. If your own CSS overrides these surfaces' transitions, check it under reduced motion.
   
   Select and Combobox now mark their popup `data-instant` when it opens or closes from the keyboard, as Base UI does for menus and popovers, so the list appears and leaves without a transition. `Select` and `Combobox` are now thin wrappers around the Base UI roots, with the same props. Accordion and Collapsible do the same for a panel toggled with Enter or Space: it opens and closes at once, while a pointer press keeps the height glide. Accordion's `onValueChange` type now includes Base UI's event details as its second argument, which it already received.
   
@@ -48,7 +48,7 @@
   
   Carousel jumps to a slide from its arrows, the arrow keys and its dots under reduced motion, instead of gliding with Embla's physics. Stepper animates its height only while a step change plays; a resize inside a step, such as an error line appearing, follows the content at once, and reduced motion never animates the height. ColorPicker's custom panel closes at once under reduced motion instead of waiting 400ms.
   
-  Toggle's drawn check takes `--duration-base` like Checkbox's, so the same check draws at the same speed. The MessageScroller jump button leaves at two thirds of its enter time and keeps Button's hover and press fills easing. Toast's buttons, Badge, Breadcrumb links, the Combobox chips field, InputGroup, InputOTP slots, NativeSelect, Tabs triggers, Tag and Textarea now time their colour transitions from `--duration-fast` on `--ease-ks-out`, like every other control, instead of Tailwind's 150ms default curve. ColorPicker and Attachment fall back to 180ms, the token's value, when `base.css` is missing. The skeleton shimmer sweeps at a constant speed.
+  Toggle's drawn check takes `--duration-base` like Checkbox's, so the same check draws at the same speed. The MessageScroller jump button leaves at two thirds of its enter time and keeps Button's hover and press fills easing. Toast's buttons, Badge, Breadcrumb links, the Combobox chips field, InputGroup, InputOTP slots, NativeSelect, Tabs triggers, Tag and Textarea now time their color transitions from `--duration-fast` on `--ease-ks-out`, like every other control, instead of Tailwind's 150ms default curve. ColorPicker and Attachment fall back to 180ms, the token's value, when `base.css` is missing. The skeleton shimmer sweeps at a constant speed.
 
 ## 1.0.0-beta.24
 
@@ -69,7 +69,7 @@
   
   The `hover:` variant in `base.css` now applies under `(hover: hover) and (pointer: fine)`, a mouse or a trackpad. Before, it needed only `(hover: hover)`, and Android phones that report a hover-capable screen kept a tapped control in its hover state. The variant replaces Tailwind's `hover:` for your whole app, so your own `hover:` classes are gated the same way. A device that hovers with a coarse pointer, such as a TV browser, no longer shows hover styles; focus and press styles still show.
   
-  Every hover tone in the library has an `active:` twin, the press feedback on a phone. SelectionBar buttons and links and the Combobox chip's remove button replaced Button's hover colours but kept its press colours, so a tap flashed the page's accent on them. A `variant="link"` Button showed nothing on a tap. Tabs, Tag and TagRemove, Toast's buttons, the Table sort button, the SortableList grip, Carousel dots, Badge links and Questionnaire choices now draw their own press in place of the browser's grey tap flash. Checkbox and RadioGroup take `touch-manipulation`, so two quick taps toggle twice instead of zooming. Bubble's linked content applied its hover fill through a raw `:hover` that no media query gated; it now uses the variant. EmojiPicker cells take `touch-manipulation` too, like IconPicker's.
+  Every hover tone in the library has an `active:` twin, the press feedback on a phone. SelectionBar buttons and links and the Combobox chip's remove button replaced Button's hover colors but kept its press colors, so a tap flashed the page's accent on them. A `variant="link"` Button showed nothing on a tap. Tabs, Tag and TagRemove, Toast's buttons, the Table sort button, the SortableList grip, Carousel dots, Badge links and Questionnaire choices now draw their own press in place of the browser's gray tap flash. Checkbox and RadioGroup take `touch-manipulation`, so two quick taps toggle twice instead of zooming. Bubble's linked content applied its hover fill through a raw `:hover` that no media query gated; it now uses the variant. EmojiPicker cells take `touch-manipulation` too, like IconPicker's.
   
   A flick past the end of a Popover, DropdownMenu or Select list, a Command list in a dialog or popover, a Modal, or the EmojiPicker or IconPicker grid now stops there instead of scrolling the page behind it.
   
@@ -170,7 +170,7 @@
   
   - `Message` lays out one turn: an avatar beside a column of header, bubbles and footer. `align="end"` mirrors it for the current user's own messages, and `MessageGroup` spaces a run of turns.
   - `Bubble` is the surface the words go on, in six tones: `default`, `muted`, `secondary`, `outline`, `ghost` and `destructive`. `BubbleContent` can render as a button or a link to make the whole bubble pressable, and `BubbleReactions` pins emoji reactions to its edge.
-  - `MessageScroller` is the scrolling log of a conversation. It opens at the latest message, follows a streaming reply with `autoScroll` until the reader scrolls up, keeps the reader's place when older messages are prepended, and shows a jump-to-latest button. Its scroll behaviour comes from `@shadcn/react` (MIT), pinned to 0.3.1, which `@keystoneui/react` now depends on.
+  - `MessageScroller` is the scrolling log of a conversation. It opens at the latest message, follows a streaming reply with `autoScroll` until the reader scrolls up, keeps the reader's place when older messages are prepended, and shows a jump-to-latest button. Its scroll behavior comes from `@shadcn/react` (MIT), pinned to 0.3.1, which `@keystoneui/react` now depends on.
   - `MessageTyping` says someone is writing, as shimmering text or with `MessageTypingDots`.
   - `MessageFooter` is now a fixed 24px row, so the avatar lines up with the last bubble whatever the footer holds.
 - 22b5273: New `PromptInput`, `Attachment`, `Marker` and `Suggestions` components for chat screens.
@@ -187,7 +187,7 @@
   - New `CodeBlockLine` part, with `variant` `default`, `added`, `removed` or `highlighted`, for lines you build yourself. Added and removed lines draw a `+` or `−` marker that a selection does not copy.
   - `CodeBlockContent` takes `lines` to render highlighted nodes in place of each line's text, keeping line numbers, `highlightLines` and `diff`.
   - `CodeBlockContent` now sets `dir="ltr"`, so code reads left to right on a right-to-left page.
-  - New `@keystoneui/react/use-highlighted-code` (`useHighlightedCode`) and `@keystoneui/react/code-highlight` (`highlightCode` for Server Components, `stripAnsi`) highlight with Shiki's JavaScript engine: no WASM, 13 languages that load on first use, and `"ansi"` for terminal colours. Colours come from your theme's tokens in light and dark, and while code streams only the new lines are tokenized. Shiki is an optional peer dependency: install `shiki` to use these two subpaths. `@keystoneui/react/code-block` does not import it.
+  - New `@keystoneui/react/use-highlighted-code` (`useHighlightedCode`) and `@keystoneui/react/code-highlight` (`highlightCode` for Server Components, `stripAnsi`) highlight with Shiki's JavaScript engine: no WASM, 13 languages that load on first use, and `"ansi"` for terminal colors. Colors come from your theme's tokens in light and dark, and while code streams only the new lines are tokenized. Shiki is an optional peer dependency: install `shiki` to use these two subpaths. `@keystoneui/react/code-block` does not import it.
   - Existing `CodeBlock` usage is unchanged.
 - d2d6503: Titles use `--font-heading` when you set it
   
@@ -212,7 +212,7 @@
   
   - `aria-busy` is gone because JAWS can hide the contents of an element marked busy, which would take the button's name with it.
   - A loading button is now unavailable through `aria-disabled` instead of the native `disabled` attribute, so it stays in the tab order. Focus is no longer lost when a pressed button starts loading. Clicks and key presses are still ignored, and it looks the same as before.
-  - A button that is also `disabled` stays natively disabled. Pass `focusableWhenDisabled={false}` to get the old behaviour.
+  - A button that is also `disabled` stays natively disabled. Pass `focusableWhenDisabled={false}` to get the old behavior.
   
   For tests: a loading button is no longer matched by `toBeDisabled()`; check `aria-disabled="true"` instead. Snapshots lose `aria-busy` and the `disabled` attribute and gain `aria-disabled`.
 
@@ -221,7 +221,7 @@
 ### Minor Changes
 
 - 045ce22: SelectTrigger takes `variant="ghost"`: no edge or fill until hover, focus or open, for a select inside a table row. Every trigger's chevron is softer at rest (muted at 70%) and returns to the muted color on hover, focus and while open.
-- 846678c: SelectionBar: the bar is now a Base UI Toolbar (one tab stop, arrow keys move between actions) named by its `SelectionBarLabel`. It keeps showing its last contents while it slides out, so a label written from the live count no longer flashes "0 selected", and it ignores clicks during the exit. New `onClear` makes Escape clear the selection and lets `SelectionBarClose` work without an `onClick`. New `position="sticky"` centres the bar on its content column beside a sidebar. Focus returns to where it came from when an action closes the bar, and a persistent live region announces the count. The surface now paints `bg-foreground text-background`, so custom themes reach it, and it sits on `--z-sticky` (30, below drawers) instead of a literal `z-40`. `SelectionBarButton` gains `shortcut`, `confirmLabel`, `doneLabel` and `disabledReason`; disabled buttons stay focusable and set `aria-disabled` instead of `disabled`. Below 42rem of room, an action with an icon and text shows the icon alone (its text stays as the accessible name) and keyboard hints hide; opt out per button with `collapseLabel={false}`.
+- 846678c: SelectionBar: the bar is now a Base UI Toolbar (one tab stop, arrow keys move between actions) named by its `SelectionBarLabel`. It keeps showing its last contents while it slides out, so a label written from the live count no longer flashes "0 selected", and it ignores clicks during the exit. New `onClear` makes Escape clear the selection and lets `SelectionBarClose` work without an `onClick`. New `position="sticky"` centers the bar on its content column beside a sidebar. Focus returns to where it came from when an action closes the bar, and a persistent live region announces the count. The surface now paints `bg-foreground text-background`, so custom themes reach it, and it sits on `--z-sticky` (30, below drawers) instead of a literal `z-40`. `SelectionBarButton` gains `shortcut`, `confirmLabel`, `doneLabel` and `disabledReason`; disabled buttons stay focusable and set `aria-disabled` instead of `disabled`. Below 42rem of room, an action with an icon and text shows the icon alone (its text stays as the accessible name) and keyboard hints hide; opt out per button with `collapseLabel={false}`.
 - 045ce22: ToggleGroup takes `indicator` (`"check"` or `"checkbox"`), set once on the group, so every pressed item shows a drawn check before its label, for a `multiple` group whose items each turn something on. `ToggleGroupItem` takes `indicator` too, to override the group. `ToggleIndicator` is exported from `@keystoneui/react/toggle`.
 
 ### Patch Changes
@@ -378,7 +378,7 @@
 
 ### Minor Changes
 
-- 780faa7: Destructive colours now meet WCAG AA contrast in light and dark mode
+- 780faa7: Destructive colors now meet WCAG AA contrast in light and dark mode
   
   The label on a destructive Button did not reach the 4.5:1 contrast ratio WCAG AA asks of normal text. It now does in the style item, all six registry themes and every theme the theme builder generates:
   
@@ -395,7 +395,7 @@
   - **Toast and Alert icons.** The success and warning icons paint the text tokens too. Toast's icons rise to the same figures. On an Alert's tint, the success icon rises from 2.87:1 to 4.41:1 and the warning icon from 1.98:1 to 5.06:1.
   - `--success` and `--warning` are unchanged, so every fill, Progress bar and SelectionBar tone looks as it did. `--info` and `--destructive` need no text token: they measure 5.26:1 and 5.30:1 on white.
   
-  The style item and every theme the theme builder generates now declare both tokens; the six registry themes carry no status tones and are unchanged. If you installed the style before this release, your CSS has no `--success-text` or `--warning-text`. The components read each token with its fill as an inline fallback, and `base.css` registers the utilities the same way, so nothing loses its colour: an older theme paints exactly what it painted before, still under AA. That includes StatDelta, Alert or Toast source added from the registry onto an older `@keystoneui/react`. Use `text-success-text` and `text-warning-text` in your own markup only once your `@keystoneui/react` includes this release, since the utilities come from its `base.css`. To get the new contrast, run `npx shadcn add https://keystoneui.io/r/default.json` again, run `npx shadcn add https://keystoneui.io/r/theme/<code>.json` for a theme from the theme builder, or add the four values by hand: `--success-text: oklch(0.527 0.154 150.069)` and `--warning-text: oklch(0.536 0.163 48.998)` in `:root`, and `--success-text: oklch(0.723 0.19 149.579)` and `--warning-text: oklch(0.828 0.189 84.429)` in `.dark`.
+  The style item and every theme the theme builder generates now declare both tokens; the six registry themes carry no status tones and are unchanged. If you installed the style before this release, your CSS has no `--success-text` or `--warning-text`. The components read each token with its fill as an inline fallback, and `base.css` registers the utilities the same way, so nothing loses its color: an older theme paints exactly what it painted before, still under AA. That includes StatDelta, Alert or Toast source added from the registry onto an older `@keystoneui/react`. Use `text-success-text` and `text-warning-text` in your own markup only once your `@keystoneui/react` includes this release, since the utilities come from its `base.css`. To get the new contrast, run `npx shadcn add https://keystoneui.io/r/default.json` again, run `npx shadcn add https://keystoneui.io/r/theme/<code>.json` for a theme from the theme builder, or add the four values by hand: `--success-text: oklch(0.527 0.154 150.069)` and `--warning-text: oklch(0.536 0.163 48.998)` in `:root`, and `--success-text: oklch(0.723 0.19 149.579)` and `--warning-text: oklch(0.828 0.189 84.429)` in `.dark`.
   
   The MCP server's theme guidance now points status text at `text-success-text` and `text-warning-text`. `keystoneui audit --theme` and the theme builder's contrast panel also measure `--success-text` and `--warning-text` on the page. For a theme without them, the audit measures `--success` and `--warning`, which is what paints, and says so.
 
@@ -410,7 +410,7 @@
 - cdba1ea: README: point the theming and AI agent links at the restructured Getting Started docs (the theme tokens reference and the AI agents section).
 - 26e8e89: Registry style: the base layer's `@apply` rules now reach your CSS
   
-  `npx shadcn add https://keystoneui.io/r/default.json` wrote `@apply: border-border outline-ring/50;` and `@apply: bg-background text-foreground;` into your global CSS. Tailwind ignores a declaration named `@apply:`, so unthemed borders (table rows, separators) drew in the text colour and `body` had no theme background, which left a dark-mode page white. The style item now writes each rule as an at-rule (`@apply border-border outline-ring/50;`). If you installed the style before this release, remove the colon after `@apply` in those two rules, or run the add command again.
+  `npx shadcn add https://keystoneui.io/r/default.json` wrote `@apply: border-border outline-ring/50;` and `@apply: bg-background text-foreground;` into your global CSS. Tailwind ignores a declaration named `@apply:`, so unthemed borders (table rows, separators) drew in the text color and `body` had no theme background, which left a dark-mode page white. The style item now writes each rule as an at-rule (`@apply border-border outline-ring/50;`). If you installed the style before this release, remove the colon after `@apply` in those two rules, or run the add command again.
 
 ## 1.0.0-beta.17
 
@@ -466,14 +466,14 @@
   The sidebar installed by `admin-01`, `sidebar` and `npm/sidebar` now slides its phone drawer open and closed like a Drawer, and a swipe to close no longer snaps it back open for a frame. If you already installed the sidebar, re-add the same registry item or remove `data-slot="sidebar"` from the phone `<DrawerContent>` in your `components/sidebar.tsx`.
 - 1e69df8: Badge: soft status text stays readable on a selected or hovered table row
   
-  Four soft status text colours are slightly adjusted, on every surface: in light mode the warning and error text is a little darker, and in dark mode the info and error text is a little lighter. Only lightness changes; the hue, the tinted fill and the border are unchanged, and success, light-mode info and dark-mode warning are untouched. A soft Badge's text now reaches a 4.5:1 contrast ratio on a selected or hovered table row (`bg-muted`, `bg-muted/50`) as well as on the page background; before, light warning and error and dark info and error fell just short on a selected row.
-- 2c1ce64: Outline Button text colour at rest and when disabled
+  Four soft status text colors are slightly adjusted, on every surface: in light mode the warning and error text is a little darker, and in dark mode the info and error text is a little lighter. Only lightness changes; the hue, the tinted fill and the border are unchanged, and success, light-mode info and dark-mode warning are untouched. A soft Badge's text now reaches a 4.5:1 contrast ratio on a selected or hovered table row (`bg-muted`, `bg-muted/50`) as well as on the page background; before, light warning and error and dark info and error fell just short on a selected row.
+- 2c1ce64: Outline Button text color at rest and when disabled
   
-  At rest, the default text colour for an enabled outline Button has changed from its parent's text colour to `text-foreground`. In the FileUpload form example, the "Choose files" label now appears in the foreground colour at rest beside the muted dropzone instructions. To keep that muted look at rest, put `className="text-muted-foreground"` on the enabled Button itself.
+  At rest, the default text color for an enabled outline Button has changed from its parent's text color to `text-foreground`. In the FileUpload form example, the "Choose files" label now appears in the foreground color at rest beside the muted dropzone instructions. To keep that muted look at rest, put `className="text-muted-foreground"` on the enabled Button itself.
   
   In light and dark themes, a disabled outline Button defaults to `text-foreground/50` at rest, on hover, while pressed and with `aria-expanded="true"`. This covers the `disabled` prop, a Button disabled by a `<fieldset disabled>`, a disabled native button passed to `render`, `disabled` with `focusableWhenDisabled`, and a disabled Button rendered as a link.
   
-  Previously, the focusable and link forms defaulted to their parent's text colour at rest, and a native button with the `disabled` prop defaulted to full-strength foreground when expanded.
+  Previously, the focusable and link forms defaulted to their parent's text color at rest, and a native button with the `disabled` prop defaulted to full-strength foreground when expanded.
 - dd8f182: FileUpload: an empty list no longer adds a gap under the dropzone
   
   An empty `FileUploadList` no longer adds a gap beneath the dropzone (12px with the default spacing). While it has no rows the list is visually hidden (`sr-only`) instead of a 0px flex item: it stays in the DOM, with its `ref`, `role="list"` and your `className`, and stays exposed to assistive technology, so its accessible name and references to it remain available while it is empty. To keep the old gap, add `empty:not-sr-only` to its `className`. A negative margin you added to cancel the gap can go. With files, the list's layout is unchanged.
@@ -512,9 +512,9 @@
 
 - 157364d: Badge: status tones in solid and soft appearances
   
-  Badge has four status tones, `variant="success"`, `variant="warning"`, `variant="info"` and `variant="error"`, and a new `appearance` prop that draws each of them `"solid"` (the default) or `"soft"`, a tinted fill with a border in the tone's colour. The status colours are Tailwind palette steps chosen for Badge, with a pair for light and one for dark; no theme token changes. A status Badge rendered as a link keeps its fill on hover and underlines its text. Other variants ignore `appearance`.
+  Badge has four status tones, `variant="success"`, `variant="warning"`, `variant="info"` and `variant="error"`, and a new `appearance` prop that draws each of them `"solid"` (the default) or `"soft"`, a tinted fill with a border in the tone's color. The status colors are Tailwind palette steps chosen for Badge, with a pair for light and one for dark; no theme token changes. A status Badge rendered as a link keeps its fill on hover and underlines its text. Other variants ignore `appearance`.
   
-  Behavior change for consumers: a Badge with `variant="destructive"` now draws the solid red by default. Use `appearance="soft"` for the tinted look, which now has a border, a slightly deeper red in light mode and a slightly fainter tint in dark mode. Prefer `variant="error"`: `destructive` is deprecated on Badge and will be removed in a later release. The red is now a fixed palette red, like the other three tones, so a Badge no longer follows a customised `--destructive` token; only its focus-ring colour modifiers (`focus-visible:ring-destructive/20`, `dark:focus-visible:ring-destructive/40`) still do. Button's `destructive` variant and the `--destructive` token are unchanged.
+  Behavior change for consumers: a Badge with `variant="destructive"` now draws the solid red by default. Use `appearance="soft"` for the tinted look, which now has a border, a slightly deeper red in light mode and a slightly fainter tint in dark mode. Prefer `variant="error"`: `destructive` is deprecated on Badge and will be removed in a later release. The red is now a fixed palette red, like the other three tones, so a Badge no longer follows a customized `--destructive` token; only its focus-ring color modifiers (`focus-visible:ring-destructive/20`, `dark:focus-visible:ring-destructive/40`) still do. Button's `destructive` variant and the `--destructive` token are unchanged.
 - 72b9d83: Add `overlayClassName` to ModalContent, DrawerContent and AlertDialogContent
   
   Each part renders its own overlay, so until now the overlay could only be restyled with global CSS. The new `overlayClassName` prop is merged over the overlay's default classes, so yours win: `bg-black/20` lightens it and `hidden` removes it. Omitted, nothing changes. Hiding the backdrop preserves the default focus trap and document scroll lock.
@@ -526,7 +526,7 @@
   
   - During a glide the pill sets inline `left`, `top`, `width`, `height`, `right: auto` and `bottom: auto`. At rest it removes its geometry and preserves unrelated inline declarations. Update style snapshots or read the bounding box. Motion previously supplied transform, transform origin and shared-layout opacity and pointer-event styles. A `ResizeObserver` on the pill now sees its animated layout size. The controller samples author insets when the switch starts, and its inline geometry takes precedence while moving. Percentage insets and the line's bar height are sampled when the switch starts; a change to them during the switch shows when it ends. Remove positional and size transitions, including `transition-all`, from the pill slot. Color and opacity transitions can remain.
   - The pill no longer joins an app's `LayoutGroup` or a parent `motion` element's `layout` animation.
-  - At rest, inserting, reordering or closing tabs moves the pill with its tab immediately. Removing the active tab as its neighbour becomes active places the pill directly on the neighbour.
+  - At rest, inserting, reordering or closing tabs moves the pill with its tab immediately. Removing the active tab as its neighbor becomes active places the pill directly on the neighbor.
   - If a participating tab is disconnected or belongs to another list when the controller next checks, the glide ends and the pill returns to its CSS position.
   - On each frame the controller can measure a connected list with positive width and height, the pill stays within the outer edges of the tabs taking part in the glide, to within one CSS pixel. These include the tabs involved in earlier selections during the same glide. This holds under positive, axis-aligned ancestor scales. The pill's inset and minimum-size rules must allow it to fit. Changes after the controller's frame pass, rotations, skews, perspective, reflections, transforms between the list and its tabs, and CSS animation or transitions on pill geometry fall outside it. Tabs moved between lists by DOM manipulation, a tab rendered through a portal into a container that another component removes, and glides between tabs more than about 100,000 CSS pixels apart are also outside it.
   - `<MotionConfig reducedMotion="always">`, a static `MotionConfig` and the system's reduced-motion setting still make the pill jump.
@@ -547,7 +547,7 @@
   - A press on an arrow scrolls 80% of the visible width instead of 150px. Under `prefers-reduced-motion` it jumps instead of gliding.
   - Arrows still show on every device, phones included. Each arrow shows when more than 1px remains in its direction. Previously the left arrow appeared at any positive scroll offset in left-to-right layouts.
   - The chevron no longer draws over a tab. While an arrow shows, the first five spacing units (1.25rem with the default spacing scale) of the row on that side are hidden, track included. At the default 16px root and spacing scale this leaves 20px of clear surface, including at the end before any scrolling. The fade beyond that strip is 2rem deep where scroll-driven animations are supported. Browsers without scroll-driven animations also hide the row beneath each visible chevron and draw a fixed gradient after the strip. Previously they showed the tab at full opacity beneath the chevron. The arrow and its hidden strip appear and disappear together, at once.
-  - Hovering or pressing an arrow turns the chevron to the foreground colour. At the default 16px root and spacing scale, the press target is 24px wide (previously 22px) and spans the list's height.
+  - Hovering or pressing an arrow turns the chevron to the foreground color. At the default 16px root and spacing scale, the press target is 24px wide (previously 22px) and spans the list's height.
   - The active tab is brought into view when the list appears and when another tab becomes active, if the list has room and the tab has width at that moment. A later resize does not bring it into view again. The first reveal, and a reveal when the list regains room after being hidden, jump; later ones glide, or jump under reduced motion. A tab that is already clear issues no scroll, so a glide in flight continues. A change of the active tab from code scrolls the list to it as well, replacing a scroll in progress, including the user's swipe. A tab focused from the keyboard is moved clear the same way, instantly. At those defaults the reveal aims for 52px of clearance, as far as the scroll range allows. A tab wider than the space aligns at its start. None of this moves focus or scrolls the page.
   - In `morphing` mode, Reel uses the trigger's width at the time of the reveal. If its label grows afterwards, part of the label can remain under the fade or outside the viewport. This is most likely on a tab near the end of the row.
   - The scroller contains horizontal overscroll (`overscroll-behavior-x: contain`), so a sideways swipe at either end no longer scrolls or navigates the page.
@@ -574,7 +574,7 @@
   `@keystoneui/react/countdown` shows the time left until `target` (a `Date` or epoch milliseconds) as compact digits (`01:36:53`, or `2d 04:12:33` with days) or as labelled groups (`variant="labelled"`), in three sizes. It rounds up to the smallest unit it displays and works the value out from the clock on every tick, so a late tick, a background tab or a sleeping device may skip values but the next tick shows the right one. With matching props and compatible Intl locale data, the server and the hydrating client render the same `--` placeholders. After hydration, a valid target and a finite clock reading produce the live value. `onComplete` runs once when the current run completes. Changing to another target and back starts a new run. The root defaults to `role="timer"` and the accessible name "Time remaining". Countdown leaves `aria-live` unset. Visually hidden text exposes the remaining time in words using `locale`, which defaults to `en-US`. `animated` renders each value as a RollingNumber that rolls down, so every Countdown build includes RollingNumber's code. `useCountdown` returns the same parts as numbers for a custom layout. Copying the compact form gives its text once; copying the labelled form gives each label and value once, on separate lines (tested in Chromium).
 - 6b938a5: Reel: plain arrows and an adjustable fade
   
-  - `arrowVariant="plain"` draws each arrow as a bare chevron in the muted text colour, with no fill, border or shadow, for a row with its own track, such as tabs. A bare chevron cannot cover what is under it, so while a plain arrow shows, Reel hides the first five spacing units (1.25rem with the default spacing scale) of the row on that side, and the fade starts after that. This also holds in browsers without scroll-driven animations. `arrowVariant="default"` (the default) is the round outlined arrow. `arrows` still decides when either style can show.
+  - `arrowVariant="plain"` draws each arrow as a bare chevron in the muted text color, with no fill, border or shadow, for a row with its own track, such as tabs. A bare chevron cannot cover what is under it, so while a plain arrow shows, Reel hides the first five spacing units (1.25rem with the default spacing scale) of the row on that side, and the fade starts after that. This also holds in browsers without scroll-driven animations. `arrowVariant="default"` (the default) is the round outlined arrow. `arrows` still decides when either style can show.
   - Set `--ks-reel-fade-size` (a length with a unit) on the Reel or an ancestor to choose the depth of the soft fade. Unset, it is 3rem where an arrow can show (2rem for plain arrows) and 1.5rem elsewhere.
   - Reel clears a keyboard-focused or current item by the greater of 48px, the arrow's width, and any hidden strip plus the fade depth, wherever the available scroll range allows.
   - The scroller is its own stacking context in every browser, so an arrow stays above row items that set a `z-index`.
@@ -603,7 +603,7 @@
   - Reduced motion turns the glide into a jump. To align the arrows' sides and paging (computed direction) with the fade and chevrons (the nearest explicit `dir="ltr"` or `dir="rtl"` on the Reel or an ancestor), put the explicit direction on an ancestor of the whole Reel and let the scroller and arrows inherit it.
 - 10f0257: TablePagination shows the row count on phones
   
-  `TablePaginationInfo` now shows at every width: below `lg` it sits on its own row above the controls instead of being hidden, so a footer that renders a count grows from 32px to 60px on phones, and from `lg` up the default layout does not change. Because the component now sets `lg:` layout classes, an unprefixed layout class of your own, such as `flex-wrap` on `TablePagination` or `flex-none` or a `w-*` width on `TablePaginationInfo`, now loses to them from `lg` up; prefix it with `lg:` to keep it there. A footer with an empty info slot is unchanged at every width; a slot that holds only whitespace or an empty wrapper element is not empty, so that footer keeps the extra row. To keep the old behaviour in a composed footer, pass `className="hidden lg:block"` to `TablePaginationInfo`; a props-driven footer has no info element to take a class, so pass `className="[&_[data-slot=table-pagination-info]]:max-lg:hidden"` to `TablePagination` instead.
+  `TablePaginationInfo` now shows at every width: below `lg` it sits on its own row above the controls instead of being hidden, so a footer that renders a count grows from 32px to 60px on phones, and from `lg` up the default layout does not change. Because the component now sets `lg:` layout classes, an unprefixed layout class of your own, such as `flex-wrap` on `TablePagination` or `flex-none` or a `w-*` width on `TablePaginationInfo`, now loses to them from `lg` up; prefix it with `lg:` to keep it there. A footer with an empty info slot is unchanged at every width; a slot that holds only whitespace or an empty wrapper element is not empty, so that footer keeps the extra row. To keep the old behavior in a composed footer, pass `className="hidden lg:block"` to `TablePaginationInfo`; a props-driven footer has no info element to take a class, so pass `className="[&_[data-slot=table-pagination-info]]:max-lg:hidden"` to `TablePagination` instead.
 
 ### Patch Changes
 
@@ -637,7 +637,7 @@
   
   What a removable Tag costs compared with the child form:
   
-  - `justify-*`, `gap-*` and `cursor-*` classes act on the pill, not on the label row inside the toggle. In a stretched pill the label stays centred; `[&>[data-slot=tag-toggle]]:justify-start` puts it at the start (the X stays at the end).
+  - `justify-*`, `gap-*` and `cursor-*` classes act on the pill, not on the label row inside the toggle. In a stretched pill the label stays centered; `[&>[data-slot=tag-toggle]]:justify-start` puts it at the start (the X stays at the end).
   - `ref` lands on the toggle and `style` on the pill, so a library that measures the ref and moves the styled element (drag and drop, an anchored popup) sees two different elements.
   - A custom control that is not a `TagRemove` is not disabled with the Tag: it stays tabbable and clickable.
   - A `Tag remove` placed directly in a plain Base UI `ToggleGroup` gets none of the X's key handling: arrows, Home and End pressed on the X act from the group's current item rather than from the X's own Tag, and Shift+Tab goes to the previous tab stop rather than to the X's own toggle. Inside a group, use `TagGroup` with `onRemove`.
@@ -661,7 +661,7 @@
   `Accordion`, `AccordionItem`, `AccordionHeader`, `AccordionTrigger`, `AccordionPanel` and `CollapsibleContent` accept `className` as a function of the part's state (`className={(state) => state.open ? "…" : "…"}`), as their types already declared. Before this, the function was silently dropped and none of its classes reached the element. The function is now called with the Base UI state and its result is merged over the part's own classes, exactly as a string `className` is. A string `className` behaves as before.
 - 7f0520f: Carousel auto-hide arrows keep Button's transitions
   
-  With `autoHideArrows`, the previous and next arrows transitioned only `opacity`: the fade's `transition-opacity` replaced Button's own transition list, so the hover colour and press scale snapped. The arrows now fade and keep every transition Button has.
+  With `autoHideArrows`, the previous and next arrows transitioned only `opacity`: the fade's `transition-opacity` replaced Button's own transition list, so the hover color and press scale snapped. The arrows now fade and keep every transition Button has.
 - 0a93a81: CodeBlock `wrap` wraps unbreakable tokens
   
   With `wrap`, a line with no break opportunity (a URL, a hash, a base64 string) now wraps instead of scrolling sideways. With `lineNumbers` as well, a wrapped line starts beside its number and its later rows indent past the gutter. Blocks without `wrap` are unchanged.
@@ -739,7 +739,7 @@
   - **Modal `scrollBehavior="inside"`** caps the popup at `calc(100dvh - 2rem)` and scrolls it, so long content no longer runs off a phone screen with nothing to scroll.
   - **Drawer** top/bottom caps use `80dvh` instead of `80vh`, so the sheet tracks the mobile URL bar instead of hiding under it.
   - **Carousel**: the track sets `touch-action: pan-y pinch-zoom` (`pan-x` when vertical), so a vertical swipe across a horizontal carousel scrolls the page. Auto-hidden arrows are always visible on touch and when focused from the keyboard. Dots keep their 8px look with a 24px-tall hit area.
-  - **Button and Toggle** drop the grey `-webkit-tap-highlight-color` flash; both already have their own `active:` feedback.
+  - **Button and Toggle** drop the gray `-webkit-tap-highlight-color` flash; both already have their own `active:` feedback.
   - **ResizableHandle** hit area widens from 4px to 12px.
   - **CommandInput** defaults `enterKeyHint="search"` (overridable).
   - Sign-in and sign-up blocks set `autoComplete` and `enterKeyHint` on their fields.
@@ -765,9 +765,9 @@
   - **Tooltip / Breadcrumb**: unbroken strings (URLs, emails) now wrap anywhere instead of overflowing; breadcrumb items get `min-w-0`.
 - df42a50: Toast fixes for phones and for close callbacks:
   
-  - Centred toasts (`top-center`, `bottom-center`) no longer render half off-screen on phones; the centring translate now applies from `sm` up only. On desktop they are truly centred again (the viewport's 16px margin used to shift them right).
+  - Centered toasts (`top-center`, `bottom-center`) no longer render half off-screen on phones; the centring translate now applies from `sm` up only. On desktop they are truly centered again (the viewport's 16px margin used to shift them right).
   - The viewport is placed with safe-area-aware offsets (`max(1rem, env(safe-area-inset-*))`, `0.5rem` side gutters below `sm`) instead of a margin plus padding that the absolutely positioned toasts ignored, so toasts clear the notch and home indicator.
-  - Toasts swipe toward the edge they sit on: top positions swipe up, left positions swipe left, centred positions only vertically. Previously every toast swiped down or right.
+  - Toasts swipe toward the edge they sit on: top positions swipe up, left positions swipe left, centered positions only vertically. Previously every toast swiped down or right.
   - `onDismiss` and `onAutoClose` are no longer mutually exclusive. The close button, `cancel`, `action` and `toast.dismiss()` call `onDismiss`; the duration running out calls `onAutoClose` (falling back to `onDismiss`). Swipe and Escape are unattributed and follow the auto-close path. Before, setting both meant `onDismiss` never fired and `onAutoClose` fired on manual closes too.
   - The `action` button now closes the toast after running its `onClick`, like `cancel`.
   - Exits run at 0.6x the enter time, and a swiped toast finishes on `--duration-slow`; opacity eases on `--ease-ks-out`.
@@ -807,7 +807,7 @@
   npx shadcn@latest add https://keystoneui.io/r/density/compact.json
   ```
   
-  It sets the four `--ks-control-*` variables and nothing else — colours, radius and spacing are untouched — so it composes with any theme. To make only one area denser, set the variables on a container instead.
+  It sets the four `--ks-control-*` variables and nothing else — colors, radius and spacing are untouched — so it composes with any theme. To make only one area denser, set the variables on a container instead.
 - 950c703: Add the `ks-scroll-fade`, `ks-scroll-fade-x` and `ks-shimmer` utilities to `base.css`.
   
   - `ks-scroll-fade` / `ks-scroll-fade-x` fade a scroll container's edges only where there is more to scroll, through a scroll-driven animation and a mask: no listener, no overlay. Tune the depth with `--ks-scroll-fade-size`. Browsers without scroll-driven animations show no fade and still scroll.
@@ -816,11 +816,11 @@
   Both are Tailwind `@utility`s, emitted only where used. They are documented on the new Theming → CSS Utilities page.
   
   The names carry `ks-` because `shadcn/tailwind.css` defines its own `scroll-fade` and `shimmer`, and Tailwind applies both rules when two utilities share a name — so a keystone app with shadcn's chat components keeps both working.
-- 1ead81c: **Alert, Toast and SelectionBar take their status colour from tokens.** Add the `--info` token.
+- 1ead81c: **Alert, Toast and SelectionBar take their status color from tokens.** Add the `--info` token.
   
   The three components hard-coded Tailwind's palette with `dark:` overrides — the warning Alert was `yellow`, every other warning in the library was the `--warning` amber, and none of them followed a theme.
   
-  - **Behavior change for consumers** of `Alert`: the status variants now tint the surface and colour the icon from `--success`, `--warning`, `--destructive` (for `error`) and the new `--info`. Title and description stay neutral (`text-card-foreground` / `text-muted-foreground`), as Toast's already do — the status tokens are tuned as fills, and `text-warning` on a tint is under 2:1.
+  - **Behavior change for consumers** of `Alert`: the status variants now tint the surface and color the icon from `--success`, `--warning`, `--destructive` (for `error`) and the new `--info`. Title and description stay neutral (`text-card-foreground` / `text-muted-foreground`), as Toast's already do — the status tokens are tuned as fills, and `text-warning` on a tint is under 2:1.
   - `Toast` icons use the same four tokens.
   - `SelectionBar`'s `success` and `destructive` tones mix their token toward `--background`, which lightens them on the dark bar and darkens them on the light one.
   - New `--info` / `--info-foreground` tokens (blue). `base.css` registers `--color-info` with a light-mode fallback, so an app whose theme predates the token still gets `bg-info` / `text-info`; add `--info` to `:root` and `.dark` (see the theming docs) to re-step it for dark mode.
@@ -865,7 +865,7 @@
   - The `prefers-reduced-motion` rule no longer uses `!important`. It still stops every Tailwind utility and every library transition, but your own rules that set a duration themselves — `a { transition: color 200ms }`, `html { scroll-behavior: smooth }`, or a `--duration-*` override placed after the import — are no longer forced to zero; give them a reduced-motion rule of their own.
   - `Drawer` now layers at `--z-drawer` (40), below `Modal` (50). A drawer opened from inside a modal renders behind it; before, both sat at 50 and DOM order decided.
   - `Progress` and `CircularProgress` fill transitions run at `--duration-slow` (250ms) instead of 500ms.
-  - The thin, token-coloured scrollbar skin no longer applies to every element. Add `ks-scrollbar` to `<html>` to restore it everywhere, or to a single scroll container.
+  - The thin, token-colored scrollbar skin no longer applies to every element. Add `ks-scrollbar` to `<html>` to restore it everywhere, or to a single scroll container.
   
   Reduced motion:
   
@@ -883,7 +883,7 @@
 
 ### Patch Changes
 
-- 56852fe: **Modal, AlertDialog and Drawer now use the popover surface.** They painted with `bg-background`, the page's own colour, so in dark mode a modal over its dimmed backdrop all but disappeared. They now paint `bg-popover text-popover-foreground` like every other floating surface, and Modal and AlertDialog take the same `ring-popup-ring` hairline as the popups. Light mode is unchanged: both tokens are white in every shipped theme.
+- 56852fe: **Modal, AlertDialog and Drawer now use the popover surface.** They painted with `bg-background`, the page's own color, so in dark mode a modal over its dimmed backdrop all but disappeared. They now paint `bg-popover text-popover-foreground` like every other floating surface, and Modal and AlertDialog take the same `ring-popup-ring` hairline as the popups. Light mode is unchanged: both tokens are white in every shipped theme.
 
 ## 1.0.0-beta.7
 
@@ -914,7 +914,7 @@
 - 05d90fa: `AccordionTrigger` now shows a disabled state: `cursor-not-allowed` and `opacity-50`, applied for both the native `disabled` attribute and Base UI's `data-disabled`. Before this, a disabled trigger looked interactive and kept the pointer cursor.
 - 5e668e3: Upgrade `@base-ui/react` 1.8.0 → 1.9.0. No keystoneui API changes; Base UI added, removed, or renamed no components.
   
-  Behaviour changes inherited from upstream:
+  Behavior changes inherited from upstream:
   
   - `AccordionTrigger` (and Collapsible triggers) now render the native `disabled` attribute instead of `aria-disabled` when disabled (#5607). If you assert `aria-disabled="true"` in tests, switch to `toBeDisabled()`.
   - Select / Combobox / Autocomplete: automatic popup unmounting is no longer tied to `actionsRef` (#5734). Call `eventDetails.preventUnmountOnClose()` in `onOpenChange` to keep the popup mounted after close.
@@ -961,7 +961,7 @@
   - `InputOTP` is no longer built on a preview API. Base UI un-previewed OTP Field in 1.6.0 (`OTPFieldPreview` → `OTPField`, #5029); no keystoneui API changes as a result, since the alias was internal. With Drawer un-previewed back in 1.3.0, this library now consumes zero preview APIs.
   - Across the three releases Base UI added, removed, or renamed **no** components — the exported surface is identical to 1.4.1. These were the only two breaking changes.
   - Accessibility output changed in a few places upstream, all corrections rather than regressions: the `region` role moved off `Accordion.Root` to the panel where APG prescribes it (#4961), redundant ARIA attributes were dropped from `Radio.Root` (#5213), an invalid `aria-orientation` was dropped from `ToggleGroup`'s `role="group"` (#4628), and listbox separator semantics were fixed in `Select` / `Combobox` (#5399). If you assert on any of these in tests, expect to update them.
-  - Form behaviour: `CheckboxGroup` and `RadioGroup` now submit values matching native form submission (#5218, #5238), and `disabled` cascades from Root to Item in `Menu` / `Select` / `Combobox` (#5363, #5365).
+  - Form behavior: `CheckboxGroup` and `RadioGroup` now submit values matching native form submission (#5218, #5238), and `disabled` cascades from Root to Item in `Menu` / `Select` / `Combobox` (#5363, #5365).
   - `input-otp` was removed from the `input-otp` registry entry's dependencies — that npm package stopped being used when the component moved to Base UI, so shadcn-CLI installs were pulling an unused package and missing `@base-ui/react`.
 
 - 3f31fc0: `Card` gains a `variant` prop and drives all spacing from `--card-spacing`.
@@ -1007,7 +1007,7 @@
   already documented for `--warning-foreground`. Dark text gives 4.60 light /
   6.55 dark. If you have already copied the token block, re-copy it.
 
-  **The chart ramp separates by lightness, not hue.** Every form of colour-vision
+  **The chart ramp separates by lightness, not hue.** Every form of color-vision
   deficiency preserves lightness while collapsing hue, so the ramp staggers
   lightness deliberately rather than pairing each hue with the lightness that
   looks natural for it. That is not a theoretical concern: a straight port of a
@@ -1032,7 +1032,7 @@
 
   One thing it records rather than fixes: `--destructive-foreground` on
   `--destructive` is 4.47:1 light and 2.63:1 dark, below AA. That predates these
-  tokens and is the label colour on every destructive Button in every theme, so
+  tokens and is the label color on every destructive Button in every theme, so
   re-picking it deserves its own decision. The test pins it so it cannot get
   worse.
 
@@ -1071,7 +1071,7 @@
 
   `DropdownMenuRadioItem` therefore re-defaults `closeOnClick` to `true`, which is also what Radix — and so shadcn — does on select, so a ported menu behaves the way its author expects. `DropdownMenuCheckboxItem` keeps Base UI's `false`; the asymmetry is the decision.
 
-  Pass `closeOnClick={false}` to restore the previous behaviour, for a menu that reveals further controls once a choice is made.
+  Pass `closeOnClick={false}` to restore the previous behavior, for a menu that reveals further controls once a choice is made.
 
 - 4508278: Scope the `dark` variant to screens, and ship ink tokens for paper.
 
@@ -1160,7 +1160,7 @@ exit`, so this is a decision about 1.1.0 versus 2.0.0, not about the next beta.
 
   Columns deliberately stay in `className`. A multi-column record is four classes on the element you already style, `grid` supersedes the component's default `flex`, and the stacked row gap survives alongside your own `gap-x-*`. Layout belongs at the call site here.
 
-  Both default to today's behaviour, and that is verified rather than asserted: across all six existing demos — 85 elements — no class was removed and no element changed size. Only inert `group-data-[orientation=stacked]` classes were added.
+  Both default to today's behavior, and that is verified rather than asserted: across all six existing demos — 85 elements — no class was removed and no element changed size. Only inert `group-data-[orientation=stacked]` classes were added.
 
   **`CopyButton`** copies a value and confirms it, pairing with a value rather than wrapping it so it composes beside a monospace ID, inside an `InputGroup`, or in a table cell. The affordance is trivial; the reason it is a component is that the hand-rolled version was not. The same snippet appeared five times in this repo, and every copy shared three defects: the reset timer was never cleared, so a click followed by an unmount set state on a dead component; `writeText` was not awaited, so a rejection surfaced as an unhandled promise; and the failure path showed a tick anyway. Clipboard writes fail whenever the document is unfocused or the origin is insecure, and a false confirmation is worse than none — the user finds out when they paste.
 
@@ -1173,11 +1173,11 @@ exit`, so this is a decision about 1.1.0 versus 2.0.0, not about the next beta.
   and a change, and `Card` already provides the surface system, so giving `Stat`
   its own root would duplicate it.
 
-  The part that carries real logic is the tone. Colour comes from what the metric
+  The part that carries real logic is the tone. Color comes from what the metric
   _means_, not from the sign of the delta — revenue rising is good, p95 latency
   rising is not, a headcount moving is neither. `StatDelta` takes a `direction`
   (`"up-is-good"` | `"down-is-good"` | `"neutral"`) and derives the tone from the
-  direction and the sign together. The arrow follows the **sign** while the colour
+  direction and the sign together. The arrow follows the **sign** while the color
   follows the **tone**, so a green down-arrow is correct for a `down-is-good`
   metric that improved.
 
@@ -1192,7 +1192,7 @@ exit`, so this is a decision about 1.1.0 versus 2.0.0, not about the next beta.
   decide for every consumer. `deltaTone` is exported for the same decision outside
   a `StatDelta`.
 
-  Tone by colour alone fails WCAG 1.4.1, so `StatDelta` also renders a visually
+  Tone by color alone fails WCAG 1.4.1, so `StatDelta` also renders a visually
   hidden "improving" / "declining" / "needs attention" qualifier, suppressed when
   the caller supplies their own `aria-label`.
 
@@ -1352,13 +1352,13 @@ exit`, so this is a decision about 1.1.0 versus 2.0.0, not about the next beta.
   from 74px to 54px, and title + description from 82px to 66px.
 
   Alongside it:
-  - Row children are vertically centred. The text block previously stretched to
+  - Row children are vertically centered. The text block previously stretched to
     the row height (set by the close button) and left the title hanging at its
     top edge — 12px above it, 21px below.
-  - The leading semantic icon is centred rather than pinned to the first line.
+  - The leading semantic icon is centered rather than pinned to the first line.
   - The description is `text-sm` (14px), matching every other description in the
     library; it was the lone `text-xs`.
-  - Semantic types colour only their icon. The title and description stay
+  - Semantic types color only their icon. The title and description stay
     neutral, so the icon carries the signal instead of the type tinting the text.
   - Dropped the `max-sm:` wrap, so the text column and the button column hold at
     every width: the message wraps short of the buttons instead of one of them
@@ -1366,7 +1366,7 @@ exit`, so this is a decision about 1.1.0 versus 2.0.0, not about the next beta.
 
   Docs fix: the `toast()` reference listed `duration` as defaulting to `4000`
   (it is `5000`) and documented a `richColors` prop on `Toaster` that has never
-  existed — semantic colours are always applied.
+  existed — semantic colors are always applied.
 
 - bf72601: Put `Toggle` and `ToggleGroup` on the shared control height ladder.
 
@@ -1546,7 +1546,7 @@ exit`, so this is a decision about 1.1.0 versus 2.0.0, not about the next beta.
   `Card`'s `--card-spacing` API first shipped broken. These assert resolved
   values instead: the flush card's padding really computes to `0px` at every
   size, the two Card variants differ in fill while sharing interior geometry, and
-  a `down-is-good` metric that fell resolves to the _same_ colour as an
+  a `down-is-good` metric that fell resolves to the _same_ color as an
   `up-is-good` metric that rose.
 
   They live in `apps/storybook` rather than `packages/ui` because that jsdom
@@ -1560,7 +1560,7 @@ exit`, so this is a decision about 1.1.0 versus 2.0.0, not about the next beta.
 
 - 0a4e931: `NativeSelect`'s dropdown no longer renders white in dark mode.
 
-  The closed control was always correct — it computes the same background and colour as `Input` in both themes. The open list was not. Chromium paints a `<select>` popup from the control's own background, and `--input-bg` is `transparent` in light and a 5% white wash in dark, so there was nothing opaque to paint the list against and Chromium fell back to its default white. In dark mode that put near-white option text on a white popup.
+  The closed control was always correct — it computes the same background and color as `Input` in both themes. The open list was not. Chromium paints a `<select>` popup from the control's own background, and `--input-bg` is `transparent` in light and a 5% white wash in dark, so there was nothing opaque to paint the list against and Chromium fell back to its default white. In dark mode that put near-white option text on a white popup.
 
   The options now name `--popover` and `--popover-foreground` themselves, which is the same surface `Select`'s listbox uses — so the two selects' dropdowns match. The control keeps `--input-bg`, because matching `Input` is the whole point of it.
 
@@ -1688,7 +1688,7 @@ exit`, so this is a decision about 1.1.0 versus 2.0.0, not about the next beta.
 
   `TablePagination` accepts `children` to replace its default composition, and five of its six structural elements were already named, `data-slot`-bearing parts. The sixth — the wrapper holding the page size, the status and the buttons — was a bare `div`, so anyone taking the composition path had no way to reproduce it except by copying `flex w-full items-center gap-6 lg:w-fit lg:gap-8`. All three blocks in this repo had copied it verbatim.
 
-  `TablePaginationControls` names it, with `data-slot="table-pagination-controls"`. No props, no behaviour, no new dependency — it makes the compound complete rather than larger. The default composition renders exactly what it did before, which is what the test asserts.
+  `TablePaginationControls` names it, with `data-slot="table-pagination-controls"`. No props, no behavior, no new dependency — it makes the compound complete rather than larger. The default composition renders exactly what it did before, which is what the test asserts.
 
 - 7a30f90: `Toast`: fix the top edge disappearing when toasts stack.
 
@@ -1811,7 +1811,7 @@ exit`, so this is a decision about 1.1.0 versus 2.0.0, not about the next beta.
   </ToggleGroup>
   ```
 
-  Works in both joined (`spacing=0`, default) and spaced (`spacing>0`) modes. Consumer `aria-pressed:bg-*` overrides on individual items still win via tailwind-merge — useful for semantic colouring (status, risk).
+  Works in both joined (`spacing=0`, default) and spaced (`spacing>0`) modes. Consumer `aria-pressed:bg-*` overrides on individual items still win via tailwind-merge — useful for semantic coloring (status, risk).
 
 ### Patch Changes
 
