@@ -6,10 +6,19 @@
  * always reflects what's queued for the next release without manual
  * editing.
  *
- * The docs changelog tracks `@keystoneui/react` releases only. Changesets
- * that don't bump `@keystoneui/react` (e.g. mcp-only releases) are
- * filtered out — those packages have their own CHANGELOG.md in their
- * package directory.
+ * Releases follow `@keystoneui/react`: the excerpt counts its changesets
+ * only, and `rotate-changelog.mjs` skips rotation when there are none. The
+ * page also lists, after the package sections:
+ *
+ * - "MCP server": changesets that bump `@keystoneui/mcp` and not
+ *   `@keystoneui/react` (one that bumps both is listed once, above).
+ * - "Blocks and registry": notes in `.changelog/*.md`, one per change to a
+ *   block or a registry item. Blocks are copied into apps, so this is how
+ *   someone learns to add one again. Same shape as a changeset body, with
+ *   no frontmatter. Rotation moves them to `.changelog/released/`.
+ *
+ * Neither counts in the excerpt, so a queue of only these keeps the empty
+ * stub's excerpt and waits for the next `@keystoneui/react` release.
  *
  * Pairs with `scripts/rotate-changelog.mjs`:
  *   1. `pnpm version-packages` runs this BEFORE `changeset version` so
@@ -24,12 +33,13 @@
  * `.changeset/` is read, so they don't resurrect in Unreleased.
  */
 
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
 const CHANGESET_DIR = join(ROOT, ".changeset");
+const NOTES_DIR = join(ROOT, ".changelog");
 const UI_PKG = join(ROOT, "packages/ui/package.json");
 const UNRELEASED = join(ROOT, "apps/docs/content/changelog/unreleased.mdx");
 
@@ -37,6 +47,7 @@ const IGNORED_FILES = new Set(["README.md"]);
 const FRONTMATTER_RE = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/;
 const BUMP_RE = /^"?([@a-zA-Z0-9/_-]+)"?\s*:\s*(major|minor|patch)\s*$/gm;
 const TRACKED_PACKAGE = "@keystoneui/react";
+const MCP_PACKAGE = "@keystoneui/mcp";
 
 function fail(msg) {
   console.error(`sync-unreleased: ${msg}`);
@@ -55,6 +66,7 @@ const unconsumed = readdirSync(CHANGESET_DIR).filter(
 );
 
 const buckets = { major: [], minor: [], patch: [] };
+const mcpOnly = [];
 
 for (const file of unconsumed) {
   const raw = readFileSync(join(CHANGESET_DIR, file), "utf8");
@@ -67,7 +79,11 @@ for (const file of unconsumed) {
   // Only the bump that targets @keystoneui/react drives the docs changelog.
   // Other packages (e.g. @keystoneui/mcp) ship via their own CHANGELOG.md.
   let trackedBump = null;
+  let bumpsMcp = false;
   for (const [, pkg, bump] of fm.matchAll(BUMP_RE)) {
+    if (pkg === MCP_PACKAGE) {
+      bumpsMcp = true;
+    }
     if (pkg !== TRACKED_PACKAGE) {
       continue;
     }
@@ -80,17 +96,26 @@ for (const file of unconsumed) {
     }
   }
 
-  if (trackedBump === null) {
-    continue;
-  }
-
   const trimmed = body.trim();
   if (!trimmed) {
     continue;
   }
 
-  buckets[trackedBump].push(trimmed);
+  if (trackedBump !== null) {
+    buckets[trackedBump].push(trimmed);
+  } else if (bumpsMcp) {
+    mcpOnly.push(trimmed);
+  }
 }
+
+// `.changelog/` may not exist; `released/` and README.md are not notes.
+const notes = existsSync(NOTES_DIR)
+  ? readdirSync(NOTES_DIR)
+      .filter((f) => f.endsWith(".md") && !IGNORED_FILES.has(f))
+      .sort()
+      .map((f) => readFileSync(join(NOTES_DIR, f), "utf8").trim())
+      .filter(Boolean)
+  : [];
 
 const total =
   buckets.major.length + buckets.minor.length + buckets.patch.length;
@@ -110,10 +135,22 @@ function renderSection(label, entries) {
   return `## ${label}\n\n${rendered}`;
 }
 
+const BLOCKS_INTRO =
+  "Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.";
+
 const sections = [
   renderSection("Major changes", buckets.major),
   renderSection("Minor changes", buckets.minor),
   renderSection("Patch changes", buckets.patch),
+].filter(Boolean);
+const extraSections = [
+  renderSection("MCP server", mcpOnly),
+  notes.length > 0
+    ? renderSection("Blocks and registry", notes).replace(
+        "\n\n",
+        `\n\n${BLOCKS_INTRO}\n\n`
+      )
+    : null,
 ].filter(Boolean);
 
 const empty = total === 0;
@@ -121,9 +158,14 @@ const excerpt = empty
   ? "No changes since the last release."
   : `${total} change${total === 1 ? "" : "s"} queued for the next release.`;
 
-const body = empty
-  ? `No changes merged since v${pkgVersion}.\n`
-  : `${sections.join("\n\n")}\n`;
+let body;
+if (!empty) {
+  body = `${[...sections, ...extraSections].join("\n\n")}\n`;
+} else if (extraSections.length > 0) {
+  body = `No \`@keystoneui/react\` changes merged since v${pkgVersion}.\n\n${extraSections.join("\n\n")}\n`;
+} else {
+  body = `No changes merged since v${pkgVersion}.\n`;
+}
 
 const output = `---
 date: "${today}"
@@ -135,7 +177,11 @@ ${body}`;
 
 writeFileSync(UNRELEASED, output);
 
-if (empty) {
+if (empty && extraSections.length > 0) {
+  console.log(
+    `✓ synced unreleased.mdx (no @keystoneui/react changes; ${mcpOnly.length} MCP, ${notes.length} block/registry)`
+  );
+} else if (empty) {
   console.log(
     "✓ synced unreleased.mdx (empty stub — no unconsumed changesets)"
   );

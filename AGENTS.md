@@ -59,6 +59,11 @@ The docs site `Unreleased` section (`apps/docs/content/changelog/unreleased.mdx`
 - `pnpm version-packages` regenerates it before rotation, so the dated mdx inherits real content.
 - Hand-editing is allowed only when staged alongside the changeset (the hook detects this and skips auto-sync).
 
+Changes outside the two packages reach the same page:
+- A changeset that bumps only `@keystoneui/mcp` is listed under "MCP server".
+- A user-visible change to a block or a registry item (a theme, a font, a kit) gets a note in `.changelog/<name>.md`: a bold one-line summary, a blank line, then what changed for someone who installed it. It is listed under "Blocks and registry". Blocks are copied into apps, so the note is how people learn to add one again. Rotation moves shipped notes to `.changelog/released/`. See `.changelog/README.md`.
+- Neither counts toward a release: they ship with the next `@keystoneui/react` release.
+
 Full release flow (the `/release` skill wraps all of this): see [CONTRIBUTING.md → Release Workflow](CONTRIBUTING.md#release-workflow).
 
 ### Package-Specific Commands

@@ -34,3 +34,20 @@ Modal, AlertDialog, every Drawer side and a `fixed` or `sticky` SelectionBar kee
 ColorPicker's hex field is 16px on touch screens. At 14px, iOS zoomed the page into it on focus.
 
 An Attachment's error reason wraps between words, and hyphenates where the page's `lang` allows, instead of breaking at any letter when a narrow screen leaves it a few letters of room.
+
+## MCP server
+
+### `audit_checklist` describes the `hover:` gate in `base.css` as it now is: `@media ((hover: hover) and (pointer: fine))`, a mouse or a trackpad
+
+## Blocks and registry
+
+Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
+
+- **bet-slip-01**: the odds-changed warning and the over-limit error now sit below the place-bet button, so the button no longer jumps when a price moves or a stake goes over the limit. Price arrows keep their slot, the totals hold their width as you type.
+- **AI blocks (reasoning-01, chain-of-thought-01, plan-01, task-01, queue-01, subagent-01, terminal-01, stack-trace-01, tool-01, test-results-01)**: Replay sits above the turn, so a replay grows below the button instead of pushing it away, and every block loads with its run finished. Under reduced motion the page no longer jumps after it loads.
+- **admin-01, users-01**: table columns have fixed widths, so headers and sort buttons stay put from skeleton to data and across pages, sorts and filters. The result line holds its height while the first page loads, a short last page keeps the pager in place, and the Copy IDs button keeps its width when it reads "Copied".
+- **signin-01 to 04, signup-01 to 05**: signup-01 reserves the strength meter's row, so typing the first character moves nothing. At 200% text on a narrow screen, the forgot-password row wraps, the password fields stack, and long headings break.
+- **Touch press (admin-01, bottom-nav-01, category-nav-01, file-tree-01, inline-citation-01, leads-01, settings-02, tickets-01)**: every tap control shows a press under the finger, and bottom-nav-01's tabs no longer show the long-press callout.
+- **chat-01, agent-01, leads-01, settings-02, admin-01**: app shells follow the visible screen (`h-dvh`) as the browser toolbars show and hide, scroll panes no longer drag the page behind them, and bottom-pinned bars and the sideways rail clear the home indicator and the notch.
+- **agent-01, leads-01**: agent-01's session title wraps to two lines instead of hiding behind a hover title. A sent email in a leads-01 record opens in full, and the composer's attachment chip keeps the file extension in view, so leads-01 now depends on `attachment`.
+- **settings-02**: focusing the secret field no longer zooms the page on iOS.

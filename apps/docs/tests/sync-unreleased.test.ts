@@ -41,7 +41,11 @@ afterEach(() => {
  * scripts, a minimal UI manifest, an empty changelog folder and a
  * `.changeset/` holding the given changesets.
  */
-function scratchRepo(changesets: Record<string, string>, repoName = "repo") {
+function scratchRepo(
+  changesets: Record<string, string>,
+  repoName = "repo",
+  notes: Record<string, string> = {}
+) {
   const base = mkdtempSync(join(tmpdir(), "ks-sync-unreleased-"));
   temps.push(base);
   const repo = join(base, repoName);
@@ -62,6 +66,12 @@ function scratchRepo(changesets: Record<string, string>, repoName = "repo") {
   );
   for (const [name, source] of Object.entries(changesets)) {
     writeFileSync(join(repo, ".changeset", name), source);
+  }
+  if (Object.keys(notes).length > 0) {
+    mkdirSync(join(repo, ".changelog"), { recursive: true });
+    for (const [name, source] of Object.entries(notes)) {
+      writeFileSync(join(repo, ".changelog", name), source);
+    }
   }
   return { repo, changelog };
 }
@@ -173,5 +183,96 @@ An MCP-only fix.
     expect(readFileSync(join(changelog, "unreleased.mdx"), "utf8")).toBe(
       before
     );
+  });
+});
+
+const MCP_ONLY = `---
+"@keystoneui/mcp": patch
+---
+
+Filter components by font.
+`;
+
+const NOTE = `**admin-01: Copy IDs says when the copy fails**
+
+The button shows "Copy failed" when the browser refuses the clipboard.
+`;
+
+describe("MCP-only changesets and block notes", () => {
+  it("lists them after the package sections without counting them", () => {
+    const { repo, changelog } = scratchRepo(
+      { "mcp.md": MCP_ONLY, "patch.md": PATCH },
+      "repo",
+      { "admin-copy.md": NOTE, "README.md": "# Not a note\n" }
+    );
+
+    expect(run(repo, "sync-unreleased.mjs").status).toBe(0);
+    const page = readFileSync(join(changelog, "unreleased.mdx"), "utf8");
+
+    expect(header(page)).toMatchObject({
+      excerpt: "1 change queued for the next release.",
+    });
+    const order = [
+      "## Patch changes",
+      "### Restore keyboard focus after a menu closes.",
+      "## MCP server",
+      "### Filter components by font.",
+      "## Blocks and registry",
+      "Blocks and registry items are copied into your app",
+      "### admin-01: Copy IDs says when the copy fails",
+    ].map((text) => page.indexOf(text));
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(page).not.toContain("Not a note");
+  });
+
+  it("keeps them queued, unrotated, until a @keystoneui/react release", () => {
+    const { repo, changelog } = scratchRepo({ "mcp.md": MCP_ONLY }, "repo", {
+      "admin-copy.md": NOTE,
+    });
+
+    expect(run(repo, "sync-unreleased.mjs").status).toBe(0);
+    const page = readFileSync(join(changelog, "unreleased.mdx"), "utf8");
+    expect(header(page)).toMatchObject({
+      excerpt: "No changes since the last release.",
+    });
+    expect(page).toContain(
+      `No \`@keystoneui/react\` changes merged since v${VERSION}.`
+    );
+    expect(page).toContain("### admin-01: Copy IDs says when the copy fails");
+
+    const rotate = run(repo, "rotate-changelog.mjs");
+    expect(rotate.stdout).toContain("skipping");
+    expect(readdirSync(changelog)).toEqual(["unreleased.mdx"]);
+    expect(readdirSync(join(repo, ".changelog"))).toEqual(["admin-copy.md"]);
+  });
+
+  it("ships notes with the release and moves them to released/", () => {
+    const { repo, changelog } = scratchRepo({ "patch.md": PATCH }, "repo", {
+      "admin-copy.md": NOTE,
+    });
+
+    expect(run(repo, "sync-unreleased.mjs").status).toBe(0);
+    // changeset version consumes the changeset.
+    rmSync(join(repo, ".changeset", "patch.md"));
+    const rotate = run(repo, "rotate-changelog.mjs");
+    expect(rotate.status, rotate.stderr).toBe(0);
+
+    const dated = readdirSync(changelog).find((n) =>
+      n.endsWith(`-v${VERSION}.mdx`)
+    );
+    expect(readFileSync(join(changelog, dated as string), "utf8")).toContain(
+      "### admin-01: Copy IDs says when the copy fails"
+    );
+    expect(readdirSync(join(repo, ".changelog"))).toEqual(["released"]);
+    expect(readdirSync(join(repo, ".changelog", "released"))).toEqual([
+      "admin-copy.md",
+    ]);
+
+    // version-packages syncs once more after rotating.
+    expect(run(repo, "sync-unreleased.mjs").status).toBe(0);
+    expect(
+      readFileSync(join(changelog, "unreleased.mdx"), "utf8")
+    ).not.toContain("admin-01");
   });
 });
