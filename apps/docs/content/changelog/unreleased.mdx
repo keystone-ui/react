@@ -1,7 +1,15 @@
 ---
-date: "2026-12-07"
+date: "2026-12-08"
 description: "What's coming in the next release"
 excerpt: "No changes since the last release."
 ---
 
-No changes merged since v1.0.0-beta.27.
+No `@keystoneui/react` changes merged since v1.0.0-beta.27.
+
+## Blocks and registry
+
+Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
+
+### checkbox-pill-group: labels stay on one line
+
+The hidden checkbox in each pill took 2px more than its own width, so unchecked labels wrapped ("Search Engine") or broke mid-word ("Referral"). It now takes no width, and it also stays hidden in right-to-left layouts.

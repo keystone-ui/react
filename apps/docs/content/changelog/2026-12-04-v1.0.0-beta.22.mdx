@@ -71,3 +71,21 @@ Card, Modal, Drawer, AlertDialog, Empty and Questionnaire titles, and the `h1` t
 
 - `HoverCard` (`@keystoneui/react/hover-card`) previews what a link points to, such as a profile or a page, when the link is hovered or focused by keyboard. It opens after 600ms and closes 300ms after the pointer leaves; set `delay` and `closeDelay` on `HoverCardTrigger` to change that. The card paints the popover surface and sits on the popover layer, above an open Modal or Drawer.
 - `Trace` (`@keystoneui/react/trace`) shows the steps an agent takes while it works: tool calls, searches, file edits, subagents and sources. `TraceLine` takes `status="running" | "error" | "pending"`; a running title shimmers (frozen under reduced motion), a failed row turns destructive, and a pending row fades. `TraceCollapsible`, `TraceCollapsibleTrigger` and `TraceCollapsibleContent` make a row expand, and a link or a Modal, Drawer or Popover trigger wrapped around a line makes it a row too.
+
+## MCP server
+
+### List and search font items with a `font` type filter
+
+`list_components` and `search_components` take `type: "font"`, and the CLI takes `--type font`, to select the registry's `registry:font` items: a body item (`font-inter`) and a heading item (`font-heading-inter`) for each of the theme builder's seven fonts.
+
+```bash
+npx @keystoneui/mcp list --type font
+```
+
+## Blocks and registry
+
+Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
+
+- **Font items**: 14 new `registry:font` items install the theme builder's seven fonts (Inter, Geist, DM Sans, Figtree, Public Sans, JetBrains Mono and Source Serif 4). `font-<id>` sets `--font-sans` and `font-heading-<id>` sets `--font-heading`; a Next app gets next/font, and any other app gets the matching Fontsource package.
+- **Theme items (`/r/theme/<code>.json`)**: a theme now installs its fonts as dependencies on those font items and sets no font variable of its own, so the font a theme names is the font that renders. The heading font item comes along only when the heading font differs from the body font.
+- **Themes from `k1_` codes**: a bare `k1_` theme URL now installs a working font. Before, it set the body font to a family name that neither Fontsource nor next/font registers, so a Vite app rendered titles in a fallback such as Helvetica.

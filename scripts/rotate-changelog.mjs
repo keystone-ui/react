@@ -27,7 +27,9 @@
  *
  * Reads the bumped version from `packages/ui/package.json`. Errors out if
  * `unreleased.mdx` is missing — rotation already ran, or the file was deleted.
- * Does not stage anything in git: the human reviews the rename + new stub
+ * After a rotation, moves the block and registry notes it shipped
+ * (`.changelog/*.md`) into `.changelog/released/`, so they leave Unreleased.
+ * A skipped rotation leaves them queued. Does not stage anything in git: the human reviews the rename + new stub
  * alongside the version-bump diff before committing.
  *
  * `rotateChangelog` is the pure part, exported for
@@ -37,6 +39,8 @@
 
 import {
   existsSync,
+  mkdirSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   renameSync,
@@ -200,12 +204,27 @@ function main() {
   writeFileSync(UNRELEASED, result.dated);
   renameSync(UNRELEASED, target);
   writeFileSync(UNRELEASED, result.stub);
+  const NOTES_DIR = join(ROOT, ".changelog");
+  const shipped = existsSync(NOTES_DIR)
+    ? readdirSync(NOTES_DIR).filter(
+        (f) => f.endsWith(".md") && f !== "README.md"
+      )
+    : [];
+  if (shipped.length > 0) {
+    mkdirSync(join(NOTES_DIR, "released"), { recursive: true });
+    for (const note of shipped) {
+      renameSync(join(NOTES_DIR, note), join(NOTES_DIR, "released", note));
+    }
+  }
 
   console.log("✓ rotated changelog");
   console.log(
     `  ${displayPath(ROOT, UNRELEASED)} → ${displayPath(ROOT, target)}`
   );
   console.log(`  fresh stub at ${displayPath(ROOT, UNRELEASED)}`);
+  if (shipped.length > 0) {
+    console.log(`  moved ${shipped.length} note(s) to .changelog/released/`);
+  }
   console.log("  review with: git status apps/docs/content/changelog/");
 }
 

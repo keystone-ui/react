@@ -63,6 +63,7 @@ const SOURCES = {
     join(ROOT, "packages/keystoneui-mcp/CHANGELOG.md"),
   ],
   "pending changesets": mdFiles(join(ROOT, ".changeset"), ".md"),
+  "block and registry notes": mdFiles(join(ROOT, ".changelog"), ".md"),
 };
 
 describe("changelog spelling", () => {
