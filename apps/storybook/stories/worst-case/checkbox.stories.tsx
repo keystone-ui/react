@@ -117,3 +117,35 @@ export const WorstCaseLargeText: Story = {
     await check(worstCaseRoot(canvasElement));
   },
 };
+
+/**
+ * Pills built with the widely copied recipe whose hidden checkbox (16px box,
+ * 6px gap) is pulled back 24px, 2px more than it takes. Field sizes the
+ * title from its text, so the titles stay whole anyway.
+ */
+export const OverPulledCheckbox: Story = {
+  render: () => (
+    <WorstCaseFrame>
+      <FieldGroup className="flex flex-row flex-wrap gap-2">
+        {["Social Media", "Search Engine", "Referral", "Other"].map((label) => (
+          <FieldLabel className="w-fit!" htmlFor={`over-${label}`} key={label}>
+            <Field
+              className="gap-1.5 overflow-hidden px-3! py-1.5!"
+              orientation="horizontal"
+            >
+              <Checkbox
+                className="-ml-6 -translate-x-1 rounded-full data-checked:ml-0 data-checked:translate-x-0"
+                id={`over-${label}`}
+                value={label}
+              />
+              <FieldTitle>{label}</FieldTitle>
+            </Field>
+          </FieldLabel>
+        ))}
+      </FieldGroup>
+    </WorstCaseFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    await check(worstCaseRoot(canvasElement));
+  },
+};

@@ -85,6 +85,10 @@ const fieldVariants = cva(
     variants: {
       orientation: {
         vertical: "flex-col [&>*]:w-full [&>.sr-only]:w-auto",
+        // A FieldTitle in the row sizes from its text, not `w-fit`: fit-content
+        // resolves against the whole row and ignores a sibling's negative
+        // margin (a pill's hidden checkbox), so the title came out narrower
+        // than its text and FieldLabel's wrap-anywhere broke it mid-word.
         // A checkbox, radio or switch sits beside the first line of a label
         // that wraps, not halfway down it; the label shrinks around it.
         // Beside any other control (an input, a select, a slider) the label
@@ -98,7 +102,7 @@ const fieldVariants = cva(
         // Modal, Drawer and AlertDialog footers stack theirs.
         horizontal: [
           "not-has-[>:not([data-slot=button])]:flex-wrap-reverse",
-          "flex-row items-center has-[>[data-slot=field-content]]:items-start has-[>[role=checkbox],>[role=radio],>[role=switch]]:items-start [&>[data-slot=field-label]]:flex-auto [&>[role=checkbox]]:mt-px [&>[role=radio]]:mt-px",
+          "flex-row items-center has-[>[data-slot=field-content]]:items-start has-[>[role=checkbox],>[role=radio],>[role=switch]]:items-start [&>[data-slot=field-label]]:flex-auto [&>[data-slot=field-title]]:w-auto [&>[role=checkbox]]:mt-px [&>[role=radio]]:mt-px",
           "not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]+*]:ms-auto not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]]:max-w-1/2 not-has-[>[role=checkbox],>[role=radio],>[role=switch]]:[&>[data-slot=field-label]]:shrink-0",
         ],
         responsive: [
