@@ -2,17 +2,6 @@
 
 import { AttachmentTitle } from "@keystoneui/react/attachment";
 import { Button } from "@keystoneui/react/button";
-import {
-  Combobox,
-  ComboboxChip,
-  ComboboxChips,
-  ComboboxChipsInput,
-  ComboboxContent,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxValue,
-  useComboboxAnchor,
-} from "@keystoneui/react/combobox";
 import { Drawer, DrawerContent } from "@keystoneui/react/drawer";
 import {
   DropdownMenu,
@@ -38,7 +27,6 @@ import {
 } from "@keystoneui/react/tooltip";
 import { cn } from "@keystoneui/react/utils";
 import {
-  Plus as AddIcon,
   Paperclip as AttachIcon,
   ChevronDown as ChevronDownIcon,
   X as CloseIcon,
@@ -62,13 +50,34 @@ import {
   useState,
 } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { GradientAvatar } from "./lead-avatar";
 import { firstName } from "./lead-format";
 import { CURRENT_USER, type Lead, OWNERS } from "./mock-leads";
+import {
+  isAddress,
+  type Recipient,
+  RecipientField,
+  recipientLabel,
+} from "./recipient-field";
 
 /** Teammates the recipient rows suggest besides the lead's contact and the
  * lead owners. */
 const TEAMMATES = ["Priya Raman", "Tom Becker"];
+
+const NOT_A_LETTER = /[^a-z ]/g;
+const SPACES = /\s+/;
+
+/** A person in the sample data, at a made-up address: `Priya Raman` is
+ * `priya.raman@example.com`. Use the addresses your contacts have. */
+function person(name: string): Recipient {
+  const local = name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(NOT_A_LETTER, "")
+    .trim()
+    .split(SPACES)
+    .join(".");
+  return { address: `${local || "contact"}@example.com`, name };
+}
 
 /** An email sent from a record page. Newest first in the lead's list. */
 export interface SentEmail {
@@ -180,9 +189,9 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
     reducedMotion
   );
   const [minimized, setMinimized] = useState(false);
-  const [to, setTo] = useState<string[]>([lead.contact.name]);
-  const [cc, setCc] = useState<string[]>([]);
-  const [bcc, setBcc] = useState<string[]>([]);
+  const [to, setTo] = useState<Recipient[]>(() => [person(lead.contact.name)]);
+  const [cc, setCc] = useState<Recipient[]>([]);
+  const [bcc, setBcc] = useState<Recipient[]>([]);
   const [showCopies, setShowCopies] = useState(false);
   // The demo opens on a ready follow-up, so Send is live straight away;
   // clear the subject and the body and it disables again.
@@ -226,10 +235,15 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
 
   const suggestions = [
     ...new Set([lead.contact.name, lead.owner, ...OWNERS, ...TEAMMATES]),
-  ].filter((name) => name !== CURRENT_USER);
+  ]
+    .filter((name) => name !== CURRENT_USER)
+    .map(person);
 
+  const recipients = [...to, ...cc, ...bcc];
+  // A chip that isn't an address holds Send until it's fixed or removed.
   const canSend =
-    to.length + cc.length + bcc.length > 0 &&
+    recipients.length > 0 &&
+    recipients.every((recipient) => isAddress(recipient.address)) &&
     (subject.trim() !== "" || body.trim() !== "");
 
   const send = () => {
@@ -239,12 +253,12 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
     onSend({
       at: "Today",
       attachments: files,
-      bcc,
+      bcc: bcc.map(recipientLabel),
       body: body.trim(),
-      cc,
+      cc: cc.map(recipientLabel),
       id: `${Date.now()}`,
       subject: subject.trim() || "(no subject)",
-      to,
+      to: to.map(recipientLabel),
     });
   };
 
@@ -366,7 +380,7 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
   const content = (
     <div className="flex min-h-0 flex-1 flex-col text-sm" ref={escapeRef}>
       {header}
-      <RecipientRow
+      <RecipientField
         label="To"
         onChange={setTo}
         suggestions={suggestions}
@@ -390,14 +404,14 @@ export function EmailComposer({ lead, onClose, onSend }: EmailComposerProps) {
       />
       {showCopies ? (
         <>
-          <RecipientRow
+          <RecipientField
             inputRef={ccRef}
             label="Cc"
             onChange={setCc}
             suggestions={suggestions}
             value={cc}
           />
-          <RecipientRow
+          <RecipientField
             label="Bcc"
             onChange={setBcc}
             suggestions={suggestions}
@@ -1246,140 +1260,5 @@ function IconButton({
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
-  );
-}
-
-/**
- * A recipient: ComboboxChip's pill (it pads for the avatar itself) with a
- * hairline border and body-size text, so a name reads like the
- * subject beside it. The remove button keeps its fill before hover, so the X
- * is easy to find in a row of names.
- */
-const RECIPIENT_CHIP = "gap-1.5 border bg-muted/50 font-normal text-sm";
-const RECIPIENT_REMOVE =
-  "bg-foreground/10 text-muted-foreground hover:bg-foreground/20 hover:text-foreground active:bg-foreground/20 active:text-foreground dark:active:bg-foreground/20 dark:hover:bg-foreground/20";
-
-/**
- * A row of recipients as combobox chips. Typing suggests people; Enter picks
- * the highlighted one, or adds what's typed when nobody matches. A comma or
- * leaving the field also adds what's typed, and Backspace in an empty field
- * removes the last chip.
- */
-function RecipientRow({
-  inputRef,
-  label,
-  onChange,
-  suggestions,
-  trailing,
-  value,
-}: {
-  inputRef?: RefObject<HTMLInputElement | null>;
-  label: string;
-  onChange: (next: string[]) => void;
-  suggestions: string[];
-  trailing?: ReactNode;
-  value: string[];
-}) {
-  const [text, setText] = useState("");
-  const anchor = useComboboxAnchor();
-  const inputId = useId();
-
-  // Free entry: whatever is typed joins the list, so it can be highlighted
-  // and picked like a suggestion.
-  const typed = text.trim();
-  const known = [...new Set([...suggestions, ...value])];
-  const items =
-    typed && !known.some((name) => name.toLowerCase() === typed.toLowerCase())
-      ? [...known, typed]
-      : known;
-
-  const commit = () => {
-    const added = text
-      .split(",")
-      .map((part) => part.trim())
-      .filter((part) => part && !value.includes(part));
-    if (added.length > 0) {
-      onChange([...value, ...added]);
-    }
-    setText("");
-  };
-
-  return (
-    <div className="flex min-h-10 shrink-0 items-center gap-3 border-b px-4">
-      <label className="w-14 shrink-0 text-muted-foreground" htmlFor={inputId}>
-        {label}
-      </label>
-      <Combobox
-        autoHighlight
-        inputValue={text}
-        items={items}
-        multiple
-        onInputValueChange={setText}
-        onValueChange={(next) => {
-          onChange(next as string[]);
-          setText("");
-        }}
-        value={value}
-      >
-        <ComboboxChips
-          className="min-h-10 min-w-0 flex-1 gap-1 rounded-none border-0 bg-transparent px-0 py-1.5 shadow-none focus-within:border-0 focus-within:ring-0 has-data-[slot=combobox-chip]:px-0"
-          ref={anchor}
-        >
-          <ComboboxValue>
-            {(names: string[]) => (
-              <>
-                {names.map((name) => (
-                  <ComboboxChip
-                    className={RECIPIENT_CHIP}
-                    key={name}
-                    removeClassName={RECIPIENT_REMOVE}
-                  >
-                    <GradientAvatar seed={name} size="xs" />
-                    <span className="min-w-0 truncate">{name}</span>
-                  </ComboboxChip>
-                ))}
-                <ComboboxChipsInput
-                  className="h-6 min-w-12 bg-transparent"
-                  id={inputId}
-                  ref={inputRef}
-                  onBlur={(event) => {
-                    const next = event.relatedTarget as HTMLElement | null;
-                    if (!next?.closest("[data-slot=combobox-content]")) {
-                      commit();
-                    }
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === ",") {
-                      event.preventDefault();
-                      commit();
-                    }
-                  }}
-                />
-              </>
-            )}
-          </ComboboxValue>
-        </ComboboxChips>
-        <ComboboxContent anchor={anchor} className="min-w-64">
-          <ComboboxList>
-            {(name: string) => (
-              <ComboboxItem key={name} value={name}>
-                {known.includes(name) ? (
-                  <span className="flex min-w-0 items-center gap-2">
-                    <GradientAvatar seed={name} size="sm" />
-                    <span className="truncate">{name}</span>
-                  </span>
-                ) : (
-                  <span className="flex min-w-0 items-center gap-2">
-                    <AddIcon aria-hidden className="size-3.5" />
-                    <span className="truncate">Add “{name}”</span>
-                  </span>
-                )}
-              </ComboboxItem>
-            )}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
-      {trailing}
-    </div>
   );
 }
