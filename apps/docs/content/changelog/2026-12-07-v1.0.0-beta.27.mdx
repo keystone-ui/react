@@ -17,6 +17,6 @@ The bar's live region reads every done and failed label and every confirm prompt
 
 Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
 
-- **admin-01, users-01**: when the browser refuses the clipboard write, or the page has no clipboard outside a secure context, Copy IDs reads "Copy failed" instead of staying silent. The button keeps its width in every state.
+- **admin-01, users-01**: when the browser refuses the clipboard write, or the page has no clipboard outside a secure context, Copy IDs now reads "Copy failed" on the button. Before, a refusal was only announced to screen readers, and a page with no clipboard showed nothing. The button keeps its width in every state.
 - **admin-01 payments table**: the Finished column starts hidden, so the table fits a 1440px window with the sidebar open. The Columns menu reads "6 of 7" and brings Finished back, and Sort still sorts by it.
-- **users-01 npm flavour**: it uses SelectionBarButton's new `failedLabel` and needs `@keystoneui/react` 1.0.0-beta.27.
+- **npm/users-01**: it uses SelectionBarButton's new `failedLabel` and needs `@keystoneui/react` 1.0.0-beta.27.
