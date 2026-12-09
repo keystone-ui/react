@@ -231,16 +231,14 @@ export function RecipientField({
           if (reason === "item-press" || isItemPress) {
             return;
           }
-          // Leaving the field with the list open (Tab, a press elsewhere)
-          // clears it before blur runs, so what was typed is added here.
-          // Escape only closes the list and drops the text.
-          if (
-            next === "" &&
-            text.trim() &&
-            reason !== "input-change" &&
-            reason !== "escape-key"
-          ) {
-            commit();
+          // The combobox clears the field as its list closes. Leaving the
+          // field (Tab, a press elsewhere) adds what was typed, since blur
+          // runs after the clear; any other close (Escape, the list emptying
+          // mid-word) keeps it.
+          if (next === "" && text.trim() && reason !== "input-change") {
+            if (reason === "focus-out" || reason === "outside-press") {
+              commit();
+            }
             return;
           }
           // Typed or pasted: everything up to the last separator becomes

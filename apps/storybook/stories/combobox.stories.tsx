@@ -65,6 +65,7 @@ import {
   SiSolana,
 } from "react-icons/si";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import ComboboxEmailRecipients from "../../docs/demos/combobox/email-recipients";
 
 const meta = {
   title: "Components/Combobox",
@@ -421,6 +422,44 @@ export const MultipleSelectionWithCreate: Story = {
         </FieldDescription>
       </Field>
     );
+  },
+};
+
+// =============================================================================
+// Email Recipients
+// =============================================================================
+export const EmailRecipients: Story = {
+  name: "Email Recipients",
+  render: () => <ComboboxEmailRecipients />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("combobox");
+    const chips = () =>
+      canvasElement.querySelectorAll('[data-slot="combobox-chip"]');
+
+    // A pasted list is a chip each; an address already there is added once.
+    await userEvent.click(input);
+    await userEvent.paste(
+      "Bo Chen <bo@example.com>; ANA.RUIZ@example.com, not an address,"
+    );
+    await waitFor(() => expect(chips()).toHaveLength(3));
+    await expect(canvas.getByText("Bo Chen")).toBeVisible();
+    await expect(canvas.getByText("is not an email address")).toBeTruthy();
+
+    // Tabbing away with an address typed adds it.
+    await userEvent.type(input, "kim@example.com");
+    await userEvent.tab();
+    // Typed past every suggestion, the list closes mid-word and adds
+    // nothing until the field is left.
+    await waitFor(() =>
+      expect(Array.from(chips(), (chip) => chip.textContent)).toEqual([
+        "Ana Ruiz",
+        "Bo Chen",
+        "not an address is not an email address",
+        "kim@example.com",
+      ])
+    );
+    await expect(input).toHaveValue("");
   },
 };
 

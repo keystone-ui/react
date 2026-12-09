@@ -6948,6 +6948,22 @@
       ]
     },
     {
+      "name": "combobox-email-recipients",
+      "type": "registry:example",
+      "title": "Combobox Email Recipients",
+      "description": "Combobox example: Email Recipients.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/combobox.json",
+        "https://keystoneui.io/r/field.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/combobox/email-recipients.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "combobox-form-example",
       "type": "registry:example",
       "title": "Combobox Form Example",
