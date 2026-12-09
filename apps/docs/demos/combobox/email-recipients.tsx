@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar, AvatarFallback } from "@keystoneui/react/avatar";
 import {
   Combobox,
   ComboboxChip,
@@ -29,6 +30,32 @@ const contacts: Recipient[] = [
 const ADDRESS = /^[^\s@<>(),;]+@[^\s@<>(),;]+\.[^\s@<>(),;.]+$/;
 const NAMED = /^(.*?)\s*<([^>]*)>$/;
 const SEPARATOR = /[,;]/;
+const WORDS = /\s+/;
+
+/** `Ana Ruiz` is AR; an address without a name, its first letter. */
+function initials(recipient: Recipient) {
+  const words = (recipient.name ?? recipient.address).split(WORDS);
+  return words
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+}
+
+/** Initials in a circle. The name sits beside it, so it is hidden from
+ * assistive technology. ComboboxChip pads for it at its start. */
+function Initials({
+  recipient,
+  size,
+}: {
+  recipient: Recipient;
+  size: "xs" | "sm";
+}) {
+  return (
+    <Avatar aria-hidden size={size}>
+      <AvatarFallback>{initials(recipient)}</AvatarFallback>
+    </Avatar>
+  );
+}
 
 const same = (a: Recipient, b: Recipient) =>
   a.address.toLowerCase() === b.address.toLowerCase();
@@ -134,6 +161,9 @@ export default function ComboboxEmailRecipients() {
                       }
                       key={recipient.address.toLowerCase()}
                     >
+                      {valid ? (
+                        <Initials recipient={recipient} size="xs" />
+                      ) : null}
                       {recipient.name ?? recipient.address}
                       {valid ? null : (
                         <span className="sr-only">
@@ -177,10 +207,13 @@ export default function ComboboxEmailRecipients() {
                 key={person.address}
                 value={person}
               >
-                <span className="flex min-w-0 flex-col">
-                  <span>{person.name}</span>
-                  <span className="text-muted-foreground text-xs">
-                    {person.address}
+                <span className="flex min-w-0 items-center gap-2">
+                  <Initials recipient={person} size="sm" />
+                  <span className="flex min-w-0 flex-col">
+                    <span>{person.name}</span>
+                    <span className="text-muted-foreground text-xs">
+                      {person.address}
+                    </span>
                   </span>
                 </span>
               </ComboboxItem>
