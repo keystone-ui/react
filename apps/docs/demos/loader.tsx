@@ -958,6 +958,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("combobox-disabled", m.default),
     }))
   ),
+  "combobox-email-recipients": dynamic(() =>
+    import("./combobox/email-recipients").then((m) => ({
+      default: hydrated("combobox-email-recipients", m.default),
+    }))
+  ),
   "combobox-form-example": dynamic(() =>
     import("./combobox/form-example").then((m) => ({
       default: hydrated("combobox-form-example", m.default),

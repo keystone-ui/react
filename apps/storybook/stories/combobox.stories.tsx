@@ -65,6 +65,7 @@ import {
   SiSolana,
 } from "react-icons/si";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import ComboboxEmailRecipients from "../../docs/demos/combobox/email-recipients";
 
 const meta = {
   title: "Components/Combobox",
@@ -421,6 +422,62 @@ export const MultipleSelectionWithCreate: Story = {
         </FieldDescription>
       </Field>
     );
+  },
+};
+
+// =============================================================================
+// Email Recipients
+// =============================================================================
+export const EmailRecipients: Story = {
+  name: "Email Recipients",
+  render: () => <ComboboxEmailRecipients />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("combobox");
+    const chips = () =>
+      canvasElement.querySelectorAll('[data-slot="combobox-chip"]');
+    // What a chip says, without its avatar's initials.
+    const said = (chip: Element) =>
+      Array.from(chip.childNodes)
+        .filter(
+          (node) =>
+            !(node instanceof Element && node.matches('[data-slot="avatar"]'))
+        )
+        .map((node) => node.textContent)
+        .join("")
+        .trim();
+
+    // A pasted list is a chip each; an address already there is added once.
+    await userEvent.click(input);
+    await userEvent.paste(
+      "Bo Chen <bo@example.com>; ANA.RUIZ@example.com, not an address,"
+    );
+    await waitFor(() => expect(chips()).toHaveLength(3));
+    await expect(canvas.getByText("Bo Chen")).toBeVisible();
+    await expect(canvas.getByText("is not an email address")).toBeTruthy();
+    // A person gets their initials; a chip that isn't an address, none.
+    const avatars = () =>
+      Array.from(
+        chips(),
+        (chip) =>
+          chip.querySelector('[data-slot="avatar"]')?.textContent ?? null
+      );
+    await expect(avatars()).toEqual(["AR", "BC", null]);
+
+    // Tabbing away with an address typed adds it.
+    await userEvent.type(input, "kim@example.com");
+    await userEvent.tab();
+    // Typed past every suggestion, the list closes mid-word and adds
+    // nothing until the field is left.
+    await waitFor(() =>
+      expect(Array.from(chips(), said)).toEqual([
+        "Ana Ruiz",
+        "Bo Chen",
+        "not an address is not an email address",
+        "kim@example.com",
+      ])
+    );
+    await expect(input).toHaveValue("");
   },
 };
 

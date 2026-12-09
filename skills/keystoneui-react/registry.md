@@ -132,7 +132,7 @@ drive `list_components({ type: "block", category })` (or `type: "kit"`) and
 | `admin` | 4 | |
 | `settings` | 1 | |
 | `dashboard` | 1 | |
-| `data` | 3 | `filter-pills`, `npm/filter-pills` |
+| `data` | 3 | `filter-pills`, `npm/filter-pills`, `recipient-field` |
 | `betting` | 5 | |
 | `ai` | 18 — agent and chat blocks: full chat and agent screens, reasoning, plans, tool calls, sources, context | |
 

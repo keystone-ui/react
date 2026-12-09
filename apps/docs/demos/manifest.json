@@ -184,6 +184,7 @@
   "combobox-custom-items": "combobox/custom-items.tsx",
   "combobox-default": "combobox/default.tsx",
   "combobox-disabled": "combobox/disabled.tsx",
+  "combobox-email-recipients": "combobox/email-recipients.tsx",
   "combobox-form-example": "combobox/form-example.tsx",
   "combobox-groups": "combobox/groups.tsx",
   "combobox-multi-with-create": "combobox/multi-with-create.tsx",

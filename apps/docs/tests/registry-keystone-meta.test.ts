@@ -38,7 +38,7 @@ interface ItemWithMeta {
 }
 
 /** Kits: pieces taken from a block and installable on their own. */
-const KITS = ["filter-pills", "sidebar"];
+const KITS = ["filter-pills", "recipient-field", "sidebar"];
 const PACKAGE_PREFIX = "npm/";
 /** The docs pointer shape the server accepts. */
 const DOCS_POINTER = /^(\/docs\/[a-z0-9/-]+)(?:#([a-z0-9-]+))?$/;
