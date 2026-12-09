@@ -3344,6 +3344,10 @@
           "type": "registry:component"
         },
         {
+          "path": "registry/default/blocks/leads-01/components/recipient-field.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "registry/default/blocks/leads-01/components/lead-filters.ts",
           "type": "registry:component"
         },
@@ -3737,6 +3741,39 @@
           "docs": "/docs/guides/adapt-admin-01#install-the-filter-pills-on-their-own",
           "partOf": [
             "admin-01"
+          ]
+        }
+      }
+    },
+    {
+      "name": "recipient-field",
+      "type": "registry:component",
+      "title": "Recipient Field",
+      "description": "The To, Cc and Bcc rows from leads-01's email composer, installable on their own: email addresses as combobox chips with suggestions by name or address, a pasted list split into a chip each, duplicates dropped whatever their case, and a chip that isn't an address marked to fix.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/combobox.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/blocks/leads-01/components/recipient-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/lead-avatar.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "keystoneui": {
+          "docs": "/docs/blocks/leads-01#install-the-recipient-field-on-its-own",
+          "partOf": [
+            "leads-01"
           ]
         }
       }

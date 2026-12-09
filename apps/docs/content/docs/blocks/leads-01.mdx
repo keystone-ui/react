@@ -35,6 +35,26 @@ npx shadcn@latest add https://keystoneui.io/r/leads-01.json
 
 On a phone, the totals row and the email composer keep clear of the home indicator when your page's viewport sets `viewport-fit=cover`; [Fit the mobile viewport](/docs/guides/fit-the-mobile-viewport) adds it.
 
+## Install the recipient field on its own
+
+The composer's To, Cc and Bcc rows are a kit, `RecipientField`, that installs without the rest of the block:
+
+```bash
+npx shadcn@latest add https://keystoneui.io/r/recipient-field.json
+```
+
+- Each recipient is a [`ComboboxChip`](/docs/components/combobox) with the person's name, or the address when there is none. Suggestions match on the name or the address and show both, and an empty field lists everyone not yet added.
+- Enter picks the highlighted suggestion, or adds what's typed when nobody matches. A comma, a semicolon or leaving the field also adds it, and Backspace in an empty field removes the last chip.
+- A pasted list such as `Ana Ruiz <ana@example.com>, bo@example.com; "Lee, Kim" <kim@example.com>` becomes a chip each. An address already in the row isn't added again, whatever its case.
+- A chip that isn't an email address is underlined in red and announced as not an address. Pressing it puts the text back in the field to fix. `isAddress` tells you whether a chip can be sent; leads-01 holds Send until every chip passes.
+- `parseRecipients`, `formatRecipient` and `sameAddress` come with it, for reading a To line from your own data and writing one back.
+
+```tsx
+const [to, setTo] = useState<Recipient[]>([]);
+
+<RecipientField label="To" onChange={setTo} suggestions={contacts} value={to} />
+```
+
 ## Components used
 
 - [Attachment](/docs/components/attachment)
