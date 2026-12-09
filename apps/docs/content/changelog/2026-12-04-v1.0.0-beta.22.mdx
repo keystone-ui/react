@@ -86,6 +86,6 @@ npx @keystoneui/mcp list --type font
 
 Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
 
-- **Font items**: 14 new `registry:font` items install the theme builder's seven fonts (Inter, Geist, DM Sans, Figtree, Public Sans, JetBrains Mono and Source Serif 4). `font-<id>` sets `--font-sans` and `font-heading-<id>` sets `--font-heading`; a Next app gets next/font, and any other app gets the matching Fontsource package.
+- **Font items**: 14 new `registry:font` items install seven fonts (Inter, Geist, DM Sans, Figtree, Public Sans, JetBrains Mono and Source Serif 4). `font-<id>` sets `--font-sans` and `font-heading-<id>` sets `--font-heading`; a Next app gets next/font, and any other app gets the matching Fontsource package.
 - **Theme items (`/r/theme/<code>.json`)**: a theme now installs its fonts as dependencies on those font items and sets no font variable of its own, so the font a theme names is the font that renders. The heading font item comes along only when the heading font differs from the body font.
-- **Themes from `k1_` codes**: a bare `k1_` theme URL now installs a working font. Before, it set the body font to a family name that neither Fontsource nor next/font registers, so a Vite app rendered titles in a fallback such as Helvetica.
+- **Themes from `k1_` codes**: a bare `k1_` theme URL now installs a working font. Before, it set the body font to a family name Fontsource does not register, so the app rendered a fallback font instead.
