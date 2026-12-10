@@ -26,12 +26,12 @@ import { cn } from "./utils";
  * table in a bare `<div>` sibling rather than in CardContent.
  */
 const cardVariants = cva(
-  "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-card-foreground text-sm has-[>img:first-child]:pt-0 has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+  "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-(--ks-card-radius,calc(var(--radius)*1.4)) py-(--card-spacing) text-card-foreground text-sm shadow-(--ks-card-shadow,0_0_#0000) has-[>img:first-child]:pt-0 has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-(--ks-card-radius,calc(var(--radius)*1.4)) *:[img:last-child]:rounded-b-(--ks-card-radius,calc(var(--radius)*1.4))",
   {
     variants: {
       size: {
-        md: "[--card-spacing:--spacing(6)]",
-        sm: "[--card-spacing:--spacing(4)]",
+        md: "[--card-spacing:var(--ks-card-spacing-md,calc(var(--spacing)*6))]",
+        sm: "[--card-spacing:var(--ks-card-spacing-sm,calc(var(--spacing)*4))]",
         xs: "[--card-spacing:--spacing(3)]",
       },
       variant: {
@@ -104,7 +104,7 @@ export const CardHeader = ({
 }: CardHeaderProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
+      "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-(--ks-card-radius,calc(var(--radius)*1.4)) px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
       className
     )}
     data-slot="card-header"
@@ -198,7 +198,7 @@ export const CardFooter = ({
 }: CardFooterProps & React.RefAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex items-center rounded-b-xl border-border-muted border-t bg-muted/50 p-(--card-spacing)",
+      "flex items-center rounded-b-(--ks-card-radius,calc(var(--radius)*1.4)) border-border-muted border-t bg-muted/50 p-(--card-spacing)",
       className
     )}
     data-slot="card-footer"

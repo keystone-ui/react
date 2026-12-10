@@ -1171,6 +1171,33 @@
 }
 
 /* ==========================================================================
+ * Style tokens — what a theme's "style" (Default, Compact, Soft, Sharp) sets.
+ *
+ * None is defined here: each component carries today's value as the
+ * fallback, so a theme that sets none of them renders exactly as before.
+ *
+ *   --ks-control-radius     Button, Toggle, Input, InputGroup, SelectTrigger,
+ *                           NativeSelect, Combobox chips, Pagination links.
+ *                           Fallback calc(--radius * 0.8), what rounded-md
+ *                           inlines. Textarea stays rounded-md.
+ *   --ks-pill-radius        Switch and Slider track, indicator and thumb.
+ *                           Fallback 9999px; 0 squares them.
+ *   --ks-card-radius        Card and its header, footer and edge images.
+ *                           Fallback calc(--radius * 1.4), what rounded-xl
+ *                           inlines.
+ *
+ * The fallbacks repeat the calc() rather than read --radius-md/-xl: those are
+ * resolved once on :root, so a subtree that sets its own --radius (a scoped
+ * theme, the theme builder's preview) would keep the page's corners.
+ *   --ks-card-spacing-md    Card padding and gap at size md (fallback 24px)
+ *   --ks-card-spacing-sm    and at size sm (fallback 16px).
+ *   --ks-card-shadow        Card shadow, beneath its ring. Fallback none.
+ *
+ * With the --ks-control-* ladder below, these are the whole style surface:
+ * a style is a set of values, not a fork of the components.
+ * ========================================================================== */
+
+/* ==========================================================================
  * Control height ladder — xs 24 · sm 32 · default 40 · lg 48.
  *
  * Button, Input, InputGroup, SelectTrigger, NativeSelect, Toggle and
