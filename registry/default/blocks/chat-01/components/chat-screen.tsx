@@ -5,6 +5,7 @@
 // AI SDK with a local timer and adds avatars, files, actions and suggestions.
 
 import { MessageCircleDashedIcon, SquarePenIcon } from "lucide-react";
+import { ChatComposer } from "@/components/chat-composer";
 import {
   CHAT_ASSISTANT,
   CHAT_SUGGESTIONS,
@@ -30,15 +31,6 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller";
-import {
-  PromptInput,
-  PromptInputAttachButton,
-  PromptInputAttachments,
-  PromptInputSubmit,
-  PromptInputTextarea,
-  PromptInputToolbar,
-  PromptInputTools,
-} from "@/components/ui/prompt-input";
 import { Suggestion, Suggestions } from "@/components/ui/suggestions";
 import { useChatThread } from "@/components/use-chat-thread";
 
@@ -157,23 +149,13 @@ export function ChatScreen() {
               ))}
             </Suggestions>
           ) : null}
-          <PromptInput
-            maxFiles={4}
+          <ChatComposer
+            onNewChat={thread.reset}
+            onSend={thread.send}
             onStop={thread.stop}
-            onSubmit={({ files, text }) => thread.send(text, files)}
+            placeholder={`Message ${CHAT_ASSISTANT.name}, @ to mention, / for commands`}
             status={thread.status}
-          >
-            <PromptInputAttachments />
-            <PromptInputTextarea
-              placeholder={`Message ${CHAT_ASSISTANT.name}`}
-            />
-            <PromptInputToolbar>
-              <PromptInputTools>
-                <PromptInputAttachButton />
-              </PromptInputTools>
-              <PromptInputSubmit />
-            </PromptInputToolbar>
-          </PromptInput>
+          />
         </div>
       </footer>
     </div>

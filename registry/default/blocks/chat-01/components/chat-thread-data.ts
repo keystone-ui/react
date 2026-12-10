@@ -1,3 +1,12 @@
+import {
+  FileSearchIcon,
+  type LucideIcon,
+  PaperclipIcon,
+  ReceiptTextIcon,
+  RepeatIcon,
+  SquarePenIcon,
+} from "lucide-react";
+
 /*
  * The scripted conversation behind chat-01. Replace this file with your
  * messages API: the screen only needs turns in order, a day label between
@@ -121,6 +130,74 @@ export const CHAT_RECENT: ChatEntry[] = [
     "10:23",
     "That looks right. The next invoice, on 1 January, goes to the new address."
   ),
+];
+
+export interface ChatPerson {
+  handle: string;
+  name: string;
+  role: string;
+}
+
+/** Who `@` can mention. */
+export const CHAT_PEOPLE: ChatPerson[] = [
+  { handle: "ana", name: "Ana Ruiz", role: "Finance lead" },
+  { handle: "bo", name: "Bo Chen", role: "Account owner" },
+  { handle: "kim", name: "Kim Lee", role: "Billing admin" },
+];
+
+export interface ChatCommand {
+  /** What picking it does: attach files, start a new chat, or start the
+   * message with `prompt` for you to finish. */
+  action: "attach" | "new-chat" | "prompt";
+  description: string;
+  icon: LucideIcon;
+  id: string;
+  name: string;
+  prompt: string;
+}
+
+/** What `/` at the start of a message offers. */
+export const CHAT_COMMANDS: ChatCommand[] = [
+  {
+    action: "attach",
+    description: "Upload from your computer",
+    icon: PaperclipIcon,
+    id: "attach",
+    name: "Attach files",
+    prompt: "",
+  },
+  {
+    action: "prompt",
+    description: "Ask about a line on an invoice",
+    icon: ReceiptTextIcon,
+    id: "explain",
+    name: "Explain a charge",
+    prompt: "Explain the charge for ",
+  },
+  {
+    action: "prompt",
+    description: "By month or invoice number",
+    icon: FileSearchIcon,
+    id: "invoice",
+    name: "Find an invoice",
+    prompt: "Find my invoice for ",
+  },
+  {
+    action: "prompt",
+    description: "Compare plans and switch",
+    icon: RepeatIcon,
+    id: "plan",
+    name: "Change plan",
+    prompt: "I'd like to change my plan to ",
+  },
+  {
+    action: "new-chat",
+    description: "Start over with an empty thread",
+    icon: SquarePenIcon,
+    id: "new",
+    name: "New chat",
+    prompt: "",
+  },
 ];
 
 /** Prompts offered above an empty thread. */
