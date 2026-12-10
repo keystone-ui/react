@@ -161,12 +161,31 @@ export const fontMap = Object.fromEntries(
 // Density
 // ---------------------------------------------------------------------------
 
-export const densityIds = ["default", "compact"] as const;
+/**
+ * How big the controls are. Independent of the style, which sets corners
+ * and elevation: any density goes with any style.
+ */
+export const densityIds = ["default", "cozy", "compact"] as const;
 export type DensityId = (typeof densityIds)[number];
 
-export const densityOptions: Array<{ id: DensityId; label: string }> = [
-  { id: "default", label: "Default" },
-  { id: "compact", label: "Compact" },
+/**
+ * The densities a k2 code can carry. Cozy came with k3, so a cozy theme is
+ * always a k3 code and each theme keeps one spelling.
+ */
+export const k2DensityIds = ["default", "compact"] as const;
+
+export const densityOptions: Array<{
+  description: string;
+  id: DensityId;
+  label: string;
+}> = [
+  { id: "default", label: "Default", description: "Controls at 40px" },
+  { id: "cozy", label: "Cozy", description: "Controls at 36px, as shadcn" },
+  {
+    id: "compact",
+    label: "Compact",
+    description: "Every control a rung smaller",
+  },
 ];
 
 /**
@@ -180,3 +199,166 @@ export const compactDensityVars: Record<string, string> = Object.fromEntries(
     value,
   ])
 );
+
+/**
+ * The `:root` variables each density sets. Compact is exactly the
+ * density/compact item: the /r/theme body of every k2 code is frozen
+ * (tests/theme-route-k2.test.ts), so it can't grow without changing what a
+ * shared code installs.
+ */
+export const densityVars: Record<DensityId, Record<string, string>> = {
+  default: {},
+  // shadcn's default button height (h-9). Small controls stay at 32px and
+  // lg lands on 44px, the usual touch minimum: every rung on the 4px grid.
+  cozy: {
+    "--ks-control-xs": "calc(var(--spacing) * 6)",
+    "--ks-control-sm": "calc(var(--spacing) * 8)",
+    "--ks-control-md": "calc(var(--spacing) * 9)",
+    "--ks-control-lg": "calc(var(--spacing) * 11)",
+  },
+  compact: compactDensityVars,
+};
+
+// ---------------------------------------------------------------------------
+// Style
+// ---------------------------------------------------------------------------
+
+/**
+ * A style is a set of shape tokens: corners and elevation. It never sets a
+ * colour or a size (density does sizes), so every style combines with every
+ * density. The tokens are documented in packages/ui/src/base.css ("Style
+ * tokens"); each component falls back to the Default value, so Default sets
+ * nothing.
+ */
+export const styleIds = ["default", "soft", "sharp"] as const;
+export type StyleId = (typeof styleIds)[number];
+
+export const styleOptions: Array<{
+  description: string;
+  id: StyleId;
+  label: string;
+}> = [
+  { id: "default", label: "Default", description: "Keystone as it ships" },
+  {
+    id: "soft",
+    label: "Soft",
+    description: "Pill controls, rounder cards with a lift",
+  },
+  {
+    id: "sharp",
+    label: "Sharp",
+    description: "Square corners everywhere, for mono fonts",
+  },
+];
+
+/** The `:root` variables each style sets, beyond the colour theme. */
+export const styleVars: Record<StyleId, Record<string, string>> = {
+  default: {},
+  soft: {
+    "--ks-control-radius": "9999px",
+    "--ks-card-radius": "calc(var(--radius) * 2.6)",
+    "--ks-card-shadow":
+      "0 1px 2px oklch(0 0 0 / 0.04), 0 8px 24px -8px oklch(0 0 0 / 0.14)",
+  },
+  sharp: {
+    "--ks-pill-radius": "0px",
+  },
+};
+
+/**
+ * Sharp squares every corner, so it owns the radius: the radius setting is
+ * ignored under it, as shadcn's Lyra forces "none".
+ */
+export const STYLE_FORCED_RADIUS: Partial<Record<StyleId, string>> = {
+  sharp: "0",
+};
+
+// ---------------------------------------------------------------------------
+// Chart colours
+// ---------------------------------------------------------------------------
+
+/**
+ * Categorical chart palettes. Each is the default ramp with its hues rotated
+ * and its lightness stagger kept: separation between series comes from
+ * lightness, which colour-vision deficiency preserves. Only a few rotations
+ * clear every floor in tests/palette.test.ts (card contrast, closest pair,
+ * closest pair under protanopia, deuteranopia and tritanopia) on every base,
+ * and those are the ones offered; the test checks each palette below.
+ *
+ * A single-hue ramp from the primary colour, as shadcn offers, is not one of
+ * them: five lightnesses of one hue fail the closest-pair floor, so it can't
+ * label five categories.
+ */
+export const chartIds = ["default", "green", "teal"] as const;
+export type ChartId = (typeof chartIds)[number];
+
+type Ramp = [string, string, string, string, string];
+
+export const chartPalettes: Record<
+  ChartId,
+  { dark: Ramp; label: string; light: Ramp }
+> = {
+  // The ramp in apps/docs/app/global.css and the default registry style.
+  default: {
+    label: "Default",
+    light: [
+      "oklch(0.55 0.16 258)",
+      "oklch(0.68 0.14 150)",
+      "oklch(0.56 0.19 25)",
+      "oklch(0.72 0.17 338)",
+      "oklch(0.8 0.16 100)",
+    ],
+    dark: [
+      "oklch(0.65 0.16 258)",
+      "oklch(0.74 0.14 150)",
+      "oklch(0.66 0.18 25)",
+      "oklch(0.78 0.16 338)",
+      "oklch(0.9 0.16 100)",
+    ],
+  },
+  // Rotated 253°: green leads.
+  green: {
+    label: "Green",
+    light: [
+      "oklch(0.55 0.16 151)",
+      "oklch(0.68 0.14 43)",
+      "oklch(0.56 0.19 278)",
+      "oklch(0.72 0.17 231)",
+      "oklch(0.8 0.16 353)",
+    ],
+    dark: [
+      "oklch(0.65 0.16 151)",
+      "oklch(0.74 0.14 43)",
+      "oklch(0.66 0.18 278)",
+      "oklch(0.78 0.16 231)",
+      "oklch(0.9 0.16 353)",
+    ],
+  },
+  // Rotated 290°: teal leads.
+  teal: {
+    label: "Teal",
+    light: [
+      "oklch(0.55 0.16 188)",
+      "oklch(0.68 0.14 80)",
+      "oklch(0.56 0.19 315)",
+      "oklch(0.72 0.17 268)",
+      "oklch(0.8 0.16 30)",
+    ],
+    dark: [
+      "oklch(0.65 0.16 188)",
+      "oklch(0.74 0.14 80)",
+      "oklch(0.66 0.18 315)",
+      "oklch(0.78 0.16 268)",
+      "oklch(0.9 0.16 30)",
+    ],
+  },
+};
+
+export function chartVars(
+  chart: ChartId,
+  mode: "dark" | "light"
+): Record<string, string> {
+  return Object.fromEntries(
+    chartPalettes[chart][mode].map((color, i) => [`--chart-${i + 1}`, color])
+  );
+}

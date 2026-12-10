@@ -322,12 +322,14 @@ for (const viewport of VIEWPORTS) {
 // preview's full length, so the controls moved whenever a font or density
 // changed the preview's height.
 const BUILDER_CONTROLS = [
-  "Theme",
-  "Base Color",
-  "Radius",
-  "Body font",
-  "Heading font",
+  "Style",
   "Density",
+  "Base Color",
+  "Theme",
+  "Chart colors",
+  "Heading font",
+  "Body font",
+  "Radius",
 ] as const;
 
 const GOOGLE_FONTS = /^https:\/\/fonts\.googleapis\.com\//;
@@ -400,24 +402,29 @@ for (const viewport of VIEWPORTS) {
       await document.fonts.ready;
     });
 
-    const trigger = (label: string) =>
-      page
-        .getByText(label, { exact: true })
+    // Visible only: below md the hidden sidebar and the open drawer both
+    // hold the same labels.
+    const label = (text: string) =>
+      page.getByText(text, { exact: true }).filter({ visible: true });
+    const trigger = (text: string) =>
+      label(text)
         .locator("..")
         .getByRole("button")
-        .or(
-          page
-            .getByText(label, { exact: true })
-            .locator("..")
-            .getByRole("combobox")
-        )
+        .or(label(text).locator("..").getByRole("combobox"))
         .first();
-    // The row scrolls sideways where it doesn't fit, and a click scrolls
-    // its control into view; measure from the row's start each time.
+    // Below md the settings are in a drawer; open it, and keep it open for
+    // every pick. The sidebar and the drawer scroll vertically, so measure
+    // from the top each time.
+    if (viewport.width < 768) {
+      await page.getByRole("button", { name: "Customize" }).click();
+    }
     const boxes = async () => {
       await page
-        .locator('[data-app-shell] [data-slot="reel-viewport"]')
-        .evaluate((row) => row.scrollTo({ left: 0, behavior: "instant" }));
+        .locator('[data-slot="customizer"]')
+        .filter({ visible: true })
+        .evaluate((panel) =>
+          panel.parentElement?.scrollTo({ top: 0, behavior: "instant" })
+        );
       return Promise.all(
         BUILDER_CONTROLS.map((label) => trigger(label).boundingBox())
       );
@@ -427,13 +434,18 @@ for (const viewport of VIEWPORTS) {
 
     const choose = async (label: string, option: string) => {
       await trigger(label).click();
-      await page.getByRole("option", { name: option, exact: true }).click();
+      // By the label it starts with: a Style option adds a description.
+      await page
+        .getByRole("option", { name: new RegExp(`^${option}(\\s|$)`) })
+        .click();
       await expect(page.getByRole("listbox")).toHaveCount(0);
     };
     await choose("Radius", "Large");
     await choose("Body font", "JetBrains Mono");
     await choose("Heading font", "Source Serif 4");
     await choose("Density", "Compact");
+    await choose("Style", "Soft");
+    await choose("Chart colors", "Teal");
     await trigger("Base Color").click();
     await page.getByRole("button", { name: "Neutral", exact: true }).click();
     await page.keyboard.press("Escape");
