@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "chat-01",
   "title": "Chat 01",
-  "description": "A full chat screen: a thread that follows a streaming reply and keeps your place when earlier messages load, messages with avatars, times, files, reactions and copy, like and retry actions, a typing indicator, day dividers, suggested prompts for a new chat, and a prompt with attachments, a stop button, @ mentions and / commands.",
+  "description": "A full chat screen: a thread that follows a streaming reply and keeps your place when earlier messages load, messages with avatars, times, files, reactions and copy, like and retry actions, a typing indicator, day dividers, suggested prompts for a new chat, and a prompt with files, mentions and commands.",
   "dependencies": [
     "lucide-react"
   ],
