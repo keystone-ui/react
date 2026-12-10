@@ -66,6 +66,7 @@ import {
 } from "react-icons/si";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import ComboboxEmailRecipients from "../../docs/demos/combobox/email-recipients";
+import ComboboxMentions from "../../docs/demos/combobox/mentions";
 
 const meta = {
   title: "Components/Combobox",
@@ -478,6 +479,76 @@ export const EmailRecipients: Story = {
       ])
     );
     await expect(input).toHaveValue("");
+  },
+};
+
+// =============================================================================
+// Mentions
+// =============================================================================
+export const Mentions: Story = {
+  name: "Mentions",
+  render: () => <ComboboxMentions />,
+  play: async ({ canvasElement }) => {
+    // A textarea is a combobox only while its list is open.
+    const message = within(canvasElement).getByPlaceholderText(
+      "Type @ to mention someone"
+    );
+    const body = within(document.body);
+
+    // An @ mid-sentence opens the list; typing narrows it by name or handle.
+    await userEvent.click(message);
+    await userEvent.keyboard("Thanks @k");
+    await waitFor(() =>
+      expect(body.getAllByRole("option").map((o) => o.textContent)).toEqual([
+        "KLKim Lee@kim",
+      ])
+    );
+
+    // Enter picks the highlighted one and puts @handle where the @ was.
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(message).toHaveValue("Thanks @kim "));
+    await expect(body.queryByRole("listbox")).not.toBeInTheDocument();
+
+    // Typing goes on after the mention; an @ inside a word opens nothing.
+    await userEvent.keyboard("and mail@b");
+    await expect(body.queryByRole("listbox")).not.toBeInTheDocument();
+
+    // Escape closes the list and keeps what was typed.
+    await userEvent.keyboard(" @");
+    await waitFor(() => expect(body.getAllByRole("option")).toHaveLength(4));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(body.queryByRole("listbox")).not.toBeInTheDocument()
+    );
+    await expect(message).toHaveValue("Thanks @kim and mail@b @");
+
+    // Enter with the list closed is a new line, as in any textarea.
+    await userEvent.keyboard("{Enter}");
+    await expect(message).toHaveValue("Thanks @kim and mail@b @\n");
+
+    // Any part of a name matches, and a space ends the mention.
+    await userEvent.keyboard("@ruiz");
+    await waitFor(() =>
+      expect(body.getAllByRole("option").map((o) => o.textContent)).toEqual([
+        "ARAna Ruiz@ana",
+      ])
+    );
+    await userEvent.keyboard(" ");
+    await waitFor(() =>
+      expect(body.queryByRole("listbox")).not.toBeInTheDocument()
+    );
+    await userEvent.keyboard("r");
+
+    // Tab picks the highlighted person and keeps focus in the message.
+    await userEvent.keyboard(" @b");
+    await waitFor(() => expect(body.getAllByRole("option")).toHaveLength(1));
+    await userEvent.tab();
+    await waitFor(() =>
+      expect((message as HTMLTextAreaElement).value).toBe(
+        "Thanks @kim and mail@b @\n@ruiz r @bo "
+      )
+    );
+    await expect(message).toHaveFocus();
   },
 };
 

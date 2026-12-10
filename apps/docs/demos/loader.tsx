@@ -973,6 +973,11 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("combobox-groups", m.default),
     }))
   ),
+  "combobox-mentions": dynamic(() =>
+    import("./combobox/mentions").then((m) => ({
+      default: hydrated("combobox-mentions", m.default),
+    }))
+  ),
   "combobox-multi-with-create": dynamic(() =>
     import("./combobox/multi-with-create").then((m) => ({
       default: hydrated("combobox-multi-with-create", m.default),
