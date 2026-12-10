@@ -19,11 +19,21 @@ export interface SliderValueProps extends SliderPrimitive.Value.Props {}
 // Slider (Root)
 // ---------------------------------------------------------------------------
 
-function Slider({ className, ...props }: SliderProps) {
+function Slider({
+  className,
+  // "edge" keeps the thumb inside the control at min and max. Base UI's
+  // default, "center", puts the thumb's centre on the control's end, so half
+  // the thumb hangs past the track at 0% and 100%. "edge" also moves the
+  // indicator's end to the thumb's centre, and pre-renders its position
+  // before hydration, so server markup doesn't jump.
+  thumbAlignment = "edge",
+  ...props
+}: SliderProps) {
   return (
     <SliderPrimitive.Root
       className={mergeClassName("flex w-full flex-col gap-2", className)}
       data-slot="slider"
+      thumbAlignment={thumbAlignment}
       {...props}
     />
   );
@@ -58,7 +68,7 @@ function SliderTrack({ className, ...props }: SliderTrackProps) {
   return (
     <SliderPrimitive.Track
       className={mergeClassName(
-        "relative h-1 w-full rounded-full bg-muted",
+        "relative h-1 w-full rounded-(--ks-pill-radius,9999px) bg-muted",
         className
       )}
       data-slot="slider-track"
@@ -74,7 +84,10 @@ function SliderTrack({ className, ...props }: SliderTrackProps) {
 function SliderIndicator({ className, ...props }: SliderIndicatorProps) {
   return (
     <SliderPrimitive.Indicator
-      className={mergeClassName("h-full rounded-full bg-primary", className)}
+      className={mergeClassName(
+        "h-full rounded-(--ks-pill-radius,9999px) bg-primary",
+        className
+      )}
       data-slot="slider-indicator"
       {...props}
     />
@@ -90,8 +103,9 @@ function SliderThumb({ className, ...props }: SliderThumbProps) {
     <SliderPrimitive.Thumb
       className={mergeClassName(
         cn(
-          // Horizontal pill / capsule shape (20x13), centered on track
-          "h-[0.8125rem] w-[1.25rem] -translate-y-1/2 rounded-full bg-background dark:bg-white",
+          // Horizontal pill / capsule shape (20x13). Base UI centres it on the
+          // track with an inline translate, so no translate class here.
+          "h-[0.8125rem] w-[1.25rem] rounded-(--ks-pill-radius,9999px) bg-background dark:bg-white",
           // Soft elevated shadow
           "shadow-[0_0_0_1px_rgba(0,0,0,0.04),0_1px_3px_rgba(0,0,0,0.08)]",
           // Hover ring

@@ -36,7 +36,7 @@ export const Input = ({
     <input
       className={cn(
         "bg-input-bg pointer-fine:text-sm text-base",
-        "rounded-md border border-input",
+        "rounded-(--ks-control-radius,calc(var(--radius)*0.8)) border border-input",
         "flex w-full min-w-0 px-3 py-1 shadow-xs outline-none transition-[color] duration-(--duration-fast,125ms) disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
         size === "default" && "h-(--ks-control-md,2.5rem)",
         size === "sm" && "h-(--ks-control-sm,2rem)",

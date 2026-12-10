@@ -110,3 +110,13 @@ describe("Switch", () => {
     expect(thumb).toBeInTheDocument();
   });
 });
+
+describe("Switch style tokens", () => {
+  test("track and thumb read --ks-pill-radius, so a Sharp style squares both", () => {
+    render(<Switch aria-label="Wi-Fi" />);
+    const track = screen.getByRole("switch");
+    const thumb = track.querySelector('[data-slot="switch-thumb"]');
+    expect(track).toHaveClass("rounded-(--ks-pill-radius,9999px)");
+    expect(thumb).toHaveClass("rounded-(--ks-pill-radius,9999px)");
+  });
+});
