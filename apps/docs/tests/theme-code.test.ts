@@ -31,7 +31,9 @@ import { readRegistry } from "./registry-paths";
 
 const DEFAULT: ThemeSettings = {
   base: "zinc",
+  chart: "default",
   density: "default",
+  style: "default",
   font: "geist",
   heading: "geist",
   primaryC: 0.006,
@@ -101,7 +103,13 @@ describe("theme codes", () => {
   it("decodes a k1 code to the body font for headings and default density", () => {
     expect(
       decodeThemeCode("k1_slate_0.55_0.2_262.5_large_inter")
-    ).toMatchObject({ density: "default", font: "inter", heading: "inter" });
+    ).toMatchObject({
+      density: "default",
+      style: "default",
+      chart: "default",
+      font: "inter",
+      heading: "inter",
+    });
   });
 
   // Well-formed, just longer than it needs to be: it describes the same

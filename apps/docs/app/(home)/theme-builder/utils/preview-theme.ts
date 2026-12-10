@@ -1,4 +1,4 @@
-import { type FontConfig, THEME_PREVIEW_ID } from "../constants";
+import { chartVars, type FontConfig, THEME_PREVIEW_ID } from "../constants";
 import { resolveThemeVars } from "./generate-css-output";
 import type { ThemeSettings } from "./theme-code";
 
@@ -13,8 +13,20 @@ import type { ThemeSettings } from "./theme-code";
  * beneath its own.
  */
 export function previewThemeVars(settings: ThemeSettings) {
-  const { darkVars, fontConfig, headingConfig, lightVars } =
-    resolveThemeVars(settings);
+  const resolved = resolveThemeVars(settings);
+  const { fontConfig, headingConfig } = resolved;
+  // The chart ramp at every setting: at the default colours the export
+  // leaves it to the registry style, but here the site's own ramp is for the
+  // site's mode, not the preview's, so a light preview on a dark page would
+  // paint the dark ramp.
+  const lightVars = {
+    ...chartVars(settings.chart, "light"),
+    ...resolved.lightVars,
+  };
+  const darkVars = {
+    ...resolved.darkVars,
+    ...chartVars(settings.chart, "dark"),
+  };
   const fonts: FontConfig[] = headingConfig
     ? [fontConfig, headingConfig]
     : [fontConfig];

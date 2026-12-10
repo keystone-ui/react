@@ -23,7 +23,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
-import { baseColorIds } from "@/app/(home)/theme-builder/theme-data";
+import { chartIds, chartPalettes } from "@/app/(home)/theme-builder/constants";
+import {
+  baseColorIds,
+  baseColors,
+} from "@/app/(home)/theme-builder/theme-data";
 import { resolveThemeVars } from "@/app/(home)/theme-builder/utils/generate-css-output";
 
 import {
@@ -146,6 +150,35 @@ function statusTextFailures(
 const chartRamp = (mode: Mode) =>
   [1, 2, 3, 4, 5].map((slot) => appTokens[mode][`chart-${slot}`]);
 
+// Floors for every chart ramp, the shipped one and the builder's palettes.
+// The comments in "chart ramp" below give the measured figures behind them.
+const MIN_CARD_CONTRAST: Record<Mode, number> = { dark: 5, light: 1.8 };
+const MIN_NORMAL: Record<Mode, number> = { dark: 26, light: 28 };
+const MIN_CVD: Record<Mode, number> = { dark: 10, light: 10 };
+const CVDS = ["protanopia", "deuteranopia", "tritanopia"] as const;
+
+/** Every floor a ramp misses on `card`, one line each. */
+function rampFailures(ramp: string[], card: string, mode: Mode): string[] {
+  const failures: string[] = [];
+  for (const color of ramp) {
+    const ratio = contrast(color, card);
+    if (ratio < MIN_CARD_CONTRAST[mode]) {
+      failures.push(`${color} on card ${card}: ${ratio.toFixed(2)}`);
+    }
+  }
+  const worst = closestPair(ramp);
+  if (worst.delta < MIN_NORMAL[mode]) {
+    failures.push(`closest pair ${worst.a} vs ${worst.b}: ${worst.delta}`);
+  }
+  for (const kind of CVDS) {
+    const cvd = closestPair(ramp, (color) => simulate(color, kind));
+    if (cvd.delta < MIN_CVD[mode]) {
+      failures.push(`${kind}: ${cvd.a} vs ${cvd.b}: ${cvd.delta}`);
+    }
+  }
+  return failures;
+}
+
 // ---------------------------------------------------------------------------
 // Chart ramp
 // ---------------------------------------------------------------------------
@@ -159,7 +192,6 @@ describe("chart ramp", () => {
   // the card, not a category. Measured: 1.85 (light slot 5 — yellow on white is
   // intrinsically low-contrast, and pushing it darker turns it olive) / 5.24
   // (dark slot 3).
-  const MIN_CARD_CONTRAST: Record<Mode, number> = { dark: 5, light: 1.8 };
 
   it.each(MODES)("keeps every slot off the card surface in %s", (mode) => {
     const card = appTokens[mode].card;
@@ -175,7 +207,6 @@ describe("chart ramp", () => {
   // Worst pair across ALL pairs, not adjacent ones: in a stacked chart or a
   // legend any two series can end up side by side.
   // Measured: 30.3 (light) / 27.9 (dark).
-  const MIN_NORMAL: Record<Mode, number> = { dark: 26, light: 28 };
 
   it.each(MODES)("separates every pair in normal vision in %s", (mode) => {
     const worst = closestPair(chartRamp(mode));
@@ -200,7 +231,6 @@ describe("chart ramp", () => {
   // 11 is comfortably distinguishable; a just-noticeable difference is 1-2.
   // Colour is still never the only encoding in a keystone chart -- legends
   // carry labels and values.
-  const MIN_CVD: Record<Mode, number> = { dark: 10, light: 10 };
 
   it.each(MODES)("separates every pair under simulated CVD in %s", (mode) => {
     const ramp = chartRamp(mode);
@@ -450,6 +480,29 @@ describe("theme legibility", () => {
 // Theme builder output
 // ---------------------------------------------------------------------------
 
+describe("theme builder chart palettes", () => {
+  it("starts from the shipped ramp", () => {
+    for (const mode of MODES) {
+      expect(chartPalettes.default[mode]).toEqual(chartRamp(mode));
+    }
+  });
+
+  // Every palette the Chart colours picker offers, on every base's card: a
+  // palette that clears the floors on zinc can still sink into olive's.
+  it.each(chartIds)("clears every chart floor on every base: %s", (chart) => {
+    const failures: string[] = [];
+    for (const mode of MODES) {
+      for (const base of baseColorIds) {
+        const card = baseColors[base][mode]["--card"];
+        for (const f of rampFailures(chartPalettes[chart][mode], card, mode)) {
+          failures.push(`${mode} ${base}: ${f}`);
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+});
+
 describe("theme builder status colour", () => {
   // The builder and the /r/theme/<code> route both serve resolveThemeVars, so
   // a theme generated per request carries the same destructive pair as the
@@ -463,7 +516,9 @@ describe("theme builder status colour", () => {
     (base, mode) => {
       const { darkVars, lightVars } = resolveThemeVars({
         base,
+        chart: "default",
         density: "default",
+        style: "default",
         font: "geist",
         heading: "geist",
         primaryC: 0.006,

@@ -2,7 +2,7 @@
 
 import { Button } from "@keystoneui/react/button";
 import { CopyButton } from "@keystoneui/react/copy-button";
-import { Code as CodeIcon } from "lucide-react";
+import { Code as CodeIcon, SlidersHorizontal } from "lucide-react";
 
 import { THEME_CODE_PANEL_ID } from "../constants";
 import {
@@ -21,6 +21,8 @@ const HEADER_BUTTON = "any-pointer-coarse:size-(--ks-control-md,2.5rem)";
 
 interface BuilderHeaderProps {
   isCodeVisible: boolean;
+  /** Opens the settings drawer, the phone's stand-in for the sidebar. */
+  onOpenCustomizer: () => void;
   onToggleCode: () => void;
   setState: SetThemeState;
   state: ThemeState;
@@ -34,6 +36,7 @@ export function BuilderHeader({
   state,
   setState,
   isCodeVisible,
+  onOpenCustomizer,
   onToggleCode,
 }: BuilderHeaderProps) {
   return (
@@ -41,6 +44,16 @@ export function BuilderHeader({
       <h1 className="font-semibold text-foreground text-sm">Theme builder</h1>
 
       <div className="flex items-center gap-2">
+        <Button
+          className="md:hidden"
+          onClick={onOpenCustomizer}
+          size="sm"
+          variant="outline"
+        >
+          <SlidersHorizontal />
+          Customize
+        </Button>
+
         <ModeSwitcher
           className={HEADER_BUTTON}
           setState={setState}
