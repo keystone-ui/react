@@ -100,6 +100,8 @@ import {
 } from "lucide-react";
 import { useCallback, useId, useState } from "react";
 
+import { DemoShowcase } from "./demo-showcase";
+
 const AVATAR_URLS = [
   "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=80&h=80&fit=crop&crop=face",
   "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face",
@@ -147,6 +149,8 @@ export function DemoComponents() {
 
   return (
     <div className="mx-auto max-w-7xl columns-1 gap-4 p-6 md:columns-2 lg:columns-3">
+      <DemoShowcase />
+
       {/* field.stories — Required */}
       <div className="mb-4 break-inside-avoid">
         <Field>

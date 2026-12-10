@@ -150,6 +150,25 @@ it("the theme verb names a k2 code's heading font and density", async () => {
   expect(io.stderr).toBe("");
 });
 
+it("the theme verb names a k3 code's density, style and chart colors", async () => {
+  inDir(projectDir({}));
+  const io = captureConsole();
+  const code = "k3_slate_0.55_0.2_262.5_large_inter_inter_compact_soft_teal";
+  await runCli(["theme", code]);
+  expect(io.stdout).toBe(
+    [
+      `Theme ${code}`,
+      "  base slate · primary oklch(0.55 0.2 262.5) · radius large · font inter · density compact · style soft · charts teal",
+      "",
+      "Install (writes the tokens into your global CSS):",
+      `  npx shadcn@latest add https://keystoneui.io/r/theme/${code}.json`,
+      "",
+      "Edit: https://keystoneui.io/theme-builder?base=slate&primaryL=0.55&primaryC=0.2&primaryH=262.5&radius=large&font=inter&heading=inter&density=compact&style=soft&chart=teal",
+    ].join("\n")
+  );
+  expect(io.stderr).toBe("");
+});
+
 it("the info text prints today's text", async () => {
   const dir = projectDir(REGISTRY_PROJECT);
   inDir(dir);

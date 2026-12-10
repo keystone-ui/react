@@ -6,7 +6,13 @@ import {
   parseAsStringLiteral,
   useQueryStates,
 } from "nuqs";
-import { densityIds, fontIds, radiusIds } from "../constants";
+import {
+  chartIds,
+  densityIds,
+  fontIds,
+  radiusIds,
+  styleIds,
+} from "../constants";
 import { baseColorIds } from "../theme-data";
 import type { ThemeSettings } from "../utils/theme-code";
 
@@ -29,6 +35,8 @@ export const themeStateParsers = {
   // No default: an absent `heading` means "same as body", so headings follow
   // the body font when it changes instead of staying on the old one.
   heading: parseAsStringLiteral(fontIds),
+  style: parseAsStringLiteral(styleIds).withDefault("default"),
+  chart: parseAsStringLiteral(chartIds).withDefault("default"),
   density: parseAsStringLiteral(densityIds).withDefault("default"),
   mode: parseAsStringLiteral(["light", "dark"] as const).withDefault("dark"),
 };
@@ -70,16 +78,27 @@ export function themeLink(state: ThemeState): string {
 export function themeSettingsOf(
   state: Omit<ThemeState, "mode">
 ): ThemeSettings {
-  const { base, density, font, heading, primaryC, primaryH, primaryL, radius } =
-    state;
+  const {
+    base,
+    chart,
+    density,
+    font,
+    heading,
+    primaryC,
+    primaryH,
+    primaryL,
+    radius,
+  } = state;
   return {
     base,
-    density,
+    chart,
     font,
     heading: heading ?? font,
     primaryC,
     primaryH,
     primaryL,
     radius,
+    density,
+    style: state.style,
   };
 }

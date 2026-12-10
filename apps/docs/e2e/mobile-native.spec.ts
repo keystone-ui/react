@@ -501,12 +501,18 @@ test.describe("safe areas", () => {
   }) => {
     await setSafeArea(page, { bottom: 34 });
     await page.goto("/theme-builder");
-    const density = page
-      .getByText("Density", { exact: true })
-      .locator("..")
-      .getByRole("combobox");
-    await expect(density).toBeVisible();
-    const box = await density.boundingBox();
+    await page.getByRole("button", { name: "Customize" }).click();
+    // The last row of the settings drawer, with the drawer scrolled to its
+    // end as a thumb would leave it. (scrollIntoViewIfNeeded stops with the
+    // row's edge on the scroller's, which rounds a fraction past it.)
+    const reset = page
+      .getByRole("button", { name: "Reset" })
+      .filter({ visible: true });
+    await expect(reset).toBeVisible();
+    await page
+      .locator('[data-slot="drawer-body"]')
+      .evaluate((body) => body.scrollTo({ top: body.scrollHeight }));
+    const box = await reset.boundingBox();
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844 - 34);
   });
 });
@@ -520,24 +526,35 @@ test.describe("the theme builder on a phone", () => {
     "Radius",
     "Body font",
     "Heading font",
+    "Style",
     "Density",
+    "Chart colors",
   ];
 
-  test("keeps its controls on one scrolling row, so the preview gets the screen", async ({
+  test("keeps its controls in a drawer, so the preview gets the screen", async ({
     page,
   }) => {
     await page.goto("/theme-builder");
     await expect(page.locator("#theme-preview")).toBeVisible();
-    const boxes = await Promise.all(
+    // No control takes the preview's room until the drawer opens.
+    await Promise.all(
       CONTROLS.map((label) =>
-        page.getByText(label, { exact: true }).boundingBox()
+        expect(
+          page.getByText(label, { exact: true }).filter({ visible: true })
+        ).toHaveCount(0)
       )
     );
-    const rows = new Set(boxes.map((box) => Math.round(box?.y ?? -1)));
-    expect(rows.size).toBe(1);
     const preview = await page.locator("#theme-preview").boundingBox();
     // 664px is an iPhone's visible height with Safari's bars showing.
-    expect(preview?.height ?? 0).toBeGreaterThan(664 / 2);
+    expect(preview?.height ?? 0).toBeGreaterThan(664 * 0.7);
+    await page.getByRole("button", { name: "Customize" }).click();
+    await Promise.all(
+      CONTROLS.map((label) =>
+        expect(
+          page.getByText(label, { exact: true }).filter({ visible: true })
+        ).toHaveCount(1)
+      )
+    );
     // The page itself doesn't scroll: the builder is the screen.
     const overflow = await page.evaluate(
       () => document.documentElement.scrollHeight - innerHeight

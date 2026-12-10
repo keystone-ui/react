@@ -601,6 +601,8 @@ The theme builder (${shown(config.docsUrl)}/theme-builder) encodes a theme as a 
 \`k1_<base>_<L>_<C>_<H>_<radius>_<font>\`, served as a \`registry:theme\` item.
 A theme with a heading font (\`--font-heading\`) or compact density gets a k2 code,
 \`k2_<base>_<L>_<C>_<H>_<radius>_<font>_<heading>_<density>\`.
+A Soft or Sharp style, or non-default chart colors, gets a k3 code,
+\`k3_<base>_<L>_<C>_<H>_<radius>_<font>_<heading>_<density>_<style>_<chart>\`.
 Install one, or only its colours (\`?only=theme\`), fonts (\`?only=font\`) or
 density (\`?only=density\`, the same \`--ks-control-*\` values as \`density/compact\`):
 ${commandBlock(themeUrl, themeProbeUrl)}

@@ -1,59 +1,74 @@
 "use client";
 
-import { Reel } from "@keystoneui/react/reel";
+import {
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@keystoneui/react/drawer";
 import { NuqsAdapter } from "nuqs/adapters/react";
 import { Suspense, useState } from "react";
 
-import { BaseColorPicker } from "./components/base-color-picker";
 import { BuilderHeader } from "./components/builder-header";
 import { CodePanel } from "./components/code-panel";
-import { DensityPicker } from "./components/density-picker";
-import { FontPicker } from "./components/font-picker";
-import { HeadingFontPicker } from "./components/heading-font-picker";
+import { Customizer } from "./components/customizer";
 import { PreviewContainer } from "./components/preview-container";
-import { PrimaryColorPicker } from "./components/primary-color-picker";
-import { RadiusPicker } from "./components/radius-picker";
 import { useThemeState } from "./hooks/use-theme-state";
 
 function ThemeBuilderInner() {
   const [state, setState] = useThemeState();
   const [isCodeVisible, setCodeVisible] = useState(false);
+  const [isCustomizerOpen, setCustomizerOpen] = useState(false);
 
   return (
     <>
       <BuilderHeader
         isCodeVisible={isCodeVisible}
+        onOpenCustomizer={() => setCustomizerOpen(true)}
         onToggleCode={() => setCodeVisible((v) => !v)}
         setState={setState}
         state={state}
       />
 
-      {/* Preview area */}
-      <div className="relative flex min-h-0 flex-1 flex-col px-4 pb-4">
-        <PreviewContainer state={state} />
-        <CodePanel
-          isVisible={isCodeVisible}
-          onClose={() => setCodeVisible(false)}
-          state={state}
-        />
+      {/* The controls sit in a sidebar beside the preview, as on shadcn's
+          /create: the preview keeps the full height, and the controls a
+          column that a new setting extends downwards instead of a row that
+          scrolls sideways. Below md the sidebar is a drawer (the header's
+          Customize button), so a phone's screen goes to the preview. */}
+      <div className="flex min-h-0 flex-1 gap-4 px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+        <aside
+          aria-label="Theme settings"
+          className="hidden w-60 shrink-0 overflow-y-auto overscroll-contain rounded-xl border border-border p-4 md:flex"
+        >
+          <Customizer
+            className="min-h-full w-full"
+            setState={setState}
+            state={state}
+          />
+        </aside>
+
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+          <PreviewContainer state={state} />
+          <CodePanel
+            isVisible={isCodeVisible}
+            onClose={() => setCodeVisible(false)}
+            state={state}
+          />
+        </div>
       </div>
 
-      {/* Bottom controls: one row, which scrolls sideways when it doesn't
-          fit. Wrapped, it took three rows on a phone, and the preview got
-          what was left. The Reel's 4px inset (room for focus rings) comes
-          out of the padding, and the bottom clears the home indicator. */}
-      <div className="border-border border-t px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
-        <Reel className="mx-auto max-w-4xl">
-          <div className="flex w-max items-end gap-6">
-            <PrimaryColorPicker setState={setState} state={state} />
-            <BaseColorPicker setState={setState} state={state} />
-            <RadiusPicker setState={setState} state={state} />
-            <FontPicker setState={setState} state={state} />
-            <HeadingFontPicker setState={setState} state={state} />
-            <DensityPicker setState={setState} state={state} />
-          </div>
-        </Reel>
-      </div>
+      <Drawer onOpenChange={setCustomizerOpen} open={isCustomizerOpen}>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Customize</DrawerTitle>
+          </DrawerHeader>
+          {/* DrawerContent already pads its bottom by the safe area. */}
+          <DrawerBody>
+            <Customizer setState={setState} state={state} />
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
     </>
   );
 }
