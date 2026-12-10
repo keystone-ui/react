@@ -187,6 +187,7 @@
   "combobox-email-recipients": "combobox/email-recipients.tsx",
   "combobox-form-example": "combobox/form-example.tsx",
   "combobox-groups": "combobox/groups.tsx",
+  "combobox-mentions": "combobox/mentions.tsx",
   "combobox-multi-with-create": "combobox/multi-with-create.tsx",
   "combobox-multiple": "combobox/multiple.tsx",
   "combobox-multiple-in-popover": "combobox/multiple-in-popover.tsx",
