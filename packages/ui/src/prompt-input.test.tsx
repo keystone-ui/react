@@ -30,6 +30,7 @@ function Prompt(props: Partial<PromptInputProps>) {
   );
 }
 
+const REMOVE_NOTES = /remove notes\.txt/i;
 const textbox = () => screen.getByRole("textbox", { name: "Message" });
 const file = (name: string, type = "text/plain") =>
   new File(["hello"], name, { type });
@@ -156,6 +157,19 @@ describe("PromptInput", () => {
     );
     resolve();
     await waitFor(() => expect(textbox()).toHaveValue(""));
+  });
+
+  it("keeps focus on the message when a ref is passed to the textarea", async () => {
+    const ref = { current: null as HTMLTextAreaElement | null };
+    render(
+      <PromptInput defaultFiles={[file("notes.txt")]}>
+        <PromptInputAttachments />
+        <PromptInputTextarea ref={ref} />
+      </PromptInput>
+    );
+    expect(ref.current).toBe(textbox());
+    await userEvent.click(screen.getByRole("button", { name: REMOVE_NOTES }));
+    expect(textbox()).toHaveFocus();
   });
 
   it("attaches picked files, sends them and removes one by name", async () => {

@@ -4195,7 +4195,7 @@
       "name": "chat-01",
       "type": "registry:block",
       "title": "Chat 01",
-      "description": "A full chat screen: a thread that follows a streaming reply and keeps your place when earlier messages load, messages with avatars, times, files, reactions and copy, like and retry actions, a typing indicator, day dividers, suggested prompts for a new chat, and a prompt with attachments and a stop button.",
+      "description": "A full chat screen: a thread that follows a streaming reply and keeps your place when earlier messages load, messages with avatars, times, files, reactions and copy, like and retry actions, a typing indicator, day dividers, suggested prompts for a new chat, and a prompt with files, mentions and commands.",
       "dependencies": [
         "lucide-react"
       ],
@@ -4204,6 +4204,7 @@
         "https://keystoneui.io/r/avatar.json",
         "https://keystoneui.io/r/bubble.json",
         "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/combobox.json",
         "https://keystoneui.io/r/copy-button.json",
         "https://keystoneui.io/r/empty.json",
         "https://keystoneui.io/r/marker.json",
@@ -4221,6 +4222,10 @@
         },
         {
           "path": "registry/default/blocks/chat-01/components/chat-screen.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/chat-01/components/chat-composer.tsx",
           "type": "registry:component"
         },
         {

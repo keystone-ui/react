@@ -19,21 +19,13 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@keystoneui/react/message-scroller";
-import {
-  PromptInput,
-  PromptInputAttachButton,
-  PromptInputAttachments,
-  PromptInputSubmit,
-  PromptInputTextarea,
-  PromptInputToolbar,
-  PromptInputTools,
-} from "@keystoneui/react/prompt-input";
 import { Suggestion, Suggestions } from "@keystoneui/react/suggestions";
 import {
   MessageCircleDashed as MessageCircleDashedIcon,
   SquarePen as SquarePenIcon,
 } from "lucide-react";
 
+import { ChatComposer } from "./chat-composer";
 import { CHAT_ASSISTANT, CHAT_SUGGESTIONS } from "./chat-thread-data";
 import {
   ChatAssistantAvatar,
@@ -158,23 +150,13 @@ export function ChatScreen() {
               ))}
             </Suggestions>
           ) : null}
-          <PromptInput
-            maxFiles={4}
+          <ChatComposer
+            onNewChat={thread.reset}
+            onSend={thread.send}
             onStop={thread.stop}
-            onSubmit={({ files, text }) => thread.send(text, files)}
+            placeholder={`Message ${CHAT_ASSISTANT.name}, @ to mention, / for commands`}
             status={thread.status}
-          >
-            <PromptInputAttachments />
-            <PromptInputTextarea
-              placeholder={`Message ${CHAT_ASSISTANT.name}`}
-            />
-            <PromptInputToolbar>
-              <PromptInputTools>
-                <PromptInputAttachButton />
-              </PromptInputTools>
-              <PromptInputSubmit />
-            </PromptInputToolbar>
-          </PromptInput>
+          />
         </div>
       </footer>
     </div>

@@ -390,12 +390,27 @@ function PromptInputTextarea({
   onKeyDown,
   onPaste,
   placeholder = "Send a message",
+  ref,
   ...props
 }: PromptInputTextareaProps) {
   const { addFiles, disabled, setValue, submit, textareaRef, value } =
     usePromptInput();
   const label =
     props["aria-label"] ?? (props["aria-labelledby"] ? undefined : "Message");
+  // A ref passed in (a Combobox rendering this textarea passes one) is set
+  // beside the prompt's own, which focuses the message after a file is removed.
+  const setRefs = useCallback(
+    (node: HTMLTextAreaElement | null) => {
+      textareaRef.current = node;
+      if (typeof ref === "function") {
+        return ref(node);
+      }
+      if (ref) {
+        ref.current = node;
+      }
+    },
+    [ref, textareaRef]
+  );
 
   return (
     <InputGroupTextarea
@@ -428,7 +443,7 @@ function PromptInputTextarea({
         }
       }}
       placeholder={placeholder}
-      ref={textareaRef}
+      ref={setRefs}
       rows={1}
       value={value}
       {...props}

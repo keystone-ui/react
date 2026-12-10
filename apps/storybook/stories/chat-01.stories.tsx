@@ -7,7 +7,8 @@ import { ChatScreen } from "../../docs/demos/blocks/chat-01/chat-screen";
  * chat-01 is a block, not a component: it lives in the docs demos and
  * installs as a copy. These stories host its browser play tests: sending
  * with Enter, stopping a streaming reply, the jump-to-latest button, loading
- * earlier messages and a new chat started from a suggestion.
+ * earlier messages, a new chat started from a suggestion, and the `@` and
+ * `/` menus over the prompt.
  */
 const meta = {
   title: "Blocks/Chat01",
@@ -216,6 +217,108 @@ export const NewChatSuggestion: Story = {
     );
     await expect(lastBubbleText(canvasElement)).toMatch(
       /pending authorization/
+    );
+  },
+};
+
+/** The menu's options, read from the page: the menu opens in a portal. */
+function optionTexts() {
+  return within(document.body)
+    .queryAllByRole("option")
+    .map((option) => option.textContent);
+}
+
+function menuIsOpen() {
+  return within(document.body).queryByRole("listbox") !== null;
+}
+
+/**
+ * `@` opens the people a message can mention, above the prompt. Enter
+ * picks one into the text without sending; with the menu closed Enter
+ * sends, and the prompt is empty again.
+ */
+export const MentionWithAt: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: /message/i });
+
+    await userEvent.click(field);
+    await userEvent.keyboard("Loop in @an");
+    await waitFor(() =>
+      expect(optionTexts()).toEqual(["ARAna RuizFinance lead"])
+    );
+    // Enter with the menu open picks, and sends nothing.
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(field).toHaveValue("Loop in @ana "));
+    await expect(menuIsOpen()).toBe(false);
+    await expect(lastBubbleText(canvasElement)).not.toMatch(/Loop in/);
+
+    // Typing on after the mention keeps the menu closed; Enter sends.
+    await userEvent.keyboard("on this{Enter}");
+    await waitFor(() =>
+      expect(lastBubbleText(canvasElement)).toBe("Loop in @ana on this")
+    );
+    await expect(field).toHaveValue("");
+    await waitFor(
+      () => expect(button(canvas, "Send")).toBeDisabled(),
+      REPLY_TIMEOUT
+    );
+  },
+};
+
+/**
+ * `/` as the first character opens the commands; the word after it narrows
+ * them, Tab picks, and a command that starts a message leaves it for you to
+ * finish. A `/` anywhere else (and/or) is only text, and Escape closes the
+ * menu and keeps what you typed.
+ */
+export const CommandsWithSlash: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: /message/i });
+
+    await userEvent.click(field);
+    await userEvent.keyboard("/");
+    await waitFor(() => expect(optionTexts()).toHaveLength(5));
+    await userEvent.keyboard("inv");
+    await waitFor(() =>
+      expect(optionTexts()).toEqual([
+        "Find an invoiceBy month or invoice number",
+      ])
+    );
+    await userEvent.tab();
+    await waitFor(() => expect(field).toHaveValue("Find my invoice for "));
+    await expect(field).toHaveFocus();
+
+    await userEvent.keyboard("March and/or April");
+    await expect(menuIsOpen()).toBe(false);
+
+    await userEvent.clear(field);
+    await userEvent.keyboard("/plan");
+    await waitFor(() => expect(optionTexts()).toHaveLength(1));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(menuIsOpen()).toBe(false));
+    await expect(field).toHaveValue("/plan");
+  },
+};
+
+/** /new runs at once: the thread empties as New chat in the header does. */
+export const NewChatCommand: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: /message/i });
+
+    await userEvent.click(field);
+    await userEvent.keyboard("/new");
+    await waitFor(() =>
+      expect(optionTexts()).toEqual(["New chatStart over with an empty thread"])
+    );
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(canvas.getByText("How can I help with billing?")).toBeVisible()
+    );
+    await expect(canvas.getByRole("textbox", { name: /message/i })).toHaveValue(
+      ""
     );
   },
 };
