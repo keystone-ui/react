@@ -6,7 +6,10 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { THEME_PREVIEW_ID } from "@/app/(home)/theme-builder/constants";
+import {
+  chartVars,
+  THEME_PREVIEW_ID,
+} from "@/app/(home)/theme-builder/constants";
 import { primaryPresets } from "@/app/(home)/theme-builder/theme-data";
 import { resolveThemeVars } from "@/app/(home)/theme-builder/utils/generate-css-output";
 import { previewThemeCss } from "@/app/(home)/theme-builder/utils/preview-theme";
@@ -14,7 +17,9 @@ import type { ThemeSettings } from "@/app/(home)/theme-builder/utils/theme-code"
 
 const DEFAULT: ThemeSettings = {
   base: "zinc",
+  chart: "default",
   density: "default",
+  style: "default",
   font: "geist",
   heading: "geist",
   primaryC: 0.006,
@@ -41,6 +46,10 @@ const SETTINGS: [string, ThemeSettings][] = [
       primaryH: 262.5,
       radius: "large",
     },
+  ],
+  [
+    "a soft style with teal charts",
+    { ...DEFAULT, chart: "teal", style: "soft" },
   ],
   [
     "a new base colour with no radius",
@@ -74,9 +83,13 @@ describe("the theme builder's preview", () => {
   it.each(SETTINGS)("uses the exported tokens for %s", (_, settings) => {
     const css = previewThemeCss(settings);
     const { darkVars, lightVars } = resolveThemeVars(settings);
-    expect(previewBlock(css, "light")).toEqual(lightVars);
+    // Plus the chart ramp for the preview's own mode, which the export leaves
+    // to the registry style at the default colours.
+    const light = { ...chartVars(settings.chart, "light"), ...lightVars };
+    const dark = { ...darkVars, ...chartVars(settings.chart, "dark") };
+    expect(previewBlock(css, "light")).toEqual(light);
     // The export's `.dark` overrides only the colours, over `:root`.
-    expect(previewBlock(css, "dark")).toEqual({ ...lightVars, ...darkVars });
+    expect(previewBlock(css, "dark")).toEqual({ ...light, ...dark });
   });
 
   it("uses the preset's dark primary, not a lightness bump", () => {

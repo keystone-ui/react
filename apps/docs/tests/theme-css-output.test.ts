@@ -12,7 +12,9 @@ import type { ThemeSettings } from "@/app/(home)/theme-builder/utils/theme-code"
 
 const DEFAULT: ThemeSettings = {
   base: "zinc",
+  chart: "default",
   density: "default",
+  style: "default",
   font: "geist",
   heading: "geist",
   primaryC: 0.006,

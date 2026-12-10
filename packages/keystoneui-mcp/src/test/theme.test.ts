@@ -9,29 +9,64 @@ import {
 
 const CODE = "k1_slate_0.55_0.2_262.5_large_dm-sans";
 const K2 = "k2_slate_0.55_0.2_262.5_large_dm-sans_source-serif_compact";
+const K3 =
+  "k3_slate_0.55_0.2_262.5_large_dm-sans_source-serif_compact_soft_teal";
 const SITE = "https://keystoneui.io";
 
 describe("theme codes", () => {
   it("reads the fields of a code", () => {
     expect(parseThemeCode(CODE)).toEqual({
       base: "slate",
+      chart: "default",
       density: "default",
       font: "dm-sans",
       heading: "dm-sans",
       primary: "oklch(0.55 0.2 262.5)",
       radius: "large",
+      style: "default",
     });
   });
 
   it("reads a k2 code's heading font and density", () => {
     expect(parseThemeCode(K2)).toEqual({
       base: "slate",
+      chart: "default",
       density: "compact",
       font: "dm-sans",
       heading: "source-serif",
       primary: "oklch(0.55 0.2 262.5)",
       radius: "large",
+      style: "default",
     });
+  });
+
+  it("reads a k3 code's density, style and chart colours", () => {
+    expect(parseThemeCode(K3)).toEqual({
+      base: "slate",
+      chart: "teal",
+      density: "compact",
+      font: "dm-sans",
+      heading: "source-serif",
+      primary: "oklch(0.55 0.2 262.5)",
+      radius: "large",
+      style: "soft",
+    });
+  });
+
+  it("reads a k3 code's cozy density", () => {
+    expect(
+      parseThemeCode(
+        "k3_slate_0.55_0.2_262.5_large_inter_inter_cozy_default_default"
+      )?.density
+    ).toBe("cozy");
+  });
+
+  it("links a k3 code with every setting it carries", () => {
+    const url = new URL(themeBuilderUrl(K3, SITE) ?? "");
+    expect(url.searchParams.get("style")).toBe("soft");
+    expect(url.searchParams.get("chart")).toBe("teal");
+    expect(url.searchParams.get("heading")).toBe("source-serif");
+    expect(url.searchParams.get("density")).toBe("compact");
   });
 
   it.each([
@@ -43,6 +78,10 @@ describe("theme codes", () => {
     "k2_slate_0.55_0.2_262.5_large_inter__compact",
     "k2_slate_0.55_0.2_262.5_large_inter_inter_Compact",
     "k3_slate_0.55_0.2_262.5_large_inter_inter_compact",
+    // Cozy is a k3 density: k2 can't spell it.
+    "k2_slate_0.55_0.2_262.5_large_inter_inter_cozy",
+    // The 9-field k3 draft, which never shipped.
+    "k3_slate_0.55_0.2_262.5_large_inter_inter_soft_teal",
     "k1_slate_0.55_0.2_large_inter",
     "k1_slate_abc_0.2_262.5_large_inter",
     "",

@@ -21,7 +21,10 @@ interface DensityPickerProps {
 /** Labels for the trigger, which otherwise shows the raw value. */
 const items = Object.fromEntries(densityOptions.map((o) => [o.id, o.label]));
 
-/** Compact moves every control in the preview one rung down the ladder. */
+/**
+ * How big the controls are: the `--ks-control-*` ladder. Combines with any
+ * style, which sets shape.
+ */
 export function DensityPicker({ state, setState }: DensityPickerProps) {
   return (
     <div className="flex flex-col gap-2">
@@ -40,7 +43,12 @@ export function DensityPicker({ state, setState }: DensityPickerProps) {
           <SelectGroup>
             {densityOptions.map((opt) => (
               <SelectItem key={opt.id} value={opt.id}>
-                {opt.label}
+                <span className="flex flex-col">
+                  <span>{opt.label}</span>
+                  <span className="text-muted-foreground text-xs">
+                    {opt.description}
+                  </span>
+                </span>
               </SelectItem>
             ))}
           </SelectGroup>

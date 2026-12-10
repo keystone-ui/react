@@ -303,13 +303,23 @@ describe("Card variants", () => {
 // =============================================================================
 // Spacing
 // =============================================================================
+describe("Card style tokens", () => {
+  it("reads its corner and shadow from style tokens, defaulting to today's", () => {
+    render(<Card data-testid="card" />);
+    expect(screen.getByTestId("card")).toHaveClass(
+      "rounded-(--ks-card-radius,calc(var(--radius)*1.4))",
+      "shadow-(--ks-card-shadow,0_0_#0000)"
+    );
+  });
+});
+
 describe("Card spacing", () => {
   const spacingFor = (el: HTMLElement) =>
     [...el.classList].filter((c) => c.includes("--card-spacing:"));
 
   it.each([
-    ["md", "[--card-spacing:--spacing(6)]"],
-    ["sm", "[--card-spacing:--spacing(4)]"],
+    ["md", "[--card-spacing:var(--ks-card-spacing-md,calc(var(--spacing)*6))]"],
+    ["sm", "[--card-spacing:var(--ks-card-spacing-sm,calc(var(--spacing)*4))]"],
     ["xs", "[--card-spacing:--spacing(3)]"],
   ] as const)("size=%s resolves --card-spacing to %s", (size, expected) => {
     render(<Card data-testid="card" size={size} />);

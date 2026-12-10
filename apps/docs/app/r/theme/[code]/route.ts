@@ -46,14 +46,22 @@ function toRegistryVars(
   );
 }
 
-/** "zinc, Geist", plus the k2 settings when a code sets them. */
+/** "zinc, Geist", plus the k2 and k3 settings when a code sets them. */
 function titleOf(settings: ThemeSettings): string {
   const parts: string[] = [settings.base, fontMap[settings.font].label];
   if (settings.heading !== settings.font) {
     parts.push(`${fontMap[settings.heading].label} headings`);
   }
+  // "compact density" is k2's wording; every k2 body stays byte for byte
+  // what it was.
   if (settings.density !== "default") {
     parts.push(`${settings.density} density`);
+  }
+  if (settings.style !== "default") {
+    parts.push(`${settings.style} style`);
+  }
+  if (settings.chart !== "default") {
+    parts.push(`${settings.chart} charts`);
   }
   return parts.join(", ");
 }

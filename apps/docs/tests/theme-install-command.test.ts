@@ -14,7 +14,9 @@ import { GET } from "@/app/r/theme/[code]/route";
 
 const DEFAULT: ThemeSettings = {
   base: "zinc",
+  chart: "default",
   density: "default",
+  style: "default",
   font: "geist",
   heading: "geist",
   primaryC: 0.006,
