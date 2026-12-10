@@ -1,25 +1,7 @@
 ---
 date: "2026-12-10"
 description: "What's coming in the next release"
-excerpt: "1 change queued for the next release."
+excerpt: "No changes since the last release."
 ---
 
-## Patch changes
-
-### `PromptInputTextarea` keeps its own ref when you pass one
-
-A ref passed to the textarea, as a Combobox does when it renders it, replaced the prompt's own. The prompt then lost the textarea, so removing a file no longer put focus back in the message. Both refs are now set.
-
-## Blocks and registry
-
-Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
-
-### chat-01: @ mentions and / commands in the prompt
-
-`@` opens the people you can mention and `/` at the start of a message opens commands, in a menu above the prompt at its width. A mention goes in as `@handle`. A command attaches files, starts a new chat or starts a message for you to finish. Enter, Tab or a click picks; Escape closes the menu and keeps your text; with it closed, Enter sends. The prompt moved to `chat-composer.tsx`, and the people and commands are in `chat-thread-data.ts`.
-
----
-
-### leads-01: recipients are email addresses, and the field installs on its own as recipient-field
-
-The composer's To, Cc and Bcc rows hold addresses with a name, not names alone. Suggestions match on either and show both. A pasted list becomes a chip each, an address already in the row isn't added twice, and a chip that isn't an address is underlined in red until you fix it; Send waits for that. The rows moved to `recipient-field.tsx`, which `npx shadcn@latest add https://keystoneui.io/r/recipient-field.json` installs without the rest of the block.
+No changes merged since v1.0.0-beta.29.
