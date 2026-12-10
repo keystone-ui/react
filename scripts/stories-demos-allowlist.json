@@ -650,8 +650,11 @@
       "load-earlier"
     ],
     "chat01": [
+      "commands-with-slash",
       "jump-to-latest",
       "load-earlier-keeps-place",
+      "mention-with-at",
+      "new-chat-command",
       "new-chat-suggestion",
       "phone-width",
       "send-with-enter",

@@ -1,6 +1,6 @@
 ---
 title: Chat 01
-description: A full chat screen with a thread that follows a streaming reply, messages with avatars, files, reactions and actions, suggested prompts for a new chat, and a prompt with attachments and a stop button.
+description: A full chat screen with a thread that follows a streaming reply, messages with avatars, files, reactions and actions, suggested prompts for a new chat, and a prompt with files, mentions and commands.
 contentType: Reference
 ---
 
@@ -19,6 +19,7 @@ npx shadcn@latest add https://keystoneui.io/r/chat-01.json
 - **Day dividers**: a `Marker` separates the messages of each day.
 - **New chat**: New chat in the header clears the thread and shows suggested prompts above the prompt. Picking one sends it.
 - **Prompt**: <kbd>Enter</kbd> sends and <kbd>Shift</kbd>+<kbd>Enter</kbd> starts a new line. Attach up to four files with the paperclip or by pasting them into the prompt.
+- **Mentions and commands**: <kbd>@</kbd> opens the people you can mention, and <kbd>/</kbd> as the first character opens commands: attach files, start a new chat, or start a message for you to finish. The word after it narrows the menu, which opens above the prompt at its width. <kbd>Enter</kbd>, <kbd>Tab</kbd> or a click picks, and <kbd>Escape</kbd> closes it and keeps your text. Edit `CHAT_PEOPLE` and `CHAT_COMMANDS` in `chat-thread-data.ts`.
 - **Reduced motion**: with reduced motion on, a reply appears whole instead of word by word.
 - **Phone layout**: the screen fits a 360px-wide phone. The prompt keeps clear of the home indicator, and on Android it stays above the on-screen keyboard. Both need two settings in your page's viewport, `viewport-fit=cover` and `interactive-widget=resizes-content`; [Fit the mobile viewport](/docs/guides/fit-the-mobile-viewport) adds them.
 
@@ -32,6 +33,7 @@ The screen fills its parent's height. Give the parent a height: `h-dvh` for a pa
 - [Avatar](/docs/components/avatar)
 - [Bubble](/docs/components/bubble)
 - [Button](/docs/components/button)
+- [Combobox](/docs/components/combobox)
 - [Copy Button](/docs/components/copy-button)
 - [Empty](/docs/components/empty)
 - [Marker](/docs/components/marker)
@@ -53,5 +55,5 @@ ChatScreen
 │   └── MessageScrollerButton
 └── Footer
     ├── Suggestions (new chat only)
-    └── PromptInput
+    └── ChatComposer (PromptInput, Combobox: @ mentions, / commands)
 ```
