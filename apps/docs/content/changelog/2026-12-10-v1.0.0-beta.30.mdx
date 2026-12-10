@@ -1,0 +1,26 @@
+---
+version: "1.0.0-beta.30"
+date: "2026-12-10"
+description: "What shipped in v1.0.0-beta.30"
+excerpt: "2 changes in this release."
+---
+
+## Minor changes
+
+### A `Slider` thumb stays inside its track at the minimum and maximum
+
+This changes how every existing `Slider` looks at its ends.
+
+Base UI centers the thumb on the end of the control by default, so at 0% and 100% half the thumb hung past the track. `Slider` now defaults to `thumbAlignment="edge"`, which insets the thumb and ends the indicator under its center. Pass `thumbAlignment="center"` to keep the old placement.
+
+## Patch changes
+
+### Style tokens: corners, card spacing and card shadow read CSS variables
+
+Controls, `Card`, `Switch` and `Slider` now read their corners from `--ks-control-radius`, `--ks-card-radius` and `--ks-pill-radius`. `Card` also reads its padding from `--ks-card-spacing-md` and `--ks-card-spacing-sm`, and its shadow from `--ks-card-shadow`. None of these is defined by default, and each fallback is the value the component used before, so nothing changes unless a theme sets them. The theme builder's Soft and Sharp styles set them. `base.css` documents the full list.
+
+## MCP server
+
+### `keystoneui theme` accepts k3 codes
+
+The theme builder now emits k3 codes for a theme that k1 and k2 can't express: a Soft or Sharp style, or non-default chart colors. A k3 code keeps k2's heading font and density and adds the style and chart colors, so any density combines with any style. k3 also adds Cozy, a density between Default and Compact with 36px default controls. The CLI reads every field, and the builder link it prints reopens them. k1 and k2 codes read exactly as before.

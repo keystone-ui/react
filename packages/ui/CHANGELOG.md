@@ -1,5 +1,21 @@
 # @keystoneui/react
 
+## 1.0.0-beta.30
+
+### Minor Changes
+
+- 4c0a01f: A `Slider` thumb stays inside its track at the minimum and maximum
+  
+  This changes how every existing `Slider` looks at its ends.
+  
+  Base UI centers the thumb on the end of the control by default, so at 0% and 100% half the thumb hung past the track. `Slider` now defaults to `thumbAlignment="edge"`, which insets the thumb and ends the indicator under its center. Pass `thumbAlignment="center"` to keep the old placement.
+
+### Patch Changes
+
+- 4c0a01f: Style tokens: corners, card spacing and card shadow read CSS variables
+  
+  Controls, `Card`, `Switch` and `Slider` now read their corners from `--ks-control-radius`, `--ks-card-radius` and `--ks-pill-radius`. `Card` also reads its padding from `--ks-card-spacing-md` and `--ks-card-spacing-sm`, and its shadow from `--ks-card-shadow`. None of these is defined by default, and each fallback is the value the component used before, so nothing changes unless a theme sets them. The theme builder's Soft and Sharp styles set them. `base.css` documents the full list.
+
 ## 1.0.0-beta.29
 
 ### Patch Changes
