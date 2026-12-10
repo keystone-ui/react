@@ -97,6 +97,12 @@ A To field: chips of email addresses, each with an [Avatar](/docs/components/ava
 
 <ComponentPreview name="combobox-email-recipients" />
 
+### Mentions
+
+A message field that mentions people inline. Typing `@` at the start or after a space opens the list at the `@`, and the word after it narrows it by handle or by any part of a name (`@ruiz` is Ana Ruiz). A space ends the mention and closes the list. Enter, Tab or a click puts `@handle` into the text where the `@` was. Escape closes the list and keeps the text, and with the list closed Enter is a new line. The input is a textarea (`render={<InputGroupTextarea />}`), which is a combobox only while its list is open. Because `ComboboxContent` takes an element to anchor to, the list opens at a marker placed at the caret.
+
+<ComponentPreview name="combobox-mentions" />
+
 ### Multiple selection in a popover
 
 A multi-select filter in the style of Notion: a trigger opens a popover holding an `inline` combobox, so the list renders in place rather than in a second popup. Chosen values show as chips in the search field. Picked items stay in the list with a check, so nothing shifts under the pointer between picks. The trigger names its first value and counts the rest. The [`admin-01`](/docs/blocks/admin-01) payments table uses this for its Currency filter.

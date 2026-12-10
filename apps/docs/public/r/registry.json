@@ -6997,6 +6997,24 @@
       ]
     },
     {
+      "name": "combobox-mentions",
+      "type": "registry:example",
+      "title": "Combobox Mentions",
+      "description": "Combobox example: Mentions.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/avatar.json",
+        "https://keystoneui.io/r/combobox.json",
+        "https://keystoneui.io/r/field.json",
+        "https://keystoneui.io/r/input-group.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/combobox/mentions.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "combobox-multi-with-create",
       "type": "registry:example",
       "title": "Combobox Multi With Create",
