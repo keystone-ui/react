@@ -18,19 +18,19 @@ interface HeadingFontPickerProps {
   state: ThemeState;
 }
 
-/** The option for "no separate heading font"; it clears `heading`. */
-const SAME_AS_BODY = "same";
-
 /** Labels for the trigger, which otherwise shows the raw value. */
-const items: Record<string, string> = {
-  [SAME_AS_BODY]: "Same as body",
-  ...Object.fromEntries(fonts.map((f) => [f.id, f.label])),
-};
+const items = Object.fromEntries(fonts.map((f) => [f.id, f.label]));
 
 function isFontId(value: unknown): value is FontId {
   return (fontIds as readonly unknown[]).includes(value);
 }
 
+/**
+ * Shows the font headings actually use, by name. An absent `heading` means
+ * "same as body", so the trigger shows the body font; picking the body font
+ * clears `heading` again, and headings keep following the body font when it
+ * changes.
+ */
 export function HeadingFontPicker({ state, setState }: HeadingFontPickerProps) {
   return (
     <div className="flex flex-col gap-2">
@@ -38,9 +38,11 @@ export function HeadingFontPicker({ state, setState }: HeadingFontPickerProps) {
       <Select
         items={items}
         onValueChange={(val) =>
-          setState({ heading: isFontId(val) ? val : null })
+          setState({
+            heading: isFontId(val) && val !== state.font ? val : null,
+          })
         }
-        value={state.heading ?? SAME_AS_BODY}
+        value={state.heading ?? state.font}
       >
         <SelectTrigger size="sm">
           <SteadyLabel labels={Object.values(items)}>
@@ -49,7 +51,6 @@ export function HeadingFontPicker({ state, setState }: HeadingFontPickerProps) {
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            <SelectItem value={SAME_AS_BODY}>Same as body</SelectItem>
             {fonts.map((f) => (
               <SelectItem key={f.id} value={f.id}>
                 {f.label}

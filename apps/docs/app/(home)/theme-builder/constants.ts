@@ -179,12 +179,12 @@ export const densityOptions: Array<{
   id: DensityId;
   label: string;
 }> = [
-  { id: "default", label: "Default", description: "Controls at 40px" },
-  { id: "cozy", label: "Cozy", description: "Controls at 36px, as shadcn" },
+  { id: "default", label: "Default", description: "Roomy, easy to tap" },
+  { id: "cozy", label: "Cozy", description: "A little tighter" },
   {
     id: "compact",
     label: "Compact",
-    description: "Every control a rung smaller",
+    description: "Fits the most on screen",
   },
 ];
 
@@ -238,16 +238,20 @@ export const styleOptions: Array<{
   id: StyleId;
   label: string;
 }> = [
-  { id: "default", label: "Default", description: "Keystone as it ships" },
+  {
+    id: "default",
+    label: "Default",
+    description: "Rounded corners, flat cards",
+  },
   {
     id: "soft",
     label: "Soft",
-    description: "Pill controls, rounder cards with a lift",
+    description: "Pill buttons, softer cards",
   },
   {
     id: "sharp",
     label: "Sharp",
-    description: "Square corners everywhere, for mono fonts",
+    description: "Square corners throughout",
   },
 ];
 

@@ -42,10 +42,10 @@ export function DensityPicker({ state, setState }: DensityPickerProps) {
         <SelectContent>
           <SelectGroup>
             {densityOptions.map((opt) => (
-              <SelectItem key={opt.id} value={opt.id}>
-                <span className="flex flex-col">
+              <SelectItem className="h-auto py-1.5" key={opt.id} value={opt.id}>
+                <span className="flex flex-col gap-0.5">
                   <span>{opt.label}</span>
-                  <span className="text-muted-foreground text-xs">
+                  <span className="whitespace-normal text-muted-foreground text-xs">
                     {opt.description}
                   </span>
                 </span>

@@ -22,15 +22,30 @@ const items = Object.fromEntries(
   chartIds.map((id) => [id, chartPalettes[id].label])
 );
 
+/**
+ * Each dot but the last has a bite taken out where the next one overlaps it.
+ * A mask, not a ring in the surface colour: the swatches sit on the trigger
+ * and on the popup, which are different colours, and a ring shows as a dark
+ * outline on whichever it doesn't match. Dots are 14px, overlapping by 4px,
+ * so the next centre is 17px in; the cut is its 7px radius plus a 1.5px gap.
+ */
+const BITE = "radial-gradient(circle at 17px 50%, transparent 8.5px, #000 9px)";
+
 /** The five slots in the preview's mode, so a swatch matches its chart. */
 function Swatches({ id, mode }: { id: ChartId; mode: ThemeState["mode"] }) {
+  const ramp = chartPalettes[id][mode];
   return (
     <span aria-hidden="true" className="flex shrink-0 -space-x-1">
-      {chartPalettes[id][mode].map((color) => (
+      {ramp.map((color, i) => (
         <span
-          className="size-3.5 rounded-full ring-2 ring-background"
+          className="size-3.5 rounded-full"
           key={color}
-          style={{ backgroundColor: color }}
+          style={{
+            backgroundColor: color,
+            ...(i < ramp.length - 1
+              ? { maskImage: BITE, WebkitMaskImage: BITE }
+              : null),
+          }}
         />
       ))}
     </span>
