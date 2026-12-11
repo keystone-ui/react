@@ -1,4 +1,7 @@
+import { Heading } from "fumadocs-ui/components/heading";
+import type { MDXComponents } from "mdx/types";
 import type { Metadata } from "next";
+import type { ComponentPropsWithoutRef } from "react";
 
 import { changelog } from "@/.source/server";
 import { GitHubActivityGraph } from "@/components/github-activity-graph";
@@ -45,26 +48,6 @@ function entryId(version: string | undefined) {
   return version ? `v${version}` : "unreleased";
 }
 
-function plural(count: number, noun: string) {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
-}
-
-/** "+10 components, 2 blocks" for the release index, or nothing. */
-function addedCounts(added: Added | undefined) {
-  if (!added) {
-    return null;
-  }
-  const counts = [
-    [added.components.length, "component"],
-    [added.blocks.length, "block"],
-    [added.kits.length, "kit"],
-  ] as const;
-  const parts = counts
-    .filter(([count]) => count > 0)
-    .map(([count, noun]) => plural(count, noun));
-  return parts.length > 0 ? `+${parts.join(", ")}` : null;
-}
-
 interface AddedItem {
   href?: string;
   label: string;
@@ -96,8 +79,31 @@ function addedRows(added: Added): [string, AddedItem[]][] {
   return rows.filter(([, items]) => items.length > 0);
 }
 
+type HeadingLevel = "h2" | "h3" | "h4" | "h5" | "h6";
+
+/**
+ * MDX components for one release. Every release has a "Patch changes"
+ * section, so the ids the MDX compiler gives its headings repeat down the
+ * page, and a copied anchor link jumped to the newest release's section.
+ * Prefixing them with the release's own id keeps each one unique.
+ */
+function releaseComponents(prefix: string): MDXComponents {
+  const heading =
+    (as: HeadingLevel) =>
+    ({ id, ...props }: ComponentPropsWithoutRef<HeadingLevel>) => (
+      <Heading as={as} id={id ? `${prefix}-${id}` : undefined} {...props} />
+    );
+  return getMDXComponents({
+    h2: heading("h2"),
+    h3: heading("h3"),
+    h4: heading("h4"),
+    h5: heading("h5"),
+    h6: heading("h6"),
+  });
+}
+
 const addedLinkClass =
-  "font-medium underline decoration-border decoration-[0.09em] underline-offset-[0.2em] transition-[text-decoration-color] duration-(--duration-fast) ease-(--ease-ks-out) hover:decoration-current active:decoration-current";
+  "whitespace-nowrap font-medium underline decoration-border decoration-[0.09em] underline-offset-[0.2em] transition-[text-decoration-color] duration-(--duration-fast) ease-(--ease-ks-out) hover:decoration-current active:decoration-current";
 
 /** The components, blocks and kits a release added, above its notes. */
 function AddedSummary({ added }: { added: Added | undefined }) {
@@ -119,7 +125,7 @@ function AddedSummary({ added }: { added: Added | undefined }) {
                     {item.label}
                   </a>
                 ) : (
-                  item.label
+                  <span className="whitespace-nowrap">{item.label}</span>
                 )}
               </span>
             ))}
@@ -157,7 +163,7 @@ export default function ChangelogPage() {
         <GitHubActivityGraph />
       </div>
 
-      <div className="mx-auto max-w-6xl px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-12">
+      <div className="mx-auto max-w-4xl px-6">
         {entries.length === 0 ? (
           <p className="text-muted-foreground">No releases yet.</p>
         ) : (
@@ -176,12 +182,16 @@ export default function ChangelogPage() {
                     {entry.version ? (
                       <>
                         <a
-                          className="inline-flex rounded-full border border-border border-dashed px-3 py-1 font-mono text-sm transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:border-foreground"
+                          className="relative inline-flex rounded-full border border-border border-dashed px-3 py-1 font-mono text-sm transition-[border-color] duration-(--duration-fast) ease-(--ease-ks-out) before:absolute before:inset-x-0 before:-inset-y-2 hover:border-foreground active:border-foreground"
                           href={`https://www.npmjs.com/package/@keystoneui/react/v/${entry.version}`}
                           rel="noreferrer"
                           target="_blank"
                         >
                           v{entry.version}
+                          <span className="sr-only">
+                            {" "}
+                            on npm (opens in a new tab)
+                          </span>
                         </a>
                         <time
                           className="mt-2 block text-muted-foreground text-sm"
@@ -205,7 +215,9 @@ export default function ChangelogPage() {
                     {/* Sections ("Patch changes") are h3 labels, entries h4.
                         The column stops near 70 characters a line: Geist's 0 is wide, so 65ch ran to about 88. */}
                     <div className="prose dark:prose-invert max-w-[36rem] text-pretty [&_h3:first-child]:mt-0 [&_h3]:mt-10 [&_h3]:mb-4 [&_h3]:font-medium [&_h3]:text-muted-foreground [&_h3]:text-xs [&_h3]:uppercase [&_h3]:tracking-[0.06em] [&_h4]:mt-8 [&_h4]:mb-3 [&_h4]:text-balance [&_h4]:text-lg [&_h4]:leading-[1.4]">
-                      <MDX components={getMDXComponents()} />
+                      <MDX
+                        components={releaseComponents(entryId(entry.version))}
+                      />
                     </div>
                   </div>
                 </article>
@@ -213,38 +225,6 @@ export default function ChangelogPage() {
             })}
           </div>
         )}
-
-        {entries.length > 0 ? (
-          <nav aria-label="Releases" className="hidden lg:block">
-            <div className="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-y-contain py-12 print:static">
-              <p className="mb-3 px-2 font-medium text-muted-foreground text-xs uppercase tracking-[0.06em]">
-                Releases
-              </p>
-              <ol className="text-sm">
-                {entries.map((entry) => {
-                  const counts = addedCounts(addedIn(entry.version));
-                  return (
-                    <li key={entry.info.path}>
-                      <a
-                        className="block rounded-md px-2 py-1.5 transition-colors duration-(--duration-fast) ease-(--ease-ks-out) hover:bg-accent active:bg-accent"
-                        href={`#${entryId(entry.version)}`}
-                      >
-                        <span className="block font-mono">
-                          {entry.version ? `v${entry.version}` : "Unreleased"}
-                        </span>
-                        {counts ? (
-                          <span className="block text-muted-foreground text-xs">
-                            {counts}
-                          </span>
-                        ) : null}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          </nav>
-        ) : null}
       </div>
     </main>
   );
