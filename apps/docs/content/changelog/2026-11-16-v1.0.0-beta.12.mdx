@@ -60,7 +60,9 @@ A disabled `Checkbox` or `RadioGroupItem` now dims to 50% opacity and shows the 
 
 `<DropdownMenuSubContent size="compact">` now renders 32px items, as `<DropdownMenuContent size="compact">` does. The prop was typed but never reached the popup, so a compact submenu kept 36px rows. A submenu still does not inherit its parent menu's size: pass `size="compact"` to both.
 
-#### Breadcrumb links, carousel dots, Tabs scroll buttons, Toast action and cancel buttons, and the CodeBlock scroll region show the library's keyboard focus outline
+#### More parts show the library's keyboard focus outline
+
+These are Breadcrumb links, carousel dots, Tabs scroll buttons, Toast action and cancel buttons, and the CodeBlock scroll region.
 
 They showed the browser's own 1px focus ring. They now draw the same 2px `ring/50` outline as `Button`, offset 2px. `CodeBlockContent` draws it 2px inside its edge, because the `CodeBlock` root clips anything outside.
 
@@ -104,4 +106,4 @@ Joined items (`spacing` 0, the default) no longer shrink while held and gain pre
 
 #### Add the users-01 block
 
-The admin users table on its own — filter pills, sort and columns menus, a selection bar, a user record view and URL-synced state — installing the same files as `admin-01`. The `admin-01` tables now also show rows that arrive after mount.
+The admin users table on its own (filter pills, sort and columns menus, a selection bar, a user record view and URL-synced state), installing the same files as `admin-01`. The `admin-01` tables now also show rows that arrive after mount.
