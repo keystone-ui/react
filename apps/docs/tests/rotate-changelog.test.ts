@@ -589,6 +589,11 @@ describe("rotate-changelog CLI", () => {
       join(repo, "scripts/rotate-changelog.mjs"),
       readFileSync(SCRIPT)
     );
+    // The module it imports to record what the release added.
+    writeFileSync(
+      join(repo, "scripts/changelog-additions.mjs"),
+      readFileSync(join(REPO_ROOT, "scripts/changelog-additions.mjs"))
+    );
     writeFileSync(
       join(repo, "packages/ui/package.json"),
       JSON.stringify({ name: "@keystoneui/react", version })

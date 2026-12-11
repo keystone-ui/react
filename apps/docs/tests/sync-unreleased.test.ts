@@ -11,6 +11,7 @@
 
 import { spawnSync } from "node:child_process";
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -24,9 +25,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
 const REPO_ROOT = join(import.meta.dirname, "../../..");
-const SCRIPTS = ["sync-unreleased.mjs", "rotate-changelog.mjs"];
+const SCRIPTS = [
+  "sync-unreleased.mjs",
+  "rotate-changelog.mjs",
+  "changelog-additions.mjs",
+];
 const VERSION = "0.0.0-sync-test.0";
 const FRONTMATTER_RE = /^---\n([\s\S]*?)\n---\n/;
+const RULE_LINE_RE = /^---$/m;
 
 const temps: string[] = [];
 
@@ -114,7 +120,9 @@ describe("sync-unreleased CLI", () => {
     expect(header(page)).toMatchObject({
       excerpt: "1 change queued for the next release.",
     });
-    expect(page).toContain("### Restore keyboard focus after a menu closes.");
+    expect(page).toContain(
+      "\n#### Restore keyboard focus after a menu closes."
+    );
   });
 });
 
@@ -239,7 +247,9 @@ describe("MCP-only changesets and block notes", () => {
     expect(page).toContain(
       `No \`@keystoneui/react\` changes merged since v${VERSION}.`
     );
-    expect(page).toContain("### admin-01: Copy IDs says when the copy fails");
+    expect(page).toContain(
+      "\n#### admin-01: Copy IDs says when the copy fails"
+    );
 
     const rotate = run(repo, "rotate-changelog.mjs");
     expect(rotate.stdout).toContain("skipping");
@@ -262,7 +272,7 @@ describe("MCP-only changesets and block notes", () => {
       n.endsWith(`-v${VERSION}.mdx`)
     );
     expect(readFileSync(join(changelog, dated as string), "utf8")).toContain(
-      "### admin-01: Copy IDs says when the copy fails"
+      "\n#### admin-01: Copy IDs says when the copy fails"
     );
     expect(readdirSync(join(repo, ".changelog"))).toEqual(["released"]);
     expect(readdirSync(join(repo, ".changelog", "released"))).toEqual([
@@ -274,5 +284,182 @@ describe("MCP-only changesets and block notes", () => {
     expect(
       readFileSync(join(changelog, "unreleased.mdx"), "utf8")
     ).not.toContain("admin-01");
+  });
+});
+
+describe("entry layout", () => {
+  // The page titles each release with an h2: sections are h3, entries h4,
+  // and a heading inside a changeset body sits under its entry.
+  it("nests sections and entries under the release title, with no rules", () => {
+    const { repo, changelog } = scratchRepo({
+      "a.md": PATCH,
+      "b.md": `---
+"@keystoneui/react": patch
+---
+
+Drawer footers stack the primary action on top
+
+## Migrate
+
+Swap the two buttons.
+
+### Footers you wrote
+
+Check them too.
+
+\`\`\`md
+## Not a heading
+\`\`\`
+`,
+    });
+
+    expect(run(repo, "sync-unreleased.mjs").status).toBe(0);
+    const page = readFileSync(join(changelog, "unreleased.mdx"), "utf8");
+    const body = page.replace(FRONTMATTER_RE, "");
+
+    expect(body).toContain("### Patch changes\n");
+    expect(body).toContain(
+      "\n#### Drawer footers stack the primary action on top\n"
+    );
+    expect(body).toContain("\n##### Migrate\n");
+    expect(body).toContain("\n###### Footers you wrote\n");
+    expect(body).toContain("\n## Not a heading\n");
+    expect(body).not.toMatch(RULE_LINE_RE);
+  });
+});
+
+describe("what a release added", () => {
+  const ADDITIONS = "apps/docs/lib/changelog-additions.json";
+
+  /** A repo with two components and a kit at the last release. */
+  function repoWithAdditions() {
+    const scratch = scratchRepo({ "patch.md": PATCH });
+    const { repo } = scratch;
+    writeFileSync(
+      join(repo, "packages/ui/package.json"),
+      JSON.stringify({
+        name: "@keystoneui/react",
+        version: VERSION,
+        exports: {
+          "./base.css": "./dist/base.css",
+          "./button": "./dist/button.js",
+          "./card": "./dist/card.js",
+          "./color-picker": "./dist/color-picker.js",
+          "./hooks": "./dist/hooks.js",
+          "./use-highlighted-code": "./dist/use-highlighted-code.js",
+        },
+      })
+    );
+    writeFileSync(
+      join(repo, "registry.json"),
+      JSON.stringify({
+        items: [
+          { name: "admin-01", type: "registry:block" },
+          { name: "settings-02", type: "registry:block" },
+          { name: "npm/settings-02", type: "registry:block" },
+          {
+            name: "sidebar",
+            type: "registry:component",
+            meta: { keystoneui: { docs: "/docs/reference/shadcn-sidebar" } },
+          },
+          { name: "button", type: "registry:ui" },
+        ],
+      })
+    );
+    mkdirSync(join(repo, "apps/docs/lib"), { recursive: true });
+    const empty = { components: [], blocks: [], kits: [] };
+    writeFileSync(
+      join(repo, ADDITIONS),
+      JSON.stringify({
+        released: {
+          version: "0.0.0-sync-test.prev",
+          surface: {
+            components: ["button", "card"],
+            blocks: ["admin-01"],
+            kits: ["sidebar"],
+          },
+        },
+        unreleased: empty,
+        releases: { "0.0.0-sync-test.prev": empty },
+        kitDocs: {},
+      })
+    );
+    return scratch;
+  }
+
+  function additions(repo: string) {
+    return JSON.parse(readFileSync(join(repo, ADDITIONS), "utf8"));
+  }
+
+  it("lists what the repo has that the last release did not", () => {
+    const { repo } = repoWithAdditions();
+
+    expect(run(repo, "sync-unreleased.mjs").status).toBe(0);
+
+    expect(additions(repo)).toMatchObject({
+      unreleased: {
+        components: ["color-picker"],
+        blocks: ["settings-02"],
+        kits: [],
+      },
+      kitDocs: { sidebar: "/docs/reference/shadcn-sidebar" },
+    });
+  });
+
+  it("records them under the version on release, then starts over", () => {
+    const { repo } = repoWithAdditions();
+
+    expect(run(repo, "sync-unreleased.mjs").status).toBe(0);
+    rmSync(join(repo, ".changeset", "patch.md"));
+    const rotate = run(repo, "rotate-changelog.mjs");
+    expect(rotate.status, rotate.stderr).toBe(0);
+    expect(run(repo, "sync-unreleased.mjs").status).toBe(0);
+
+    const data = additions(repo);
+    expect(data.releases[VERSION]).toEqual({
+      components: ["color-picker"],
+      blocks: ["settings-02"],
+      kits: [],
+    });
+    expect(Object.keys(data.releases)).toEqual([
+      VERSION,
+      "0.0.0-sync-test.prev",
+    ]);
+    expect(data.released.version).toBe(VERSION);
+    expect(data.released.surface.components).toEqual([
+      "button",
+      "card",
+      "color-picker",
+    ]);
+    expect(data.unreleased).toEqual({ components: [], blocks: [], kits: [] });
+  });
+
+  // The pre-commit hook runs the module by itself when a commit stages the
+  // UI manifest or the registry with no changeset, so a block added on its
+  // own still reaches the page instead of failing the drift test in CI.
+  it("refreshes them when run by itself", () => {
+    const { repo } = repoWithAdditions();
+    const unreleased = join(repo, "apps/docs/content/changelog/unreleased.mdx");
+
+    const result = run(repo, "changelog-additions.mjs");
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(additions(repo).unreleased).toEqual({
+      components: ["color-picker"],
+      blocks: ["settings-02"],
+      kits: [],
+    });
+    expect(existsSync(unreleased)).toBe(false);
+  });
+
+  it("leaves them alone when the rotation is skipped", () => {
+    const { repo } = repoWithAdditions();
+    rmSync(join(repo, ".changeset", "patch.md"));
+
+    expect(run(repo, "sync-unreleased.mjs").status).toBe(0);
+    const before = additions(repo);
+    expect(run(repo, "rotate-changelog.mjs").stdout).toContain("skipping");
+
+    expect(additions(repo)).toEqual(before);
   });
 });

@@ -29,7 +29,9 @@
  * `unreleased.mdx` is missing — rotation already ran, or the file was deleted.
  * After a rotation, moves the block and registry notes it shipped
  * (`.changelog/*.md`) into `.changelog/released/`, so they leave Unreleased.
- * A skipped rotation leaves them queued. Does not stage anything in git: the human reviews the rename + new stub
+ * A skipped rotation leaves them queued. It also records the components,
+ * blocks and kits the release added in `apps/docs/lib/changelog-additions.json`
+ * (see `changelog-additions.mjs`). Does not stage anything in git: the human reviews the rename + new stub
  * alongside the version-bump diff before committing.
  *
  * `rotateChangelog` is the pure part, exported for
@@ -48,6 +50,12 @@ import {
 } from "node:fs";
 import path, { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  readAdditions,
+  readSources,
+  releaseAdditions,
+  writeAdditions,
+} from "./changelog-additions.mjs";
 
 // The header sync-unreleased.mjs writes, line by line: what to call each
 // line in an error, and the pattern it must match.
@@ -215,6 +223,16 @@ function main() {
     for (const note of shipped) {
       renameSync(join(NOTES_DIR, note), join(NOTES_DIR, "released", note));
     }
+  }
+
+  // Record what this release added, and the repo as released, so the next
+  // Unreleased lists only what comes after it.
+  const additions = readAdditions(ROOT);
+  if (additions) {
+    writeAdditions(
+      ROOT,
+      releaseAdditions(additions, pkgVersion, readSources(ROOT))
+    );
   }
 
   console.log("✓ rotated changelog");

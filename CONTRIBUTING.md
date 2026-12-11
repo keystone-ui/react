@@ -287,6 +287,16 @@ git push origin main
 
 You can batch many of these. The Unreleased docs section accumulates queued work as you commit changesets — by release time, it already shows what's coming.
 
+### Write the changeset
+
+A changeset becomes an entry on the docs `/changelog` page and a line in the package's `CHANGELOG.md`. Write it for someone deciding whether to upgrade:
+
+- **First line**: a title under 100 characters that names the component and what changed, such as "`SelectionBarButton` takes a `failedLabel`". It becomes the entry's heading, so leave a blank line after it.
+- **Body**: what changed for someone who uses it, in paragraphs of 2 to 4 sentences. Say what they must change in their code, if anything.
+- **Longer migrations**: write a guide under `apps/docs/content/docs/guides/` and link to it.
+
+Block and registry notes in `.changelog/` follow the same shape (see `.changelog/README.md`). `apps/docs/tests/changeset-prose.test.ts` checks every queued changeset and note against the docs prose rules in `apps/docs/WRITING.md`: no em dashes, `600 ms` with a space, no `just` or `simply`, no `---` rules. You don't list new components or blocks by hand: the changelog reads them from the package exports and `registry.json` (`scripts/changelog-additions.mjs`). Each one it finds still needs a queued changeset or note that names it (`ColorPicker`, `color-picker` or "Color picker" all count), or `changelog-additions.test.ts` fails: the summary lists the name, and the note says what it does.
+
 ### Releasing
 
 When the queued work is ready to ship, invoke `/release` (in Claude Code) or run the equivalent commands:
@@ -305,6 +315,7 @@ git add \
   packages/keystoneui-mcp/package.json \
   packages/keystoneui-mcp/CHANGELOG.md \
   apps/docs/content/changelog/ \
+  apps/docs/lib/changelog-additions.json \
   .changeset/
 
 # 4. Commit and push
