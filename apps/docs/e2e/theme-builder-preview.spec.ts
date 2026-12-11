@@ -141,6 +141,27 @@ test("cozy and compact density move the preview's controls down", async ({
 });
 
 // Density sets sizes and a style sets shape, so the two stack.
+// Card padding follows the density: the default control less 16px.
+test("cards tighten with the density", async ({ page }) => {
+  const padding = async () =>
+    Number.parseFloat(
+      await page
+        .locator(`${PREVIEW} [data-slot="card"]`, { hasText: "Kitchen Island" })
+        .first()
+        .evaluate((card) => getComputedStyle(card).paddingTop)
+    );
+  for (const [density, px] of [
+    ["default", 24],
+    ["cozy", 20],
+    ["compact", 16],
+  ] as const) {
+    // biome-ignore lint/performance/noAwaitInLoops: one page, one URL at a time
+    await page.goto(`/theme-builder?density=${density}`);
+    await expect(page.locator(PREVIEW)).toBeVisible();
+    await expect.poll(padding, { message: density }).toBe(px);
+  }
+});
+
 test("compact density and the Soft style apply together", async ({ page }) => {
   await page.goto("/theme-builder?density=compact&style=soft");
   const { button } = preview(page);
@@ -165,6 +186,51 @@ function previewStyle(page: Page, slot: string, property: string) {
       property
     );
 }
+
+// Regression: the Style and Density options carry a description under the
+// label, and on a fixed 32px row the two lines overflowed into the next
+// option. Every sidebar select's options must fit their own row.
+test("every sidebar select's options fit their rows", async ({ page }) => {
+  await page.goto("/theme-builder");
+  await expect(page.locator(PREVIEW)).toBeVisible();
+  const triggers = page
+    .locator('[data-slot="customizer"] [data-slot="select-trigger"]')
+    .filter({ visible: true });
+  const count = await triggers.count();
+  expect(count).toBeGreaterThanOrEqual(6);
+  for (let i = 0; i < count; i++) {
+    // biome-ignore lint/performance/noAwaitInLoops: one popup open at a time
+    await triggers.nth(i).click();
+    const options = page.getByRole("option").filter({ visible: true });
+    await expect(options.first()).toBeVisible();
+    const problems = await options.evaluateAll((els) => {
+      const found: string[] = [];
+      let previousBottom = Number.NEGATIVE_INFINITY;
+      for (const el of els) {
+        const box = el.getBoundingClientRect();
+        const name = el.textContent ?? "";
+        if (el.scrollHeight > el.clientHeight + 1) {
+          found.push(
+            `${name}: ${el.scrollHeight}px in a ${el.clientHeight}px row`
+          );
+        }
+        if (el.scrollWidth > el.clientWidth + 1) {
+          found.push(
+            `${name}: ${el.scrollWidth}px wide in ${el.clientWidth}px`
+          );
+        }
+        if (box.top < previousBottom - 0.5) {
+          found.push(`${name}: overlaps the option above`);
+        }
+        previousBottom = box.bottom;
+      }
+      return found;
+    });
+    expect(problems, `select ${i + 1}`).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+  }
+});
 
 test("Sharp squares every corner, whatever radius was picked", async ({
   page,

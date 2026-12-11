@@ -31,8 +31,10 @@ const densityItems = readRegistry().items.filter((i) =>
 );
 
 describe("density items", () => {
-  it("ships compact", () => {
-    expect(densityItems.map((i) => i.name)).toContain("density/compact");
+  it("ships cozy and compact", () => {
+    const names = densityItems.map((i) => i.name);
+    expect(names).toContain("density/cozy");
+    expect(names).toContain("density/compact");
   });
 
   it.each(densityItems.map((i) => i.name))(
