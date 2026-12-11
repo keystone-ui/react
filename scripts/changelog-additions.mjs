@@ -160,6 +160,30 @@ export function releaseAdditions(data, version, { pkg, registry }) {
   };
 }
 
+const NOT_ALPHANUMERIC_RE = /[^a-z0-9]/g;
+
+/** `text` lowercased with everything but letters and digits removed. */
+function squash(text) {
+  return text.toLowerCase().replace(NOT_ALPHANUMERIC_RE, "");
+}
+
+/**
+ * The names in `added` that none of `notes` mentions. Spelling is loose:
+ * `color-picker` matches "ColorPicker", "color-picker" and "Color picker".
+ * The summary on /changelog comes from the code, so a name with no note
+ * would ship with nothing that says what it does.
+ */
+export function unannounced(added, notes) {
+  const text = squash(notes.join("\n"));
+  const missing = (names) =>
+    names.filter((name) => !text.includes(squash(name)));
+  return {
+    components: missing(added.components),
+    blocks: missing(added.blocks),
+    kits: missing(added.kits),
+  };
+}
+
 /**
  * Whether this file is the one node was asked to run, by real path: on
  * macOS a checkout under /var is /private/var to `import.meta.url`. A caller

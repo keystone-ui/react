@@ -15,6 +15,7 @@ import {
   readSources,
   surfaceOf,
   syncAdditions,
+  unannounced,
 } from "../../../scripts/changelog-additions.mjs";
 
 const ROOT = join(import.meta.dirname, "../../..");
@@ -86,6 +87,42 @@ describe("additionsBetween", () => {
   });
 });
 
+describe("unannounced", () => {
+  const added = {
+    components: ["color-picker", "timeline"],
+    blocks: ["settings-02"],
+    kits: ["recipient-field"],
+  };
+
+  it("matches a name however the note spells it", () => {
+    expect(
+      unannounced(added, [
+        "Add ColorPicker, a swatch grid.",
+        "New block: Settings 02.",
+        "The **timeline** component lists events.",
+        "Adds the Recipient field kit.",
+      ])
+    ).toEqual({ components: [], blocks: [], kits: [] });
+  });
+
+  it("lists what no note names", () => {
+    expect(unannounced(added, ["Add ColorPicker."])).toEqual({
+      components: ["timeline"],
+      blocks: ["settings-02"],
+      kits: ["recipient-field"],
+    });
+  });
+});
+
+/** The queued changesets and block notes, without their READMEs. */
+function queuedNotes(): string[] {
+  return [".changeset", ".changelog"].flatMap((dir) =>
+    readdirSync(join(ROOT, dir))
+      .filter((name) => name.endsWith(".md") && name !== "README.md")
+      .map((name) => readFileSync(join(ROOT, dir, name), "utf8"))
+  );
+}
+
 describe("the committed additions file", () => {
   const data = readAdditions(ROOT);
   const sources = readSources(ROOT);
@@ -95,6 +132,17 @@ describe("the committed additions file", () => {
       syncAdditions(data, sources),
       "run `pnpm sync-unreleased` and commit apps/docs/lib/changelog-additions.json"
     ).toEqual(data);
+  });
+
+  // The summary on /changelog comes from the code, but the entry that says
+  // what a new component or block does comes from a changeset or a
+  // `.changelog/` note. One without the other ships a name with no
+  // description.
+  it("has a queued note for everything it will announce", () => {
+    expect(
+      unannounced(data.unreleased, queuedNotes()),
+      "add a changeset (component) or a .changelog/<name>.md note (block or kit) that names each of these"
+    ).toEqual({ components: [], blocks: [], kits: [] });
   });
 
   it("has a snapshot of the latest release", () => {

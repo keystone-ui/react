@@ -295,7 +295,7 @@ A changeset becomes an entry on the docs `/changelog` page and a line in the pac
 - **Body**: what changed for someone who uses it, in paragraphs of 2 to 4 sentences. Say what they must change in their code, if anything.
 - **Longer migrations**: write a guide under `apps/docs/content/docs/guides/` and link to it.
 
-Block and registry notes in `.changelog/` follow the same shape (see `.changelog/README.md`). `apps/docs/tests/changeset-prose.test.ts` checks every queued changeset and note against the docs prose rules in `apps/docs/WRITING.md`: no em dashes, `600 ms` with a space, no `just` or `simply`, no `---` rules. You don't list new components or blocks by hand: the changelog reads them from the package exports and `registry.json` (`scripts/changelog-additions.mjs`).
+Block and registry notes in `.changelog/` follow the same shape (see `.changelog/README.md`). `apps/docs/tests/changeset-prose.test.ts` checks every queued changeset and note against the docs prose rules in `apps/docs/WRITING.md`: no em dashes, `600 ms` with a space, no `just` or `simply`, no `---` rules. You don't list new components or blocks by hand: the changelog reads them from the package exports and `registry.json` (`scripts/changelog-additions.mjs`). Each one it finds still needs a queued changeset or note that names it (`ColorPicker`, `color-picker` or "Color picker" all count), or `changelog-additions.test.ts` fails: the summary lists the name, and the note says what it does.
 
 ### Releasing
 
