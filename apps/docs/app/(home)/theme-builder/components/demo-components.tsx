@@ -148,7 +148,7 @@ export function DemoComponents() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-7xl columns-1 gap-4 p-6 md:columns-2 lg:columns-3">
+    <div className="mx-auto max-w-[96rem] columns-1 gap-4 p-6 md:columns-2 lg:columns-3">
       <DemoShowcase />
 
       {/* field.stories — Required */}
