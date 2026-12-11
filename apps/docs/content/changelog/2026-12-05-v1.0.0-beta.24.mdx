@@ -19,11 +19,13 @@ A text `SelectionBarButton` with `doneLabel` or `confirmLabel` is always as wide
 
 `Calendar` shows six weeks in every month (`fixedWeeks` now defaults to `true`), with the next month's days filling the extra rows. Before, a month took four to six rows, so changing the month moved everything below the calendar, and a popover opened above its trigger moved its own month buttons out from under the pointer. Pass `fixedWeeks={false}` to show only the month's own weeks.
 
-#### Components feel native on a phone: no stuck hover, a visible press, no scroll leaking out of popups, and content clear of the notch
+#### Components feel native on a phone
+
+That means no stuck hover, a visible press, no scroll leaking out of popups, and content clear of the notch.
 
 The `hover:` variant in `base.css` now applies under `(hover: hover) and (pointer: fine)`, a mouse or a trackpad. Before, it needed only `(hover: hover)`, and Android phones that report a hover-capable screen kept a tapped control in its hover state. The variant replaces Tailwind's `hover:` for your whole app, so your own `hover:` classes are gated the same way. A device that hovers with a coarse pointer, such as a TV browser, no longer shows hover styles; focus and press styles still show.
 
-Every hover tone in the library has an `active:` twin, the press feedback on a phone. SelectionBar buttons and links and the Combobox chip's remove button replaced Button's hover colors but kept its press colors, so a tap flashed the page's accent on them. A `variant="link"` Button showed nothing on a tap. Tabs, Tag and TagRemove, Toast's buttons, the Table sort button, the SortableList grip, Carousel dots, Badge links and Questionnaire choices now draw their own press in place of the browser's gray tap flash. Checkbox and RadioGroup take `touch-manipulation`, so two quick taps toggle twice instead of zooming. Bubble's linked content applied its hover fill through a raw `:hover` that no media query gated; it now uses the variant. EmojiPicker cells take `touch-manipulation` too, like IconPicker's.
+Every hover tone in the library has an `active:` twin, the press feedback on a phone. SelectionBar buttons and links and the Combobox chip's remove button replaced Button's hover colors but kept its press colors, so a tap flashed the page's accent on them. A `variant="link"` Button showed nothing on a tap. Tabs, Tag and TagRemove, Toast's buttons, the Table sort button, the SortableList grip, Carousel dots, Badge links and Questionnaire choices now draw their own press in place of the browser's gray tap flash. Checkbox and RadioGroup take `touch-manipulation`, so two rapid taps toggle twice instead of zooming. Bubble's linked content applied its hover fill through a raw `:hover` that no media query gated; it now uses the variant. EmojiPicker cells take `touch-manipulation` too, like IconPicker's.
 
 A flick past the end of a Popover, DropdownMenu or Select list, a Command list in a dialog or popover, a Modal, or the EmojiPicker or IconPicker grid now stops there instead of scrolling the page behind it.
 
@@ -35,7 +37,9 @@ An Attachment's error reason wraps between words, and hyphenates where the page'
 
 ### MCP server
 
-#### `audit_checklist` describes the `hover:` gate in `base.css` as it now is: `@media ((hover: hover) and (pointer: fine))`, a mouse or a trackpad
+#### `audit_checklist` describes the `hover:` gate in `base.css` as it now is
+
+The gate is `@media ((hover: hover) and (pointer: fine))`, a mouse or a trackpad.
 
 ### Blocks and registry
 
