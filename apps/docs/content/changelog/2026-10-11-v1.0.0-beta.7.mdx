@@ -5,9 +5,9 @@ description: "What shipped in v1.0.0-beta.7"
 excerpt: "4 changes in this release."
 ---
 
-## Minor changes
+### Minor changes
 
-### Upgrade `react-day-picker` 9.14 → 10.0.
+#### Upgrade `react-day-picker` 9.14 → 10.0.
 
 **Public API change (minor):** `Calendar` forwards its props straight to `DayPicker`, so the props, slots, and aliases that v10 removes are gone from `Calendar` as well. They are now type errors, and at runtime they do nothing without warning:
 
@@ -27,13 +27,11 @@ Other notes:
 - `date-fns` 4 and `@date-fns/tz` stay regular dependencies; no peer changes.
 - The calendar looks the same as before.
 
-## Patch changes
+### Patch changes
 
-### `AccordionTrigger` now shows a disabled state: `cursor-not-allowed` and `opacity-50`, applied for both the native `disabled` attribute and Base UI's `data-disabled`. Before this, a disabled trigger looked interactive and kept the pointer cursor.
+#### `AccordionTrigger` now shows a disabled state: `cursor-not-allowed` and `opacity-50`, applied for both the native `disabled` attribute and Base UI's `data-disabled`. Before this, a disabled trigger looked interactive and kept the pointer cursor.
 
----
-
-### Upgrade `@base-ui/react` 1.8.0 → 1.9.0. No keystoneui API changes; Base UI added, removed, or renamed no components.
+#### Upgrade `@base-ui/react` 1.8.0 → 1.9.0. No keystoneui API changes; Base UI added, removed, or renamed no components.
 
 Behavior changes inherited from upstream:
 
@@ -43,9 +41,7 @@ Behavior changes inherited from upstream:
 - Scroll Area's viewport no longer has `role="presentation"` (#5813).
 - Many fixes for Drawer on iOS (virtual keyboard spacing, swipe velocity on 120 Hz input), Menu/Popover focus-guard loops, and faster mounting for large Select/Combobox lists.
 
----
-
-### Upgrade dependencies to latest.
+#### Upgrade dependencies to latest.
 
 **Runtime deps of `@keystoneui/react`:** `lucide-react` 1.41 → 1.55,
 `tailwind-merge` 3.6 → 3.7, `react-resizable-panels` 4.12 → 4.14, `motion` 12.43 → 14.1 (no

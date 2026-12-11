@@ -10,6 +10,7 @@ npx lint-staged
 if git diff --cached --name-only | grep -qE '^\.(changeset|changelog)/[^/]+\.md$'; then
   if ! git diff --cached --name-only | grep -qx 'apps/docs/content/changelog/unreleased.mdx'; then
     node scripts/sync-unreleased.mjs && \
+      git add apps/docs/lib/changelog-additions.json && \
       git add apps/docs/content/changelog/unreleased.mdx
   fi
 fi

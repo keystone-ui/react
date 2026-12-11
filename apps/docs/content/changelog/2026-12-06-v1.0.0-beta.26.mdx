@@ -5,9 +5,9 @@ description: "What shipped in v1.0.0-beta.26"
 excerpt: "1 change in this release."
 ---
 
-## Patch changes
+### Patch changes
 
-### Design polish across the components: a toast raised in a hidden tab waits to be seen, a SelectionBar confirm prompt waits for the person, footers and form button rows stack the primary action on top, and touch drags follow the finger that started them
+#### Design polish across the components: a toast raised in a hidden tab waits to be seen, a SelectionBar confirm prompt waits for the person, footers and form button rows stack the primary action on top, and touch drags follow the finger that started them
 
 A toast raised while the page is hidden, such as one from a background save, now holds its timer until the page is visible again, then runs its full timeout. Before, it could time out before anyone saw it. A promise toast's success or error state is held the same way.
 
@@ -25,7 +25,7 @@ A wrapped labelled `Countdown` no longer ends a line on a separator: each colon 
 
 `TableColumnResizer` gives a finger a 24px handle, reaching inward from the head's end edge and capped at a third of the head, so a narrow column keeps the rest for its own label or sort button. The handle stays 8px under a mouse. On touch, a sort button that fills its head gives the last 12px of its width (16px in a small table) to the handle, so a tap there no longer sorts. A column resize and a `ColorPicker` drag now follow the pointer that started them: a second finger landing on the handle or the field no longer moves it, and lifting that finger no longer ends the drag.
 
-## Blocks and registry
+### Blocks and registry
 
 Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
 
