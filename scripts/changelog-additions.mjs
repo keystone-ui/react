@@ -172,9 +172,7 @@ function isEntryPoint() {
     return false;
   }
   try {
-    return (
-      realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))
-    );
+    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
   } catch (error) {
     if (error.code === "ENOENT" || error.code === "ENOTDIR") {
       return false;
