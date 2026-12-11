@@ -1,4 +1,5 @@
 import compactDensity from "../../../public/r/density/compact.json";
+import cozyDensity from "../../../public/r/density/cozy.json";
 
 export const THEME_PREVIEW_ID = "theme-preview";
 export const THEME_STYLE_ID = "theme-builder-css";
@@ -189,16 +190,22 @@ export const densityOptions: Array<{
 ];
 
 /**
- * The `--ks-control-*` ladder a compact theme sets, read from the shipped
- * `density/compact` registry item so the two can never disagree. Imported,
- * not read: `/r/theme` runs on a Worker, which has no filesystem.
+ * A density item's `--ks-control-*` ladder as `:root` variables. The items
+ * are imported, not read: `/r/theme` runs on a Worker, which has no
+ * filesystem.
  */
-export const compactDensityVars: Record<string, string> = Object.fromEntries(
-  Object.entries(compactDensity.cssVars.light).map(([name, value]) => [
-    `--${name}`,
-    value,
-  ])
-);
+function ladderOf(item: { cssVars: { light: Record<string, string> } }) {
+  return Object.fromEntries(
+    Object.entries(item.cssVars.light).map(([name, value]) => [
+      `--${name}`,
+      value,
+    ])
+  );
+}
+
+/** The ladder a compact theme sets, from the density/compact item. */
+export const compactDensityVars: Record<string, string> =
+  ladderOf(compactDensity);
 
 /**
  * The `:root` variables each density sets. Compact is exactly the
@@ -208,14 +215,9 @@ export const compactDensityVars: Record<string, string> = Object.fromEntries(
  */
 export const densityVars: Record<DensityId, Record<string, string>> = {
   default: {},
-  // shadcn's default button height (h-9). Small controls stay at 32px and
-  // lg lands on 44px, the usual touch minimum: every rung on the 4px grid.
-  cozy: {
-    "--ks-control-xs": "calc(var(--spacing) * 6)",
-    "--ks-control-sm": "calc(var(--spacing) * 8)",
-    "--ks-control-md": "calc(var(--spacing) * 9)",
-    "--ks-control-lg": "calc(var(--spacing) * 11)",
-  },
+  // Read from the density/cozy item, as compact is, so the builder and
+  // the item can't disagree.
+  cozy: ladderOf(cozyDensity),
   compact: compactDensityVars,
 };
 

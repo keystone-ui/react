@@ -318,8 +318,14 @@ describe("Card spacing", () => {
     [...el.classList].filter((c) => c.includes("--card-spacing:"));
 
   it.each([
-    ["md", "[--card-spacing:var(--ks-card-spacing-md,calc(var(--spacing)*6))]"],
-    ["sm", "[--card-spacing:var(--ks-card-spacing-sm,calc(var(--spacing)*4))]"],
+    [
+      "md",
+      "[--card-spacing:var(--ks-card-spacing-md,calc(var(--ks-control-md,calc(var(--spacing)*10))_-_var(--spacing)*4))]",
+    ],
+    [
+      "sm",
+      "[--card-spacing:var(--ks-card-spacing-sm,max(calc(var(--spacing)*3),calc(var(--ks-control-md,calc(var(--spacing)*10))_-_var(--spacing)*6)))]",
+    ],
     ["xs", "[--card-spacing:--spacing(3)]"],
   ] as const)("size=%s resolves --card-spacing to %s", (size, expected) => {
     render(<Card data-testid="card" size={size} />);
