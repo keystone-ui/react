@@ -12,9 +12,9 @@ excerpt: "2 changes in this release."
 Breaking:
 
 - `--ease-out` and `--ease-in-out` are now `--ease-ks-out` and `--ease-ks-in-out`. Declared in `@theme`, the old names made Tailwind emit `ease-out` / `ease-in-out` utilities that replaced the framework's own curves in every consumer app. Update any `var(--ease-out)` / `ease-[var(--ease-out)]` reference to the new names; the bare `ease-out` / `ease-in-out` utilities in your app now mean what Tailwind says they mean.
-- The `prefers-reduced-motion` rule no longer uses `!important`. It still stops every Tailwind utility and every library transition, but your own rules that set a duration themselves — `a { transition: color 200ms }`, `html { scroll-behavior: smooth }`, or a `--duration-*` override placed after the import — are no longer forced to zero; give them a reduced-motion rule of their own.
+- The `prefers-reduced-motion` rule no longer uses `!important`. It still stops every Tailwind utility and every library transition, but your own rules that set a duration themselves (`a { transition: color 200ms }`, `html { scroll-behavior: smooth }`, or a `--duration-*` override placed after the import) are no longer forced to zero; give them a reduced-motion rule of their own.
 - `Drawer` now layers at `--z-drawer` (40), below `Modal` (50). A drawer opened from inside a modal renders behind it; before, both sat at 50 and DOM order decided.
-- `Progress` and `CircularProgress` fill transitions run at `--duration-slow` (250ms) instead of 500ms.
+- `Progress` and `CircularProgress` fill transitions run at `--duration-slow` (250 ms) instead of 500 ms.
 - The thin, token-colored scrollbar skin no longer applies to every element. Add `ks-scrollbar` to `<html>` to restore it everywhere, or to a single scroll container.
 
 Reduced motion:
@@ -23,7 +23,7 @@ Reduced motion:
 
 Component fixes:
 
-- `Calendar` keeps the grid mounted across selections — the sub-components passed to react-day-picker were defined inline and remounted every cell on each click.
+- `Calendar` keeps the grid mounted across selections: the sub-components passed to react-day-picker were defined inline and remounted every cell on each click.
 - `Carousel` removes its embla `reInit` listener on unmount and memoises the context value.
 - `DateInput` merges a forwarded ref with its own, so the picker button works with callback refs (react-hook-form's `register()`).
 - `Stepper` derives the slide direction during render; 1 → 2 → 1 no longer enters from the wrong side. `StepperContent` exposes `data-direction`.
@@ -33,4 +33,6 @@ Component fixes:
 
 ### Patch changes
 
-#### Modal, AlertDialog and Drawer now use the popover surface.** They painted with `bg-background`, the page's own color, so in dark mode a modal over its dimmed backdrop all but disappeared. They now paint `bg-popover text-popover-foreground` like every other floating surface, and Modal and AlertDialog take the same `ring-popup-ring` hairline as the popups. Light mode is unchanged: both tokens are white in every shipped theme.
+#### Modal, AlertDialog and Drawer now use the popover surface
+
+They painted with `bg-background`, the page's own color, so in dark mode a modal over its dimmed backdrop all but disappeared. They now paint `bg-popover text-popover-foreground` like every other floating surface, and Modal and AlertDialog take the same `ring-popup-ring` hairline as the popups. Light mode is unchanged: both tokens are white in every shipped theme.

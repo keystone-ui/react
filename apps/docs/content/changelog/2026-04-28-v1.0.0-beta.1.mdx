@@ -18,12 +18,12 @@ together as the next `0.1.0-beta.x` bump when `changeset version` runs.
 
 <ChangeTag variant="added" />
 
-- **`<FieldGroup>`** export from `@keystoneui/react/form` — a layout-only
+- **`<FieldGroup>`** export from `@keystoneui/react/form`: a layout-only
   `<div>` with the same vertical spacing the old `<Form>` used to provide. Use
   it when you want grouping without a real form element.
-- **`<SelectionBar>`** primitive — bulk-action bar that surfaces when one or
+- **`<SelectionBar>`** primitive: a bulk-action bar that surfaces when one or
   more items are selected. Imported via `@keystoneui/react/selection-bar`.
-- **`<DrawerContent variant="floating">`** — insets the drawer from the
+- **`<DrawerContent variant="floating">`** insets the drawer from the
   viewport edges for a card-like floating treatment. Default behavior unchanged.
 - **Motion + layering tokens** in `base.css`:
   - Duration: `--duration-fast`, `--duration-base`, `--duration-slow`,
@@ -34,7 +34,7 @@ together as the next `0.1.0-beta.x` bump when `changeset version` runs.
 - **Global `scrollbar-width: thin`** in `base.css` so app-level scrollable
   surfaces match the popup look without per-component overrides.
 - **`tickets-01` block** with pagination, lean Table primitive usage,
-  row-hover Open button, detail drawer, and tags — surfaces the new
+  row-hover Open button, detail drawer, and tags. It surfaces the new
   `SelectionBar` for bulk actions.
 - **Surface popup animations** via `data-starting-style` /
   `data-ending-style` for tighter Base UI alignment (DropdownMenu, Select,
@@ -42,14 +42,14 @@ together as the next `0.1.0-beta.x` bump when `changeset version` runs.
 - **Iframe-based block preview** in the docs site, with drag-resize and a
   toolbar.
 - **Combobox multi-select-with-create** docs example.
-- **`get_examples` MCP tool** — agents can call
+- **`get_examples` MCP tool**: agents can call
   `get_examples({ name: "button" })` (or any block name like `tickets-01`) to
   pull live demo TSX. Brings the MCP server to 7 tools.
 
 <ChangeTag variant="changed" />
 
 - **React 19 ref-as-prop migration.** Primitives no longer use
-  `React.forwardRef` — `ref` is a regular prop. Consumers reading prop types
+  `React.forwardRef`; `ref` is a regular prop. Consumers reading prop types
   via `React.ComponentProps<typeof Foo>` will see `ref` typed as
   `React.RefAttributes<T>`. Most callers need no change.
 - **`InputOTP`** now wraps Base UI's `OTPField` primitive (preview), bringing
@@ -58,7 +58,7 @@ together as the next `0.1.0-beta.x` bump when `changeset version` runs.
   `InputGroup` parts on Combobox / Select / Slider / Autocomplete; many bug
   fixes upstream.
 - **`lucide-react` 0.575 → 1.11.** The `*Icon` suffix was dropped from default
-  exports — imports rewritten as aliases throughout the codebase. Brand icons
+  exports, and imports were rewritten as aliases throughout the codebase. Brand icons
   removed; `Github` replaced with `Code` in the docs home.
 - **Tooling bumps:** `shadcn` CLI 3 → 4, `vite` 7 → 8, `typescript` 5.9 → 6,
   `next` 16.1 → 16.2, `motion` 12.34 → 12.38, `react-day-picker` 9.13 → 9.14,
@@ -68,13 +68,13 @@ together as the next `0.1.0-beta.x` bump when `changeset version` runs.
   2.4.4 → 2.4.13, `ultracite` 7.2 → 7.6.
 - **Motion tightening.** Modal, AlertDialog, Popover, Dropdown, Select,
   Combobox, and Tooltip now scale from **0.95** (was 0.96). Modal and
-  AlertDialog overlays exit at **100ms** (was 125ms). Accordion chevron,
+  AlertDialog overlays exit at **100 ms** (was 125 ms). Accordion chevron,
   Switch root + thumb, and Input get explicit duration tokens.
 - **Input** picks up `aria-invalid:transition-none` so validation flips don't
   crossfade through the focus transition.
 - **Badge** `<a>` link variants crossfade their hover via
   `[a]:transition-colors` instead of snapping.
-- **AAA-leaning touch targets** — Checkbox, Switch, RadioGroupItem, Toast,
+- **AAA-leaning touch targets**: Checkbox, Switch, RadioGroupItem, Toast,
   Drawer dismiss, and InputOTP slot hit areas extended to `-inset-x-4
   -inset-y-3` (visual unchanged).
 - **`Button`** uses an explicit transition list (`transform`,
@@ -88,13 +88,13 @@ together as the next `0.1.0-beta.x` bump when `changeset version` runs.
 <ChangeTag variant="fixed" />
 
 - **Portaled popups z-order.** DropdownMenu, Select, Combobox, and Popover now
-  sit at `z=60` — above modal (`50`) and drawer (`40`), below tooltip (`70`)
+  sit at `z=60`, above modal (`50`) and drawer (`40`), below tooltip (`70`)
   and toast (`80`). Previously a Select inside a Modal could be visually
   trapped under the modal overlay.
 - **`PopoverContent` no longer caps height.** The `max-height` constraint is
   gone; consumers control sizing via `className`. Aligns with the existing
   `overflow-auto`.
-- Storybook `Default` play functions for `DropdownMenu` and `Select` —
+- Storybook `Default` play functions for `DropdownMenu` and `Select`:
   intermittent CI failures gone.
 - Two Base UI 1.4 button-composition warnings silenced in the docs demos.
 - `window.Image` mocked in the test environment so `@base-ui/react` 1.4's

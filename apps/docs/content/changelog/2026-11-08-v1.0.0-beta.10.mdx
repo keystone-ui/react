@@ -11,14 +11,14 @@ excerpt: "6 changes in this release."
 
 - Dropdown menus (and sub-menus), Popover and Tooltip open and close instantly whenever Base UI marks the popup `data-instant`: a menu or popover opened from the keyboard or dismissed with Escape, a tooltip opened on focus, closed on press/Escape, or hopping between triggers in a delay group. Pointer opens keep their transition.
 - `CommandDialog` content appears and leaves at once (it now carries `data-command`, which `base.css` keys on). The overlay keeps its short fade.
-- Tabs' morphing pill and label settle without bounce (same 400ms spring, `bounce: 0`), and the label's fade runs on its own 125ms tween while its width stays on the spring.
+- Tabs' morphing pill and label settle without bounce (same 400 ms spring, `bounce: 0`), and the label's fade runs on its own 125 ms tween while its width stays on the spring.
 - Focus rings on Input, InputGroup, Textarea, InputOTP, Select, NativeSelect and Tag's remove button are instant: `box-shadow` is out of their transition lists. Table rows no longer transition their hover background.
-- `dashboard-01` and `admin-01` charts animate once on mount (400ms, ease-out) instead of replaying a 1.5s entrance on every legend toggle or range change, via a `useMountOnlyAnimation` hook next to `useReducedMotion`.
+- `dashboard-01` and `admin-01` charts animate once on mount (400 ms, ease-out) instead of replaying a 1.5s entrance on every legend toggle or range change, via a `useMountOnlyAnimation` hook next to `useReducedMotion`.
 - `admin-01`'s sidebar toggles instantly from the ⌘B / Ctrl+B shortcut; the click path moves from `duration-200 ease-linear` to the `--duration-base` / `--ease-ks-out` tokens.
 
 #### Mobile-native polish:
 
-- **No focus zoom on touch.** Input, Textarea, InputOTP, InputGroup, DateInput, NativeSelect, CommandInput, Combobox and ComboboxChips render at 16px under a coarse pointer and 14px only under a fine pointer (`pointer-fine:text-sm`). The old `md:text-sm` gate keyed off width, so iPads — wide, but touch — zoomed on every field, and NativeSelect, CommandInput and ComboboxChips were 14px everywhere. Mouse and trackpad users still see 14px; touch devices get 16px at every width. Control heights come from `--ks-control-*` and are unchanged.
+- **No focus zoom on touch.** Input, Textarea, InputOTP, InputGroup, DateInput, NativeSelect, CommandInput, Combobox and ComboboxChips render at 16px under a coarse pointer and 14px only under a fine pointer (`pointer-fine:text-sm`). The old `md:text-sm` gate keyed off width, so iPads (wide, but touch) zoomed on every field, and NativeSelect, CommandInput and ComboboxChips were 14px everywhere. Mouse and trackpad users still see 14px; touch devices get 16px at every width. Control heights come from `--ks-control-*` and are unchanged.
 - **Modal `scrollBehavior="inside"`** caps the popup at `calc(100dvh - 2rem)` and scrolls it, so long content no longer runs off a phone screen with nothing to scroll.
 - **Drawer** top/bottom caps use `80dvh` instead of `80vh`, so the sheet tracks the mobile URL bar instead of hiding under it.
 - **Carousel**: the track sets `touch-action: pan-y pinch-zoom` (`pan-x` when vertical), so a vertical swipe across a horizontal carousel scrolls the page. Auto-hidden arrows are always visible on touch and when focused from the keyboard. Dots keep their 8px look with a 24px-tall hit area.
@@ -29,9 +29,13 @@ excerpt: "6 changes in this release."
 
 Drawer, Toast and SelectionBar's `env(safe-area-inset-*)` padding only applies when the page sets `viewport-fit=cover`; the installation guide now says so.
 
-#### Raise the `motion` dependency floor to `^14.6.0`. Since 14.2, Motion runs `x`/`y` animations on the compositor, so Stepper's slide no longer drops frames when the main thread is busy. It also dedupes with the version the docs already used.
+#### Raise the `motion` dependency floor to `^14.6.0`
 
-#### Motion that read as animated but snapped now animates, and every transition times itself from the motion tokens:
+Since 14.2, Motion runs `x`/`y` animations on the compositor, so Stepper's slide no longer drops frames when the main thread is busy. It also dedupes with the version the docs already used.
+
+#### Motion that read as animated but snapped now animates
+
+Every transition also times itself from the motion tokens:
 
 - Tailwind v4's `scale-*` / `translate-*` set the standalone `scale` / `translate` properties, so `transition-[transform,…]` never animated them. Button's press, the Checkbox and Radio indicators, the Slider thumb's drag grow and SelectionBar's rise now transition (`transition-[scale,…]` / `[translate,…]`).
 - Checkbox's indicator now animates out on uncheck (it was hidden instantly) and, like Radio's, starts from `scale(0.9)` instead of `0.5`.

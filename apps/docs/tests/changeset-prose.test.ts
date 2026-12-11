@@ -19,6 +19,7 @@ import { describe, expect, it } from "vitest";
 import { lintProse } from "../../../scripts/lint-docs-prose.mjs";
 
 const ROOT = join(import.meta.dirname, "../../..");
+const CHANGELOG = join(ROOT, "apps/docs/content/changelog");
 
 /** The longest first line, the entry's heading on the changelog page. */
 export const MAX_TITLE_LENGTH = 100;
@@ -39,6 +40,7 @@ const RULES = new Set([
 const FRONTMATTER_RE = /^---\n[\s\S]*?\n---\n/;
 const RUN_ON_RE = /^6: leave a blank line/;
 const TOO_LONG_RE = /keep it under 100 characters/;
+const ENTRY_HEADING_RE = /^#### (.*)$/;
 
 interface Finding {
   line: number;
@@ -167,4 +169,51 @@ describe("queued changesets and block notes", () => {
       }
     );
   }
+});
+
+/** The problems on one published release page, `[]` when it is clean. */
+export function releasePageProblems(source: string): string[] {
+  const body = source.replace(FRONTMATTER_RE, "");
+  const lineOffset =
+    source.slice(0, source.length - body.length).split("\n").length - 1;
+  const problems: string[] = [];
+  body.split("\n").forEach((line, index) => {
+    const heading = line.match(ENTRY_HEADING_RE)?.[1];
+    if (heading !== undefined && heading.length > MAX_TITLE_LENGTH) {
+      problems.push(
+        `${lineOffset + index + 1}: entry heading is ${heading.length} characters; keep it under ${MAX_TITLE_LENGTH}`
+      );
+    }
+  });
+  for (const finding of lintProse(body) as Finding[]) {
+    if (RULES.has(finding.rule)) {
+      problems.push(
+        `${lineOffset + finding.line}: ${finding.rule}: ${finding.message}`
+      );
+    }
+  }
+  return problems;
+}
+
+// Rotation copies queued changesets onto the release pages, so the check
+// above keeps new pages clean. This one keeps a hand edit to a published
+// page, or a rotation that skipped the check, from bringing the old
+// problems back.
+describe("published release pages", () => {
+  it("flags a long entry heading and the prose rules", () => {
+    expect(
+      releasePageProblems(
+        `---\nversion: "1.0.0"\n---\n\n### Patch changes\n\n#### ${"x".repeat(101)}\n\nIt runs 600ms.\n`
+      ).map((p) => p.split(":")[0])
+    ).toEqual(["7", "9"]);
+  });
+
+  const pages = readdirSync(CHANGELOG).filter(
+    (name) => name.endsWith(".mdx") && name !== "unreleased.mdx"
+  );
+  it.each(pages)("%s follows the changelog prose rules", (name) => {
+    expect(
+      releasePageProblems(readFileSync(join(CHANGELOG, name), "utf8"))
+    ).toEqual([]);
+  });
 });

@@ -7,7 +7,9 @@ excerpt: "1 change in this release."
 
 ### Patch changes
 
-#### Design polish across the components: a toast raised in a hidden tab waits to be seen, a SelectionBar confirm prompt waits for the person, footers and form button rows stack the primary action on top, and touch drags follow the finger that started them
+#### Design polish across the components
+
+A toast raised in a hidden tab waits to be seen, a SelectionBar confirm prompt waits for the person, footers and form button rows stack the primary action on top, and touch drags follow the finger that started them.
 
 A toast raised while the page is hidden, such as one from a background save, now holds its timer until the page is visible again, then runs its full timeout. Before, it could time out before anyone saw it. A promise toast's success or error state is held the same way.
 
@@ -35,4 +37,4 @@ Blocks and registry items are copied into your app, so a change reaches one you 
 - **context-01, inline-citation-01**: a tap opens and closes the hover card on a phone, and a tap outside closes it. Tapping a citation no longer navigates away from the reply; the card's Open source link opens the source.
 - **terminal-01, file-tree-01**: a running command is a collapsible row from its first frame instead of reshaping when output arrives. In a narrow file tree at large text, deep names wrap whole so their ends stay readable.
 - **bet-slip-01, signup-01**: the remove button has a 40px press target while still looking 24px. signup-01 shows an empty strength track before a password instead of a blank gap.
-- **tickets-01, betting-panel-01 to 04, profile-dropdown-01**: status, health, risk and verified colors use Badge tones and the status tokens instead of palette colors, so they follow the theme and hold contrast. The profile trigger is announced by the user's name and the unread count.
+- **tickets-01, betting-panel-01 to 04, profile-dropdown-01**: status, health, risk and verified colors use Badge tones and the status tokens instead of palette colors, so they follow the theme and hold contrast. The profile trigger is announced by the signed-in person's name and the unread count.
