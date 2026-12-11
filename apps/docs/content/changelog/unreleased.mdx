@@ -1,27 +1,7 @@
 ---
 date: "2026-12-11"
 description: "What's coming in the next release"
-excerpt: "2 changes queued for the next release."
+excerpt: "No changes since the last release."
 ---
 
-## Minor changes
-
-### Card padding follows the density, and a `density/cozy` registry item
-
-A `Card` now takes its padding from the default control height, `--ks-control-md`: 16px less for `size="md"` and 24px less for `size="sm"`, never under 12px. On the default ladder that is exactly the old 24px and 16px, so nothing changes unless a density is set. With `density/compact` (32px controls), cards tighten to 16px and 12px. Before, compact controls sat in cards with default padding. `--ks-card-spacing-md` and `--ks-card-spacing-sm` still override it.
-
-`density/cozy` puts the default control at 36px, shadcn's button height (xs 24 · sm 32 · default 36 · lg 44). Its cards get 20px and 12px.
-
-```bash
-npx shadcn@latest add https://keystoneui.io/r/density/cozy.json
-```
-
-## Patch changes
-
-### Avatar: the gaps around overlapped avatars and around a badge are cut out, not drawn as a ring
-
-`AvatarGroup` and `AvatarBadge` used to separate avatars with a 2px ring in the page background color, which showed as an outline in the wrong color on any other surface: a Card, a popover, a muted row. The gap is now cut out of the avatar with a CSS mask, so it shows whatever is behind it, in light and dark mode and right to left.
-
-The cut reads local variables, so it follows the avatar's size: `--ks-avatar-gap` (2px), `--ks-avatar-overlap` (set on `AvatarGroup`, which now applies it as the overlap margin) and `--ks-avatar-badge` (the badge's size). The mask is on `AvatarImage` and `AvatarFallback`; content placed straight in `Avatar` isn't cut.
-
-If you restyled the ring (for example `*:data-[slot=avatar]:ring-card` on the group), that class no longer has a ring to change. To get the ring back, add `[mask-image:none]` to `AvatarImage` and `AvatarFallback` and the ring classes to `Avatar`.
+No changes merged since v1.0.0-beta.31.
