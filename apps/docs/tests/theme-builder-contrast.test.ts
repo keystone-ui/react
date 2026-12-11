@@ -21,7 +21,9 @@ import {
 
 const DEFAULT: ThemeSettings = {
   base: "zinc",
+  chart: "default",
   density: "default",
+  style: "default",
   font: "geist",
   heading: "geist",
   primaryC: 0.006,
@@ -62,6 +64,9 @@ describe("theme builder contrast", () => {
     { ...DEFAULT, base: "taupe", primaryC: 0.15, primaryH: 140, primaryL: 0.7 },
     // A k2 theme: the heading font and density lines don't trip the parser.
     { ...DEFAULT, base: "slate", heading: "source-serif", density: "compact" },
+    // A k3 theme: Soft's oklch() shadow and the chart ramp don't trip it.
+    { ...DEFAULT, base: "mist", style: "soft", chart: "teal" },
+    { ...DEFAULT, base: "stone", style: "sharp", chart: "green" },
   ] as ThemeSettings[])(
     "agrees with the CLI on the CSS it exports ($base, L=$primaryL)",
     (settings) => {

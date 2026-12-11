@@ -1,8 +1,11 @@
 import {
-  compactDensityVars,
+  chartVars,
+  densityVars,
   type FontConfig,
   fontMap,
   radiusCssMap,
+  STYLE_FORCED_RADIUS,
+  styleVars,
 } from "../constants";
 import {
   baseColors,
@@ -59,13 +62,24 @@ function familyStack(font: FontConfig): string {
  * The `:root` and `.dark` custom properties a theme resolves to.
  *
  * `--font-heading` appears only when the heading font differs from the body
- * font, and the `--ks-control-*` ladder only for compact density, both in
- * `:root` alone. A theme with neither resolves to exactly what a k1 code
- * always has.
+ * font, density and style tokens only when they aren't Default (in `:root`
+ * alone), and `--chart-*` only for chart colours other than Default, which
+ * the default registry style already sets. A theme with none of them
+ * resolves to exactly what a k1 code always has.
  */
 export function resolveThemeVars(settings: ThemeSettings) {
-  const { base, primaryL, primaryC, primaryH, radius, font, heading, density } =
-    settings;
+  const {
+    base,
+    chart,
+    density,
+    primaryL,
+    primaryC,
+    primaryH,
+    radius,
+    font,
+    heading,
+    style,
+  } = settings;
 
   const baseColor = baseColors[base];
 
@@ -80,9 +94,11 @@ export function resolveThemeVars(settings: ThemeSettings) {
   const headingConfig = heading === font ? null : fontMap[heading];
 
   const radiusValue =
-    radius === "default"
+    STYLE_FORCED_RADIUS[style] ??
+    (radius === "default"
       ? DEFAULT_RADIUS
-      : radiusCssMap[radius as keyof typeof radiusCssMap];
+      : radiusCssMap[radius as keyof typeof radiusCssMap]);
+  const charts = chart !== "default";
 
   const lightVars: Record<string, string> = {
     ...baseColor.light,
@@ -95,7 +111,9 @@ export function resolveThemeVars(settings: ThemeSettings) {
     "--font-sans": familyStack(fontConfig),
     ...(headingConfig ? { "--font-heading": familyStack(headingConfig) } : {}),
     "--radius": radiusValue,
-    ...(density === "compact" ? compactDensityVars : {}),
+    ...densityVars[density],
+    ...styleVars[style],
+    ...(charts ? chartVars(chart, "light") : {}),
   };
 
   const darkVars: Record<string, string> = {
@@ -106,6 +124,7 @@ export function resolveThemeVars(settings: ThemeSettings) {
     ...destructiveTokens.dark,
     ...statusTokens.dark,
     ...sidebarTokens.dark,
+    ...(charts ? chartVars(chart, "dark") : {}),
   };
 
   return { darkVars, fontConfig, headingConfig, lightVars };
@@ -167,12 +186,36 @@ const COMPACT_DENSITY_COMMENT = `
  * Density: compact. The --ks-control-* values in :root are the ones the
  * density/compact registry item sets, so install one or the other.`;
 
+const DENSITY_COMMENT: Partial<Record<ThemeSettings["density"], string>> = {
+  compact: COMPACT_DENSITY_COMMENT,
+};
+
+const STYLE_COMMENT: Partial<Record<ThemeSettings["style"], string>> = {
+  soft: `
+ *
+ * Style: soft. The --ks-* values in :root round single-line controls into
+ * pills and give cards a larger corner and a shadow.`,
+  sharp: `
+ *
+ * Style: sharp. --radius is 0 whatever radius you picked, and
+ * --ks-pill-radius squares the Switch and Slider.`,
+};
+
 /**
  * Generate copy-pasteable CSS that users add to their global.css.
  */
 export function generateCssOutput(state: ThemeSettings): string {
-  const { darkVars, fontConfig, lightVars } = resolveThemeVars(state);
-  const notes = state.density === "compact" ? COMPACT_DENSITY_COMMENT : "";
+  const resolved = resolveThemeVars(state);
+  const { fontConfig } = resolved;
+  // This file replaces global.css, so it carries the chart ramp even at the
+  // default colours, which the registry item leaves to the default style.
+  const lightVars = {
+    ...chartVars(state.chart, "light"),
+    ...resolved.lightVars,
+  };
+  const darkVars = { ...resolved.darkVars, ...chartVars(state.chart, "dark") };
+  const notes =
+    (DENSITY_COMMENT[state.density] ?? "") + (STYLE_COMMENT[state.style] ?? "");
 
   const indent = "  ";
   const lightBlock = Object.entries(lightVars)
@@ -233,6 +276,11 @@ ${fontComment(state, fontConfig)}${notes}
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 }
 
 :root {

@@ -1,10 +1,15 @@
 import {
+  type ChartId,
+  chartIds,
   type DensityId,
   densityIds,
   type FontId,
   fontIds,
+  k2DensityIds,
   type RadiusId,
   radiusIds,
+  type StyleId,
+  styleIds,
 } from "../constants";
 import { type BaseColorId, baseColorIds } from "../theme-data";
 
@@ -27,10 +32,20 @@ import { type BaseColorId, baseColorIds } from "../theme-data";
  * k2 adds a heading font and a density. A theme that leaves both at their
  * defaults (heading = body font, default density) still encodes as k1, so
  * every code shared before k2 existed round-trips to the same string.
+ *
+ *   k3_zinc_0.21_0.006_285.885_default_geist_geist_compact_soft_teal
+ *                                                  │       │    └ chart colours
+ *                                                  │       └ style
+ *                                                  └ density
+ *
+ * k3 adds a style (corners and elevation), chart colours and the cozy
+ * density to k2. A theme that k2 can spell still encodes as k1 or k2, so no
+ * code shared before k3 changes its spelling.
  */
 
 export interface ThemeSettings {
   base: BaseColorId;
+  chart: ChartId;
   density: DensityId;
   font: FontId;
   /** The heading font; equal to `font` when headings use the body font. */
@@ -39,6 +54,7 @@ export interface ThemeSettings {
   primaryH: number;
   primaryL: number;
   radius: RadiusId;
+  style: StyleId;
 }
 
 const SEPARATOR = "_";
@@ -58,10 +74,24 @@ export function encodeThemeCode(settings: ThemeSettings): string {
     settings.radius,
     settings.font,
   ];
-  if (settings.heading === settings.font && settings.density === "default") {
-    return ["k1", ...k1].join(SEPARATOR);
+  if (
+    settings.chart === "default" &&
+    settings.style === "default" &&
+    isOneOf(k2DensityIds, settings.density)
+  ) {
+    if (settings.heading === settings.font && settings.density === "default") {
+      return ["k1", ...k1].join(SEPARATOR);
+    }
+    return ["k2", ...k1, settings.heading, settings.density].join(SEPARATOR);
   }
-  return ["k2", ...k1, settings.heading, settings.density].join(SEPARATOR);
+  return [
+    "k3",
+    ...k1,
+    settings.heading,
+    settings.density,
+    settings.style,
+    settings.chart,
+  ].join(SEPARATOR);
 }
 
 function inRange(raw: string, min: number, max: number): number | null {
@@ -84,11 +114,41 @@ function fieldsOf(code: string) {
   const [version, ...fields] = code.split(SEPARATOR);
   if (version === "k1" && fields.length === 6) {
     const [base, l, c, h, radius, font] = fields;
-    return { base, l, c, h, radius, font, heading: font, density: "default" };
+    return {
+      base,
+      l,
+      c,
+      h,
+      radius,
+      font,
+      heading: font,
+      density: "default",
+      style: "default",
+      chart: "default",
+    };
   }
   if (version === "k2" && fields.length === 8) {
-    const [base, l, c, h, radius, font, heading, density] = fields;
-    return { base, l, c, h, radius, font, heading, density };
+    const [base, l, c, h, radius, font, heading, k2Density] = fields;
+    // A k2 density is only ever default or compact: reject a density new
+    // in k3 spelled as k2, so each theme has one spelling.
+    const density = isOneOf(k2DensityIds, k2Density) ? k2Density : "";
+    return {
+      base,
+      l,
+      c,
+      h,
+      radius,
+      font,
+      heading,
+      density,
+      style: "default",
+      chart: "default",
+    };
+  }
+  if (version === "k3" && fields.length === 10) {
+    const [base, l, c, h, radius, font, heading, density, style, chart] =
+      fields;
+    return { base, l, c, h, radius, font, heading, density, style, chart };
   }
   return null;
 }
@@ -99,7 +159,7 @@ export function decodeThemeCode(code: string): ThemeSettings | null {
   if (!fields) {
     return null;
   }
-  const { base, radius, font, heading, density } = fields;
+  const { base, radius, font, heading, density, style, chart } = fields;
   const primaryL = inRange(fields.l, 0, 1);
   const primaryC = inRange(fields.c, 0, 0.4);
   const primaryH = inRange(fields.h, 0, 360);
@@ -109,7 +169,9 @@ export function decodeThemeCode(code: string): ThemeSettings | null {
       isOneOf(radiusIds, radius) &&
       isOneOf(fontIds, font) &&
       isOneOf(fontIds, heading) &&
-      isOneOf(densityIds, density)
+      isOneOf(densityIds, density) &&
+      isOneOf(styleIds, style) &&
+      isOneOf(chartIds, chart)
     ) ||
     primaryL === null ||
     primaryC === null ||
@@ -119,6 +181,7 @@ export function decodeThemeCode(code: string): ThemeSettings | null {
   }
   return {
     base,
+    chart,
     density,
     font,
     heading,
@@ -126,5 +189,6 @@ export function decodeThemeCode(code: string): ThemeSettings | null {
     primaryH,
     primaryL,
     radius,
+    style,
   };
 }

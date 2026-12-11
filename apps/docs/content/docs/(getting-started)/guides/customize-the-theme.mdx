@@ -1,6 +1,6 @@
 ---
 title: Customize the theme
-description: Get a theme from the theme builder, check its contrast, and change colors, density, corner radius and fonts in your own CSS.
+description: Get a theme from the theme builder, check its contrast, and change colors, style, density, corner radius and fonts in your own CSS.
 contentType: How-to
 ---
 
@@ -12,7 +12,7 @@ You need Keystone UI installed with its theme CSS in your project ([Installation
 
 ## Start from the theme builder
 
-The [theme builder](/theme-builder) turns your choices into a short code (base color, primary, radius, body font, heading font and density) and serves that code as a registry theme.
+The [theme builder](/theme-builder) turns your choices into a short code (style, density, base color, primary, chart colors, radius, body font and heading font) and serves that code as a registry theme.
 
 <Steps>
 
@@ -28,9 +28,19 @@ npx shadcn@latest add https://keystoneui.io/r/theme/k2_slate_0.55_0.2_262.5_larg
 
 </Steps>
 
-A theme that leaves headings on the body font and density at its default gets a `k1_` code. Pick a heading font or compact density and the code starts with `k2_` and carries both settings, as the command above shows. Codes you already shared keep working.
+A theme that leaves headings on the body font and the density, style and chart colors at Default gets a `k1_` code. Pick a heading font or compact density and the code starts with `k2_` and carries both settings, as the command above shows. Pick the Soft or Sharp style, or other chart colors, and it starts with `k3_`, which adds the style and the chart colors to those two. Codes you already shared keep working and install exactly what they did.
 
-A theme of either kind brings its fonts as [font items](#install-a-font-item): the body font, and the heading font when it differs. shadcn installs them with the theme, so the text renders in the fonts you picked with no further setup.
+Density and style are separate settings, so any density goes with any style. Density sets the control heights. Default buttons are 40px, Cozy buttons are 36px (shadcn's default) and Compact buttons are 32px. Cozy and Compact use the same values as the `density/cozy` and `density/compact` items. Cozy keeps small controls at 32px, so its ladder is xs 24, sm 32, md 36 and lg 44. Card padding follows the density too: 24px, 20px and 16px. Cozy came with k3, so a Cozy theme always gets a `k3_` code. The style changes shape, never size or color:
+
+| Style | What it sets |
+| --- | --- |
+| Default | Nothing: Keystone UI as it ships |
+| Soft | Pill-shaped single-line controls, rounder cards and a card shadow |
+| Sharp | Square corners everywhere, including the Switch and Slider. Your radius setting is ignored |
+
+Chart colors offers three palettes for `--chart-1` to `--chart-5`. Each palette is the default one with its hues rotated. Keystone UI tests every palette for contrast against the card and for how far apart each pair of colors is, including under color-vision deficiency.
+
+Every theme code brings its fonts as [font items](#install-a-font-item): the body font, and the heading font when it differs. shadcn installs them with the theme, so the text renders in the fonts you picked with no further setup.
 
 To keep the rest of your setup, add `?only=` to the URL with one or more parts, separated by commas:
 
@@ -39,6 +49,8 @@ To keep the rest of your setup, add `?only=` to the URL with one or more parts, 
 | `theme` | The colors and radius |
 | `font` | The font items for the body font, and for the heading font when it differs |
 | `density` | The `--ks-control-*` heights of a compact theme. A `k1_` code has no density to install |
+
+The `theme` part also carries a Soft or Sharp style's tokens and non-default chart colors.
 
 The theme sets the compact heights in `:root` only when you pick compact density, and installs a heading font only when you pick one. A theme without them leaves both as your CSS already has them.
 

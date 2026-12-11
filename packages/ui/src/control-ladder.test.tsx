@@ -88,9 +88,19 @@ const ALL_TIERS = [XS, SM, MD, LG];
  * `rounded-lg` in the same file, so no file-level rule can express it.
  */
 const R_XS = "rounded-sm";
-const R_CONTROL = "rounded-md";
+/**
+ * Controls read `--ks-control-radius`, which a theme's style sets (Soft makes
+ * single-line controls pills). The fallback is the calc() `rounded-md`
+ * inlines, so an unstyled theme renders the same corner.
+ */
+const R_CONTROL = "rounded-(--ks-control-radius,calc(var(--radius)*0.8))";
+/**
+ * Textarea keeps the plain corner: a multi-line field drawn as a pill reads as
+ * a broken shape, so a style that rounds controls leaves it alone.
+ */
+const R_MULTILINE = "rounded-md";
 
-const ALL_RADII = [R_XS, R_CONTROL, "rounded-lg", "rounded-xl"];
+const ALL_RADII = [R_XS, R_CONTROL, R_MULTILINE, "rounded-lg", "rounded-xl"];
 
 const SOURCE_FILE = /\.tsx?$/;
 const WHITESPACE = /\s+/;
@@ -234,9 +244,9 @@ describe("radius: the neighbour set", () => {
     expect(screen.getByRole("textbox")).toHaveClass(R_CONTROL);
   });
 
-  it("Textarea declares the control radius", () => {
+  it("Textarea keeps the plain corner a style can't turn into a pill", () => {
     render(<Textarea aria-label="Notes" />);
-    expect(screen.getByRole("textbox")).toHaveClass(R_CONTROL);
+    expect(screen.getByRole("textbox")).toHaveClass(R_MULTILINE);
   });
 
   it("InputGroup declares the control radius", () => {

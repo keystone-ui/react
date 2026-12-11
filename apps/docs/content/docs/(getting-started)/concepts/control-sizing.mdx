@@ -103,18 +103,22 @@ toolbar or a tabs list, rather than a neighbor of a button or an input.
 ### Density is 4 values
 
 Because every ladder control reads the same 4 variables, a density is one set
-of values rather than a fork of each component. The `density/compact` registry
-item sets them app-wide:
+of values rather than a fork of each component. The `density/cozy` and
+`density/compact` registry items set them app-wide:
 
-| Variable | Default | `density/compact` |
-| --- | --- | --- |
-| `--ks-control-xs` | 24px | 24px |
-| `--ks-control-sm` | 32px | 28px |
-| `--ks-control-md` | 40px | 32px |
-| `--ks-control-lg` | 48px | 40px |
+| Variable | Default | `density/cozy` | `density/compact` |
+| --- | --- | --- | --- |
+| `--ks-control-xs` | 24px | 24px | 24px |
+| `--ks-control-sm` | 32px | 32px | 28px |
+| `--ks-control-md` | 40px | 36px | 32px |
+| `--ks-control-lg` | 48px | 44px | 40px |
 
-A [theme builder](/theme-builder) code with compact density sets the same
-values, so an app installs that code or the `density/compact` item, not both.
+Cozy puts the default button at 36px, shadcn's height. Card padding follows
+`--ks-control-md`: 24px at the default, 20px at cozy and 16px at compact, and
+`size="sm"` cards 16px, 12px and 12px.
+
+A [theme builder](/theme-builder) code with a density sets the same values, so
+an app installs that code or the density item, not both.
 
 The same variables work on one container, which gives a dense data screen
 inside an otherwise default app:

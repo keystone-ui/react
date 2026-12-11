@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "density/cozy",
+  "title": "Cozy density",
+  "description": "Moves the default control to 36px, shadcn's button height (xs 24 · sm 32 · default 36 · lg 44). Card padding follows the default control height. Colours and radius are untouched. Requires @keystoneui/react base.css with the --ks-control-* ladder.",
+  "cssVars": {
+    "light": {
+      "ks-control-xs": "calc(var(--spacing) * 6)",
+      "ks-control-sm": "calc(var(--spacing) * 8)",
+      "ks-control-md": "calc(var(--spacing) * 9)",
+      "ks-control-lg": "calc(var(--spacing) * 11)"
+    }
+  },
+  "type": "registry:item"
+}

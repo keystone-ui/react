@@ -83,7 +83,24 @@ Button, Input, InputGroup, SelectTrigger, NativeSelect, Toggle and Table rows ta
 | `--ks-control-md` | 40px (`size="default"`) | 32px |
 | `--ks-control-lg` | 48px | 40px |
 
+The `density/cozy` item, and the theme builder's Cozy density, set 24px, 32px, 36px and 44px, which matches shadcn's 36px default button.
+
 The variables are defined from `--spacing`, so they follow it if you rescale spacing. Each component carries the default as a fallback, such as `h-(--ks-control-md,2.5rem)`. Keep every value at 24px or more, the WCAG minimum target size. [Customize the theme](/docs/guides/customize-the-theme#change-the-control-density) shows how to change them.
+
+## Style tokens
+
+A theme's style sets these variables. `base.css` defines none of them. Each component falls back to the value it has always used, so a theme that sets none of them renders as before.
+
+| Variable | Read by | Fallback |
+| --- | --- | --- |
+| `--ks-control-radius` | Button, Toggle, Input, InputGroup, SelectTrigger, NativeSelect, Combobox chips, Pagination links | `--radius * 0.8` (what `rounded-md` gives) |
+| `--ks-pill-radius` | Switch, and the Slider's track, indicator and thumb | `9999px` |
+| `--ks-card-radius` | Card, with its header, footer and edge images | `--radius * 1.4` (what `rounded-xl` gives) |
+| `--ks-card-spacing-md` | Card padding and gap at `size="md"` | `--ks-control-md` less 16px: 24px at the default ladder |
+| `--ks-card-spacing-sm` | Card padding and gap at `size="sm"` | `--ks-control-md` less 24px, at least 12px: 16px at the default ladder |
+| `--ks-card-shadow` | Card, under its ring | none |
+
+Textarea keeps `rounded-md`, so a style that makes controls into pills leaves multi-line fields square-cornered. The fallbacks are written as `calc()` instead of reading `--radius-md` or `--radius-xl`. Those resolve once on `:root`, so a section that sets its own `--radius` would otherwise keep the page's corners.
 
 ## Info color registration
 

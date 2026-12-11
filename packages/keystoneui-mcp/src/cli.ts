@@ -386,9 +386,11 @@ function runTheme(args: string[]): void {
     fields.heading === fields.font ? "" : ` · heading ${fields.heading}`;
   const density =
     fields.density === "default" ? "" : ` · density ${fields.density}`;
+  const style = fields.style === "default" ? "" : ` · style ${fields.style}`;
+  const chart = fields.chart === "default" ? "" : ` · charts ${fields.chart}`;
   console.log(`Theme ${code}`);
   console.log(
-    `  base ${fields.base} · primary ${fields.primary} · radius ${fields.radius} · font ${fields.font}${heading}${density}`
+    `  base ${fields.base} · primary ${fields.primary} · radius ${fields.radius} · font ${fields.font}${heading}${density}${style}${chart}`
   );
   console.log("");
   console.log("Install (writes the tokens into your global CSS):");

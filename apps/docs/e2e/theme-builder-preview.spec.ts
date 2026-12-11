@@ -17,12 +17,16 @@ const DEFAULT_K1 = "k1_zinc_0.21_0.006_285.885_default_geist";
 const K2 = "k2_zinc_0.21_0.006_285.885_default_geist_source-serif_compact";
 const HEADING_PARAM = /[?&]heading=source-serif/;
 const DENSITY_PARAM = /[?&]density=compact/;
-const ANY_K2_PARAM = /[?&](heading|density)=/;
+const ANY_HEADING_PARAM = /[?&]heading=/;
+const ANY_K2_PARAM = /[?&](heading|density|style)=/;
 
 /** The select under one of the builder's control labels. */
 function control(page: Page, label: string) {
+  // Visible only: below md the hidden sidebar and the open drawer both hold
+  // the same labels.
   return page
     .getByText(label, { exact: true })
+    .filter({ visible: true })
     .locator("..")
     .locator('[data-slot="select-trigger"]');
 }
@@ -32,9 +36,14 @@ function shown(page: Page, label: string) {
   return control(page, label).locator('[data-slot="select-value"]');
 }
 
+/** An option by the label it starts with; a Style option adds a description. */
+function optionNamed(option: string) {
+  return new RegExp(`^${option.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`);
+}
+
 async function choose(page: Page, label: string, option: string) {
   await control(page, label).click();
-  await page.getByRole("option", { name: option, exact: true }).click();
+  await page.getByRole("option", { name: optionNamed(option) }).click();
   await expect(shown(page, label)).toHaveText(option);
 }
 
@@ -114,7 +123,7 @@ test("a heading font reaches the preview's titles", async ({ page }) => {
   expect(await fontFamily(page, PREVIEW)).not.toMatch(SOURCE_SERIF);
 });
 
-test("compact density moves the preview's controls one rung down", async ({
+test("cozy and compact density move the preview's controls down", async ({
   page,
 }) => {
   await page.goto("/theme-builder");
@@ -122,9 +131,167 @@ test("compact density moves the preview's controls one rung down", async ({
   await expect(button).toBeVisible();
   await expect.poll(async () => (await button.boundingBox())?.height).toBe(40);
 
+  await page.goto("/theme-builder?density=cozy");
+  await expect(button).toBeVisible();
+  await expect.poll(async () => (await button.boundingBox())?.height).toBe(36);
+
   await page.goto("/theme-builder?density=compact");
   await expect(button).toBeVisible();
   await expect.poll(async () => (await button.boundingBox())?.height).toBe(32);
+});
+
+// Density sets sizes and a style sets shape, so the two stack.
+// Card padding follows the density: the default control less 16px.
+test("cards tighten with the density", async ({ page }) => {
+  const padding = async () =>
+    Number.parseFloat(
+      await page
+        .locator(`${PREVIEW} [data-slot="card"]`, { hasText: "Kitchen Island" })
+        .first()
+        .evaluate((card) => getComputedStyle(card).paddingTop)
+    );
+  for (const [density, px] of [
+    ["default", 24],
+    ["cozy", 20],
+    ["compact", 16],
+  ] as const) {
+    // biome-ignore lint/performance/noAwaitInLoops: one page, one URL at a time
+    await page.goto(`/theme-builder?density=${density}`);
+    await expect(page.locator(PREVIEW)).toBeVisible();
+    await expect.poll(padding, { message: density }).toBe(px);
+  }
+});
+
+test("compact density and the Soft style apply together", async ({ page }) => {
+  await page.goto("/theme-builder?density=compact&style=soft");
+  const { button } = preview(page);
+  await expect(button).toBeVisible();
+  await expect.poll(async () => (await button.boundingBox())?.height).toBe(32);
+  await expect
+    .poll(async () =>
+      Number.parseFloat(
+        await previewStyle(page, "input", "border-top-left-radius")
+      )
+    )
+    .toBeGreaterThan(100);
+});
+
+/** A computed style of the first preview element matching `slot`. */
+function previewStyle(page: Page, slot: string, property: string) {
+  return page
+    .locator(`${PREVIEW} [data-slot="${slot}"]`)
+    .first()
+    .evaluate(
+      (el, prop) => getComputedStyle(el).getPropertyValue(prop),
+      property
+    );
+}
+
+// Regression: the Style and Density options carry a description under the
+// label, and on a fixed 32px row the two lines overflowed into the next
+// option. Every sidebar select's options must fit their own row.
+test("every sidebar select's options fit their rows", async ({ page }) => {
+  await page.goto("/theme-builder");
+  await expect(page.locator(PREVIEW)).toBeVisible();
+  const triggers = page
+    .locator('[data-slot="customizer"] [data-slot="select-trigger"]')
+    .filter({ visible: true });
+  const count = await triggers.count();
+  expect(count).toBeGreaterThanOrEqual(6);
+  for (let i = 0; i < count; i++) {
+    // biome-ignore lint/performance/noAwaitInLoops: one popup open at a time
+    await triggers.nth(i).click();
+    const options = page.getByRole("option").filter({ visible: true });
+    await expect(options.first()).toBeVisible();
+    const problems = await options.evaluateAll((els) => {
+      const found: string[] = [];
+      let previousBottom = Number.NEGATIVE_INFINITY;
+      for (const el of els) {
+        const box = el.getBoundingClientRect();
+        const name = el.textContent ?? "";
+        if (el.scrollHeight > el.clientHeight + 1) {
+          found.push(
+            `${name}: ${el.scrollHeight}px in a ${el.clientHeight}px row`
+          );
+        }
+        if (el.scrollWidth > el.clientWidth + 1) {
+          found.push(
+            `${name}: ${el.scrollWidth}px wide in ${el.clientWidth}px`
+          );
+        }
+        if (box.top < previousBottom - 0.5) {
+          found.push(`${name}: overlaps the option above`);
+        }
+        previousBottom = box.bottom;
+      }
+      return found;
+    });
+    expect(problems, `select ${i + 1}`).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+  }
+});
+
+test("Sharp squares every corner, whatever radius was picked", async ({
+  page,
+}) => {
+  await page.goto("/theme-builder?style=sharp&radius=large");
+  await expect(page.locator(PREVIEW)).toBeVisible();
+  await Promise.all(
+    ["card", "button", "input", "switch", "slider-thumb"].map((slot) =>
+      expect
+        .poll(() => previewStyle(page, slot, "border-top-left-radius"), {
+          message: slot,
+        })
+        .toBe("0px")
+    )
+  );
+  // Sharp owns the radius while it's picked.
+  await expect(control(page, "Radius")).toBeDisabled();
+});
+
+test("Soft rounds single-line controls into pills and lifts cards", async ({
+  page,
+}) => {
+  await page.goto("/theme-builder?style=soft");
+  await expect(page.locator(PREVIEW)).toBeVisible();
+  await expect
+    .poll(async () =>
+      Number.parseFloat(
+        await previewStyle(page, "input", "border-top-left-radius")
+      )
+    )
+    .toBeGreaterThan(100);
+  await expect
+    .poll(() => previewStyle(page, "card", "box-shadow"))
+    .toContain("24px");
+});
+
+// Regression: Base UI centres the thumb on the control's end by default,
+// so at 100% half of it hung past the track.
+test("a slider at its maximum keeps its thumb inside the track", async ({
+  page,
+}) => {
+  await page.goto("/theme-builder");
+  const slider = page.locator(`${PREVIEW} [data-slot="slider"]`).first();
+  await expect(slider).toBeVisible();
+  await slider.getByRole("slider").focus();
+  await page.keyboard.press("End");
+  const box = async (slot: string) =>
+    slider.locator(`[data-slot="${slot}"]`).first().boundingBox();
+  await expect
+    .poll(async () => {
+      const [thumb, control] = [
+        await box("slider-thumb"),
+        await box("slider-control"),
+      ];
+      return (
+        (thumb?.x ?? 0) +
+        (thumb?.width ?? 0) -
+        ((control?.x ?? 0) + (control?.width ?? 0))
+      );
+    })
+    .toBeLessThanOrEqual(0.5);
 });
 
 test("the selects set the k2 settings and clear them again", async ({
@@ -134,8 +301,10 @@ test("the selects set the k2 settings and clear them again", async ({
   // Each trigger shows its option's label, not the raw value.
   await expect(shown(page, "Body font")).toHaveText("Geist");
   await expect(shown(page, "Radius")).toHaveText("Default");
-  await expect(shown(page, "Heading font")).toHaveText("Same as body");
+  // No separate heading font: the trigger names the body font it follows.
+  await expect(shown(page, "Heading font")).toHaveText("Geist");
   await expect(shown(page, "Density")).toHaveText("Default");
+  await expect(shown(page, "Style")).toHaveText("Default");
 
   await page.getByTitle("View CSS code").click();
   // The panel also shows the font items alone and the CSS, whose header
@@ -161,12 +330,16 @@ test("the selects set the k2 settings and clear them again", async ({
     "npx shadcn@latest add https://keystoneui.io/r/font-geist.json https://keystoneui.io/r/font-heading-source-serif.json"
   );
 
-  await choose(page, "Heading font", "Same as body");
+  // Picking the body font clears the heading font, back to following it.
+  await choose(page, "Heading font", "Geist");
   await choose(page, "Density", "Default");
   await expect(page).not.toHaveURL(ANY_K2_PARAM);
   await expect(install).toHaveText(
     `npx shadcn@latest add https://keystoneui.io/r/theme/${DEFAULT_K1}.json`
   );
+  await choose(page, "Body font", "Inter");
+  await expect(shown(page, "Heading font")).toHaveText("Inter");
+  await expect(page).not.toHaveURL(ANY_HEADING_PARAM);
 });
 
 /**
@@ -194,29 +367,30 @@ test("the install rows fit the code panel on a phone", async ({ page }) => {
   await expectRowFits(page, "theme-font-install-command");
 });
 
-// One row on a phone, scrolling sideways inside its Reel: wrapped, the
-// controls took three rows and squeezed the preview
-// (e2e/mobile-native.spec.ts measures that). The page itself never
-// scrolls sideways, and the last control can be scrolled to.
-test("the control row scrolls on a phone instead of overflowing the page", async ({
+// On a phone the settings live in a drawer, so the preview gets the screen
+// and nothing scrolls the page sideways. The drawer holds every setting.
+test("a phone opens the settings in a drawer instead of beside the preview", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/theme-builder");
-  await expect(control(page, "Density")).toBeVisible();
-  const scroller = page.locator('[data-app-shell] [data-slot="reel-viewport"]');
-  const rowOverflow = await scroller.evaluate(
-    (el) => el.scrollWidth - el.clientWidth
-  );
-  expect(rowOverflow).toBeGreaterThan(0);
+  await expect(page.locator(PREVIEW)).toBeVisible();
+  await expect(control(page, "Style")).toHaveCount(0);
   const pageOverflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
       document.documentElement.clientWidth
   );
   expect(pageOverflow).toBeLessThanOrEqual(0);
-  await control(page, "Density").scrollIntoViewIfNeeded();
-  await expect(control(page, "Density")).toBeInViewport({ ratio: 1 });
+
+  await page.getByRole("button", { name: "Customize" }).click();
+  await Promise.all(
+    ["Style", "Density", "Chart colors", "Radius"].map((label) =>
+      expect(control(page, label)).toBeVisible()
+    )
+  );
+  await choose(page, "Density", "Compact");
+  await expect(page).toHaveURL(DENSITY_PARAM);
 });
 
 interface PreviewFrame {

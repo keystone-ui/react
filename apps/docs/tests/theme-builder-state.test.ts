@@ -6,7 +6,12 @@
 
 import { createLoader } from "nuqs";
 import { describe, expect, it } from "vitest";
-import { densityIds, fontIds } from "@/app/(home)/theme-builder/constants";
+import {
+  chartIds,
+  densityIds,
+  fontIds,
+  styleIds,
+} from "@/app/(home)/theme-builder/constants";
 import {
   themeSettingsOf,
   themeStateParsers,
@@ -45,28 +50,50 @@ describe("theme builder state", () => {
     );
   });
 
+  it("encodes a Soft or Sharp style or chart colors as k3", () => {
+    expect(codeFor("?style=soft&chart=teal")).toBe(
+      "k3_zinc_0.21_0.006_285.885_default_geist_geist_default_soft_teal"
+    );
+    expect(codeFor("?chart=green")).toBe(
+      "k3_zinc_0.21_0.006_285.885_default_geist_geist_default_default_green"
+    );
+  });
+
+  // Density and style are separate settings: a link can carry both.
+  it("keeps compact density alongside a style", () => {
+    expect(codeFor("?density=compact&style=soft")).toBe(
+      "k3_zinc_0.21_0.006_285.885_default_geist_geist_compact_soft_default"
+    );
+  });
+
   it("ignores an unknown heading font or density", () => {
-    expect(codeFor("?heading=comic&density=cozy")).toBe(
+    expect(codeFor("?heading=comic&density=airy")).toBe(
       "k1_zinc_0.21_0.006_285.885_default_geist"
     );
   });
 
   // `keystoneui theme <code>` prints an Edit link into the builder; opening
-  // it must show the theme the code describes, k1 or k2.
+  // it must show the theme the code describes, k1, k2 or k3.
   it("reopens every code from the CLI's builder link", () => {
     const mismatched: string[] = [];
     for (const font of fontIds) {
       for (const heading of fontIds) {
         for (const density of densityIds) {
-          const code = encodeThemeCode({
-            ...themeSettingsOf(load("")),
-            density,
-            font,
-            heading,
-          });
-          const link = themeBuilderUrl(code, "https://keystoneui.io");
-          if (codeFor(new URL(link ?? "").search) !== code) {
-            mismatched.push(code);
+          for (const style of styleIds) {
+            for (const chart of chartIds) {
+              const code = encodeThemeCode({
+                ...themeSettingsOf(load("")),
+                chart,
+                density,
+                style,
+                font,
+                heading,
+              });
+              const link = themeBuilderUrl(code, "https://keystoneui.io");
+              if (codeFor(new URL(link ?? "").search) !== code) {
+                mismatched.push(code);
+              }
+            }
           }
         }
       }

@@ -533,7 +533,7 @@ const ComboboxChips = ({
   <ComboboxPrimitive.Chips
     className={mergeClassName(
       cn(
-        "flex min-h-(--ks-control-md,2.5rem) flex-wrap items-center gap-1 rounded-md border border-input bg-input-bg bg-clip-padding px-2.5 py-1 pointer-fine:text-sm text-base shadow-xs transition-colors duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
+        "flex min-h-(--ks-control-md,2.5rem) flex-wrap items-center gap-1 rounded-(--ks-control-radius,calc(var(--radius)*0.8)) border border-input bg-input-bg bg-clip-padding px-2.5 py-1 pointer-fine:text-sm text-base shadow-xs transition-colors duration-(--duration-fast,125ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))",
         "focus-within:border-ring focus-within:ring-1 focus-within:ring-ring/50",
         "has-aria-invalid:border-destructive has-aria-invalid:ring-1 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
         "has-data-[slot=combobox-chip]:px-1"
