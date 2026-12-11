@@ -136,7 +136,9 @@ function KitchenIsland() {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <ItemGroup className="gap-2">
+        {/* ItemGroup draws one outline around a list split by separators;
+            these rows are outlined each, so the group's own border goes. */}
+        <ItemGroup className="gap-2 rounded-none border-0">
           {LEVELS.map(({ icon: Icon, key, label }) => (
             <Item key={key} size="sm" variant="outline">
               <ItemMedia variant="icon">
@@ -245,18 +247,21 @@ function RecentTransactions() {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <Table>
+        {/* Two-line rows: the lg rung, and `wrap` on the stacked cell for
+            air above and below it (a one-line cell has none). Wrapping also
+            lets a long name or the badge break instead of scrolling. */}
+        <Table size="lg">
           <TableBody>
             {TRANSACTIONS.map(
               ({ amount, category, icon: Icon, name, pending, when }) => (
                 <TableRow key={name}>
-                  <TableCell className="w-10 pr-0">
-                    <span className="flex size-8 items-center justify-center rounded-md bg-muted">
+                  <TableCell className="w-12 pr-0">
+                    <span className="flex size-9 items-center justify-center rounded-lg bg-muted">
                       <Icon className="size-4" />
                     </span>
                   </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2 font-medium">
+                  <TableCell wrap>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
                       {name}
                       {pending ? (
                         <Badge variant="warning">Pending</Badge>
@@ -267,7 +272,8 @@ function RecentTransactions() {
                     </div>
                   </TableCell>
                   <TableCell
-                    className={`text-right tabular-nums ${amount > 0 ? "text-success-text" : ""}`}
+                    className={amount > 0 ? "text-success-text" : undefined}
+                    numeric
                   >
                     {money.format(amount)}
                   </TableCell>

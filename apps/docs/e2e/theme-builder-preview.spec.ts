@@ -17,6 +17,7 @@ const DEFAULT_K1 = "k1_zinc_0.21_0.006_285.885_default_geist";
 const K2 = "k2_zinc_0.21_0.006_285.885_default_geist_source-serif_compact";
 const HEADING_PARAM = /[?&]heading=source-serif/;
 const DENSITY_PARAM = /[?&]density=compact/;
+const ANY_HEADING_PARAM = /[?&]heading=/;
 const ANY_K2_PARAM = /[?&](heading|density|style)=/;
 
 /** The select under one of the builder's control labels. */
@@ -234,7 +235,8 @@ test("the selects set the k2 settings and clear them again", async ({
   // Each trigger shows its option's label, not the raw value.
   await expect(shown(page, "Body font")).toHaveText("Geist");
   await expect(shown(page, "Radius")).toHaveText("Default");
-  await expect(shown(page, "Heading font")).toHaveText("Same as body");
+  // No separate heading font: the trigger names the body font it follows.
+  await expect(shown(page, "Heading font")).toHaveText("Geist");
   await expect(shown(page, "Density")).toHaveText("Default");
   await expect(shown(page, "Style")).toHaveText("Default");
 
@@ -262,12 +264,16 @@ test("the selects set the k2 settings and clear them again", async ({
     "npx shadcn@latest add https://keystoneui.io/r/font-geist.json https://keystoneui.io/r/font-heading-source-serif.json"
   );
 
-  await choose(page, "Heading font", "Same as body");
+  // Picking the body font clears the heading font, back to following it.
+  await choose(page, "Heading font", "Geist");
   await choose(page, "Density", "Default");
   await expect(page).not.toHaveURL(ANY_K2_PARAM);
   await expect(install).toHaveText(
     `npx shadcn@latest add https://keystoneui.io/r/theme/${DEFAULT_K1}.json`
   );
+  await choose(page, "Body font", "Inter");
+  await expect(shown(page, "Heading font")).toHaveText("Inter");
+  await expect(page).not.toHaveURL(ANY_HEADING_PARAM);
 });
 
 /**
