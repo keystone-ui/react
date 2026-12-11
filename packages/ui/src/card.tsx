@@ -30,8 +30,12 @@ const cardVariants = cva(
   {
     variants: {
       size: {
-        md: "[--card-spacing:var(--ks-card-spacing-md,calc(var(--spacing)*6))]",
-        sm: "[--card-spacing:var(--ks-card-spacing-sm,calc(var(--spacing)*4))]",
+        // Padding follows the density: the default control height less 16px
+        // (40 → 24, 36 → 20, 32 → 16), and less 24px for sm, never under
+        // xs's 12px. The default ladder gives exactly the old 24px and 16px.
+        // A --ks-card-spacing-* value still wins over both.
+        md: "[--card-spacing:var(--ks-card-spacing-md,calc(var(--ks-control-md,calc(var(--spacing)*10))_-_var(--spacing)*4))]",
+        sm: "[--card-spacing:var(--ks-card-spacing-sm,max(calc(var(--spacing)*3),calc(var(--ks-control-md,calc(var(--spacing)*10))_-_var(--spacing)*6)))]",
         xs: "[--card-spacing:--spacing(3)]",
       },
       variant: {
