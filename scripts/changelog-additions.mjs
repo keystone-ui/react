@@ -25,10 +25,17 @@
  * - `kitDocs`: the docs page of each kit, from `meta.keystoneui.docs`.
  *
  * A component that is renamed shows as added under its new name.
+ *
+ * Run by itself (`node scripts/changelog-additions.mjs`), it refreshes
+ * `unreleased` and `kitDocs` and touches nothing else. The pre-commit hook
+ * does this when a commit stages `packages/ui/package.json` or
+ * `registry.json`, so a block added without a changeset still reaches the
+ * page.
  */
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const ADDITIONS_PATH = "apps/docs/lib/changelog-additions.json";
 
@@ -151,4 +158,36 @@ export function releaseAdditions(data, version, { pkg, registry }) {
     },
     kitDocs: kitDocsOf(registry),
   };
+}
+
+/**
+ * Whether this file is the one node was asked to run, by real path: on
+ * macOS a checkout under /var is /private/var to `import.meta.url`. A caller
+ * with no file path (`node -e`, a module read from stdin) is not this file.
+ * Same check as `rotate-changelog.mjs`.
+ */
+function isEntryPoint() {
+  const entry = process.argv[1];
+  if (!entry) {
+    return false;
+  }
+  try {
+    return (
+      realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))
+    );
+  } catch (error) {
+    if (error.code === "ENOENT" || error.code === "ENOTDIR") {
+      return false;
+    }
+    throw error;
+  }
+}
+
+if (isEntryPoint()) {
+  const root = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
+  const data = readAdditions(root);
+  if (data) {
+    writeAdditions(root, syncAdditions(data, readSources(root)));
+    console.log(`✓ synced ${ADDITIONS_PATH}`);
+  }
 }

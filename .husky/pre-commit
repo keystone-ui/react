@@ -14,3 +14,13 @@ if git diff --cached --name-only | grep -qE '^\.(changeset|changelog)/[^/]+\.md$
       git add apps/docs/content/changelog/unreleased.mdx
   fi
 fi
+
+# A new component export or registry item with no changeset in the same
+# commit (a block added on its own, say) still has to reach the "New
+# components / blocks / kits" summary on /changelog. Refresh the additions
+# file from the staged manifest and registry. The drift test in
+# apps/docs/tests/changelog-additions.test.ts fails CI if this is skipped.
+if git diff --cached --name-only | grep -qxE 'packages/ui/package\.json|registry\.json'; then
+  node scripts/changelog-additions.mjs && \
+    git add apps/docs/lib/changelog-additions.json
+fi

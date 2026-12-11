@@ -11,6 +11,7 @@
 
 import { spawnSync } from "node:child_process";
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -431,6 +432,24 @@ describe("what a release added", () => {
       "color-picker",
     ]);
     expect(data.unreleased).toEqual({ components: [], blocks: [], kits: [] });
+  });
+
+  // The pre-commit hook runs the module by itself when a commit stages the
+  // UI manifest or the registry with no changeset, so a block added on its
+  // own still reaches the page instead of failing the drift test in CI.
+  it("refreshes them when run by itself", () => {
+    const { repo } = repoWithAdditions();
+    const unreleased = join(repo, "apps/docs/content/changelog/unreleased.mdx");
+
+    const result = run(repo, "changelog-additions.mjs");
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(additions(repo).unreleased).toEqual({
+      components: ["color-picker"],
+      blocks: ["settings-02"],
+      kits: [],
+    });
+    expect(existsSync(unreleased)).toBe(false);
   });
 
   it("leaves them alone when the rotation is skipped", () => {
