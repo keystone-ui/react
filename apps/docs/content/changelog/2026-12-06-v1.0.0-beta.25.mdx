@@ -5,9 +5,9 @@ description: "What shipped in v1.0.0-beta.25"
 excerpt: "1 change in this release."
 ---
 
-## Patch changes
+### Patch changes
 
-### Reduced motion is gentler and stops animating what nobody declared, keyboard-opened Select and Combobox lists and keyboard-toggled Accordion and Collapsible panels appear at once, and every transition reads a motion token
+#### Reduced motion is gentler and stops animating what nobody declared, keyboard-opened Select and Combobox lists and keyboard-toggled Accordion and Collapsible panels appear at once, and every transition reads a motion token
 
 The `prefers-reduced-motion: reduce` rule in `base.css` gave every element a 0.01ms transition. An element's `transition-property` defaults to `all`, so every style change on the page became a real transition: a layout, an outline, a theme switch, a color the element never asked to animate. The rule now sets `transition-duration: 0s` and `transition-delay: 0s`, and a `0s` transition never starts. Animations keep their 0.01ms duration and a single iteration, so `animationend` still fires. Spinners and indeterminate progress keep moving, and so do Message's typing dots now.
 
@@ -21,7 +21,7 @@ Carousel jumps to a slide from its arrows, the arrow keys and its dots under red
 
 Toggle's drawn check takes `--duration-base` like Checkbox's, so the same check draws at the same speed. The MessageScroller jump button leaves at two thirds of its enter time and keeps Button's hover and press fills easing. Toast's buttons, Badge, Breadcrumb links, the Combobox chips field, InputGroup, InputOTP slots, NativeSelect, Tabs triggers, Tag and Textarea now time their color transitions from `--duration-fast` on `--ease-ks-out`, like every other control, instead of Tailwind's 150ms default curve. ColorPicker and Attachment fall back to 180ms, the token's value, when `base.css` is missing. The skeleton shimmer sweeps at a constant speed.
 
-## Blocks and registry
+### Blocks and registry
 
 Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
 

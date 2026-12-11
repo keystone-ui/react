@@ -44,6 +44,7 @@ All of these must hold:
 - `packages/ui/CHANGELOG.md` has a new top-level heading for the new version
 - `apps/docs/content/changelog/<date>-v<ver>.mdx` exists with `version` + `date` frontmatter and the auto-derived content
 - `apps/docs/content/changelog/unreleased.mdx` is the fresh empty stub
+- `apps/docs/lib/changelog-additions.json` lists the release's new components, blocks and kits under its version
 - the just-consumed changesets moved from `.changeset/` into `.changeset/pre/`
 
 ### 4. Sanity-build the docs
@@ -66,6 +67,7 @@ git add \
   packages/keystoneui-mcp/CHANGELOG.md \
   apps/docs/content/changelog/<date>-v<ver>.mdx \
   apps/docs/content/changelog/unreleased.mdx \
+  apps/docs/lib/changelog-additions.json \
   .changeset/
 ```
 

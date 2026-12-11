@@ -84,7 +84,9 @@ function ActivityCell({
 function ChangelogHeaderFallback() {
   return (
     <div className="flex flex-col gap-2 pb-12">
-      <h1 className="font-bold text-4xl tracking-tight">Changelog</h1>
+      <h1 className="font-bold text-4xl leading-[1.15] tracking-tight">
+        Changelog
+      </h1>
       <p className="text-muted-foreground">
         All notable changes to Keystone UI are documented here.
       </p>
@@ -103,7 +105,9 @@ export async function GitHubActivityGraph() {
   return (
     <div className="flex flex-col gap-6 pt-3 pb-12">
       <div className="flex flex-col gap-2">
-        <h1 className="font-bold text-4xl tracking-tight">Changelog</h1>
+        <h1 className="font-bold text-4xl leading-[1.15] tracking-tight">
+          Changelog
+        </h1>
         <p className="text-muted-foreground">
           We&apos;re shipping a lot,{" "}
           <span className="font-medium text-success-text tabular-nums">

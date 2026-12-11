@@ -5,15 +5,13 @@ description: "What shipped in v1.0.0-beta.23"
 excerpt: "5 changes in this release."
 ---
 
-## Patch changes
+### Patch changes
 
-### `FieldSeparator` grows with text that wraps
+#### `FieldSeparator` grows with text that wraps
 
 Before, the separator was a fixed 20px tall, so text that wrapped ran over the field or button below it. Text wraps at 200% text on a phone, with a long translation of "Or continue with", or in a narrow column. Now the separator grows with its text and breaks a word wider than the column. The line stays on the middle of the text, and each wrapped line is centered. One line of text, or none, still gives a 20px separator. If you added `h-auto` to work around this, you can leave it in.
 
----
-
-### Popups, forms and pickers hold up under worst-case data
+#### Popups, forms and pickers hold up under worst-case data
 
 Long unbreakable text (an email, a URL, a German compound), translated labels, 200% text, RTL and a 320px phone no longer push labels out of their box, popups off the screen or controls out of their row.
 
@@ -26,9 +24,7 @@ Long unbreakable text (an email, a URL, a German compound), translated labels, 2
 - `ColorPicker` is never wider than its container and its swatches wrap. `IconPicker`'s icon grid shrinks with the picker, and `IconPickerValue` shows the fallback for an icon the set no longer has. `EmojiPicker` shows the highlighted emoji's name on two lines with a `title`, and is never wider than its container.
 - `InputOTP` slots narrow to fit a dialog on a phone. `SliderValue` stays on one line. A checked `Switch` thumb moves the right way in RTL.
 
----
-
-### Surfaces, overlays and values hold up under worst-case data
+#### Surfaces, overlays and values hold up under worst-case data
 
 Long unbreakable text (an email, a file name, a URL), 200% text, RTL, huge counts and a 320px phone no longer push text out of its box or under its controls.
 
@@ -45,9 +41,7 @@ Long unbreakable text (an email, a file name, a URL), 200% text, RTL, huge count
 - The default `BreadcrumbSeparator` chevron points the reading direction in RTL.
 - `CarouselDots` wrap onto a second row instead of squeezing every dot when there are many slides.
 
----
-
-### Tables, rows, pills and chat parts hold up under worst-case data: long names, emails, URLs and paths, large counts, 320px screens, right-to-left layouts and 200% text.
+#### Tables, rows, pills and chat parts hold up under worst-case data: long names, emails, URLs and paths, large counts, 320px screens, right-to-left layouts and 200% text.
 
 **Cut values stay readable.** A part that cuts its text with an ellipsis now carries the full text as its `title`, and a `title` you pass still wins. This covers `TraceTitle`, `TraceDescription`, `Tag`, `TagGroupItem`, `FilterChip`, `Suggestion`, `CodeBlockTitle`, `AttachmentTitle`, `AttachmentDescription`, `MessageFooter` text and `PromptInputButton` labels.
 
@@ -83,13 +77,11 @@ Long unbreakable text (an email, a file name, a URL), 200% text, RTL, huge count
 
 **Terminal output.** `useHighlightedCode` strips ANSI color codes from the plain lines it returns for `"ansi"` before Shiki loads, so the escape sequences never show.
 
----
-
-### Nested `Trace` detail keeps its width on narrow screens
+#### Nested `Trace` detail keeps its width on narrow screens
 
 Before, each `TraceCollapsibleContent` indented by 1.75rem, so the indent doubled with the text. At 200% text on a 320px phone, three levels of nesting took 168px. In test-results-01, a failure three levels deep kept 24px, and its code block clipped its own header. Now the indent grows with the text only in a row at least 20rem wide. In a narrower row it stops growing with the text: it takes 8.75% of the row, but never less than its 28px at the default text size. The same failure now gets 108px and shows its whole header. At the default text size, Trace looks the same as before at every width.
 
-## Blocks and registry
+### Blocks and registry
 
 Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
 

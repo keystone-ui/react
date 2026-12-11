@@ -5,9 +5,9 @@ description: "What shipped in v1.0.0-beta.6"
 excerpt: "40 changes in this release."
 ---
 
-## Minor changes
+### Minor changes
 
-### Upgrade `@base-ui/react` 1.4.1 → 1.7.0.
+#### Upgrade `@base-ui/react` 1.4.1 → 1.7.0.
 
 **Public API change (minor):** `InputOTP`'s `sanitizeValue` prop is now `normalizeValue`. Base UI renamed it upstream (#4717) and `InputOTP` spreads props straight through, so a `sanitizeValue` callback will be silently ignored rather than raising an error — rename it at the call site.
 
@@ -24,9 +24,7 @@ Other notes:
 - Form behavior: `CheckboxGroup` and `RadioGroup` now submit values matching native form submission (#5218, #5238), and `disabled` cascades from Root to Item in `Menu` / `Select` / `Combobox` (#5363, #5365).
 - `input-otp` was removed from the `input-otp` registry entry's dependencies — that npm package stopped being used when the component moved to Base UI, so shadcn-CLI installs were pulling an unused package and missing `@base-ui/react`.
 
----
-
-### `Card` gains a `variant` prop and drives all spacing from `--card-spacing`.
+#### `Card` gains a `variant` prop and drives all spacing from `--card-spacing`.
 
 `variant="outline"` is a second surface tier: no fill, so the page shows
 through. It is the tier for chart and table panels, where a filled card on a
@@ -61,9 +59,7 @@ declarations, and the survivors out-specify it (class+attribute beats class) —
 The tests pin the override at all three sizes, because a default-size-only test
 passes on that bug.
 
----
-
-### Add a five-slot categorical chart ramp (`--chart-1` … `--chart-5`), and correct
+#### Add a five-slot categorical chart ramp (`--chart-1` … `--chart-5`), and correct
 
 `--success-foreground`.
 
@@ -101,9 +97,7 @@ tokens and is the label color on every destructive Button in every theme, so
 re-picking it deserves its own decision. The test pins it so it cannot get
 worse.
 
----
-
-### Put every control on one corner radius: `rounded-md`, stepping to `rounded-sm` at the 24px rung.
+#### Put every control on one corner radius: `rounded-md`, stepping to `rounded-sm` at the 24px rung.
 
 `Button`, `Toggle`, `ToggleGroup` and `ButtonGroup` were `rounded-lg` (10px) while `Input`, `InputGroup`, `SelectTrigger`, `NativeSelect` and `Textarea` were already `rounded-md` (8px). Every toolbar in the library therefore paired an 8px search field with 10px buttons. `bf72601` aligned Toggle to Button and fixed the mismatch it was looking at; this one closes the half it left open. It also matches shadcn, whose Button and Input are both `rounded-md` at the same `--radius: 0.625rem` default.
 
@@ -124,18 +118,14 @@ The `xs` step-down is geometric, not a new ladder: at 10px a 24px-tall button ha
 
 `control-ladder.test.tsx` now pins the radius alongside the height ladder, and `apps/docs/e2e/control-ladder.spec.ts` (renamed from `control-heights.spec.ts`) measures the rendered corner in a browser — a class-string assertion cannot see a mismatch that only exists between two components, which is why this one survived as long as it did.
 
----
-
-### Make `Drawer` content scrollable by default and add `DrawerBody`.
+#### Make `Drawer` content scrollable by default and add `DrawerBody`.
 
 - **Fix:** `[data-slot=drawer-inner-content]` was `overflow-hidden`, so a plain `DrawerHeader` + content + `DrawerFooter` composition silently clipped anything past the popup's `max-h-[80vh]` cap, with no scroll affordance. It is now a Y-axis scroller (`overflow-y-auto overflow-x-hidden overscroll-contain`). The X axis is pinned to `hidden` deliberately: `overflow-y: auto` alone promotes the default `overflow-x: visible` to `auto` per CSS Overflow L3, which paints a phantom gutter on macOS "Show scrollbars: Always" and makes Base UI read a bogus cross-axis scroll container, swallowing swipe-to-dismiss on diagonal touch drags. This also repairs a second defect: Base UI only recognises `overflow-y: auto | scroll` as a scroll region, so with `overflow-hidden` a downward drag on clipped content dismissed the sheet instead of scrolling it.
 - Drawers that already nest their own `overflow-y-auto` child are unaffected. That child's overflow is not `visible`, so its automatic minimum size is `0`, it shrinks to absorb the overflow, and the outer region never scrolls.
 - **New:** `DrawerBody` (`data-slot="drawer-body"`) — the scrolling middle region, making the pinned-header / scrolling-body / pinned-footer pattern a first-class API instead of a hand-rolled `<div className="overflow-y-auto px-4">`. Horizontal padding only (`px-4`), so it never doubles against `DrawerHeader` / `DrawerFooter`'s `p-4`.
 - `DrawerHeader` and `DrawerFooter` now carry `shrink-0` so they stay pinned alongside `DrawerBody`. `DrawerFooter` keeps `mt-auto` for compositions that don't use `DrawerBody`.
 
----
-
-### `DropdownMenuRadioItem` now closes the menu when picked.
+#### `DropdownMenuRadioItem` now closes the menu when picked.
 
 Base UI defaults `closeOnClick` to `false` on both `Menu.CheckboxItem` and `Menu.RadioItem`. That is right for a checkbox group — multi-select wants the menu to stay put — and wrong for a radio group, where picking one *is* the interaction and the popup has nothing left to act on.
 
@@ -145,9 +135,7 @@ The visible failure was worse than a menu that lingers: Base UI keeps a fullscre
 
 Pass `closeOnClick={false}` to restore the previous behavior, for a menu that reveals further controls once a choice is made.
 
----
-
-### Scope the `dark` variant to screens, and ship ink tokens for paper.
+#### Scope the `dark` variant to screens, and ship ink tokens for paper.
 
 Printing a page in dark mode renders every filled surface as a solid black
 rectangle — summary tiles, badges, chart bands — because the tokens on paper are
@@ -178,9 +166,7 @@ CSS in a consumer's file could not be verified without a live install, and a
 malformed `@custom-variant dark` would break dark mode outright — so the
 upgrade is documented rather than pushed.
 
----
-
-### The radius scale is derived by ratio instead of by pixel offset.
+#### The radius scale is derived by ratio instead of by pixel offset.
 
 ```diff
 - --radius-sm: calc(var(--radius) - 4px);   --radius-xl:  calc(var(--radius) + 4px);
@@ -228,9 +214,7 @@ exit`, so this is a decision about 1.1.0 versus 2.0.0, not about the next beta.
 If you have themed `--radius` and want the old geometry, the seven offset
 expressions above still work — set them in your own `@theme inline` block.
 
----
-
-### Add `CopyButton`, and give `DescriptionList` a record layout.
+#### Add `CopyButton`, and give `DescriptionList` a record layout.
 
 Between them these make a read-only detail view possible. The library had no way to build one: no block in the repo is a record view, and `DescriptionList` — the right primitive semantically, being a real `dl`/`dt`/`dd` — could render exactly one shape, `label ·········· value` on a single row with the value right-aligned. That reads as a summary. A record page wants the label above the value, in two columns.
 
@@ -244,9 +228,7 @@ Both default to today's behavior, and that is verified rather than asserted: acr
 
 Confirmation is carried by the accessible name, `Copy` → `Copied`; an icon swap announces nothing. Size and variant pass through to `Button`.
 
----
-
-### Add `Stat` — `StatValue`, `StatDelta` and the `deltaTone` helper.
+#### Add `Stat` — `StatValue`, `StatDelta` and the `deltaTone` helper.
 
 The headline number of a metric and its change. Deliberately two parts plus a
 helper rather than a full tile: a KPI tile is a `Card` with a label, a number
@@ -276,9 +258,7 @@ Tone by color alone fails WCAG 1.4.1, so `StatDelta` also renders a visually
 hidden "improving" / "declining" / "needs attention" qualifier, suppressed when
 the caller supplies their own `aria-label`.
 
----
-
-### Add `--success`, `--warning` and `--sidebar-*` semantic tokens.
+#### Add `--success`, `--warning` and `--sidebar-*` semantic tokens.
 
 `Progress` and `CircularProgress` previously inlined raw oklch for their
 `success` and `warning` color variants, with an in-file comment acknowledging
@@ -302,9 +282,7 @@ The eight `--sidebar-*` tokens are declared as aliases of the theme tokens.
 Keystone ships no sidebar; these exist so an imported shadcn sidebar follows the
 active keystone theme instead of shadcn's own neutral palette.
 
----
-
-### Add `TablePagination` — the footer of a paginated data table.
+#### Add `TablePagination` — the footer of a paginated data table.
 
 Rows selected, rows per page, "page N of M", and the four navigation buttons.
 Props-driven for the common case, with `TablePaginationInfo` / `PageSize` /
@@ -331,9 +309,7 @@ Two things the hand-rolled copies lacked:
 `pagination` docs no longer carry a static "Data Table" example that claimed
 per-page and total counts it did not actually render.
 
----
-
-### `Table` gains sortable headers, numeric columns, `TableEmpty`, and access to its
+#### `Table` gains sortable headers, numeric columns, `TableEmpty`, and access to its
 
 scroll container.
 
@@ -371,9 +347,7 @@ cap. A header that sticks to the *page* scroll remains impossible while `Table`
 owns the horizontal scroll wrapper — documented rather than left to be
 discovered.
 
----
-
-### `toast`: a bare message is now the **description**, and `title` is opt-in.
+#### `toast`: a bare message is now the **description**, and `title` is opt-in.
 
 The component has always been built on Base UI, but its API was shaped after
 Sonner: the first argument became the `title`, and `toast.promise` re-mapped
@@ -429,9 +403,7 @@ Also in this release:
   Base UI names the root through the title, which such a toast doesn't render,
   leaving the `role="dialog"` without an accessible name.
 
----
-
-### `Toast`: move the close button into the content row and fix the phantom height.
+#### `Toast`: move the close button into the content row and fix the phantom height.
 
 The close button carried both `absolute` and `relative` in one `cn()` call.
 Those are the same tailwind-merge conflict group, so the later `relative` won
@@ -463,9 +435,7 @@ Docs fix: the `toast()` reference listed `duration` as defaulting to `4000`
 (it is `5000`) and documented a `richColors` prop on `Toaster` that has never
 existed — semantic colors are always applied.
 
----
-
-### Put `Toggle` and `ToggleGroup` on the shared control height ladder.
+#### Put `Toggle` and `ToggleGroup` on the shared control height ladder.
 
 `Toggle` resolved `default` to 36px while `Button`, `Input`, `InputGroup`, `SelectTrigger` and `NativeSelect` all resolve it to 40px, so a toolbar left at its defaults was a 4px mismatch by construction. That 36px was not a decision: it is shadcn's `new-york-v4` ladder, inherited when the component was reworked a day after it was added and never revisited, while its padding *was* tuned to keystone's taste. The documented rationale — that 36px "matches the popup item height, which is right for menu-like toggles" — described a case that has never existed; no toggle in this library is rendered inside a menu.
 
@@ -485,9 +455,9 @@ Note `lg` keeps `text-sm` where Button's `lg` is `text-base`: the heights align,
 
 36px remains the popup item tier (`POPUP_ITEM_HEIGHT`), which is deliberately off the control ladder and has its own density switch via `size="compact"`. `control-ladder.test.tsx` now pins the whole ladder and fails if any component declares a bare `h-9`.
 
-## Patch changes
+### Patch changes
 
-### Add the `admin-01` block: an admin panel.
+#### Add the `admin-01` block: an admin panel.
 
 A collapsible sidebar shell, a topbar with breadcrumb and search, an overview
 with KPI tiles and a stacked signups chart, and a sortable, paginated users
@@ -510,9 +480,7 @@ recharts a block dependency avoids. `apps/docs/tests/block-shared-files.test.ts`
 enforces the copies stay byte-identical and fails if a new basename starts
 colliding without being classified.
 
----
-
-### `admin-01` gains full filter parity with `tickets-01`, desktop and mobile.
+#### `admin-01` gains full filter parity with `tickets-01`, desktop and mobile.
 
 The users toolbar now forks at `sm:` the way `tickets-01` does: search is shared and always visible, the filter cluster is `hidden sm:flex`, and below that a single Filters button opens a bottom-sheet `Drawer` whose body is a `Stepper` — a menu of "label + current value" rows drilling into one `RadioGroup` per filter. The fork is CSS-only, so both trees are always mounted and there is no `useMediaQuery` to get wrong on the server. Previously the block had no mobile story at all; its three controls simply wrapped onto separate lines.
 
@@ -522,9 +490,7 @@ Every control in the row now sits on the 40px `default` tier. The block previous
 
 Block-only change; no library API is affected.
 
----
-
-### `admin-01` gains a Payments section, filtered by self-describing pills.
+#### `admin-01` gains a Payments section, filtered by self-describing pills.
 
 Every filter is a pill that names its own dimension — `Action: Deposit`, not `Deposit`. A bare value turns ambiguous the moment it sits beside another one: is "Deposit" a type or a status? The exception is a value that names its own dimension; a date range reads as `Last 24h`, and `Period: Last 24h` only says it twice.
 
@@ -568,9 +534,7 @@ The users drawer opens from the right on a desktop and from the bottom on a phon
 
 The users `Filters` trigger carries a count of what is applied — the length of the same list the chips render, so the two cannot drift. Sort shares the drawer and is not counted, since a badge that ticks up when you reorder a column is lying about what it counts.
 
----
-
-### `admin-01` gains a user detail view and an ID column.
+#### `admin-01` gains a user detail view and an ID column.
 
 Clicking a name in the users table opens a read-only record: three sections of label/value pairs built from `DescriptionList`'s new stacked two-column layout, with `CopyButton` on the id and email — the values that exist to be pasted somewhere else — and Badges for role and status so they read the same as they do in the table. A field the record does not have renders `-` rather than being dropped, so the grid keeps its alignment.
 
@@ -580,9 +544,7 @@ The table gains an ID column showing the record's real identifier in monospace, 
 
 Block-only change; no library API is affected.
 
----
-
-### `admin-01`'s two filter drawers now share their parts, and a test reports the next copy.
+#### `admin-01`'s two filter drawers now share their parts, and a test reports the next copy.
 
 An audit found six components declared more than once across the blocks — `SubHeader` three times byte-identical, `ResultSummary` three times, `FilterMenu`, `Options`, `FilterOption` and `Bound` besides — along with a 110-character class string written out verbatim in three files. Nothing had ever reported any of it: `block-shared-files.test.ts` compares duplicated *file basenames*, because its subject is install collision, and every one of these lives in a differently-named file.
 
@@ -592,17 +554,13 @@ Four of the six are now shared inside `admin-01`. The remaining two are allowlis
 
 No library API changed.
 
----
-
-### Fix `CarouselPrevious`/`CarouselNext` sitting below the middle of the slides when `CarouselDots` or `CarouselCounter` is used.
+#### Fix `CarouselPrevious`/`CarouselNext` sitting below the middle of the slides when `CarouselDots` or `CarouselCounter` is used.
 
 The arrows are absolutely positioned with `top-1/2` against the `Carousel` root, which wraps the slides *and* anything rendered under them — so dot indicators and their margin dragged the arrows off the slide's midline. The root is now a single-column grid and the arrows take the first grid row (`CarouselContent`) as their containing block, so controls below the slides no longer shift them. The same fix straightens `CarouselNext` in vertical carousels, where it previously landed below the dots.
 
 `CarouselContent` must be the first child of `Carousel` for this to apply — the composition every example already uses. No public API change. If you worked around the old behavior with a manual offset such as `top-[calc(50%-1rem)]`, remove it.
 
----
-
-### Add the `dashboard-01` block: an analytics dashboard.
+#### Add the `dashboard-01` block: an analytics dashboard.
 
 A KPI row whose deltas take their tone from what the metric *means* (the
 bounce-rate tile is `down-is-good`, so a fall renders green with a down arrow),
@@ -625,23 +583,17 @@ since the installed entry point is a server component and a function cannot
 cross that boundary; and charts pass `isAnimationActive={!reducedMotion}`,
 which is the one motion case a stylesheet cannot reach.
 
----
-
-### Space the rows of a stacked `DescriptionList`.
+#### Space the rows of a stacked `DescriptionList`.
 
 `orientation="stacked"` drops the padding and separators that space row-oriented items, and nothing replaced them — so one pair's value sat flush against the next pair's label, and a two-column record read as a wall of text. Stacked lists now carry a row gap; row orientation is unchanged, since its items still carry their own padding.
 
----
-
-### Correct three stale figures in the agent-facing docs.
+#### Correct three stale figures in the agent-facing docs.
 
 `copy-button` was missing from the skill's component list entirely, so a consumer or agent reading it could not discover a component this library ships. The count beside that list said 56 and there are 57. And the RTL guide's ratio said "30 of its 56 components" against "12 logical" utilities; recounted from source it is 30 of 57, against 21 — the contributing guide says to recompute that ratio rather than increment it, which is why both halves moved.
 
 Also drops a redundant `className="h-8"` in `tickets-01`, on an `Input` that already passed `size="sm"` — the same 32px, written twice.
 
----
-
-### Add layout and computed-style invariant tests.
+#### Add layout and computed-style invariant tests.
 
 **Overflow invariants (Playwright, `apps/docs`).** Every block preview at 375,
 768 and 1280 must not give the document a horizontal scrollbar. Grid and flex
@@ -673,9 +625,7 @@ Also reconciles the component count, which was hardcoded in ~12 places with
 three different values. Only the two that state an exact number are maintained
 now; everywhere else says `50+`, and the policy is written down.
 
----
-
-### `NativeSelect`'s dropdown no longer renders white in dark mode.
+#### `NativeSelect`'s dropdown no longer renders white in dark mode.
 
 The closed control was always correct — it computes the same background and color as `Input` in both themes. The open list was not. Chromium paints a `<select>` popup from the control's own background, and `--input-bg` is `transparent` in light and a 5% white wash in dark, so there was nothing opaque to paint the list against and Chromium fell back to its default white. In dark mode that put near-white option text on a white popup.
 
@@ -685,9 +635,7 @@ Platforms that draw the popup natively rather than from CSS — macOS, iOS, Andr
 
 Pinned by a Storybook story that asserts the options compute to a *fully opaque* background, not merely a set one: a translucent wash still composites onto whatever the browser paints underneath, which is exactly the bug.
 
----
-
-### The derived radius scale is declared in one file instead of five.
+#### The derived radius scale is declared in one file instead of five.
 
 `--radius-sm` … `--radius-4xl` were written out in `base.css`, `global.css`,
 Storybook's `preview.css`, the theme-builder's CSS export **and** the
@@ -715,9 +663,7 @@ If you want a different derivation, declare your own `@theme inline` after the
 import — the later block still wins, and that is now the documented way to do
 it rather than something four files did by accident.
 
----
-
-### Fix `shadcn add` writing components that cannot resolve their own imports.
+#### Fix `shadcn add` writing components that cannot resolve their own imports.
 
 Three defects in the built registry, all confirmed against shadcn 4.21 with a real install rather than by reading the CLI:
 
@@ -729,9 +675,7 @@ Three defects in the built registry, all confirmed against shadcn 4.21 with a re
 
 No source or API change; components installed before this shipped need reinstalling, or the two imports fixing by hand.
 
----
-
-### Fix `combobox`, `command`, `dropdown-menu` and `select` shipping an import that resolves to nothing.
+#### Fix `combobox`, `command`, `dropdown-menu` and `select` shipping an import that resolves to nothing.
 
 The registry build rewrites `from "./utils"` to `from "@/lib/utils"`, which is shadcn's own file and contains `cn` and nothing else. These four also import `POPUP_ITEM_HEIGHT`, so every registry install of them landed a type error — and, at runtime, `undefined` interpolated into four `className` templates, producing `flex undefined cursor-pointer …`. Fifty registry items pull in at least one of the four, including five blocks.
 
@@ -741,9 +685,7 @@ Shared constants from `utils.ts` are now inlined into the emitted file, read fro
 
 Inlining rather than shipping a `registry:lib` item is deliberate. The type exists in shadcn's schema, but the file it would land in is `@/lib/utils` — shadcn's own, which `shadcn add` writes on init and then refuses to overwrite. A keystone item declaring it would either lose the race silently or clobber a file another registry owns, and a consumer mixing both registries gets whichever ran first. Inlining has no such ordering.
 
----
-
-### Publish the style and theme registry items, and fill in the npm metadata.
+#### Publish the style and theme registry items, and fill in the npm metadata.
 
 `npx shadcn add https://keystoneui.io/r/default.json` and
 `https://keystoneui.io/r/themes/<name>.json` now resolve. The seven theme
@@ -756,15 +698,11 @@ the style and then re-applying the default theme no longer changes the design.
 The package also declares `repository`, `homepage`, `bugs` and
 `engines` (`node >=22`) for the first time.
 
----
-
-### Fix phantom vertical scrollbar inside `SelectionBar`.
+#### Fix phantom vertical scrollbar inside `SelectionBar`.
 
 The bar's inner container set only `overflow-x: auto`, which per CSS Overflow L3 promotes the default `overflow-y: visible` to `auto` — a hidden vertical scroll context that renders a gutter on macOS "Show scrollbars: Always". Pin the Y axis to `hidden`. No public API change.
 
----
-
-### Fix `stat`, `table-pagination` and `copy-button` shipping subpaths that resolve to nothing.
+#### Fix `stat`, `table-pagination` and `copy-button` shipping subpaths that resolve to nothing.
 
 All three were declared in `exports` but missing from `tsup.config.ts`, so
 `dist/` never contained them. `@keystoneui/react/stat` and its two siblings
@@ -783,9 +721,7 @@ published, every raw asset published from source (`./base.css`) must sit inside
 a `files` root, and no tsup entry may be orphaned. Each of the four was
 confirmed to fail on a deliberate break before being trusted.
 
----
-
-### Generate each block's installable registry copy from its docs demo, rather than
+#### Generate each block's installable registry copy from its docs demo, rather than
 
 maintaining both by hand.
 
@@ -801,9 +737,7 @@ files byte for byte, which is the evidence the rules are right.
 git hook, so every rule it enforces — the block MDX structure, story-vs-demo
 parity, and now block-copy sync — was advisory.
 
----
-
-### `Table`'s scroll container no longer forces its grid or flex track open.
+#### `Table`'s scroll container no longer forces its grid or flex track open.
 
 As a grid or flex item, the container's `min-width` resolved to `min-content` —
 the table's full intrinsic width — so a wide table inside a grid pushed its
@@ -814,23 +748,17 @@ now says so.
 This is the most common instance of a general trap (`[&>*]:min-w-0` on grids),
 and the one place the library owns the code and can simply fix it.
 
----
-
-### Fix phantom vertical scrollbar inside `Table`.
+#### Fix phantom vertical scrollbar inside `Table`.
 
 The `[data-slot=table-container]` wrapper set only `overflow-x: auto`. Per CSS Overflow L3, that promotes the default `overflow-y: visible` to `auto`, which on macOS "Show scrollbars: Always" renders a permanent vertical gutter inside every table card. Pin the Y axis to `hidden` so the implicit promotion can't recur. No public API change.
 
----
-
-### `TablePagination` exports the grouping its right-hand controls sit in.
+#### `TablePagination` exports the grouping its right-hand controls sit in.
 
 `TablePagination` accepts `children` to replace its default composition, and five of its six structural elements were already named, `data-slot`-bearing parts. The sixth — the wrapper holding the page size, the status and the buttons — was a bare `div`, so anyone taking the composition path had no way to reproduce it except by copying `flex w-full items-center gap-6 lg:w-fit lg:gap-8`. All three blocks in this repo had copied it verbatim.
 
 `TablePaginationControls` names it, with `data-slot="table-pagination-controls"`. No props, no behavior, no new dependency — it makes the compound complete rather than larger. The default composition renders exactly what it did before, which is what the test asserts.
 
----
-
-### `Toast`: fix the top edge disappearing when toasts stack.
+#### `Toast`: fix the top edge disappearing when toasts stack.
 
 The root carried `bg-clip-padding`, which stops a toast's own background
 painting under its 1px border. The border tokens are semi-transparent, so the
@@ -850,9 +778,7 @@ rendered pixels, the top edge goes from 5 to 23 levels of separation against a
 card interior of 24 — the side edges measure 15, so it is no longer the weakest
 edge on the card.
 
----
-
-### Document that `Tooltip` is a visual enhancement only, and ship the accessible
+#### Document that `Tooltip` is a visual enhancement only, and ship the accessible
 
 info-tip pattern.
 
@@ -874,9 +800,7 @@ appears: the text in an always-present `sr-only` span wired via
 closed), `aria-hidden` on the popup so it is not read twice, and a controlled
 click toggle with `closeOnClick={false}` so it works on touch.
 
----
-
-### Fix `useMediaQuery` painting the wrong branch for a frame.
+#### Fix `useMediaQuery` painting the wrong branch for a frame.
 
 The hook was `useState(false)` + `useEffect`, so it always returned `false` on the first render and corrected itself in an effect — which runs *after paint*. Anything branching on a `min-width` query therefore rendered its small-viewport layout for a frame on desktop before swapping: the `Drawer` + `Modal` responsive-dialog pattern would mount the Drawer, then replace it with the Modal.
 

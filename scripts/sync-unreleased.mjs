@@ -36,6 +36,12 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  readAdditions,
+  readSources,
+  syncAdditions,
+  writeAdditions,
+} from "./changelog-additions.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
 const CHANGESET_DIR = join(ROOT, ".changeset");
@@ -120,19 +126,51 @@ const notes = existsSync(NOTES_DIR)
 const total =
   buckets.major.length + buckets.minor.length + buckets.patch.length;
 
+// The page titles each release with an `h2`, so a section is an `h3` and
+// an entry an `h4`. Headings inside a changeset body move down together,
+// the top one to an `h5`, so they sit under their entry. Entries are
+// separated by their headings alone: no `---` rule.
+const FENCE_RE = /^\s*(?:```|~~~)/;
+const HEADING_RE = /^(#{1,6}) /;
+
+function demote(markdown) {
+  const lines = markdown.split("\n");
+  let inFence = false;
+  const isHeading = lines.map((line) => {
+    if (FENCE_RE.test(line)) {
+      inFence = !inFence;
+      return false;
+    }
+    return !inFence && HEADING_RE.test(line);
+  });
+  const levels = lines
+    .filter((_, i) => isHeading[i])
+    .map((line) => line.match(HEADING_RE)[1].length);
+  const shift = levels.length > 0 ? Math.max(0, 5 - Math.min(...levels)) : 0;
+  return lines
+    .map((line, i) =>
+      isHeading[i]
+        ? line.replace(HEADING_RE, (_, hashes) =>
+            "#".repeat(Math.min(6, hashes.length + shift)).concat(" ")
+          )
+        : line
+    )
+    .join("\n");
+}
+
 function renderEntry(rawBody) {
   const lines = rawBody.split("\n");
   const firstLine = lines[0].trim().replace(/^\*\*/, "").replace(/\*\*$/, "");
-  const rest = lines.slice(1).join("\n").trim();
-  return rest ? `### ${firstLine}\n\n${rest}` : `### ${firstLine}`;
+  const rest = demote(lines.slice(1).join("\n").trim());
+  return rest ? `#### ${firstLine}\n\n${rest}` : `#### ${firstLine}`;
 }
 
 function renderSection(label, entries) {
   if (entries.length === 0) {
     return null;
   }
-  const rendered = entries.map(renderEntry).join("\n\n---\n\n");
-  return `## ${label}\n\n${rendered}`;
+  const rendered = entries.map(renderEntry).join("\n\n");
+  return `### ${label}\n\n${rendered}`;
 }
 
 const BLOCKS_INTRO =
@@ -176,6 +214,14 @@ excerpt: "${excerpt}"
 ${body}`;
 
 writeFileSync(UNRELEASED, output);
+
+// What the repo added since the last release, for the summary at the top of
+// the Unreleased entry. A tree with no additions file (the script tests'
+// throwaway repos) has nothing to keep in step.
+const additions = readAdditions(ROOT);
+if (additions) {
+  writeAdditions(ROOT, syncAdditions(additions, readSources(ROOT)));
+}
 
 if (empty && extraSections.length > 0) {
   console.log(

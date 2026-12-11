@@ -5,9 +5,9 @@ description: "What shipped in v1.0.0-beta.18"
 excerpt: "6 changes in this release."
 ---
 
-## Minor changes
+### Minor changes
 
-### Destructive colors now meet WCAG AA contrast in light and dark mode
+#### Destructive colors now meet WCAG AA contrast in light and dark mode
 
 The label on a destructive Button did not reach the 4.5:1 contrast ratio WCAG AA asks of normal text. It now does in the style item, all six registry themes and every theme the theme builder generates:
 
@@ -16,9 +16,7 @@ The label on a destructive Button did not reach the 4.5:1 contrast ratio WCAG AA
 
 If you installed the style or a theme before this release, your CSS still has the old values. Run the same add command again, for example `npx shadcn add https://keystoneui.io/r/themes/zinc.json`, or `npx shadcn add https://keystoneui.io/r/theme/<code>.json` for a theme from the theme builder. You can also edit the two values by hand: `--destructive` in `:root`, and `--destructive-foreground` in `.dark`.
 
----
-
-### Success and warning text now meet WCAG AA contrast in light mode
+#### Success and warning text now meet WCAG AA contrast in light mode
 
 `--success` and `--warning` are tuned as fills, for a Progress bar or a filled chip. As text on white they measured 3.22:1 and 2.15:1, under the 4.5:1 WCAG AA asks of normal text, and StatDelta, Toast and Alert painted them as text or icons.
 
@@ -31,24 +29,18 @@ The style item and every theme the theme builder generates now declare both toke
 
 The MCP server's theme guidance now points status text at `text-success-text` and `text-warning-text`. `keystoneui audit --theme` and the theme builder's contrast panel also measure `--success-text` and `--warning-text` on the page. For a theme without them, the audit measures `--success` and `--warning`, which is what paints, and says so.
 
-## Patch changes
+### Patch changes
 
-### Accordion: every part has a `data-slot`
+#### Accordion: every part has a `data-slot`
 
 `Accordion`, `AccordionItem`, `AccordionHeader`, `AccordionTrigger` and `AccordionPanel` now render `data-slot="accordion"`, `"accordion-item"`, `"accordion-header"`, `"accordion-trigger"` and `"accordion-panel"`, like every other component's parts. Target them in CSS or tests with `[data-slot="accordion-trigger"]` instead of Base UI's internal attributes. Nothing else about the markup changes.
 
----
-
-### Checkbox: an invalid, checked checkbox is red in dark mode too
+#### Checkbox: an invalid, checked checkbox is red in dark mode too
 
 In dark mode a checked `Checkbox` with `aria-invalid` painted the primary fill instead of the destructive one, so the error state disappeared once the box was ticked. A redundant `dark:data-checked:bg-primary` class outranked `aria-invalid:data-checked:bg-destructive`; it is removed, and the checked fill is unchanged everywhere else. Radio was not affected.
 
----
+#### README: point the theming and AI agent links at the restructured Getting Started docs (the theme tokens reference and the AI agents section).
 
-### README: point the theming and AI agent links at the restructured Getting Started docs (the theme tokens reference and the AI agents section).
-
----
-
-### Registry style: the base layer's `@apply` rules now reach your CSS
+#### Registry style: the base layer's `@apply` rules now reach your CSS
 
 `npx shadcn add https://keystoneui.io/r/default.json` wrote `@apply: border-border outline-ring/50;` and `@apply: bg-background text-foreground;` into your global CSS. Tailwind ignores a declaration named `@apply:`, so unthemed borders (table rows, separators) drew in the text color and `body` had no theme background, which left a dark-mode page white. The style item now writes each rule as an at-rule (`@apply border-border outline-ring/50;`). If you installed the style before this release, remove the colon after `@apply` in those two rules, or run the add command again.

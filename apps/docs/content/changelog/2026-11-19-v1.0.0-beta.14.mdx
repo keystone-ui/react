@@ -5,9 +5,9 @@ description: "What shipped in v1.0.0-beta.14"
 excerpt: "4 changes in this release."
 ---
 
-## Major changes
+### Major changes
 
-### Scrollable Tabs scroll in a Reel
+#### Scrollable Tabs scroll in a Reel
 
 `<TabsList scrollable>` keeps its look (a bare chevron at each edge with more tabs, and an edge fade) and is now built on [Reel](/docs/components/reel). For users of `scrollable`:
 
@@ -35,15 +35,13 @@ excerpt: "4 changes in this release."
 
 Tabs now stores a function-valued selection or `defaultValue` without invoking the function. Previously, initializing or updating Tabs' internal state could call it. In uncontrolled morphing lists this could put the pill and expanded label on the tab matching the return value, or leave them without a matching tab. Morphing lists also keep the pill and label on the previous selection when a user activation is canceled and clear them for a controlled null selection.
 
-## Minor changes
+### Minor changes
 
-### Add Countdown and useCountdown, the time left until a deadline
+#### Add Countdown and useCountdown, the time left until a deadline
 
 `@keystoneui/react/countdown` shows the time left until `target` (a `Date` or epoch milliseconds) as compact digits (`01:36:53`, or `2d 04:12:33` with days) or as labelled groups (`variant="labelled"`), in three sizes. It rounds up to the smallest unit it displays and works the value out from the clock on every tick, so a late tick, a background tab or a sleeping device may skip values but the next tick shows the right one. With matching props and compatible Intl locale data, the server and the hydrating client render the same `--` placeholders. After hydration, a valid target and a finite clock reading produce the live value. `onComplete` runs once when the current run completes. Changing to another target and back starts a new run. The root defaults to `role="timer"` and the accessible name "Time remaining". Countdown leaves `aria-live` unset. Visually hidden text exposes the remaining time in words using `locale`, which defaults to `en-US`. `animated` renders each value as a RollingNumber that rolls down, so every Countdown build includes RollingNumber's code. `useCountdown` returns the same parts as numbers for a custom layout. Copying the compact form gives its text once; copying the labelled form gives each label and value once, on separate lines (tested in Chromium).
 
----
-
-### Reel: plain arrows and an adjustable fade
+#### Reel: plain arrows and an adjustable fade
 
 - `arrowVariant="plain"` draws each arrow as a bare chevron in the muted text color, with no fill, border or shadow, for a row with its own track, such as tabs. A bare chevron cannot cover what is under it, so while a plain arrow shows, Reel hides the first five spacing units (1.25rem with the default spacing scale) of the row on that side, and the fade starts after that. This also holds in browsers without scroll-driven animations. `arrowVariant="default"` (the default) is the round outlined arrow. `arrows` still decides when either style can show.
 - Set `--ks-reel-fade-size` (a length with a unit) on the Reel or an ancestor to choose the depth of the soft fade. Unset, it is 3rem where an arrow can show (2rem for plain arrows) and 1.5rem elsewhere.
@@ -51,9 +49,7 @@ Tabs now stores a function-valued selection or `defaultValue` without invoking t
 - The scroller is its own stacking context in every browser, so an arrow stays above row items that set a `z-index`.
 - Reel also treats `aria-selected="true"` as current. A row that already contains an element with `aria-selected="true"` (a tab, a listbox option) is now scrolled to it when the Reel gains room or the selection changes; when several items are marked, the first in DOM order is used, so an earlier selected element takes precedence over a later `aria-current` or `data-selected` item.
 
----
-
-### Add RollingNumber, a formatted number whose changed digits roll
+#### Add RollingNumber, a formatted number whose changed digits roll
 
 `@keystoneui/react/rolling-number` prints `value` exactly as `Intl.NumberFormat(locale, format)` does and, when `value` changes, rolls only the digits that changed, one row each, up when the value rose and down when it fell (`trend` fixes the direction). The roll is a CSS transition timed by `--duration-slow` and is skipped under `prefers-reduced-motion` and with `animated={false}`. In animated mode, assistive technology receives one visually hidden formatted value and the moving digits are hidden. With `animated={false}`, the visible text is the accessible value. Copying the number gives the same text as copying the plain formatted number, once (tested in Chromium). The default locale is `en-US`; for consistent server and client text, use the same value and formatting options, a locale supported by both runtimes, and compatible Intl locale data. A number that gains or loses a digit changes width at once, and in mixed-direction text, the placement of digit groups, signs, currency and percent symbols can differ from plain text.
 
