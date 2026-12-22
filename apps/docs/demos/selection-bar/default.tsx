@@ -16,7 +16,7 @@ export default function SelectionBarDefault() {
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="relative flex min-h-[220px] items-end justify-center pb-4">
+    <div className="relative flex min-h-[220px] w-full items-end justify-center pb-4">
       <Button
         className="absolute top-4 right-4"
         onClick={() => setOpen((o) => !o)}

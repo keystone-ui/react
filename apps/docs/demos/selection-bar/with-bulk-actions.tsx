@@ -36,7 +36,7 @@ export default function SelectionBarWithBulkActions() {
   return (
     // The controls sit at the top and the bar at the bottom, so the controls
     // stay put when the bar closes and takes its height with it.
-    <div className="relative flex min-h-[260px] flex-col items-center justify-between gap-4 py-4">
+    <div className="relative flex min-h-[260px] w-full flex-col items-center justify-between gap-4 py-4">
       <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-border bg-muted/30 px-4 py-3 text-sm">
         <span className="text-muted-foreground">Selected:</span>
         {/* Room for "20", so the buttons don't move when the count grows. */}
