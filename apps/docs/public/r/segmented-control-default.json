@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented-control-default",
+  "title": "Segmented Control Default",
+  "description": "Segmented Control example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/segmented-control.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/segmented-control/default.tsx",
+      "content": "\"use client\";\n\nimport {\n  SegmentedControl,\n  SegmentedControlItem,\n} from \"@keystoneui/react/segmented-control\";\n\nexport default function SegmentedControlDefault() {\n  return (\n    <SegmentedControl aria-label=\"Calendar view\" defaultValue=\"week\">\n      <SegmentedControlItem value=\"day\">Day</SegmentedControlItem>\n      <SegmentedControlItem value=\"week\">Week</SegmentedControlItem>\n      <SegmentedControlItem value=\"month\">Month</SegmentedControlItem>\n    </SegmentedControl>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}
