@@ -1,0 +1,28 @@
+---
+version: "1.0.0-beta.32"
+date: "2026-12-22"
+description: "What shipped in v1.0.0-beta.32"
+excerpt: "2 changes in this release."
+---
+
+### Minor changes
+
+#### Choose one option with SegmentedControl
+
+Use `SegmentedControl` and `SegmentedControlItem` from `@keystoneui/react/segmented-control` for a row of short choices. Arrow keys move the selection, and pressing the selected item keeps it selected. Pass `name` to include the value in a form.
+
+### Patch changes
+
+#### SelectionBar stays dark in both themes and uses consistent text sizes
+
+In dark mode, the bar now uses your theme's popover surface and text colors. In light mode, it keeps the inverted page colors. The change applies to fixed, sticky and inline bars.
+
+Labels, actions, links and keyboard hints use 14px medium text at every width. Buttons and links use the small control size (32px by default).
+
+### Blocks and registry
+
+Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
+
+#### leads-01 adds a floating bar for selected leads
+
+Select leads to change their stage or owner, toggle tags, export a CSV, copy rows or delete with confirmation and Undo. The bar stays dark in both themes. The View menu exports the current results as CSV.
