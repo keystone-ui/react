@@ -55,7 +55,7 @@ export default function TableWithPagination() {
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <Table hoverable>
         <TableHeader>
           <TableRow>

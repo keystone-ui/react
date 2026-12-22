@@ -7,7 +7,7 @@ export default function IconPickerDefault() {
   const [value, setValue] = useState<string | null>("rocket blue");
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-3">
       <p className="flex items-center gap-2 text-sm">
         <IconPickerValue fallback="No icon" value={value} />
         <code className="text-muted-foreground">{value ?? "null"}</code>
