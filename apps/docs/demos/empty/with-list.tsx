@@ -16,7 +16,7 @@ import {
 
 export default function EmptyWithList() {
   return (
-    <Empty className="max-w-md">
+    <Empty className="max-w-md px-0 sm:px-6">
       <EmptyHeader>
         <EmptyTitle>Get Started</EmptyTitle>
         <EmptyDescription>

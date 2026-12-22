@@ -76,7 +76,10 @@ export const Demo: Story = {
     <WorstCaseFrame>
       <div className="flex flex-col gap-6">
         <CheckboxGroup />
-        <CheckboxPillGroup />
+        {/* Match the docs preview. A column stretches the card and hides a collapsed width. */}
+        <div className="flex justify-center">
+          <CheckboxPillGroup />
+        </div>
       </div>
     </WorstCaseFrame>
   ),

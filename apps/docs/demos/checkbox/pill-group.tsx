@@ -21,7 +21,7 @@ const options = [
 
 export default function CheckboxPillGroup() {
   return (
-    <Card className="py-4 shadow-none">
+    <Card className="w-full max-w-lg py-4 shadow-none">
       <CardContent className="px-4">
         <form>
           <FieldGroup>
@@ -30,10 +30,10 @@ export default function CheckboxPillGroup() {
               <FieldDescription>
                 Select the option that best describes how you heard about us.
               </FieldDescription>
-              <FieldGroup className="flex flex-row flex-wrap gap-2 rounded-full">
+              <FieldGroup className="flex flex-row flex-wrap gap-2">
                 {options.map((option) => (
                   <FieldLabel
-                    className="w-fit!"
+                    className="w-fit! rounded-full!"
                     htmlFor={option.value}
                     key={option.value}
                   >

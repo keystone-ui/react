@@ -13,7 +13,7 @@ import {
 
 export default function CircularProgressCustomCenterContent() {
   return (
-    <div className="flex items-center gap-6">
+    <div className="flex flex-wrap items-center justify-center gap-6">
       <CircularProgress color="success" size="lg" value={85}>
         <CircularProgressTrack />
         <CircularProgressIndicator />

@@ -16,7 +16,7 @@ import {
 
 export default function SelectionBarTones() {
   return (
-    <div className="flex min-h-[220px] flex-col items-center justify-end gap-4 pb-4">
+    <div className="flex min-h-[220px] w-full flex-col items-center justify-end gap-4 pb-4">
       <SelectionBar open position="inline">
         <SelectionBarClose />
         <SelectionBarGroup>

@@ -19,7 +19,7 @@ import {
 
 export default function TabsScrollable() {
   return (
-    <div style={{ maxWidth: 480 }}>
+    <div className="w-full max-w-120">
       <Tabs defaultValue="dashboard">
         <TabsList scrollable>
           <TabsTrigger value="dashboard">

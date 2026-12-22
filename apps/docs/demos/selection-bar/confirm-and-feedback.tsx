@@ -26,7 +26,7 @@ export default function SelectionBarConfirmAndFeedback() {
   return (
     // The controls sit at the top and the bar at the bottom, so the controls
     // stay put when the bar closes and takes its height with it.
-    <div className="flex min-h-[220px] flex-col items-center justify-between gap-4 py-4">
+    <div className="flex min-h-[220px] w-full flex-col items-center justify-between gap-4 py-4">
       <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
         <button
           className="cursor-pointer rounded-md border border-border bg-background px-2 py-1 text-xs hover:bg-accent"

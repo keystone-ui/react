@@ -49,8 +49,11 @@ export default function StatDirection() {
   return (
     <div className="flex w-full max-w-xl flex-col divide-y">
       {rows.map((row) => (
-        <div className="flex items-baseline gap-4 py-3" key={row.label}>
-          <div className="min-w-0 flex-1">
+        <div
+          className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3"
+          key={row.label}
+        >
+          <div>
             <div className="font-medium text-muted-foreground text-xs">
               {row.label}
             </div>
@@ -61,7 +64,7 @@ export default function StatDirection() {
               </StatDelta>
             </StatValue>
           </div>
-          <p className="shrink-0 text-muted-foreground text-xs">{row.note}</p>
+          <p className="text-muted-foreground text-xs">{row.note}</p>
         </div>
       ))}
     </div>

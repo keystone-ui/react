@@ -10,7 +10,7 @@ import {
 
 export default function CarouselVertical() {
   return (
-    <Carousel className="max-w-xs" orientation="vertical">
+    <Carousel className="my-8 w-full max-w-xs" orientation="vertical">
       <CarouselContent className="h-[240px]">
         {Array.from({ length: 5 }).map((_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: static demo list

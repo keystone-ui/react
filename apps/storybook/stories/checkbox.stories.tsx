@@ -393,19 +393,19 @@ const pillOptions = [
 export const PillCheckboxGroup: Story = {
   name: "Pill Checkbox Group",
   render: () => (
-    <Card className="py-4 shadow-none">
+    <Card className="w-full max-w-lg py-4 shadow-none">
       <CardContent className="px-4">
         <form>
           <FieldGroup>
             <FieldSet className="gap-4">
               <FieldLegend>How did you hear about us?</FieldLegend>
-              <FieldDescription className="line-clamp-1">
+              <FieldDescription>
                 Select the option that best describes how you heard about us.
               </FieldDescription>
-              <FieldGroup className="flex flex-row flex-wrap gap-2 rounded-full">
+              <FieldGroup className="flex flex-row flex-wrap gap-2">
                 {pillOptions.map((option) => (
                   <FieldLabel
-                    className="w-fit!"
+                    className="w-fit! rounded-full!"
                     htmlFor={`pill-${option.value}`}
                     key={option.value}
                   >
