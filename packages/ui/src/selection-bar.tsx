@@ -400,11 +400,10 @@ function SelectionBar({
   );
 }
 
-// The bar inverts against the page, as Tooltip does: `foreground` paints it
-// and `background` is the ink on it. Every tint below is drawn from those two,
-// so a custom theme reaches the bar too.
+// Invert the light page and use the raised popover surface on a dark page.
+// Keep the ink local to the bar so custom children still see the page tokens.
 const barInnerClass =
-  "pointer-events-auto flex w-fit max-w-full rounded-2xl border border-background/15 bg-foreground text-background shadow-xl ring-1 ring-foreground/20 transition-[opacity,translate] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))";
+  "pointer-events-auto flex w-fit max-w-full rounded-2xl border border-(color:--ks-selection-bar-ink)/15 bg-foreground font-medium text-sm text-(color:--ks-selection-bar-ink) shadow-xl ring-1 ring-foreground/20 [--ks-selection-bar-ink:var(--background)] dark:bg-popover dark:ring-popover/20 dark:[--ks-selection-bar-ink:var(--popover-foreground)] transition-[opacity,translate] duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1))";
 // The actions scroll inside the painted bar, not the bar itself, so the fade
 // at an edge with more to scroll masks the actions and not the bar's own
 // border and fill. Without it, actions past the end of a narrow bar were
@@ -428,7 +427,7 @@ function SelectionBarGroup({
   return (
     <div
       className={cn(
-        "flex h-8 shrink-0 items-center gap-1.5 border-background/15 border-r pr-2 first:pl-2",
+        "border-(color:--ks-selection-bar-ink)/15 flex h-(--ks-control-sm,2rem) shrink-0 items-center gap-1.5 border-r pr-2 first:pl-2",
         className
       )}
       data-slot="selection-bar-group"
@@ -460,7 +459,7 @@ function SelectionBarLabel({
   // centred, so a narrower digit would slide every action under the pointer.
   return (
     <span
-      className={cn("font-medium text-xs tabular-nums sm:text-sm", className)}
+      className={cn("tabular-nums", className)}
       data-slot="selection-bar-label"
       id={id ?? context?.labelId}
       ref={ref}
@@ -479,7 +478,7 @@ function SelectionBarBullet({
   return (
     <span
       aria-hidden="true"
-      className={cn("text-background/50", className)}
+      className={cn("text-(color:--ks-selection-bar-ink)/50", className)}
       data-slot="selection-bar-bullet"
       {...props}
     >
@@ -490,13 +489,13 @@ function SelectionBarBullet({
 
 /** Parts sit in a Base UI Toolbar, which keeps a disabled item focusable. */
 const itemClass =
-  "focus-visible:outline-background/60 data-disabled:cursor-not-allowed data-disabled:opacity-50";
+  "focus-visible:outline-(color:--ks-selection-bar-ink)/60 data-disabled:cursor-not-allowed data-disabled:opacity-50";
 
 // Every hover tint below has an `active:` twin. It is the press feedback on a
 // phone, which never hovers, and it replaces Button's own `active:` colours,
-// which are drawn for the page and flashed light on the inverted bar.
+// which are drawn for the page and flashed light on the dark bar.
 const linkClass =
-  "h-7 rounded-md px-2 text-xs font-medium text-inherit hover:bg-background/10 hover:text-inherit active:bg-background/10 active:text-inherit";
+  "rounded-md px-2 text-inherit hover:bg-(color:--ks-selection-bar-ink)/10 hover:text-inherit active:bg-(color:--ks-selection-bar-ink)/10 active:text-inherit";
 
 function SelectionBarLink({
   className,
@@ -526,7 +525,7 @@ function SelectionBarSeparator({
   return (
     <ToolbarPrimitive.Separator
       className={mergeClassName(
-        "h-6 w-px shrink-0 bg-background/15",
+        "bg-(color:--ks-selection-bar-ink)/15 h-6 w-px shrink-0",
         className
       )}
       data-slot="selection-bar-separator"
@@ -541,21 +540,17 @@ const selectionBarButtonVariants = cva(
     variants: {
       tone: {
         default:
-          "hover:bg-background/10 active:bg-background/10 aria-expanded:bg-background/10",
-        // The bar is an inverted surface — dark on a light page, light on a
-        // dark one — so a status token tuned for the page reads wrong on it.
-        // Mixing it toward --background moves it the right way in both
-        // modes: lighter on the dark bar, darker on the light bar. Mixed in
-        // oklab, not oklch: white is `oklch(1 0 0)`, hue 0, so an oklch mix
-        // drags green's hue toward red and Export renders yellow.
+          "hover:bg-(color:--ks-selection-bar-ink)/10 active:bg-(color:--ks-selection-bar-ink)/10 aria-expanded:bg-(color:--ks-selection-bar-ink)/10",
+        // Mix toward the bar's light text for contrast. Use oklab to
+        // keep the hue stable when the text token is white.
         success:
-          "text-[color-mix(in_oklab,var(--success)_70%,var(--background))] hover:bg-success/15 hover:text-[color-mix(in_oklab,var(--success)_55%,var(--background))] active:bg-success/15 active:text-[color-mix(in_oklab,var(--success)_55%,var(--background))]",
+          "text-[color-mix(in_oklab,var(--success)_70%,var(--ks-selection-bar-ink))] hover:bg-success/15 hover:text-[color-mix(in_oklab,var(--success)_55%,var(--ks-selection-bar-ink))] active:bg-success/15 active:text-[color-mix(in_oklab,var(--success)_55%,var(--ks-selection-bar-ink))]",
         destructive:
-          "text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))] hover:bg-destructive/15 hover:text-[color-mix(in_oklab,var(--destructive)_55%,var(--background))] active:bg-destructive/15 active:text-[color-mix(in_oklab,var(--destructive)_55%,var(--background))]",
+          "text-[color-mix(in_oklab,var(--destructive)_70%,var(--ks-selection-bar-ink))] hover:bg-destructive/15 hover:text-[color-mix(in_oklab,var(--destructive)_55%,var(--ks-selection-bar-ink))] active:bg-destructive/15 active:text-[color-mix(in_oklab,var(--destructive)_55%,var(--ks-selection-bar-ink))]",
       },
       shape: {
-        text: "h-8 rounded-lg px-2.5 text-[13px]",
-        icon: "size-8 rounded-lg",
+        text: "rounded-lg px-2.5",
+        icon: "rounded-lg",
       },
     },
     defaultVariants: {
@@ -567,24 +562,24 @@ const selectionBarButtonVariants = cva(
 
 /** The confirm step paints the destructive tint whatever the tone. */
 const confirmingClass =
-  "bg-destructive/15 text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))] hover:bg-destructive/25 hover:text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))] active:bg-destructive/25 active:text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))]";
+  "bg-destructive/15 text-[color-mix(in_oklab,var(--destructive)_70%,var(--ks-selection-bar-ink))] hover:bg-destructive/25 hover:text-[color-mix(in_oklab,var(--destructive)_70%,var(--ks-selection-bar-ink))] active:bg-destructive/25 active:text-[color-mix(in_oklab,var(--destructive)_70%,var(--ks-selection-bar-ink))]";
 
 /**
  * A failed label reads as a failure whatever the tone: the destructive ink,
  * mixed toward the bar as the destructive tone is.
  */
 const failedClass =
-  "text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))]";
+  "text-[color-mix(in_oklab,var(--destructive)_70%,var(--ks-selection-bar-ink))]";
 
 // Below 42rem of room (a phone, or a narrow column) an action that has an icon
 // shows the icon alone: its text stays as the accessible name, visually
 // hidden. Keyboard hints go too; a phone has no keys to press.
 const NARROW_LABEL = "@max-2xl/selection-bar:sr-only";
 const NARROW_ICON_BUTTON =
-  "@max-2xl/selection-bar:w-8 @max-2xl/selection-bar:px-0";
+  "@max-2xl/selection-bar:w-(--ks-control-sm,2rem) @max-2xl/selection-bar:px-0";
 
 const kbdClass =
-  "ml-0.5 border-background/20 bg-transparent text-background/60 @max-2xl/selection-bar:hidden";
+  "ml-0.5 border-(color:--ks-selection-bar-ink)/20 bg-transparent text-sm text-(color:--ks-selection-bar-ink)/60 @max-2xl/selection-bar:hidden";
 
 /**
  * Wraps the text beside an icon in a span the bar can hide when narrow.
