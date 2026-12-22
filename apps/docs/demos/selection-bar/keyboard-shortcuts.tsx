@@ -55,7 +55,7 @@ export default function SelectionBarKeyboardShortcuts() {
   }, [open]);
 
   return (
-    <div className="flex min-h-[220px] flex-col items-center justify-end gap-4 pb-4">
+    <div className="flex min-h-[220px] w-full flex-col items-center justify-end gap-4 pb-4">
       {open ? null : (
         <button
           className="cursor-pointer rounded-md border border-border bg-background px-2 py-1 text-xs hover:bg-accent"
