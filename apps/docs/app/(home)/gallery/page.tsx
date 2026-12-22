@@ -69,6 +69,11 @@ const categories = [
         description: "Single selection from a group",
       },
       {
+        name: "Segmented Control",
+        slug: "segmented-control",
+        description: "Choose one value from a row of short options",
+      },
+      {
         name: "Switch",
         slug: "switch",
         description: "Toggle switch for on/off states",

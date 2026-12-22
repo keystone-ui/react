@@ -18,6 +18,7 @@
     "textarea",
     "checkbox",
     "radio-group",
+    "segmented-control",
     "switch",
     "native-select",
     "combobox",

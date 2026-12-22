@@ -112,7 +112,8 @@
     "./attachment": "./src/attachment.tsx",
     "./prompt-input": "./src/prompt-input.tsx",
     "./suggestions": "./src/suggestions.tsx",
-    "./message-scroller": "./src/message-scroller.tsx"
+    "./message-scroller": "./src/message-scroller.tsx",
+    "./segmented-control": "./src/segmented-control.tsx"
   },
   "scripts": {
     "build": "tsup",
@@ -494,6 +495,10 @@
       "./message-scroller": {
         "types": "./dist/message-scroller.d.ts",
         "default": "./dist/message-scroller.js"
+      },
+      "./segmented-control": {
+        "types": "./dist/segmented-control.d.ts",
+        "default": "./dist/segmented-control.js"
       }
     }
   },

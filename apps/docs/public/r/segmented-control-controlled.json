@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented-control-controlled",
+  "title": "Segmented Control Controlled",
+  "description": "Segmented Control example: Controlled.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/segmented-control.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/segmented-control/controlled.tsx",
+      "content": "\"use client\";\n\nimport {\n  SegmentedControl,\n  SegmentedControlItem,\n} from \"@keystoneui/react/segmented-control\";\nimport { useId, useState } from \"react\";\n\nexport default function SegmentedControlControlled() {\n  const descriptionId = useId();\n  const [mode, setMode] = useState(\"private\");\n  return (\n    <div className=\"flex w-80 max-w-full flex-col gap-3 text-center\">\n      <SegmentedControl\n        aria-label=\"Answer mode\"\n        aria-describedby={descriptionId}\n        className=\"w-full\"\n        onValueChange={setMode}\n        value={mode}\n      >\n        <SegmentedControlItem value=\"private\">\n          Private buttons\n        </SegmentedControlItem>\n        <SegmentedControlItem value=\"poll\">Native poll</SegmentedControlItem>\n      </SegmentedControl>\n      <p className=\"text-muted-foreground text-sm\" id={descriptionId}>\n        {mode === \"private\"\n          ? \"Players answer in private.\"\n          : \"Players vote in a poll.\"}\n      </p>\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

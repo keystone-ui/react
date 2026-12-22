@@ -2532,6 +2532,23 @@
       ]
     },
     {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented Control",
+      "description": "A row of equal-width options for choosing one value at a time.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/segmented-control.tsx",
+          "target": "@ui/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "signin-01",
       "type": "registry:block",
       "title": "Sign in 01",
@@ -11079,6 +11096,96 @@
       "files": [
         {
           "path": "apps/docs/demos/rolling-number/stat.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control-controlled",
+      "type": "registry:example",
+      "title": "Segmented Control Controlled",
+      "description": "Segmented Control example: Controlled.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/segmented-control/controlled.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control-default",
+      "type": "registry:example",
+      "title": "Segmented Control Default",
+      "description": "Segmented Control example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/segmented-control/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control-disabled",
+      "type": "registry:example",
+      "title": "Segmented Control Disabled",
+      "description": "Segmented Control example: Disabled.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/segmented-control/disabled.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control-icons",
+      "type": "registry:example",
+      "title": "Segmented Control Icons",
+      "description": "Segmented Control example: Icons.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/segmented-control/icons.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control-pill",
+      "type": "registry:example",
+      "title": "Segmented Control Pill",
+      "description": "Segmented Control example: Pill.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/segmented-control/pill.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control-sizes",
+      "type": "registry:example",
+      "title": "Segmented Control Sizes",
+      "description": "Segmented Control example: Sizes.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/segmented-control/sizes.tsx",
           "type": "registry:example"
         }
       ]

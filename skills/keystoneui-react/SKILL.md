@@ -115,7 +115,7 @@ These are always enforced. Each links to a file with code pairs.
 - **`<Form>` renders a `<form>` element.** Use `onSubmit` directly.
 - **`InputGroup` requires `InputGroupInput`/`InputGroupTextarea`.** Never raw `Input` inside `InputGroup`.
 - **Buttons inside inputs use `InputGroupAddon`** (and optionally `InputGroupButton`).
-- **Option sets (2–7 choices) use `ToggleGroup`.** Don't loop `Button` with manual active state.
+- **Short option sets.** Use `SegmentedControl` for one persistent choice, or `ToggleGroup` for options you can turn off or combine.
 - **`FieldSet` + `FieldLegend` for grouped checkboxes/radios.** `FieldLegend` accepts `variant="label"` for inline forms.
 - **Validation: `aria-invalid` on the control + `FieldError` (or `ErrorMessage`).** Don't use `data-invalid` on `Field` — it doesn't style anything in Keystone UI.
 - **Disabled: `disabled` on the control; optionally `data-disabled` on `Field`** to dim the `FieldLabel` via the `group/field` selector.
@@ -264,7 +264,7 @@ Full guidance, including which tokens the shadcn sidebar reads:
 | Action / button | `Button` (variants: `default`, `secondary`, `outline`, `ghost`, `destructive`, `link`) |
 | Form layout | `Form` + `FieldGroup` + `Field` |
 | Text input | `Input`, `Textarea`, `InputGroup` (with addons), `InputOTP` |
-| Choice (one of many) | `Select`, `Combobox` (searchable), `RadioGroup`, `NativeSelect` |
+| Choice (one of many) | `Select`, `Combobox` (searchable), `RadioGroup`, `SegmentedControl` (short, mutually exclusive options), `NativeSelect` |
 | Choice (toggle) | `ToggleGroup` (2–5 options), `Switch` (boolean), `Checkbox` |
 | Filter a list in place | `FilterChips` for one non-clearable value with result counts; `ToggleGroup` or `TagGroup` (`multiple`) when the choice can be cleared or several are picked at once |
 | Date / time | `DateInput` (native browser field), `Calendar`; a date picker is not a component: compose `Popover` + `Calendar` (+ `Button` or `InputGroup`), see the Date Picker page (`https://keystoneui.io/llms.mdx/docs/components/date-picker`); `Countdown` for the time left until a deadline, such as an offer or a bet closing (compact `01:36:53` or `variant="labelled"`; set `target` in an effect or an event handler, never during render; a deadline that matters must be enforced on the server); `useCountdown` returns the same parts as numbers, for a layout of your own; `RelativeTime` for a time in the past shown relative to now, such as last active or an activity feed ("2 weeks ago", a `<time>` with `dateTime`; never format "ago" strings by hand; `useRelativeTime` returns the value and unit) |
@@ -329,9 +329,9 @@ Install a block: `npx shadcn@latest add https://keystoneui.io/r/<name>.json`. Or
 
 ## Component List
 
-82 components, all importable from `@keystoneui/react/{kebab-case-name}`:
+83 components, all importable from `@keystoneui/react/{kebab-case-name}`:
 
-`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `attachment`, `avatar`, `badge`, `breadcrumb`, `bubble`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `code-highlight`, `collapsible`, `color-picker`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `hover-card`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `marker`, `message`, `message-scroller`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `prompt-input`, `questionnaire`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `sortable-list`, `spinner`, `stat`, `stepper`, `strings`, `suggestions`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`, `trace`, `use-highlighted-code`.
+`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `attachment`, `avatar`, `badge`, `breadcrumb`, `bubble`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `code-highlight`, `collapsible`, `color-picker`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `hover-card`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `marker`, `message`, `message-scroller`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `prompt-input`, `questionnaire`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `segmented-control`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `sortable-list`, `spinner`, `stat`, `stepper`, `strings`, `suggestions`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`, `trace`, `use-highlighted-code`.
 
 ## Workflow
 

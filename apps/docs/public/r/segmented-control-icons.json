@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented-control-icons",
+  "title": "Segmented Control Icons",
+  "description": "Segmented Control example: Icons.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/segmented-control.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/segmented-control/icons.tsx",
+      "content": "\"use client\";\n\nimport {\n  SegmentedControl,\n  SegmentedControlItem,\n} from \"@keystoneui/react/segmented-control\";\nimport { Columns3, LayoutGrid, List } from \"lucide-react\";\n\nexport default function SegmentedControlIcons() {\n  return (\n    <SegmentedControl aria-label=\"Project layout\" defaultValue=\"list\">\n      <SegmentedControlItem aria-label=\"List\" value=\"list\">\n        <List />\n      </SegmentedControlItem>\n      <SegmentedControlItem aria-label=\"Grid\" value=\"grid\">\n        <LayoutGrid />\n      </SegmentedControlItem>\n      <SegmentedControlItem aria-label=\"Board\" value=\"board\">\n        <Columns3 />\n      </SegmentedControlItem>\n    </SegmentedControl>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}
