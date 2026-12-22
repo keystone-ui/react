@@ -9,7 +9,7 @@ Keystone UI ships **two complementary form patterns**. Use whichever fits — th
 - Choosing a form control
 - `InputGroup` requires `InputGroupInput` / `InputGroupTextarea`
 - Buttons inside inputs use `InputGroupAddon`
-- Option sets (2–7 choices) use `ToggleGroup`
+- Short option sets
 - `FieldSet` + `FieldLegend` for grouped controls
 - Validation — `aria-invalid` on the control + an error component
 - Disabled state — `disabled` on the control; `data-disabled` on `Field` dims `FieldLabel`
@@ -85,7 +85,7 @@ You can use `<Form>` (the `<form>` element) on the outside and the rich `Field` 
 | Native select (no JS popup) | `NativeSelect` |
 | Boolean (settings-style) | `Switch` |
 | Boolean (forms-style) | `Checkbox` |
-| Single choice from a few options | `RadioGroup` |
+| Single choice from a few options | `RadioGroup` or `SegmentedControl` for short labels in a row |
 | Toggle between 2–5 options | `ToggleGroup` + `ToggleGroupItem` |
 | Turn several things on in a row (sources, channels) | `Toggle` with `indicator="check"`, or `indicator="checkbox"` for a long or wrapping row; a `multiple` `ToggleGroup` takes `indicator` once on the group |
 | OTP / verification code | `InputOTP` |
@@ -138,14 +138,26 @@ import { Search } from "lucide-react";
 
 ---
 
-## Option sets (2–7 choices) use `ToggleGroup`
+## Short option sets
 
-Don't loop `Button` components with active state.
+For a single setting, use `SegmentedControl`. Give the group a label and an initial value. The selection stays in place when you press it again. Put any description outside the control and reference it with `aria-describedby`.
+
+```tsx
+import { SegmentedControl, SegmentedControlItem } from "@keystoneui/react/segmented-control";
+
+<SegmentedControl aria-label="Theme" defaultValue="system" name="theme">
+  <SegmentedControlItem value="light">Light</SegmentedControlItem>
+  <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
+  <SegmentedControlItem value="system">System</SegmentedControlItem>
+</SegmentedControl>
+```
+
+Use `ToggleGroup` for options you can turn off or combine.
 
 ```tsx
 import { ToggleGroup, ToggleGroupItem } from "@keystoneui/react/toggle-group";
 
-<ToggleGroup>
+<ToggleGroup aria-label="Frequency">
   <ToggleGroupItem value="daily">Daily</ToggleGroupItem>
   <ToggleGroupItem value="weekly">Weekly</ToggleGroupItem>
   <ToggleGroupItem value="monthly">Monthly</ToggleGroupItem>
@@ -157,11 +169,11 @@ For labelled groups, wrap with `Field` (rich pattern):
 ```tsx
 <Field orientation="horizontal">
   <FieldLabel id="theme-label">Theme</FieldLabel>
-  <ToggleGroup aria-labelledby="theme-label">
-    <ToggleGroupItem value="light">Light</ToggleGroupItem>
-    <ToggleGroupItem value="dark">Dark</ToggleGroupItem>
-    <ToggleGroupItem value="system">System</ToggleGroupItem>
-  </ToggleGroup>
+  <SegmentedControl aria-labelledby="theme-label" defaultValue="system">
+    <SegmentedControlItem value="light">Light</SegmentedControlItem>
+    <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
+    <SegmentedControlItem value="system">System</SegmentedControlItem>
+  </SegmentedControl>
 </Field>
 ```
 

@@ -1,0 +1,127 @@
+---
+title: SegmentedControl
+description: A row of equal-width options for choosing one value at a time.
+contentType: Reference
+---
+
+<ComponentPreview name="segmented-control-default" />
+
+## Installation
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/segmented-control.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @base-ui/react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="segmented-control-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@keystoneui/react/segmented-control";
+```
+
+```tsx
+<SegmentedControl aria-label="Calendar view" defaultValue="week">
+  <SegmentedControlItem value="day">Day</SegmentedControlItem>
+  <SegmentedControlItem value="week">Week</SegmentedControlItem>
+  <SegmentedControlItem value="month">Month</SegmentedControlItem>
+</SegmentedControl>
+```
+
+Give the group an accessible name with `aria-label` or `aria-labelledby`. Set `defaultValue` to start with a selection. Pressing the selected item keeps it selected.
+
+Use [ToggleGroup](/docs/components/toggle-group) for choices you can turn off or combine. Use [Tabs](/docs/components/tabs) when each option opens its own panel.
+
+## Composition
+
+```text
+SegmentedControl
+└── SegmentedControlItem
+```
+
+The control uses a radio group. Tab moves focus into the group, and arrow keys select the next or previous available item. Pass `name` to include the selected value in a form.
+
+## Examples
+
+### Sizes
+
+Use `size="sm"` for a 32px toolbar or leave the group at its 40px default for forms. The [density setting](/docs/concepts/control-sizing) adjusts these heights.
+
+<ComponentPreview name="segmented-control-sizes" />
+
+### Pill
+
+Set `shape="pill"` to round the ends of the track and the sliding indicator. Long labels wrap and the row grows to fit them.
+
+<ComponentPreview name="segmented-control-pill" />
+
+### Icons
+
+Give each icon-only item an `aria-label` that describes the option.
+
+<ComponentPreview name="segmented-control-icons" />
+
+### Controlled
+
+Use `value` and `onValueChange` to control the selection. Link the group to a separate description with `aria-describedby`.
+
+If a change needs confirmation, keep the proposed value in separate state. The indicator stays on the current `value` until you update it. With reduced motion enabled, it moves immediately.
+
+<ComponentPreview name="segmented-control-controlled" />
+
+### Disabled
+
+Disable an unavailable option on the item or disable every option on the group.
+
+<ComponentPreview name="segmented-control-disabled" />
+
+## API reference
+
+### SegmentedControl
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultValue` | `string` | - | Initial selection for an uncontrolled group |
+| `value` | `string` | - | Controlled selection |
+| `onValueChange` | `(value: string, details: RadioGroup.ChangeEventDetails) => void` | - | Called when the selection changes |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Minimum height of the entire control, 32, 40 or 48px at the default density |
+| `shape` | `"rounded" \| "pill"` | `"rounded"` | Corner shape of the track and indicator |
+| `name` | `string` | - | Field name for form submission |
+| `form` | `string` | - | ID of the form that owns the group |
+| `required` | `boolean` | `false` | Require a selection before submission |
+| `readOnly` | `boolean` | `false` | Keep the current value and prevent changes |
+| `disabled` | `boolean` | `false` | Disable all options |
+| `className` | `string \| (state) => string` | - | Add classes such as `w-full` to fill the available width |
+
+### SegmentedControlItem
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | Required | Unique value within this group |
+| `disabled` | `boolean` | `false` | Disable this option |
+| `className` | `string \| (state) => string` | - | Add classes based on the item's state, including `checked` |

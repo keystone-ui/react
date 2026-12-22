@@ -566,4 +566,10 @@ export const ui: RegistryItem[] = [
     registryDependencies: ["button"],
     files: [{ path: "ui/message-scroller.tsx", type: "registry:ui" }],
   },
+  {
+    name: "segmented-control",
+    type: "registry:ui",
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    files: [{ path: "ui/segmented-control.tsx", type: "registry:ui" }],
+  },
 ];

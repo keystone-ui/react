@@ -23,7 +23,7 @@ import {
   useState,
 } from "react";
 import { Reel } from "./reel";
-import { cn, mergeClassName } from "./utils";
+import { cn, mergeClassName, SLIDING_INDICATOR_MOTION } from "./utils";
 
 type TabsValue = string | number | null;
 type TabsListVariant = "default" | "line";
@@ -1049,7 +1049,7 @@ function TabsIndicator({
           // `duration-*` or `ease-*` in `className` still replaces the
           // default; `transition-none` keeps that duration from applying to
           // every property between slides.
-          "transition-none duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) data-sliding:transition-[translate,width,height]",
+          SLIDING_INDICATOR_MOTION,
           // Default variant: pill/card sliding behind active tab
           "group-data-[variant=default]/tabs-list:rounded-md group-data-[variant=default]/tabs-list:bg-background group-data-[variant=default]/tabs-list:shadow-sm",
           "group-data-[variant=default]/tabs-list:group-data-[shape=pill]/tabs-list:rounded-full",
