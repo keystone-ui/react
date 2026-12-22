@@ -3266,7 +3266,7 @@
       "name": "leads-01",
       "type": "registry:block",
       "title": "Leads 01",
-      "description": "A CRM leads list: saved views with counts, a pipeline summary, and a sortable, selectable leads table with pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.",
+      "description": "A CRM leads list: saved views with counts, a pipeline summary, and a sortable leads table with a floating bulk action bar, tags, pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.",
       "dependencies": [
         "lucide-react"
       ],
@@ -3293,12 +3293,14 @@
         "https://keystoneui.io/r/reel.json",
         "https://keystoneui.io/r/relative-time.json",
         "https://keystoneui.io/r/resizable.json",
+        "https://keystoneui.io/r/selection-bar.json",
         "https://keystoneui.io/r/spinner.json",
         "https://keystoneui.io/r/stat.json",
         "https://keystoneui.io/r/table.json",
         "https://keystoneui.io/r/tabs.json",
         "https://keystoneui.io/r/textarea.json",
         "https://keystoneui.io/r/timeline.json",
+        "https://keystoneui.io/r/toast.json",
         "https://keystoneui.io/r/toggle.json",
         "https://keystoneui.io/r/tooltip.json",
         "https://keystoneui.io/r/use-media-query.json",
@@ -3316,6 +3318,14 @@
         },
         {
           "path": "registry/default/blocks/leads-01/components/leads-table.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/leads-selection-bar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/blocks/leads-01/components/csv.ts",
           "type": "registry:component"
         },
         {

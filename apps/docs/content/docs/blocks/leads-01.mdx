@@ -14,7 +14,7 @@ npx shadcn@latest add https://keystoneui.io/r/leads-01.json
 
 - **Saved views** as small buttons with a count on each: `Open`, `My leads`, `Won`, `Lost` and `All`. The active view is a secondary button and the rest are ghost buttons, on the same 32px rung as the actions beside them. They scroll in a [`Reel`](/docs/components/reel) on a phone, where Search, Filter, View and New lead turn to icons on the same row and Filter and View open as bottom sheets.
 - **Filter menu**: one `Filter` button in a [`Popover`](/docs/components/popover) with a [`Command`](/docs/components/command) search. Applied filters sit at the top of the menu as sentences (`Owner is not Ada Okonkwo`), and the button turns to the active style with a count, so a filter is never applied out of sight. Each filter opens its own page with an operator and its values, and a `⋯` menu with `Delete filter`: owner, stage and source as checkbox lists; company, contact and next step as text that `contains`, `does not contain` or `is`; value as `between`, `equal to`, `greater than` or `less than`; created and expected close with nine date operators, a [`Calendar`](/docs/components/calendar) and presets, shared with admin-01; upsell and has website as a [`Checkbox`](/docs/components/checkbox).
-- **View menu**: filters, sort, visible columns and row height behind one `View` button, each a row showing its current value that opens its own page, then export. However many settings there are, the toolbar stays at search, Filter, View and New lead.
+- **View menu**: filters, sort, visible columns and row height behind one `View` button, each a row showing its current value that opens its own page, then export the current view as CSV. However many settings there are, the toolbar stays at search, Filter, View and New lead.
 - **Each view keeps its own settings**, as Notion's views do: filters, sort, columns and row height belong to the view. `My leads` hides the Owner column and sorts by quiet time; `Won` and `Lost` hide Probability and Next step. A change makes a draft of that view, which survives switching tabs, and a dot on the `Filter` or `View` button shows it is not saved. `Save for everyone` and `Reset filters` sit in the filter menu, `Save for everyone` and `Reset view` in the View menu, and each changed row there carries the same dot.
 - **Save as new view**: from the View menu, a draft becomes a view of its own with a name and an icon from the [`IconPicker`](/docs/components/icon-picker), an emoji or a colored line icon, and the view it came from goes back to how it was saved. Saved views sit after a vertical [`Separator`](/docs/components/separator) in the tab row, with counts that include their filters. Every view's menu starts with its icon and name, which edit in place, and offers `Duplicate view`; the views people saved also end in `Delete view`. Views live in the page's state, so a reload starts over.
 - **Search** by company or contact, and an [`Empty`](/docs/components/empty) state with `Clear filters` when nothing matches.
@@ -30,6 +30,8 @@ npx shadcn@latest add https://keystoneui.io/r/leads-01.json
 - **Resizable columns**: drag a header's end edge, use the arrow keys on its handle, or double-click to reset. Built on [`TableColumnResizer`](/docs/components/table#resizable-columns) and `useTableColumnWidths`.
 - **Lead record page**: a company name (or anywhere on its row) opens the lead. The left column holds the company's details and contacts. The right column shows the pipeline stages (click one to move the lead, or Mark won and Mark lost), value and weighted value, days open, the next step and the stage history, with tabs for activities, emails, tasks, meetings and notes. A sent email shows two lines until you open it, and then reads in full with its attachments. Previous and next step through the list it was opened from.
 - **Sorting** from the column headers with [`TableSortButton`](/docs/components/table#sortable), and row selection with a select-all checkbox.
+- **Bulk actions** appear in a dark [Selection Bar](/docs/components/selection-bar) above the totals row. Move selected leads to an open stage, assign an owner, toggle tags, export a CSV, copy the ID, company and stage, or confirm deletion. Choose Undo in the [toast](/docs/components/toast) to restore deleted leads. Press Escape to clear the selection.
+- **Tags** include Hot, Enterprise, Upsell and Partner. Each click toggles the tag on each selected lead. A count shows when only some leads have the tag. Open a lead to see all its tags. The Upsell tag leaves the original sales relationship and the Upsell filter unchanged.
 
 `LeadsView` fills its parent's height, so render it in a fixed-height frame. The installed page wraps it in `h-dvh`, which follows the browser's toolbars as they show and hide. The sidebar in the preview is admin-01's [sidebar kit](/docs/reference/shadcn-sidebar), not part of this block.
 
@@ -72,10 +74,12 @@ const [to, setTo] = useState<Recipient[]>([]);
 - [Input Group](/docs/components/input-group)
 - [Popover](/docs/components/popover)
 - [Reel](/docs/components/reel)
+- [Selection Bar](/docs/components/selection-bar)
 - [Separator](/docs/components/separator)
 - [Stat](/docs/components/stat)
 - [Table](/docs/components/table)
 - [Tabs](/docs/components/tabs)
+- [Toast](/docs/components/toast)
 - [Toggle](/docs/components/toggle)
 
 ## Composition
@@ -86,10 +90,11 @@ LeadsView
 │   ├── Saved views (secondary / ghost buttons)
 │   └── Search · Filter (Popover › Command, a page per filter) · View (Popover, a page per setting) · New lead
 ├── Pipeline summary (4 × StatValue)
-└── LeadsTable
-    ├── TableHeader (sticky)
-    ├── TableBody (pinned checkbox, number and company columns)
-    └── TableFooter (docked, Calculate per column)
+├── LeadsTable
+│   ├── TableHeader (sticky)
+│   ├── TableBody (pinned checkbox, number and company columns)
+│   └── TableFooter (docked, Calculate per column)
+└── LeadsSelectionBar (sticky, above the totals)
 
 LeadDetail (replaces the list while a lead is open)
 ├── Record bar (back, previous, next, breadcrumb)
