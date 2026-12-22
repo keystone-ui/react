@@ -136,7 +136,9 @@
     }
   },
   "unreleased": {
-    "components": [],
+    "components": [
+      "segmented-control"
+    ],
     "blocks": [],
     "kits": []
   },

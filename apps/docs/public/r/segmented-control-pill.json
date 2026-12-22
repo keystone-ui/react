@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented-control-pill",
+  "title": "Segmented Control Pill",
+  "description": "Segmented Control example: Pill.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/segmented-control.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/segmented-control/pill.tsx",
+      "content": "\"use client\";\n\nimport {\n  SegmentedControl,\n  SegmentedControlItem,\n} from \"@keystoneui/react/segmented-control\";\n\nexport default function SegmentedControlPill() {\n  return (\n    <SegmentedControl\n      aria-label=\"Quiz mode\"\n      defaultValue=\"private\"\n      shape=\"pill\"\n    >\n      <SegmentedControlItem value=\"private\">Private quiz</SegmentedControlItem>\n      <SegmentedControlItem value=\"simultaneous\">\n        Simultaneous\n      </SegmentedControlItem>\n      <SegmentedControlItem value=\"live\">Live trivia</SegmentedControlItem>\n    </SegmentedControl>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

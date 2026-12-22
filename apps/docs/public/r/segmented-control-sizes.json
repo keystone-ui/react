@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented-control-sizes",
+  "title": "Segmented Control Sizes",
+  "description": "Segmented Control example: Sizes.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/segmented-control.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/segmented-control/sizes.tsx",
+      "content": "\"use client\";\n\nimport {\n  SegmentedControl,\n  SegmentedControlItem,\n} from \"@keystoneui/react/segmented-control\";\n\nexport default function SegmentedControlSizes() {\n  return (\n    <div className=\"flex flex-col items-center gap-4\">\n      {([\"sm\", \"default\", \"lg\"] as const).map((size) => (\n        <SegmentedControl\n          aria-label={`Range (${size})`}\n          defaultValue=\"7d\"\n          key={size}\n          size={size}\n        >\n          <SegmentedControlItem value=\"1d\">1D</SegmentedControlItem>\n          <SegmentedControlItem value=\"7d\">7D</SegmentedControlItem>\n          <SegmentedControlItem value=\"1m\">1M</SegmentedControlItem>\n          <SegmentedControlItem value=\"1y\">1Y</SegmentedControlItem>\n        </SegmentedControl>\n      ))}\n    </div>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

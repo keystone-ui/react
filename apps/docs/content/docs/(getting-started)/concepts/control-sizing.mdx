@@ -44,6 +44,8 @@ The components on the ladder, and the rungs each one offers:
 - **Button**: `xs`, `sm`, `default` and `lg`, plus the matching icon sizes.
 - **Toggle and ToggleGroup**: `sm`, `default` and `lg`, the same heights as
   Button at each shared size.
+- [SegmentedControl](/docs/components/segmented-control) offers `sm`, `default` and `lg`.
+  These heights are minimums so long labels can wrap.
 - **Input, InputGroup, SelectTrigger and NativeSelect**: `sm` and `default`.
 - **Table**: `sm`, `default` and `lg` on the table set the header and body row height together.
 - **Pagination**: its page links copy Button's sizes.
@@ -78,9 +80,9 @@ pagination, use `sm` throughout the card. A `size` prop is how you choose the
 tier; a literal `h-8` on one control would leave it behind when the density
 changes.
 
-### Only Button, Toggle and Table rows reach 48px
+### Controls that reach 48px
 
-`lg` exists only on Button, Toggle, ToggleGroup and Table rows. The input
+Button, Toggle, ToggleGroup, SegmentedControl and Table rows support `lg`. The input
 family stops at `default`, so a 48px row cannot contain a text field.
 
 ### Popup rows sit on the `sm` rung

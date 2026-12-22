@@ -22,3 +22,7 @@ export function mergeClassName<State>(
  * Command): 32px, the `sm` control rung, and 28px under `size="compact"`.
  */
 export const POPUP_ITEM_HEIGHT = "h-8 [[data-size=compact]_&]:h-7";
+
+/** Tabs and SegmentedControl slide the highlight only between selections. */
+export const SLIDING_INDICATOR_MOTION =
+  "transition-none duration-(--duration-base,180ms) ease-(--ease-ks-out,cubic-bezier(0.23,1,0.32,1)) data-sliding:transition-[translate,width,height]";

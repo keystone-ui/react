@@ -2238,6 +2238,36 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("rolling-number-stat", m.default),
     }))
   ),
+  "segmented-control-controlled": dynamic(() =>
+    import("./segmented-control/controlled").then((m) => ({
+      default: hydrated("segmented-control-controlled", m.default),
+    }))
+  ),
+  "segmented-control-default": dynamic(() =>
+    import("./segmented-control/default").then((m) => ({
+      default: hydrated("segmented-control-default", m.default),
+    }))
+  ),
+  "segmented-control-disabled": dynamic(() =>
+    import("./segmented-control/disabled").then((m) => ({
+      default: hydrated("segmented-control-disabled", m.default),
+    }))
+  ),
+  "segmented-control-icons": dynamic(() =>
+    import("./segmented-control/icons").then((m) => ({
+      default: hydrated("segmented-control-icons", m.default),
+    }))
+  ),
+  "segmented-control-pill": dynamic(() =>
+    import("./segmented-control/pill").then((m) => ({
+      default: hydrated("segmented-control-pill", m.default),
+    }))
+  ),
+  "segmented-control-sizes": dynamic(() =>
+    import("./segmented-control/sizes").then((m) => ({
+      default: hydrated("segmented-control-sizes", m.default),
+    }))
+  ),
   "select-controlled": dynamic(() =>
     import("./select/controlled").then((m) => ({
       default: hydrated("select-controlled", m.default),
