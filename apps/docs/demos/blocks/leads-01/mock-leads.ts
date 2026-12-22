@@ -8,6 +8,9 @@ export type LeadStage =
 
 export type LeadSource = "Referral" | "Event" | "Partner" | "Email" | "Website";
 
+export const LEAD_TAGS = ["Hot", "Enterprise", "Upsell", "Partner"] as const;
+export type LeadTag = (typeof LEAD_TAGS)[number];
+
 export interface Lead {
   company: string;
   contact: { name: string; role: string };
@@ -26,6 +29,8 @@ export interface Lead {
   record: LeadRecord;
   source: LeadSource;
   stage: LeadStage;
+  /** Editable labels. The original sales relationship is independent. */
+  tags?: readonly LeadTag[];
   upsell: boolean;
   /** For an upsell, the id of the won lead it grows from; null otherwise. */
   upsellOf: string | null;
@@ -48,10 +53,17 @@ export interface LeadRecord {
   website: string | null;
 }
 
-/** A change made on a record page, layered over the fixture. */
+/** Older data only carries the original upsell flag. */
+export function leadTags(lead: Lead): readonly LeadTag[] {
+  return lead.tags ?? (lead.upsell ? ["Upsell"] : []);
+}
+
+/** Record and bulk edits share the same overlay on the fixture. */
 export interface LeadEdit {
   expectedClose?: string;
   owner?: string;
+  stage?: LeadStage;
+  tags?: readonly LeadTag[];
   website?: string | null;
 }
 
@@ -207,7 +219,7 @@ const CITIES = [
   "Oslo, Norway",
   "Melbourne, Australia",
 ];
-const STAGE_ORDER: LeadStage[] = [
+export const OPEN_STAGES: LeadStage[] = [
   "new",
   "qualified",
   "proposal",
@@ -251,8 +263,8 @@ function recordFor(
   // The stages the lead passed through, oldest last, one step every few days.
   const reached =
     stage === "won" || stage === "lost"
-      ? [...STAGE_ORDER, stage]
-      : STAGE_ORDER.slice(0, STAGE_ORDER.indexOf(stage) + 1);
+      ? [...OPEN_STAGES, stage]
+      : OPEN_STAGES.slice(0, OPEN_STAGES.indexOf(stage) + 1);
   const moves = reached.length - 1;
   // Created between Sep 21 and today (day 88, Nov 28), late enough in the
   // spread that the date filter's presets each find leads, and early enough
@@ -321,6 +333,7 @@ const base: Omit<Lead, "upsellOf">[] = COMPANIES.map((company, index) => {
     quietFor: quietDaysOf(index),
     source: SOURCES[index % SOURCES.length],
     stage,
+    tags: index % 6 === 0 ? ["Upsell"] : [],
     upsell: index % 6 === 0,
     value,
     record: recordFor(

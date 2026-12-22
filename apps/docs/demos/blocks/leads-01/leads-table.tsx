@@ -44,7 +44,7 @@ import {
 import { GradientAvatar } from "./lead-avatar";
 import { count as countFormat, money, STAGE } from "./lead-format";
 import { GROUP_FIELDS, type GroupKey } from "./lead-views";
-import type { Lead } from "./mock-leads";
+import { type Lead, leadTags } from "./mock-leads";
 
 export type RowSize = "sm" | "default" | "lg";
 export type SortKey =
@@ -461,6 +461,7 @@ export function LeadsTable({
               return [header];
             }
             const isSelected = selected.has(lead.id);
+            const tags = leadTags(lead);
             const row = (
               <TableRow
                 className={cn("group/row", onOpenLead && "cursor-pointer")}
@@ -526,13 +527,15 @@ export function LeadsTable({
                     )}
                     {/* At a phone's 40% width the badge would leave the
                       name five letters; the record page still shows it. */}
-                    {lead.upsell ? (
+                    {tags.length > 0 ? (
                       <Badge
                         className="max-md:hidden"
+                        title={tags.join(", ")}
                         size="sm"
                         variant="outline"
                       >
-                        Upsell
+                        {tags[0]}
+                        {tags.length > 1 ? ` +${tags.length - 1}` : ""}
                       </Badge>
                     ) : null}
                   </span>
@@ -671,7 +674,11 @@ export function LeadsTable({
 
         {/* Takes the free height, so the totals dock to the bottom of the
             scroll area even when the rows don't fill it. */}
-        <div aria-hidden className="flex-1" />
+        {/* Leave room to scroll the last row above the floating bar. */}
+        <div
+          aria-hidden
+          className={cn("flex-1", selectedCount > 0 && "min-h-20")}
+        />
 
         {/* The totals: a second table sharing the column widths, sticky to
             the bottom while the rows scroll under it. On a phone the strip

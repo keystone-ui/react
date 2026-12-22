@@ -335,7 +335,7 @@ describe("SelectionBar", () => {
 
 describe("SelectionBarButton", () => {
   // A tap on a phone shows `:active` only. The bar's buttons replaced
-  // Button's hover colours with tints drawn for the inverted bar, but not its
+  // Button's hover colours with tints drawn for the dark bar, but not its
   // press, so a tap flashed the page's light accent on the dark bar.
   it("presses with the bar's own tints, not Button's page accent", () => {
     render(
@@ -346,7 +346,10 @@ describe("SelectionBarButton", () => {
       </SelectionBar>
     );
     const move = screen.getByRole("button", { name: "Move" });
-    expect(move).toHaveClass("active:bg-background/10", "active:text-inherit");
+    expect(move).toHaveClass(
+      "active:bg-(color:--ks-selection-bar-ink)/10",
+      "active:text-inherit"
+    );
     expect(screen.getByRole("button", { name: "Delete" })).toHaveClass(
       "active:bg-destructive/15"
     );
@@ -763,9 +766,9 @@ describe("SelectionBarButton", () => {
     const icon = button.querySelector("svg");
     expect(icon?.getAttribute("class")).toContain("lucide-circle-alert");
     // A failure tone drawn from the destructive token, mixed for the
-    // inverted bar as the destructive tone is.
+    // dark bar as the destructive tone is.
     expect(icon?.getAttribute("class")).toContain(
-      "text-[color-mix(in_oklab,var(--destructive)_70%,var(--background))]"
+      "text-[color-mix(in_oklab,var(--destructive)_70%,var(--ks-selection-bar-ink))]"
     );
   });
 

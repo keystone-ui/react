@@ -126,6 +126,7 @@ interface ViewMenuProps {
   hidden: ReadonlySet<string>;
   /** Deletes a saved view. Built-in views can't be deleted. */
   onDeleteView: () => void;
+  onExport: () => void;
   onFiltersChange: (next: AppliedFilter[]) => void;
   onGroupChange: (next: GroupKey | null) => void;
   onHiddenChange: (next: ReadonlySet<string>) => void;
@@ -194,6 +195,7 @@ export function ViewMenu({
   group,
   hidden,
   onDeleteView,
+  onExport,
   onFiltersChange,
   onGroupChange,
   onHiddenChange,
@@ -422,7 +424,10 @@ export function ViewMenu({
                     onDeleteView();
                     close();
                   }}
-                  onExport={close}
+                  onExport={() => {
+                    onExport();
+                    close();
+                  }}
                   onReset={onReset}
                   onSave={onSave}
                   onSaveAsNew={startNewView}

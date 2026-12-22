@@ -17,16 +17,20 @@ import {
   countOf,
   DEFAULT_VIEWS,
   GROUP_FIELDS,
+  isMyOpenLead,
   type SavedView,
   VIEWS,
   type ViewKey,
   type ViewSettings,
 } from "@/components/lead-views";
+import {
+  exportLeads,
+  LeadsSelectionBar,
+} from "@/components/leads-selection-bar";
 import { LeadsTable, type RowSize, type Sort } from "@/components/leads-table";
 import {
   type Lead,
   type LeadEdit,
-  type LeadStage,
   leads,
   STAGE_PROBABILITY,
 } from "@/components/mock-leads";
@@ -52,6 +56,7 @@ import {
 } from "@/components/ui/input-group";
 import { Reel } from "@/components/ui/reel";
 import { StatValue } from "@/components/ui/stat";
+import { Toaster, toast } from "@/components/ui/toast";
 
 const NO_EMAILS: SentEmail[] = [];
 
@@ -95,13 +100,27 @@ function sortRows(rows: Lead[], sort: Sort | null) {
  *
  * `leads` defaults to the fixture; in an app, pass the ones you loaded.
  */
-export function LeadsView({
-  leading,
-  leads: source = leads,
-}: {
+interface LeadsViewProps {
   leading?: ReactNode;
   leads?: readonly Lead[];
-} = {}) {
+  /** Keep a sidebar badge in sync with assignments, stage changes and deletions. */
+  onMyOpenCountChange?: (count: number) => void;
+}
+
+export function LeadsView(props: LeadsViewProps = {}) {
+  return (
+    <>
+      <LeadsScreen {...props} />
+      <Toaster position="top-right" />
+    </>
+  );
+}
+
+function LeadsScreen({
+  leading,
+  leads: source = leads,
+  onMyOpenCountChange,
+}: LeadsViewProps) {
   const [view, setView] = useState<ViewKey>("open");
   // Each view as saved for everyone, and the draft of any view changed since:
   // a draft survives switching tabs, as Notion keeps it, until it is saved or
@@ -118,15 +137,11 @@ export function LeadsView({
   // In a narrow view the search is a button that opens a row of its own.
   const [searching, setSearching] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  // Stage moves made on record pages, layered over the fixture.
-  const [stages, setStages] = useState<Record<string, LeadStage>>({});
-  // Owner, close-date and website edits made on record pages, by lead id.
+  const [deleted, setDeleted] = useState<ReadonlySet<string>>(new Set());
   const [edits, setEdits] = useState<Record<string, LeadEdit>>({});
-  // The open record, and the list it was opened from: kept as it was, so
-  // Previous/Next still walk it after a stage move takes the lead out of
-  // the current view.
   // Emails sent from record pages, newest first, by lead id.
   const [emails, setEmails] = useState<Record<string, SentEmail[]>>({});
+  // Keep the original list so Previous/Next work even after a stage move.
   const [open, setOpen] = useState<{
     enter: "open" | "next" | "previous";
     id: string;
@@ -149,27 +164,41 @@ export function LeadsView({
 
   const all = useMemo(
     () =>
-      source.map((lead) => {
-        const stage = stages[lead.id];
-        const edit = edits[lead.id];
-        let next = stage
-          ? { ...lead, probability: STAGE_PROBABILITY[stage], stage }
-          : lead;
-        if (edit) {
-          next = {
-            ...next,
-            expectedClose: edit.expectedClose ?? next.expectedClose,
-            owner: edit.owner ?? next.owner,
+      source
+        .filter((lead) => !deleted.has(lead.id))
+        .map((lead) => {
+          const edit = edits[lead.id];
+          if (!edit) {
+            return lead;
+          }
+          const { website, ...fields } = edit;
+          return {
+            ...lead,
+            ...fields,
+            probability: edit.stage
+              ? STAGE_PROBABILITY[edit.stage]
+              : lead.probability,
             record:
-              edit.website === undefined
-                ? next.record
-                : { ...next.record, website: edit.website },
+              website === undefined ? lead.record : { ...lead.record, website },
           };
-        }
-        return next;
-      }),
-    [source, stages, edits]
+        }),
+    [source, deleted, edits]
   );
+
+  const myOpenCount = all.filter(isMyOpenLead).length;
+  useEffect(() => {
+    onMyOpenCountChange?.(myOpenCount);
+  }, [myOpenCount, onMyOpenCountChange]);
+
+  const editLeads = (targets: Lead[], change: (lead: Lead) => LeadEdit) => {
+    setEdits((current) => {
+      const next = { ...current };
+      for (const lead of targets) {
+        next[lead.id] = { ...current[lead.id], ...change(lead) };
+      }
+      return next;
+    });
+  };
 
   const settings = drafts[view] ?? saved[view];
   const { filters, group, hidden, size, sort } = settings;
@@ -255,23 +284,53 @@ export function LeadsView({
       : sorted;
   }, [viewRows, filters, query, sort, group]);
 
+  // Drop rows as soon as they leave the result. Widening a search must
+  // never silently add them back to a pending delete.
+  const selectedRows = rows.filter((lead) => selected.has(lead.id));
+  if (selectedRows.length !== selected.size) {
+    setSelected(new Set(selectedRows.map((lead) => lead.id)));
+  }
+
+  const clearSelection = () => setSelected(new Set());
+  const deleteSelected = () => {
+    const ids = selectedRows.map((lead) => lead.id);
+    setDeleted((current) => new Set([...current, ...ids]));
+    clearSelection();
+    toast(
+      `${count.format(ids.length)} ${ids.length === 1 ? "lead" : "leads"} deleted`,
+      {
+        action: {
+          label: "Undo",
+          onClick: () =>
+            setDeleted((current) => {
+              const next = new Set(current);
+              for (const id of ids) {
+                next.delete(id);
+              }
+              return next;
+            }),
+        },
+        duration: 8000,
+      }
+    );
+  };
+
   const narrowed = query.trim() !== "" || appliedFilters.length > 0;
 
   const stats = useMemo(() => {
-    const leads = all;
-    const open = leads.filter(VIEWS[0].match);
-    const pipeline = open.reduce((sum, lead) => sum + lead.value, 0);
-    const weighted = open.reduce(
+    const openLeads = all.filter(VIEWS[0].match);
+    const pipeline = openLeads.reduce((sum, lead) => sum + lead.value, 0);
+    const weighted = openLeads.reduce(
       (sum, lead) => sum + (lead.value * lead.probability) / 100,
       0
     );
-    const won = leads.filter((lead) => lead.stage === "won");
-    const lost = leads.filter((lead) => lead.stage === "lost");
+    const won = all.filter((lead) => lead.stage === "won");
+    const lost = all.filter((lead) => lead.stage === "lost");
     const closed = won.length + lost.length;
     const days = won.map((lead) => lead.daysToClose ?? 0);
     return [
       {
-        caption: `${count.format(open.length)} open ${open.length === 1 ? "lead" : "leads"}`,
+        caption: `${count.format(openLeads.length)} open ${openLeads.length === 1 ? "lead" : "leads"}`,
         label: "Open pipeline",
         value: money.format(pipeline),
       },
@@ -319,12 +378,7 @@ export function LeadsView({
         }}
         onNext={go(1)}
         onPrevious={go(-1)}
-        onEdit={(edit) =>
-          setEdits((current) => ({
-            ...current,
-            [openLead.id]: { ...current[openLead.id], ...edit },
-          }))
-        }
+        onEdit={(edit) => editLeads([openLead], () => edit)}
         onOpenLead={(id) =>
           // Stays in the list it came from when the lead is in it; otherwise
           // it opens on its own, without J / K.
@@ -340,9 +394,7 @@ export function LeadsView({
             [openLead.id]: [email, ...(current[openLead.id] ?? [])],
           }))
         }
-        onStageChange={(stage) =>
-          setStages((current) => ({ ...current, [openLead.id]: stage }))
-        }
+        onStageChange={(stage) => editLeads([openLead], () => ({ stage }))}
         companyLeads={all.filter((lead) => lead.company === openLead.company)}
         origin={
           openLead.upsellOf
@@ -443,6 +495,7 @@ export function LeadsView({
             onSave={() => saveView({ filters: appliedFilters })}
           />
           <ViewMenu
+            onExport={() => exportLeads(rows, "leads.csv")}
             changes={changes}
             filters={filters}
             group={group}
@@ -582,6 +635,12 @@ export function LeadsView({
           />
         )}
       </div>
+      <LeadsSelectionBar
+        rows={selectedRows}
+        onClear={clearSelection}
+        onEdit={(change) => editLeads(selectedRows, change)}
+        onDelete={deleteSelected}
+      />
     </div>
   );
 }

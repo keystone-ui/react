@@ -12,6 +12,7 @@ import {
   Target as TargetIcon,
   Users as UsersIcon,
 } from "lucide-react";
+import { useState } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -29,6 +30,7 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "../admin-01/sidebar";
+import { isMyOpenLead } from "./lead-views";
 import { LeadsView } from "./leads-view";
 import { CURRENT_USER, leads } from "./mock-leads";
 
@@ -38,9 +40,12 @@ import { CURRENT_USER, leads } from "./mock-leads";
  * so the table can be judged in a real page.
  */
 export default function Leads01() {
+  const [myOpenCount, setMyOpenCount] = useState(
+    () => leads.filter(isMyOpenLead).length
+  );
   return (
     <SidebarProvider>
-      <LeadsSidebar />
+      <LeadsSidebar myOpenCount={myOpenCount} />
       {/* A fixed-height frame: the table scrolls inside it, so its header and
           footer can dock to the frame's edges. */}
       <SidebarInset className="flex h-dvh min-w-0 flex-col overflow-hidden">
@@ -48,6 +53,7 @@ export default function Leads01() {
             record's controls. The shell only lends it the sidebar toggle. */}
         <div className="min-h-0 flex-1">
           <LeadsView
+            onMyOpenCountChange={setMyOpenCount}
             leading={
               <>
                 <SidebarTrigger className="-ms-1" />
@@ -61,11 +67,6 @@ export default function Leads01() {
   );
 }
 
-const myOpenLeads = leads.filter(
-  (lead) =>
-    lead.owner === CURRENT_USER && lead.stage !== "won" && lead.stage !== "lost"
-).length;
-
 const NAV = [
   { icon: GaugeIcon, label: "Dashboard" },
   { badge: "12", icon: InboxIcon, label: "Inbox" },
@@ -74,7 +75,6 @@ const NAV = [
 const COMPANY_NAV = [
   {
     active: true,
-    badge: String(myOpenLeads),
     icon: TargetIcon,
     label: "Leads",
   },
@@ -83,7 +83,7 @@ const COMPANY_NAV = [
   { icon: FileTextIcon, label: "Documents" },
 ];
 
-function LeadsSidebar() {
+function LeadsSidebar({ myOpenCount }: { myOpenCount: number }) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -135,8 +135,8 @@ function LeadsSidebar() {
                     <item.icon />
                     <span>{item.label}</span>
                   </SidebarMenuButton>
-                  {item.badge ? (
-                    <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
+                  {item.active ? (
+                    <SidebarMenuBadge>{myOpenCount}</SidebarMenuBadge>
                   ) : null}
                 </SidebarMenuItem>
               ))}
