@@ -8,6 +8,7 @@ import {
   CURRENT_USER,
   type Lead,
   type LeadStage,
+  OPEN_STAGES,
 } from "@/components/mock-leads";
 
 /**
@@ -33,14 +34,7 @@ export interface ViewSettings {
   sort: Sort | null;
 }
 
-const STAGE_ORDER: LeadStage[] = [
-  "new",
-  "qualified",
-  "proposal",
-  "negotiation",
-  "won",
-  "lost",
-];
+const STAGE_ORDER: LeadStage[] = [...OPEN_STAGES, "won", "lost"];
 
 /**
  * Each way to group: its name, the value a lead falls under, and the order
@@ -90,12 +84,15 @@ export interface SavedView {
 
 const isOpen = (lead: Lead) => lead.stage !== "won" && lead.stage !== "lost";
 
+export const isMyOpenLead = (lead: Lead) =>
+  lead.owner === CURRENT_USER && isOpen(lead);
+
 export const VIEWS: SavedView[] = [
   { key: "open", label: "Open", match: isOpen },
   {
     key: "mine",
     label: "My leads",
-    match: (lead) => lead.owner === CURRENT_USER && isOpen(lead),
+    match: isMyOpenLead,
   },
   { key: "won", label: "Won", match: (lead) => lead.stage === "won" },
   { key: "lost", label: "Lost", match: (lead) => lead.stage === "lost" },

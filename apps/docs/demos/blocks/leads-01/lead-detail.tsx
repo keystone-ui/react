@@ -106,7 +106,14 @@ import { EmailComposer, type SentEmail } from "./lead-email";
 import { CloseDateFact, Fact, OwnerFact, WebsiteFact } from "./lead-fact";
 import { money, STAGE, seats } from "./lead-format";
 import { CustomFieldsSection, PipelineSection } from "./lead-sections";
-import { type Lead, type LeadEdit, type LeadStage, OWNERS } from "./mock-leads";
+import {
+  type Lead,
+  type LeadEdit,
+  type LeadStage,
+  leadTags,
+  OPEN_STAGES,
+  OWNERS,
+} from "./mock-leads";
 
 /**
  * From the lg breakpoint up, where the details and the activity sit side by
@@ -116,13 +123,7 @@ import { type Lead, type LeadEdit, type LeadStage, OWNERS } from "./mock-leads";
 const WIDE_QUERY = "(min-width: 64rem)";
 
 /** The open stages in pipeline order; won and lost end it. */
-const PIPELINE: LeadStage[] = [
-  "new",
-  "qualified",
-  "proposal",
-  "negotiation",
-  "won",
-];
+const PIPELINE: LeadStage[] = [...OPEN_STAGES, "won"];
 
 interface LeadDetailProps {
   /** Every lead from this lead's company, this one included. */
@@ -332,7 +333,7 @@ export function LeadDetail({
           >
             {lead.company}
           </h2>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-muted-foreground text-sm">
               {record.key}
             </span>
@@ -340,7 +341,11 @@ export function LeadDetail({
               <BadgeDot />
               {stage.label}
             </Badge>
-            {lead.upsell ? <Badge variant="outline">Upsell</Badge> : null}
+            {leadTags(lead).map((tag) => (
+              <Badge key={tag} variant="outline">
+                {tag}
+              </Badge>
+            ))}
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
