@@ -1,5 +1,16 @@
 # @keystoneui/react
 
+## 1.0.0-beta.33
+
+### Minor Changes
+
+- 0eea396: **Filter a list with FilterMenu**
+
+  Import `FilterMenu` and `createFilterModel` from `@keystoneui/react/filter-menu`. Define fields for your rows to get a searchable menu, editable filters, an active count and a drawer on phones.
+- 0eea396: **Switch between counted views with ViewSwitcher**
+
+  Import `ViewSwitcher` from `@keystoneui/react/view-switcher` to show saved views with optional icons and counts. The buttons stay on one line and scroll to reveal the selected view.
+
 ## 1.0.0-beta.32
 
 ### Minor Changes
