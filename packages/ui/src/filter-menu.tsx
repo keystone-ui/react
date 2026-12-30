@@ -49,7 +49,7 @@ import { Label } from "./label";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { Toggle } from "./toggle";
 
-import { mergeClassName } from "./utils";
+import { cn, mergeClassName } from "./utils";
 
 /**
  * Date filter operators, relative rules, presets, and the arithmetic under them.
@@ -1784,7 +1784,10 @@ function OptionValues({
             const on = filter.values.includes(option.value);
             return (
               <CommandItem
-                className={many ? NO_CHECK : undefined}
+                className={cn(
+                  "h-auto min-h-8 py-1 [[data-size=compact]_&]:h-auto [[data-size=compact]_&]:min-h-7",
+                  many && NO_CHECK
+                )}
                 data-checked={on}
                 key={option.value}
                 onSelect={() => toggle(option.value)}
@@ -1796,7 +1799,12 @@ function OptionValues({
                     check. The row is the control: the box only shows its
                     state. */}
                 {option.icon}
-                <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                <span
+                  data-slot="filter-menu-option-label"
+                  className="wrap-anywhere min-w-0 flex-1 whitespace-normal"
+                >
+                  {option.label}
+                </span>
                 {many ? (
                   <Checkbox
                     aria-hidden

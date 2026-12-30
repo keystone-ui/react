@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { Button } from "./button";
 import { Reel, type ReelProps } from "./reel";
 
@@ -22,6 +22,33 @@ interface ViewSwitcherProps<Value extends string = string>
   items: readonly ViewSwitcherItem<Value>[];
   onValueChange: (value: Value) => void;
   value: Value;
+}
+
+function moveFocus(event: KeyboardEvent<HTMLButtonElement>) {
+  if (
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
+  ) {
+    return;
+  }
+  const button = event.currentTarget;
+  const group = button.parentElement;
+  if (!group) {
+    return;
+  }
+  const enabled = Array.from(
+    group.querySelectorAll<HTMLButtonElement>(":scope > button:enabled")
+  );
+  const index = enabled.indexOf(button);
+  if (index < 0) {
+    return;
+  }
+  event.preventDefault();
+  const rtl = getComputedStyle(group).direction === "rtl";
+  const step = (event.key === "ArrowRight") === rtl ? -1 : 1;
+  enabled[(index + step + enabled.length) % enabled.length].focus();
 }
 
 /** Switch between views of the same list. The parent owns selection and counts. */
@@ -58,6 +85,7 @@ function ViewSwitcher<Value extends string>({
                   onValueChange(item.value);
                 }
               }}
+              onKeyDown={moveFocus}
               size="sm"
               type="button"
               variant={selected ? "secondary" : "ghost"}

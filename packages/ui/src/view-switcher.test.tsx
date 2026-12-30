@@ -66,3 +66,17 @@ describe("ViewSwitcher", () => {
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith("mine");
   });
 });
+
+it("moves focus with horizontal arrows without changing views until activation", async () => {
+  const user = userEvent.setup();
+  const onValueChange = vi.fn();
+  render(
+    <ViewSwitcher items={items} value="open" onValueChange={onValueChange} />
+  );
+  await user.tab();
+  await user.keyboard("{ArrowRight}");
+  expect(screen.getByRole("button", { name: "Mine 1,200" })).toHaveFocus();
+  expect(onValueChange).not.toHaveBeenCalled();
+  await user.keyboard("{ArrowRight}");
+  expect(screen.getByRole("button", { name: "Open 0" })).toHaveFocus();
+});

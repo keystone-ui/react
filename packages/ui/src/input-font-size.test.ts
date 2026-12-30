@@ -60,6 +60,8 @@ const MUST_GATE = [
  * above, so the gate reaches it from there.
  */
 const INHERITS_GATE: Record<string, string> = {
+  "filter-menu.tsx":
+    "the field editors use Input and searches use CommandInput",
   "icon-picker.tsx": "the filter is an InputGroupInput",
   "prompt-input.tsx": "the message field is an InputGroupTextarea",
   "questionnaire.tsx": "the free-text answer renders Input",
