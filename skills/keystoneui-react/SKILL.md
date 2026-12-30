@@ -411,7 +411,7 @@ downloaded in this session, or were asked to review.
     with previews resolved to inline `tsx`.
   - `https://keystoneui.io/llms.mdx/docs/blocks/<name>` — block docs, file index and installable code. For a smaller response, fetch a specific kit at `https://keystoneui.io/r/<kit>.json`.
   - `https://keystoneui.io/llms-components.txt` — every component in one document.
-  - `https://keystoneui.io/AGENTS.md` — condensed project guidance.
+  - `https://keystoneui.io/agents-md` — condensed project guidance.
 
 Component props live in the `## API reference` table of each component's docs
 page. They are not in the registry JSON, so `view_component` alone will not
