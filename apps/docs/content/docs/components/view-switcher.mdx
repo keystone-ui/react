@@ -72,6 +72,8 @@ Give the switcher `className="flex-1"` so it uses the space left by search and [
 
 In [Leads 01](/docs/blocks/leads-01), each view owns its filters. Compute each count from that view's rules and complete filters before pagination. Keep a loaded count of zero visible during a refresh.
 
+Let the count take the width of its digits. The built-in tabular numerals keep `1` and `8` equally wide. When `12` changes to `1`, the button should shrink by one digit. A minimum width on `view-switcher-count` leaves a gap after short counts. Keep the last result on screen while the next request runs.
+
 
 {/* backlinks:start */}
 

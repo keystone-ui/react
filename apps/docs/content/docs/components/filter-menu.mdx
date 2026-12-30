@@ -85,6 +85,8 @@ function Episodes({ rows }: { rows: Episode[] }) {
 
 The search box inside the menu finds fields or options. Pair [ViewSwitcher](/docs/components/view-switcher#with-filters) with FilterMenu for counted views. Keep row search in the toolbar and combine it with the filters before pagination. See [Leads 01](/docs/blocks/leads-01) for counted views and saved filters.
 
+The trigger and the search field inside the menu use `sm` controls, 32px at the default density. Use `size="sm"` for the separate toolbar search. Let the trigger fit its label and applied count. Use `@container/filter-toolbar` on the toolbar so the label collapses when space runs out. If the trigger or search measures 28px, check the app’s [density settings](/docs/concepts/control-sizing) before changing any classes.
+
 ## Examples
 
 ### Applied

@@ -69,6 +69,10 @@ Dark mode: add the \`dark\` class to a parent element.
 @import "@keystoneui/react/base.css";
 \`\`\`
 
+## List toolbars
+
+Follow [Leads 01](${SITE_URL}/docs/blocks/leads-01). Use \`ViewSwitcher\` with \`className="flex-1"\`, a small search field and \`FilterMenu\`. Keep the default 32px small controls unless a different density is requested. Check existing \`--ks-control-sm\` overrides first. Let counts and filter triggers fit their content. Retain the previous counts through a refresh, including zero.
+
 ## Key Constraints
 
 - Built on \`@base-ui/react\` (NOT Radix UI)

@@ -70,6 +70,8 @@ export function generateIndexHeader(): string[] {
     "- Tree-Shakeable — Subpath exports: `import { Button } from '@keystoneui/react/button'`",
     "- TypeScript — Fully typed with comprehensive type exports",
     "",
+    `For counted list toolbars, follow [Leads 01](${SITE_URL}/docs/blocks/leads-01). Use ViewSwitcher and FilterMenu with the default 32px small controls. Let counts and triggers fit their content. Keep the previous counts during refresh.`,
+    "",
     "## Available Files",
     "",
     `- [/llms.txt](${SITE_URL}/llms.txt) — Quick reference index for Keystone UI documentation`,

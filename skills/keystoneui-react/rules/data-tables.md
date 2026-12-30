@@ -73,11 +73,13 @@ For the `leads-01` pattern (Open, My leads, Won, Lost, All), use `ViewSwitcher` 
 
 Use a stable value across renames. Supply an optional decorative `icon` for saved views. Compute counts before pagination from each view's rules or server totals. Keep zero visible. Changing views must change the displayed records. Test a narrow row, arrows, touch scrolling and keyboard activation. Keep search and Filter beside the switcher in a single flex row.
 
+Keep `className="flex-1"` on the switcher. Leave `view-switcher-count` width and alignment alone. A `min-w-[3ch]` count adds two blank digits beside zero. Leave the filter trigger at its intrinsic width and use `@container/filter-toolbar` on the row to collapse labels. Keep the last counts until fresh data arrives. Verify that `12` stays visible during a delayed refresh, then the button shrinks when the result becomes `1`. Check zero too.
+
 ## Choosing a filter layout
 
 **Searchable menu.** For a reference like `leads-01`, a compact list or counted views, use `FilterMenu` from `@keystoneui/react/filter-menu` or the local `@/components/ui/filter-menu`. Keep one Filter trigger beside search. Its active count corresponds to the Applied section. Search for a field, open its page, pick a value and go Back to add another. Reopen an applied field to edit or delete it. Clear all removes the set. Below `sm` the same pages open in a Drawer. Keep focus on the list on touch screens.
 
-Use `createFilterModel<Row>(fields)` from the same module. Keep `useState<AppliedFilter[]>([])` and filter rows with `filters.every((filter) => model.matches(row, filter))`. Keep drafts in the menu state and pass the model, controlled `filters` and `onChange` to `FilterMenu`. The app owns the counted views, row search, routing and requests. Filter before pagination, ignore incomplete drafts and reset to page one on a filter change. Reserve count space during loading, including zero. Verify keyboard dismissal and focus return, a long option, no matches, and a delayed response at phone width.
+Use `createFilterModel<Row>(fields)` from the same module. Keep `useState<AppliedFilter[]>([])` and filter rows with `filters.every((filter) => model.matches(row, filter))`. Keep drafts in the menu state and pass the model, controlled `filters` and `onChange` to `FilterMenu`. The app owns the counted views, row search, routing and requests. Filter before pagination, ignore incomplete drafts and reset to page one on a filter change. Verify keyboard dismissal and focus return, a long option, no matches, and a delayed response at phone width.
 
 For other layouts, compare these options.
 
@@ -277,8 +279,8 @@ meant to change was identical to an unset control's.
   exceptions carry it legitimately: a `font-mono text-muted-foreground text-xs`
   id cell, and `Badge`, which ships `text-xs` itself.
 - **One visual row, one height tier.** A data-table toolbar uses `size="sm"`
-  (32px) on every control, search field included, matching the 32px
-  `TablePagination` in the same card. Mixing `sm` with `default` in one row is
+  (32px at default density) on every control, search field included, matching the
+  `TablePagination` in the same card. If the trigger and menu search are 28px beside 32px popup rows, check the computed `--ks-control-sm` and the selected app density before changing the component. Mixing `sm` with `default` in one row is
   the most common visual defect in a toolbar. See [styling.md](./styling.md).
 - **Header and body rows share one rung.** `size` sets both: `sm` 32px,
   `default` 40px, `lg` 48px. The rung is a minimum, so a cell that wraps still

@@ -4,7 +4,7 @@ description: Manages Keystone UI components and projects — adding, searching, 
 user-invocable: false
 metadata:
   author: keystoneui
-  version: "4.3.0"
+  version: "4.3.1"
 ---
 
 # Keystone UI
@@ -99,6 +99,7 @@ These are always enforced. Each links to a file with code pairs.
 ### Styling → [rules/styling.md](./rules/styling.md)
 
 - **Semantic colors only.** `bg-primary`, `text-muted-foreground` — never raw Tailwind colors.
+- **Keep the default density** unless the user or an existing preference calls for another. Check computed heights and `--ks-control-*` overrides in the theme, root and scoped CSS. A dense table can use its own `size` without changing the app.
 - **Built-in variants before custom styles.** `<Button variant="outline">`, not `className="border ..."`.
 - **`className` for layout, not styling.** Don't override component colors or typography.
 - **No `space-x-*` / `space-y-*`.** Use `flex` + `gap-*`.
@@ -132,8 +133,8 @@ These are always enforced. Each links to a file with code pairs.
 
 ### Data tables → [rules/data-tables.md](./rules/data-tables.md)
 
-- **Counted views** use `ViewSwitcher` from `@keystoneui/react/view-switcher`. It includes horizontal scrolling, arrows and the active button style.
-- **A searchable Filter button** uses `FilterMenu` from `@keystoneui/react/filter-menu`, as in the `leads-01` toolbar. Keep applied summaries inside the menu, with an active count on the trigger.
+- **Counted views** use `ViewSwitcher` from `@keystoneui/react/view-switcher`. It includes horizontal scrolling, arrows and the active button style. Keep the count at its natural width. Retain the last counts during refresh, including zero.
+- **A searchable Filter button** uses `FilterMenu` from `@keystoneui/react/filter-menu`, as in the `leads-01` toolbar. Keep applied summaries inside the menu, with an active count on the trigger. Let the trigger fit its contents. Use `@container/filter-toolbar` for responsive labels.
 - **Inline filter triggers name their dimension.** `Status: All`, never `All Statuses` — a bare value is ambiguous beside another one. A value that names its own dimension (a date range) takes no label.
 - **One representation of applied state.** Do not pair a visible control with an applied-filter chip repeating it; keep each active filter accessible for editing and removal.
 - **Sorting lives in the column headers**, and `aria-sort` only on columns that actually sort.

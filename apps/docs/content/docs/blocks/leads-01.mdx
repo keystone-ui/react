@@ -41,6 +41,8 @@ On a phone, the totals row and the email composer keep clear of the home indicat
 
 Import `ViewSwitcher` from `@keystoneui/react/view-switcher`. Pass `items`, the active `value` and `onValueChange`. Give the switcher `className="flex-1"` beside search and Filter. It handles overflow at every width.
 
+To match the preview, keep the default [control sizes](/docs/concepts/control-sizing). Search, Filter, View and the saved views are all 32px high on desktop. Let Filter fit its contents and each view fit its count. During a refresh, keep the previous count, including zero, until the new result arrives.
+
 See [ViewSwitcher with filters](/docs/components/view-switcher#with-filters) for a working list. In this block, `leads-view.tsx` builds the items and `countOf` in `lead-views.ts` counts rows using each view's draft or saved filters.
 
 ## Install the filter menu
