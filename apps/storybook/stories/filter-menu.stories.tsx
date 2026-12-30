@@ -7,7 +7,7 @@ import {
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CalendarDays, Radio, Type } from "lucide-react";
 import { useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 const model = createFilterModel<{
   channel: string;
@@ -93,7 +93,7 @@ export const Default: Story = {
     );
     await userEvent.click(await page.findByRole("option", { name: /^News$/ }));
     await userEvent.click(page.getByRole("button", { name: /^Back$/ }));
-    await expect(await page.findByText("is News")).toBeVisible();
+    await waitFor(() => expect(page.getByText("is News")).toBeVisible());
     await userEvent.click(
       page.getByRole("option", { name: /^Clear all filters$/ })
     );
