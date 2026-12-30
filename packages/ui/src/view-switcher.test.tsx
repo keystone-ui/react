@@ -26,6 +26,7 @@ describe("ViewSwitcher", () => {
       name: "Mine 1,200",
       pressed: false,
     });
+    expect(open).toHaveTextContent("Open 0");
     expect(open).toHaveAttribute("data-selected");
     expect(open).toHaveAttribute("type", "button");
     expect(mine).toHaveAttribute("data-slot", "view-switcher-item");

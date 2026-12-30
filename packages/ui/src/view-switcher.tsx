@@ -97,6 +97,7 @@ function ViewSwitcher<Value extends string>({
                   className="text-muted-foreground tabular-nums"
                   data-slot="view-switcher-count"
                 >
+                  {" "}
                   {item.count}
                 </span>
               )}
