@@ -1,5 +1,13 @@
 # @keystoneui/react
 
+## 1.0.0-beta.34
+
+### Patch Changes
+
+- 9d5c21d: **Match the visible and accessible names of counted views**
+
+  ViewSwitcher separates each label from its count in the button text. Voice control users can refer to a view by the name they see, such as “Open 26”.
+
 ## 1.0.0-beta.33
 
 ### Minor Changes
