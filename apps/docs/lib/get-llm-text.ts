@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { cacheLife } from "next/cache";
 
 import { getDemoFile } from "@/demos/files";
+import { expandBlockPreviews } from "@/lib/block-source";
 import { formatLLMHeader } from "@/lib/llms-utils";
 import { readMdxSource } from "@/lib/read-mdx-source";
 import { source } from "@/lib/source";
@@ -94,7 +95,10 @@ function cleanContentForLLM(content: string): string {
  * cached: Cache Components keys `use cache` functions by their serialisable
  * arguments, and a fumadocs page object is not one.
  */
-export async function getLLMText(slugs: readonly string[]): Promise<string> {
+export async function getLLMText(
+  slugs: readonly string[],
+  inlineBlocks = false
+): Promise<string> {
   "use cache";
   cacheLife("static");
 
@@ -115,7 +119,10 @@ export async function getLLMText(slugs: readonly string[]): Promise<string> {
 
   const withDemos = await replaceComponentPreviews(rawContent);
 
-  const cleaned = cleanContentForLLM(withDemos);
+  const cleaned = await expandBlockPreviews(
+    cleanContentForLLM(withDemos),
+    inlineBlocks
+  );
 
   return `<page url="${url}">\n${header}\n${cleaned}\n</page>`;
 }

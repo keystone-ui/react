@@ -178,3 +178,12 @@ describe("package-flavour items", () => {
     ]);
   });
 });
+
+it("resolves the package media query hook through the consumer hook alias", () => {
+  const source = 'import { useMediaQuery } from "./hooks/use-media-query";';
+  const output = rewriteContent(source, inlinables);
+  expect(output).toBe(
+    'import { useMediaQuery } from "@/hooks/use-media-query";'
+  );
+  expect(rewriteContent(output, inlinables)).toBe(output);
+});

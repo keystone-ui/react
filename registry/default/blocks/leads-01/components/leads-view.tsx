@@ -4,10 +4,10 @@ import { X as CloseIcon, PlusIcon, SearchIcon, TargetIcon } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { LeadDetail } from "@/components/lead-detail";
 import type { SentEmail } from "@/components/lead-email";
-import { LeadFilterMenu } from "@/components/lead-filter-menu";
 import {
   type AppliedFilter,
   isComplete,
+  leadFilters,
   matches,
 } from "@/components/lead-filters";
 import { count } from "@/components/lead-format";
@@ -48,15 +48,16 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { FilterMenu } from "@/components/ui/filter-menu";
 import { IconPickerValue } from "@/components/ui/icon-picker";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { Reel } from "@/components/ui/reel";
 import { StatValue } from "@/components/ui/stat";
 import { Toaster, toast } from "@/components/ui/toast";
+import { ViewSwitcher } from "@/components/ui/view-switcher";
 
 const NO_EMAILS: SentEmail[] = [];
 
@@ -410,7 +411,7 @@ function LeadsScreen({
     // The toolbar measures the view, not the window: beside a sidebar the
     // view is narrow on a wide screen. Below 56rem search is a button, and
     // below 42rem Filter, View and New lead are icons.
-    <div className="@container/leads flex h-full min-h-0 flex-col">
+    <div className="@container/filter-toolbar flex h-full min-h-0 flex-col">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
         {leading}
         {/* The same breadcrumb the record bar shows, so opening a lead
@@ -433,39 +434,23 @@ function LeadsScreen({
           narrow view, labelled in a wide one) and the views take what is
           left, scrolling in the Reel when they don't fit. */}
       <div className="flex shrink-0 items-center gap-2 border-b px-4 py-2">
-        <Reel className="min-w-0 flex-1">
-          {/* Saved views as buttons: secondary for the active view, ghost
-              for the rest, on the same 32px rung as the actions at the other
-              end of the row. aria-pressed carries the state. The views
-              people save follow the built-in ones; their icon tells them
-              apart. */}
-          <div
-            aria-label="Saved views"
-            className="flex w-max gap-1"
-            role="group"
-          >
-            {viewList.map((entry) => (
-              <Button
-                aria-pressed={entry.key === view}
-                key={entry.key}
-                onClick={() => setView(entry.key)}
-                size="sm"
-                variant={entry.key === view ? "secondary" : "ghost"}
-              >
-                <IconPickerValue value={entry.icon} />
-                {entry.label.trim() || "Untitled"}
-                <span className="text-muted-foreground tabular-nums">
-                  {count.format(
-                    countOf(entry, drafts[entry.key] ?? saved[entry.key], all)
-                  )}
-                </span>
-              </Button>
-            ))}
-          </div>
-        </Reel>
+        <ViewSwitcher
+          aria-label="Saved views"
+          className="flex-1"
+          items={viewList.map((entry) => ({
+            value: entry.key,
+            label: entry.label.trim() || "Untitled",
+            icon: <IconPickerValue value={entry.icon} />,
+            count: count.format(
+              countOf(entry, drafts[entry.key] ?? saved[entry.key], all)
+            ),
+          }))}
+          onValueChange={setView}
+          value={view}
+        />
 
         <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
-          <InputGroup className="@max-4xl/leads:hidden w-48" size="sm">
+          <InputGroup className="@max-4xl/filter-toolbar:hidden w-48" size="sm">
             <InputGroupAddon>
               <SearchIcon aria-hidden />
             </InputGroupAddon>
@@ -480,14 +465,15 @@ function LeadsScreen({
           <Button
             aria-expanded={searching}
             aria-label="Search leads"
-            className="@4xl/leads:hidden"
+            className="@4xl/filter-toolbar:hidden"
             onClick={() => setSearching((current) => !current)}
             size="icon-sm"
             variant={query ? "secondary" : "outline"}
           >
             <SearchIcon aria-hidden />
           </Button>
-          <LeadFilterMenu
+          <FilterMenu
+            model={leadFilters}
             changed={changes.filters}
             filters={filters}
             onChange={setFilters}
@@ -517,17 +503,17 @@ function LeadsScreen({
             sort={sort}
           />
           <Button
-            className="@max-2xl/leads:w-8 @max-2xl/leads:gap-0 @max-2xl/leads:px-0"
+            className="@max-2xl/filter-toolbar:w-8 @max-2xl/filter-toolbar:gap-0 @max-2xl/filter-toolbar:px-0"
             size="sm"
           >
             <PlusIcon aria-hidden />
-            <span className="@max-2xl/leads:sr-only">New lead</span>
+            <span className="@max-2xl/filter-toolbar:sr-only">New lead</span>
           </Button>
         </div>
       </div>
 
       {searching ? (
-        <div className="flex @4xl/leads:hidden shrink-0 items-center gap-2 border-b px-4 py-2">
+        <div className="flex @4xl/filter-toolbar:hidden shrink-0 items-center gap-2 border-b px-4 py-2">
           <InputGroup className="flex-1" size="sm">
             <InputGroupAddon>
               <SearchIcon aria-hidden />

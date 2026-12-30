@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "view-switcher-overflow",
+  "title": "View Switcher Overflow",
+  "description": "View Switcher example: Overflow.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/view-switcher.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/view-switcher/overflow.tsx",
+      "content": "\"use client\";\n\nimport { ViewSwitcher } from \"@keystoneui/react/view-switcher\";\nimport { useState } from \"react\";\n\nconst items = [\n  { value: \"open\", label: \"Open\", count: 26 },\n  { value: \"mine\", label: \"My leads\", count: 6 },\n  { value: \"won\", label: \"Won\", count: 4 },\n  { value: \"lost\", label: \"Lost\", count: 2 },\n  { value: \"all\", label: \"All\", count: 32 },\n];\n\nexport default function ViewSwitcherOverflow() {\n  const [view, setView] = useState(\"open\");\n  return (\n    <ViewSwitcher\n      className=\"w-full max-w-72\"\n      arrows=\"always\"\n      aria-label=\"Saved views\"\n      items={items}\n      value={view}\n      onValueChange={setView}\n    />\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

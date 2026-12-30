@@ -1,7 +1,27 @@
 ---
-date: "2026-12-22"
+date: "2026-12-30"
 description: "What's coming in the next release"
-excerpt: "No changes since the last release."
+excerpt: "2 changes queued for the next release."
 ---
 
-No changes merged since v1.0.0-beta.32.
+### Minor changes
+
+#### Filter a list with FilterMenu
+
+Import `FilterMenu` and `createFilterModel` from `@keystoneui/react/filter-menu`. Define fields for your rows to get a searchable menu, editable filters, an active count and a drawer on phones.
+
+#### Switch between counted views with ViewSwitcher
+
+Import `ViewSwitcher` from `@keystoneui/react/view-switcher` to show saved views with optional icons and counts. The buttons stay on one line and scroll to reveal the selected view.
+
+### Blocks and registry
+
+Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
+
+#### Use FilterMenu in leads-01
+
+The Leads toolbar and saved views share the FilterMenu component. Use its episode list example to build a standalone filter menu with your own fields and rows.
+
+#### Use ViewSwitcher for saved views in leads-01
+
+The Leads toolbar uses ViewSwitcher for its counted buttons. When you select a view outside the visible row, the toolbar scrolls to show it.

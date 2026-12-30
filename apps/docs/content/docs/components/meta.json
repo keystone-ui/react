@@ -72,6 +72,8 @@
     "toggle",
     "toggle-group",
     "filter-chips",
+    "filter-menu",
+    "view-switcher",
     "---Utilities---",
     "kbd",
     "item",

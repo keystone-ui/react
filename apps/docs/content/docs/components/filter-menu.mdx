@@ -1,0 +1,155 @@
+---
+title: FilterMenu
+description: A searchable filter menu with an active count, editable filters and a drawer on phones.
+contentType: Reference
+---
+
+<ComponentPreview name="filter-menu-default" />
+
+## Installation
+
+If your project uses `@keystoneui/react`, import from `@keystoneui/react/filter-menu`. To own the source in your project, use the CLI below and import from `@/components/ui/filter-menu`.
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/filter-menu.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @base-ui/react lucide-react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="filter-menu-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import {
+  type AppliedFilter,
+  createFilterModel,
+  FilterMenu,
+} from "@keystoneui/react/filter-menu";
+```
+
+Define the fields once. Keep the filters in your list component so the menu, results and counts share one state.
+
+```tsx
+import { Type } from "lucide-react";
+import { useState } from "react";
+
+type Episode = { title: string };
+
+const model = createFilterModel<Episode>([
+  {
+    key: "title",
+    label: "Title",
+    icon: Type,
+    kind: "text",
+    operators: [{ value: "contains", label: "contains" }],
+    placeholder: "Search titles",
+    read: (episode) => episode.title,
+  },
+]);
+
+function Episodes({ rows }: { rows: Episode[] }) {
+  const [filters, setFilters] = useState<AppliedFilter[]>([]);
+  const visible = rows.filter((row) =>
+    filters.every((filter) => model.matches(row, filter))
+  );
+
+  return (
+    <>
+      <FilterMenu model={model} filters={filters} onChange={setFilters} />
+      <p>{visible.length} episodes</p>
+    </>
+  );
+}
+```
+
+The search box inside the menu finds fields or options. Pair [ViewSwitcher](/docs/components/view-switcher#with-filters) with FilterMenu for counted views. Keep row search in the toolbar and combine it with the filters before pagination. See [Leads 01](/docs/blocks/leads-01) for counted views and saved filters.
+
+## Examples
+
+### Applied
+
+Open an applied filter to edit it or remove it. Clear all removes every filter. The button counts complete filters, including a field with several selected values as one filter.
+
+<ComponentPreview name="filter-menu-applied" />
+
+### Dates
+
+Use `datePresets` for relative periods. The model resolves them against the local day you pass to `createFilterModel`. Recreate the model when that day changes.
+
+<ComponentPreview name="filter-menu-dates" />
+
+### Disabled
+
+Set `disabled` to prevent opening the menu while a list loads.
+
+<ComponentPreview name="filter-menu-disabled" />
+
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Leads 01](/docs/blocks/leads-01): A CRM leads list with counted views, a searchable filter menu to add, edit and remove filters, a pipeline summary and a dense leads table that has pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.
+
+{/* backlinks:end */}
+## API reference
+
+### FilterMenu
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `model` | `FilterModel` | Required | Field definitions and matching rules from `createFilterModel`. |
+| `filters` | `AppliedFilter[]` | Required | Current filters, including unfinished edits. |
+| `onChange` | `(next: AppliedFilter[]) => void` | Required | Receives the complete next state on each edit. |
+| `label` | `string` | `"Filter"` | Button text and drawer name. |
+| `disabled` | `boolean` | `false` | Disables the trigger. |
+| `className` | `string` | - | Classes for the trigger. |
+| `changed` | `boolean` | `false` | Shows a dot for changes to a saved view. |
+| `onSave` | `() => void` | - | Saves changes to the view. |
+| `dialogLabel` | `string` | `label` | Accessible name of the popover and drawer. |
+| `onClear` | `() => void` | - | Overrides `onChange([])` for Clear all when the app needs to reset related state. |
+| `onReset` | `() => void` | - | Restores the saved filters. |
+
+Supply both callbacks to show Save and Reset when `changed` is true. The menu uses a popover on desktop and a drawer below `sm`. Give the toolbar `@container/filter-toolbar` to collapse the label on narrow rows.
+
+### createFilterModel
+
+`createFilterModel<Row>(fields, today?)` takes a list of `FilterField<Row>` definitions and an optional reference date that defaults to the current date. Give each field a unique, nonempty `key`, a `label`, a Lucide `icon`, a `kind` and an array of `operators`. Each operator and option has a string `value` and `label`. The first operator sets the default. Add `keywords` to a field to match search aliases and an optional `icon` to each choice.
+
+| Kind | Configuration |
+| --- | --- |
+| `many` | Supply `options` and read one string per row. Use `is` or `is-not` to match against the selected values. Use `renderValues(values, onChange)` to supply a custom picker and `formatSummary(values)` to summarize it. |
+| `one` | Supply `options` and a `test(row, value)` predicate for a single choice. Set `returnOnSelect` to return to the field list after a choice. |
+| `text` | Supply a `placeholder` and read a string. Use `contains`, `not-contains` or `is` for case-insensitive matching. |
+| `number` | Read a number and provide `format(value)` for the summary. Use `eq`, `lt`, `gt` or `between`. |
+| `check` | Read a boolean. The checkbox starts checked. |
+| `date` | Read a local `YYYY-MM-DD` string or an empty string. Supply `presets` and set `operators` to `[]` to use the built-in date operators. |
+
+Each `AppliedFilter` holds a field `key`, an `operator`, string `values` and optional `date` state. Use `model.emptyFilter(key)` to start a filter and `model.summarize(filter)` for its text. Keep drafts in state. The menu drops unfinished edits on close and `model.matches(row, filter)` ignores them. For server queries, send only `filters.filter(model.isComplete)`.
+
+## Composition
+
+Use `FilterMenu` for the complete control. To embed the same editors in a larger menu, use `FilterMenuPanel` with the model, filters and change handler. Pass `onExit` to return to the parent menu. Call `pruneFilters(model, filters, onChange)` when the parent closes.
+
+`FilterMenuSurface` handles the popover and drawer. Set `trigger`, `triggerContent`, `label` and `className` on the surface. Render the panel inside it. Use `FilterMenuIndicator` for the unsaved dot. For custom pages, pair `useFilterMenuPages` with `FilterMenuPage` and `FilterMenuPageHeader`. The view menu in [Leads 01](/docs/blocks/leads-01) uses these parts.

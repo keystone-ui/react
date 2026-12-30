@@ -6,6 +6,8 @@ contentType: Conceptual
 
 The data tables in [`admin-01`](/docs/blocks/admin-01) and [`users-01`](/docs/blocks/users-01) share one toolbar design: a search field, a row of filter pills that each say what they filter, and view controls at the far end. Every decision below follows from two goals. What is applied must always be visible, and a filter change must take as few steps as possible. Read this page to predict how the tables behave, and to keep that behavior when you add a filter, a column or a table of your own.
 
+For a toolbar with counted views and one searchable Filter button, pair [ViewSwitcher](/docs/components/view-switcher) with [FilterMenu](/docs/components/filter-menu) as in [Leads 01](/docs/blocks/leads-01#install-the-filter-menu). It keeps the applied filters at the top of the menu and opens a page for each field. The inline pills below suit tables where you often change one visible field.
+
 ## One toolbar design for both tables
 
 Users and Payments are built from the same parts (`filter-pills.tsx`, `sort-menu.tsx`, `columns-menu.tsx`, `skeleton-rows.tsx`, `filtered-empty.tsx`) over a state hook they also share, `useDataTable`. What differs is each table's vocabulary file (`admin-filters.ts`, `payment-filters.ts`): its filters, options, sort labels, URL parameters and CSV columns. A change to how a pill behaves, how a page resets or how a selection survives paging is made once.

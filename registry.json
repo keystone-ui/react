@@ -2549,6 +2549,52 @@
       ]
     },
     {
+      "name": "filter-menu",
+      "type": "registry:ui",
+      "title": "Filter Menu",
+      "description": "A searchable filter menu with an active count, editable filters and a drawer on phones.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/calendar.json",
+        "https://keystoneui.io/r/checkbox.json",
+        "https://keystoneui.io/r/command.json",
+        "https://keystoneui.io/r/drawer.json",
+        "https://keystoneui.io/r/dropdown-menu.json",
+        "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/label.json",
+        "https://keystoneui.io/r/popover.json",
+        "https://keystoneui.io/r/toggle.json",
+        "https://keystoneui.io/r/use-media-query.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/filter-menu.tsx",
+          "target": "@ui/filter-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "view-switcher",
+      "type": "registry:ui",
+      "title": "View Switcher",
+      "description": "A row of saved views with counts, optional icons and horizontal scrolling when the buttons overflow.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/button.json",
+        "https://keystoneui.io/r/reel.json"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/view-switcher.tsx",
+          "target": "@ui/view-switcher.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "signin-01",
       "type": "registry:block",
       "title": "Sign in 01",
@@ -3283,7 +3329,7 @@
       "name": "leads-01",
       "type": "registry:block",
       "title": "Leads 01",
-      "description": "A CRM leads list: saved views with counts, a pipeline summary, and a sortable leads table with a floating bulk action bar, tags, pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.",
+      "description": "A CRM leads list: saved views with counts, a searchable filter menu to add, edit and remove filters, a pipeline summary, and a sortable leads table with a floating bulk action bar, tags, pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.",
       "dependencies": [
         "lucide-react"
       ],
@@ -3300,14 +3346,13 @@
         "https://keystoneui.io/r/drawer.json",
         "https://keystoneui.io/r/dropdown-menu.json",
         "https://keystoneui.io/r/empty.json",
+        "https://keystoneui.io/r/filter-menu.json",
         "https://keystoneui.io/r/icon-picker.json",
         "https://keystoneui.io/r/input-group.json",
         "https://keystoneui.io/r/input.json",
         "https://keystoneui.io/r/kbd.json",
-        "https://keystoneui.io/r/label.json",
         "https://keystoneui.io/r/modal.json",
         "https://keystoneui.io/r/popover.json",
-        "https://keystoneui.io/r/reel.json",
         "https://keystoneui.io/r/relative-time.json",
         "https://keystoneui.io/r/resizable.json",
         "https://keystoneui.io/r/selection-bar.json",
@@ -3318,10 +3363,10 @@
         "https://keystoneui.io/r/textarea.json",
         "https://keystoneui.io/r/timeline.json",
         "https://keystoneui.io/r/toast.json",
-        "https://keystoneui.io/r/toggle.json",
         "https://keystoneui.io/r/tooltip.json",
         "https://keystoneui.io/r/use-media-query.json",
-        "https://keystoneui.io/r/use-reduced-motion.json"
+        "https://keystoneui.io/r/use-reduced-motion.json",
+        "https://keystoneui.io/r/view-switcher.json"
       ],
       "files": [
         {
@@ -3394,19 +3439,7 @@
           "type": "registry:component"
         },
         {
-          "path": "registry/default/blocks/leads-01/components/lead-filter-menu.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "registry/default/blocks/leads-01/components/lead-menu-pages.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "registry/default/blocks/leads-01/components/lead-view-menu.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "registry/default/blocks/leads-01/components/date-filter.ts",
           "type": "registry:component"
         },
         {
@@ -8736,6 +8769,66 @@
       ]
     },
     {
+      "name": "filter-menu-applied",
+      "type": "registry:example",
+      "title": "Filter Menu Applied",
+      "description": "Filter Menu example: Applied.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/filter-menu.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/filter-menu/applied.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "filter-menu-dates",
+      "type": "registry:example",
+      "title": "Filter Menu Dates",
+      "description": "Filter Menu example: Dates.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/filter-menu.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/filter-menu/dates.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "filter-menu-default",
+      "type": "registry:example",
+      "title": "Filter Menu Default",
+      "description": "Filter Menu example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/filter-menu.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/filter-menu/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "filter-menu-disabled",
+      "type": "registry:example",
+      "title": "Filter Menu Disabled",
+      "description": "Filter Menu example: Disabled.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/filter-menu.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/filter-menu/disabled.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "form-default",
       "type": "registry:example",
       "title": "Form Default",
@@ -13621,6 +13714,68 @@
       "files": [
         {
           "path": "apps/docs/demos/typography/typeset.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "view-switcher-default",
+      "type": "registry:example",
+      "title": "View Switcher Default",
+      "description": "View Switcher example: Default.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/view-switcher.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/view-switcher/default.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "view-switcher-icons",
+      "type": "registry:example",
+      "title": "View Switcher Icons",
+      "description": "View Switcher example: Icons.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/view-switcher.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/view-switcher/icons.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "view-switcher-overflow",
+      "type": "registry:example",
+      "title": "View Switcher Overflow",
+      "description": "View Switcher example: Overflow.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/view-switcher.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/view-switcher/overflow.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "view-switcher-with-filters",
+      "type": "registry:example",
+      "title": "View Switcher With Filters",
+      "description": "View Switcher example: With Filters.",
+      "registryDependencies": [
+        "https://keystoneui.io/r/filter-menu.json",
+        "https://keystoneui.io/r/input.json",
+        "https://keystoneui.io/r/view-switcher.json"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/demos/view-switcher/with-filters.tsx",
           "type": "registry:example"
         }
       ]

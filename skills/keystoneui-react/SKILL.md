@@ -4,7 +4,7 @@ description: Manages Keystone UI components and projects — adding, searching, 
 user-invocable: false
 metadata:
   author: keystoneui
-  version: "4.0.0"
+  version: "4.3.0"
 ---
 
 # Keystone UI
@@ -132,11 +132,13 @@ These are always enforced. Each links to a file with code pairs.
 
 ### Data tables → [rules/data-tables.md](./rules/data-tables.md)
 
-- **Filter triggers name their dimension.** `Status: All`, never `All Statuses` — a bare value is ambiguous beside another one. A value that names its own dimension (a date range) takes no label.
-- **One representation of applied state.** Do not pair a visible control with an applied-filter chip repeating it; a filter holding a value must always show its control.
+- **Counted views** use `ViewSwitcher` from `@keystoneui/react/view-switcher`. It includes horizontal scrolling, arrows and the active button style.
+- **A searchable Filter button** uses `FilterMenu` from `@keystoneui/react/filter-menu`, as in the `leads-01` toolbar. Keep applied summaries inside the menu, with an active count on the trigger.
+- **Inline filter triggers name their dimension.** `Status: All`, never `All Statuses` — a bare value is ambiguous beside another one. A value that names its own dimension (a date range) takes no label.
+- **One representation of applied state.** Do not pair a visible control with an applied-filter chip repeating it; keep each active filter accessible for editing and removal.
 - **Sorting lives in the column headers**, and `aria-sort` only on columns that actually sort.
 - **The pagination footer reports the visible range**, not the page index or a selection count stated elsewhere.
-- **Below `sm`, fold the toolbar into a bottom-sheet `Drawer` + `Stepper`** holding *every* filter — at that width it is the only way in.
+- **For inline pills below `md`, fold the toolbar into a bottom-sheet `Drawer` + `Stepper`** holding *every* filter — at that width it is the only way in.
 
 ### Icons → [rules/icons.md](./rules/icons.md)
 
@@ -266,7 +268,9 @@ Full guidance, including which tokens the shadcn sidebar reads:
 | Text input | `Input`, `Textarea`, `InputGroup` (with addons), `InputOTP` |
 | Choice (one of many) | `Select`, `Combobox` (searchable), `RadioGroup`, `SegmentedControl` (short, mutually exclusive options), `NativeSelect` |
 | Choice (toggle) | `ToggleGroup` (2–5 options), `Switch` (boolean), `Checkbox` |
-| Filter a list in place | `FilterChips` for one non-clearable value with result counts; `ToggleGroup` or `TagGroup` (`multiple`) when the choice can be cleared or several are picked at once |
+| Search fields and edit multiple filters inside one button | `FilterMenu` with `createFilterModel<Row>` and controlled `AppliedFilter[]` |
+| Counted views, saved views or a scrolling row like Open / My leads / Won | `ViewSwitcher` with `items`, `value` and `onValueChange`. The app supplies counts. |
+| Filter one field in place | `FilterChips` for one non-clearable value with result counts; `ToggleGroup` or `TagGroup` (`multiple`) when the choice can be cleared or several are picked at once |
 | Date / time | `DateInput` (native browser field), `Calendar`; a date picker is not a component: compose `Popover` + `Calendar` (+ `Button` or `InputGroup`), see the Date Picker page (`https://keystoneui.io/llms.mdx/docs/components/date-picker`); `Countdown` for the time left until a deadline, such as an offer or a bet closing (compact `01:36:53` or `variant="labelled"`; set `target` in an effect or an event handler, never during render; a deadline that matters must be enforced on the server); `useCountdown` returns the same parts as numbers, for a layout of your own; `RelativeTime` for a time in the past shown relative to now, such as last active or an activity feed ("2 weeks ago", a `<time>` with `dateTime`; never format "ago" strings by hand; `useRelativeTime` returns the value and unit) |
 | Ask questions one at a time (an agent's clarifying questions, onboarding) | `Questionnaire`: single choice, multiple choice, free text and skippable items in a native form, read with `FormData`; pass `items` for server rendering, `size="sm"` in a chat |
 | Files | `FileUpload` (picker, drop, opt-in paste; the app uploads and sets each row's status) |
@@ -282,6 +286,14 @@ Full guidance, including which tokens the shadcn sidebar reads:
 | Layout | `Card`, `Separator`, `Resizable`, `Accordion`, `Collapsible`, `AspectRatio`, `Carousel` (content cards that snap; a row of controls that scrolls sideways is a `Reel`) |
 | Bulk-action bar | `SelectionBar` |
 
+## Following a reference
+
+When the user names a block or links a preview, match the requested interactions as well as the layout. Follow that reference over general defaults. Adapt the data and actions to the app. Preserve unrelated behavior.
+
+1. Read the block docs and source. Trace the relevant child files, state and helpers. Check for an installable kit before copying code. When the registry lacks a new kit, use the matching local source if available.
+2. Open the controls in the reference when preview access is available. Compare the initial, open, applied, empty and loading states. Include keyboard focus, dismissal and the narrow layout.
+3. Reuse the same implementation across the requested pages. Test a complete interaction on desktop and phone. Report differences or unverified behavior explicitly. A matching screenshot of a closed toolbar cannot verify the menu.
+
 ## Block Selection
 
 Blocks are full-page or feature-level compositions, not primitives. **If the user asks for a complete page or feature, check blocks before composing from primitives** — installing a block is faster and yields a more cohesive result.
@@ -294,11 +306,11 @@ Blocks are full-page or feature-level compositions, not primitives. **If the use
 | Category bar / a scrolling row of links to category pages | `category-nav-01` | `navigation` |
 | Mobile bottom navigation / tab bar fixed to the bottom of a phone screen | `bottom-nav-01` | `navigation` |
 | Tickets / CRM / data management table | `tickets-01` | `data` |
-| CRM leads list: saved views, pipeline stats, dense table with pinned columns and footer totals | `leads-01` | `data`, `dashboard` |
+| Counted views, searchable filter menu, add/edit/remove filters, CRM leads list, pinned columns and footer totals | `leads-01` | `data`, `dashboard` |
 | Analytics dashboard / KPIs + charts | `dashboard-01` | `dashboard` |
 | Admin panel / app shell with sidebar | `admin-01` | `admin` |
 | Settings (page nav, search across settings, deep links, profile, preferences, notifications, workspace, people, security, billing, audit log, tags, statuses, sidebar, AI agents, apps, API keys) | `settings-02` | `admin`, `settings` |
-| Filterable data table (transactions, payments, records) | `admin-01`, `tickets-01` | `admin`, `data` |
+| Filterable data table with inline pills (transactions, payments, records) | `admin-01`, `tickets-01` | `admin`, `data` |
 | Users table with filters, selection and a user record page, without an app shell | `users-01` | `data`, `admin` |
 | Betting panel / wager UI | `betting-panel-01`, `betting-panel-02`, `betting-panel-03`, `betting-panel-04` | `betting` |
 | Sportsbook bet slip (singles/accumulator, odds changes, deposit limits) | `bet-slip-01` | `betting` |
@@ -321,17 +333,25 @@ Blocks are full-page or feature-level compositions, not primitives. **If the use
 | The files an agent changed as a keyboard-navigable folder tree (added, modified, deleted) | `file-tree-01` | `ai` |
 | Model and reasoning-effort menus in a prompt toolbar | `model-selector-01` | `ai` |
 
-Just the filter row from `admin-01` (pills that name their dimension, Add filter, focus-safe removal): install the `filter-pills` kit — `npx shadcn@latest add https://keystoneui.io/r/filter-pills.json`. Just the users view, without the sidebar, overview or payments: `users-01`, which installs the same files as `admin-01`. Just the To, Cc and Bcc rows from `leads-01`'s email composer (email addresses as chips, a pasted list split into a chip each, a chip that isn't an address marked to fix): install the `recipient-field` kit — `npx shadcn@latest add https://keystoneui.io/r/recipient-field.json`.
+For a list such as articles, broadcasts or episodes, use the `leads-01` toolbar. Put `ViewSwitcher` with `className="flex-1"` on the left and search plus `FilterMenu` on the right. See the [combined example](https://keystoneui.io/llms.mdx/docs/components/view-switcher). Read `leads-view.tsx` and `lead-filters.ts` for the integration. Use the [FilterMenu examples](https://keystoneui.io/llms.mdx/docs/components/filter-menu) to define fields for the app’s own rows. Test adding two filters, editing one, removing one, clearing all and preserving counts during a delayed refresh.
 
-In an app that uses the `@keystoneui/react` package (no vendored `components/ui`), install the package flavour of those two instead: `npx shadcn@latest add https://keystoneui.io/r/npm/users-01.json` or `…/r/npm/filter-pills.json`. They have the same file names and import `@keystoneui/react/*`. `get_add_command({ names, flavour: "package" })` picks the flavour for you, and `keystoneui list --type kit` lists the kits. `npm/users-01` needs `@keystoneui/react` 1.0.0-beta.27 or later. `npm/filter-pills` was tested with 1.0.0-beta.11. Both need a `components.json` (the `users-01` docs give one to write by hand). Of the blocks and kits, only these two and the sidebar (above) have a package flavour. Use one flavour per app.
+| Need | Kit or block | Package flavour |
+|---|---|---|
+| Inline filter pills with Add filter | `filter-pills` from `admin-01` | `npm/filter-pills` |
+| Users view without the admin shell | `users-01` | `npm/users-01` |
+| To, Cc and Bcc address chips | `recipient-field` from `leads-01` | Vendored only |
+
+For package apps, check the installed exports. Import `ViewSwitcher` from `@keystoneui/react/view-switcher` and `FilterMenu`, `createFilterModel` and `type AppliedFilter` from `@keystoneui/react/filter-menu`. No block or kit installation is needed. If a subpath is missing, verify a release includes it before advising an upgrade. For vendored UI, install the needed items from `https://keystoneui.io/r/view-switcher.json` and `https://keystoneui.io/r/filter-menu.json` and import them from the local UI directory.
+
+Use `keystoneui list --type kit` to discover kits. The pills require beta.11 or later. The users view needs beta.27 or later. The sidebar also has a package flavour.
 
 Install a block: `npx shadcn@latest add https://keystoneui.io/r/<name>.json`. Or via the unified CLI: `keystoneui blocks` to list, `keystoneui blocks --category authentication` to filter, `keystoneui blocks <name>` to view source. The `--category` flag works on `list` and `search` too.
 
 ## Component List
 
-83 components, all importable from `@keystoneui/react/{kebab-case-name}`:
+85 components, all importable from `@keystoneui/react/{kebab-case-name}`:
 
-`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `attachment`, `avatar`, `badge`, `breadcrumb`, `bubble`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `code-highlight`, `collapsible`, `color-picker`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `form`, `hover-card`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `marker`, `message`, `message-scroller`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `prompt-input`, `questionnaire`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `segmented-control`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `sortable-list`, `spinner`, `stat`, `stepper`, `strings`, `suggestions`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`, `trace`, `use-highlighted-code`.
+`accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `attachment`, `avatar`, `badge`, `breadcrumb`, `bubble`, `button`, `button-group`, `calendar`, `card`, `carousel`, `checkbox`, `circular-progress`, `code-block`, `code-highlight`, `collapsible`, `color-picker`, `combobox`, `command`, `copy-button`, `countdown`, `date-input`, `description-list`, `drawer`, `dropdown-menu`, `emoji-picker`, `empty`, `field`, `file-upload`, `filter-chips`, `filter-menu`, `form`, `hover-card`, `icon-picker`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `marker`, `message`, `message-scroller`, `modal`, `native-select`, `pagination`, `popover`, `progress`, `prompt-input`, `questionnaire`, `radio-group`, `reel`, `relative-time`, `resizable`, `rolling-number`, `segmented-control`, `select`, `selection-bar`, `separator`, `skeleton`, `slider`, `sortable-list`, `spinner`, `stat`, `stepper`, `strings`, `suggestions`, `switch`, `table`, `table-pagination`, `tabs`, `tag`, `tag-group`, `textarea`, `timeline`, `toast`, `toggle`, `toggle-group`, `tooltip`, `trace`, `use-highlighted-code`, `view-switcher`.
 
 ## Workflow
 
@@ -388,7 +408,7 @@ downloaded in this session, or were asked to review.
 - **Fetched docs** — when neither of those applies:
   - `https://keystoneui.io/llms.mdx/docs/components/<name>` — per-component MDX
     with previews resolved to inline `tsx`.
-  - `https://keystoneui.io/llms.mdx/docs/blocks/<name>` — same for blocks.
+  - `https://keystoneui.io/llms.mdx/docs/blocks/<name>` — block docs, file index and installable code. For a smaller response, fetch a specific kit at `https://keystoneui.io/r/<kit>.json`.
   - `https://keystoneui.io/llms-components.txt` — every component in one document.
   - `https://keystoneui.io/AGENTS.md` — condensed project guidance.
 

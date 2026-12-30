@@ -290,6 +290,10 @@
   "filter-chips-default": "filter-chips/default.tsx",
   "filter-chips-sizes": "filter-chips/sizes.tsx",
   "filter-chips-under-tabs": "filter-chips/under-tabs.tsx",
+  "filter-menu-applied": "filter-menu/applied.tsx",
+  "filter-menu-dates": "filter-menu/dates.tsx",
+  "filter-menu-default": "filter-menu/default.tsx",
+  "filter-menu-disabled": "filter-menu/disabled.tsx",
   "form-default": "form/default.tsx",
   "form-with-validation": "form/with-validation.tsx",
   "hover-card-default": "hover-card/default.tsx",
@@ -609,5 +613,9 @@
   "typography-muted": "typography/muted.tsx",
   "typography-paragraph": "typography/paragraph.tsx",
   "typography-small": "typography/small.tsx",
-  "typography-typeset": "typography/typeset.tsx"
+  "typography-typeset": "typography/typeset.tsx",
+  "view-switcher-default": "view-switcher/default.tsx",
+  "view-switcher-icons": "view-switcher/icons.tsx",
+  "view-switcher-overflow": "view-switcher/overflow.tsx",
+  "view-switcher-with-filters": "view-switcher/with-filters.tsx"
 }

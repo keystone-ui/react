@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "filter-menu-dates",
+  "title": "Filter Menu Dates",
+  "description": "Filter Menu example: Dates.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/filter-menu.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/filter-menu/dates.tsx",
+      "content": "\"use client\";\nimport {\n  type AppliedFilter,\n  createFilterModel,\n  datePresets,\n  FilterMenu,\n  presetFilter,\n} from \"@keystoneui/react/filter-menu\";\nimport { CalendarDays } from \"lucide-react\";\nimport { useState } from \"react\";\n\nconst presets = datePresets([\n  { dir: \"this\", unit: \"day\" },\n  { dir: \"past\", count: 7, unit: \"day\" },\n  { dir: \"this\", unit: \"month\" },\n]);\nconst model = createFilterModel<{ release: string }>([\n  {\n    key: \"release\",\n    label: \"Released\",\n    icon: CalendarDays,\n    kind: \"date\",\n    operators: [],\n    presets,\n    read: (row) => row.release,\n  },\n]);\nexport default function FilterMenuDates() {\n  const [filters, setFilters] = useState<AppliedFilter[]>([\n    {\n      key: \"release\",\n      operator: \"relative\",\n      date: presetFilter(presets[1]),\n      values: [],\n    },\n  ]);\n  return (\n    <FilterMenu\n      model={model}\n      label=\"Release date\"\n      filters={filters}\n      onChange={setFilters}\n    />\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

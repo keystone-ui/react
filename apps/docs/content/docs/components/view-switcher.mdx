@@ -1,0 +1,106 @@
+---
+title: ViewSwitcher
+description: A row of saved views with counts, optional icons and horizontal scrolling when the buttons overflow.
+contentType: Reference
+---
+
+<ComponentPreview name="view-switcher-default" />
+
+## Installation
+
+For package projects, import from `@keystoneui/react/view-switcher`. To copy the source into your project, install the registry item below and import from `@/components/ui/view-switcher`.
+
+<CodeBlockTabs items={["CLI", "Manual"]}>
+
+```bash tab="CLI"
+npx shadcn@latest add https://keystoneui.io/r/view-switcher.json
+```
+
+<div tab="Manual">
+
+<Steps>
+
+<Step>Install dependencies.</Step>
+
+```bash
+pnpm add @keystoneui/react @base-ui/react
+```
+
+<Step>Copy the source.</Step>
+
+<ComponentSource name="view-switcher-default" />
+
+<Step>Update import paths to match your project.</Step>
+
+</Steps>
+
+</div>
+
+</CodeBlockTabs>
+
+## Usage
+
+```tsx
+import { ViewSwitcher } from "@keystoneui/react/view-switcher";
+```
+
+Use a view switcher when several views share a list and each view can have its own filters, sort or column settings. Give each item a stable value. Keep the active value in state and use it to pick the rows and settings to display.
+
+The active button uses `secondary` and the others use `ghost`. All buttons use size `sm` and show counts in muted tabular numerals. Each button exposes its selection through `aria-pressed`. Tab moves between enabled buttons. Enter or Space selects the focused view. Pressing the active button keeps it selected.
+
+For a single filter such as topic, use [FilterChips](/docs/components/filter-chips). For separate content panels, use [Tabs](/docs/components/tabs).
+
+## Examples
+
+### Overflow
+
+The built-in [Reel](/docs/components/reel) keeps the buttons on one line and brings the selected view into sight. By default, pointer users see round arrows when more views fit beyond an edge. Touch users can swipe. This example shows arrows on all devices.
+
+<ComponentPreview name="view-switcher-overflow" />
+
+### Icons
+
+Give a saved view an icon, show a zero count for an empty view or disable a view while it loads.
+
+<ComponentPreview name="view-switcher-icons" />
+
+### With filters
+
+Give the switcher `className="flex-1"` so it uses the space left by search and [FilterMenu](/docs/components/filter-menu). The episode list computes counts after search and field filters, before it applies the active view. Switching views keeps the query and filters.
+
+<ComponentPreview name="view-switcher-with-filters" />
+
+In [Leads 01](/docs/blocks/leads-01), each view owns its filters. Compute each count from that view's rules and complete filters before pagination. Keep a loaded count of zero visible during a refresh.
+
+
+{/* backlinks:start */}
+
+## Related blocks
+
+- [Leads 01](/docs/blocks/leads-01): A CRM leads list with counted views, a searchable filter menu to add, edit and remove filters, a pipeline summary and a dense leads table that has pinned columns, a sticky header and footer, row-height settings and per-column footer calculations.
+
+{/* backlinks:end */}
+## API reference
+
+### ViewSwitcher
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `readonly ViewSwitcherItem[]` | Required | Views in display order. |
+| `value` | `string` | Required | Value of the active item. |
+| `onValueChange` | `(value: string) => void` | Required | Receives the next value when a different enabled view is selected. |
+| `aria-label` | `string` | `"Views"` | Accessible name of the button group. |
+| `arrows` | `"pointer" \| "always" \| "none"` | `"pointer"` | Controls when overflow arrows appear. |
+| `className` | `string` | - | Classes for the outer Reel. |
+
+### ViewSwitcherItem
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | Required | Unique key that stays stable when the label changes. |
+| `label` | `string` | Required | Visible button text. |
+| `count` | `number \| string` | - | Result count or a localized string. Omit it to hide the count. |
+| `icon` | `ReactNode` | - | Decorative icon before the label. |
+| `disabled` | `boolean` | `false` | Prevents selection. |
+
+Use `data-slot="view-switcher"` for the group, `data-slot="view-switcher-item"` for a button and `data-slot="view-switcher-count"` for the count.

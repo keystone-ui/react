@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "filter-menu-default",
+  "title": "Filter Menu Default",
+  "description": "Filter Menu example: Default.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/filter-menu.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/filter-menu/default.tsx",
+      "content": "\"use client\";\n\nimport {\n  type AppliedFilter,\n  createFilterModel,\n  FilterMenu,\n} from \"@keystoneui/react/filter-menu\";\nimport { Radio, Type } from \"lucide-react\";\nimport { useState } from \"react\";\n\nconst episodes = [\n  { title: \"City briefing\", channel: \"news\" },\n  { title: \"The final whistle\", channel: \"sports\" },\n  { title: \"Evening headlines\", channel: \"news\" },\n];\nconst model = createFilterModel<(typeof episodes)[number]>([\n  {\n    key: \"channel\",\n    label: \"Channel\",\n    kind: \"many\",\n    icon: Radio,\n    operators: [\n      { value: \"is\", label: \"is\" },\n      { value: \"is-not\", label: \"is not\" },\n    ],\n    options: [\n      { label: \"News\", value: \"news\" },\n      { label: \"Sports\", value: \"sports\" },\n    ],\n    read: (row) => row.channel,\n  },\n  {\n    key: \"title\",\n    label: \"Title\",\n    kind: \"text\",\n    icon: Type,\n    operators: [\n      { value: \"contains\", label: \"contains\" },\n      { value: \"is\", label: \"is\" },\n    ],\n    placeholder: \"Search titles\",\n    read: (row) => row.title,\n  },\n]);\n\nexport default function FilterMenuDefault() {\n  const [filters, setFilters] = useState<AppliedFilter[]>([]);\n  const visible = episodes.filter((row) =>\n    filters.every((filter) => model.matches(row, filter))\n  );\n  return (\n    <section className=\"w-full max-w-sm overflow-hidden rounded-xl border bg-card text-card-foreground text-sm\">\n      <div className=\"flex items-center justify-between gap-2 border-b px-4 py-3\">\n        <h3 className=\"font-medium\">\n          Episodes{\" \"}\n          <span className=\"text-muted-foreground tabular-nums\">\n            {visible.length}\n          </span>\n        </h3>\n        <FilterMenu model={model} filters={filters} onChange={setFilters} />\n      </div>\n      <ul className=\"min-h-32 divide-y\">\n        {visible.map((row) => (\n          <li key={row.title} className=\"flex justify-between gap-2 px-4 py-3\">\n            {row.title}\n            <span className=\"text-muted-foreground capitalize\">\n              {row.channel}\n            </span>\n          </li>\n        ))}\n        {visible.length === 0 && (\n          <li className=\"px-4 py-3 text-muted-foreground\">\n            No matching episodes\n          </li>\n        )}\n      </ul>\n    </section>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

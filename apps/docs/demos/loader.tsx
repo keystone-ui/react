@@ -1488,6 +1488,26 @@ const loaders: Record<string, ComponentType> = {
       default: hydrated("filter-chips-under-tabs", m.default),
     }))
   ),
+  "filter-menu-applied": dynamic(() =>
+    import("./filter-menu/applied").then((m) => ({
+      default: hydrated("filter-menu-applied", m.default),
+    }))
+  ),
+  "filter-menu-dates": dynamic(() =>
+    import("./filter-menu/dates").then((m) => ({
+      default: hydrated("filter-menu-dates", m.default),
+    }))
+  ),
+  "filter-menu-default": dynamic(() =>
+    import("./filter-menu/default").then((m) => ({
+      default: hydrated("filter-menu-default", m.default),
+    }))
+  ),
+  "filter-menu-disabled": dynamic(() =>
+    import("./filter-menu/disabled").then((m) => ({
+      default: hydrated("filter-menu-disabled", m.default),
+    }))
+  ),
   "form-default": dynamic(() =>
     import("./form/default").then((m) => ({
       default: hydrated("form-default", m.default),
@@ -3086,6 +3106,26 @@ const loaders: Record<string, ComponentType> = {
   "typography-typeset": dynamic(() =>
     import("./typography/typeset").then((m) => ({
       default: hydrated("typography-typeset", m.default),
+    }))
+  ),
+  "view-switcher-default": dynamic(() =>
+    import("./view-switcher/default").then((m) => ({
+      default: hydrated("view-switcher-default", m.default),
+    }))
+  ),
+  "view-switcher-icons": dynamic(() =>
+    import("./view-switcher/icons").then((m) => ({
+      default: hydrated("view-switcher-icons", m.default),
+    }))
+  ),
+  "view-switcher-overflow": dynamic(() =>
+    import("./view-switcher/overflow").then((m) => ({
+      default: hydrated("view-switcher-overflow", m.default),
+    }))
+  ),
+  "view-switcher-with-filters": dynamic(() =>
+    import("./view-switcher/with-filters").then((m) => ({
+      default: hydrated("view-switcher-with-filters", m.default),
     }))
   ),
 };

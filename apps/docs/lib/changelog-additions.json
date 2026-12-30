@@ -137,7 +137,10 @@
     }
   },
   "unreleased": {
-    "components": [],
+    "components": [
+      "filter-menu",
+      "view-switcher"
+    ],
     "blocks": [],
     "kits": []
   },

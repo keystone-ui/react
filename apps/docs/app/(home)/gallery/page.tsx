@@ -353,6 +353,16 @@ const categories = [
         slug: "filter-chips",
         description: "Single-choice filter row with result counts",
       },
+      {
+        name: "Filter Menu",
+        slug: "filter-menu",
+        description: "Search fields and edit applied filters",
+      },
+      {
+        name: "View Switcher",
+        slug: "view-switcher",
+        description: "Switch between saved views with result counts",
+      },
     ],
   },
   {

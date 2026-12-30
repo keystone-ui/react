@@ -84,6 +84,7 @@
     "/docs/components/field",
     "/docs/components/file-upload",
     "/docs/components/filter-chips",
+    "/docs/components/filter-menu",
     "/docs/components/form",
     "/docs/components/hover-card",
     "/docs/components/icon-picker",
@@ -134,6 +135,7 @@
     "/docs/components/tooltip",
     "/docs/components/trace",
     "/docs/components/typography",
+    "/docs/components/view-switcher",
     "/docs/concepts/accessibility",
     "/docs/concepts/architecture",
     "/docs/concepts/control-sizing",
@@ -468,6 +470,10 @@
     "filter-chips-default",
     "filter-chips-sizes",
     "filter-chips-under-tabs",
+    "filter-menu-applied",
+    "filter-menu-dates",
+    "filter-menu-default",
+    "filter-menu-disabled",
     "form-default",
     "form-with-validation",
     "hover-card-default",
@@ -787,6 +793,10 @@
     "typography-muted",
     "typography-paragraph",
     "typography-small",
-    "typography-typeset"
+    "typography-typeset",
+    "view-switcher-default",
+    "view-switcher-icons",
+    "view-switcher-overflow",
+    "view-switcher-with-filters"
   ]
 }

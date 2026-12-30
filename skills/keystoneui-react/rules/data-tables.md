@@ -3,14 +3,14 @@
 Composing a filterable table: the toolbar, applied state, sorting, the footer,
 and what happens on a phone.
 
-`admin-01` and `tickets-01` implement all of this. Installing one is faster and
+For a compact list with counted views, start with `leads-01`. For inline controls, see `admin-01` and `tickets-01`. Installing one is faster and
 more reliable than rebuilding it — `npx shadcn@latest add
 https://keystoneui.io/r/admin-01.json`.
 
 ## Contents
 
 - Filter controls name the dimension they act on
-- Two filter layouts, and how to choose
+- Choosing a filter layout
 - Simple filters and operator filters
 - View controls sit apart from the filters
 - Loading keeps the table's shape
@@ -53,7 +53,33 @@ reads `Last 24h`; `Period: Last 24h` says it twice.
 a menu rather than report a value, and take no label. The test is whether the
 trigger's text changes with state.
 
-## Two filter layouts, and how to choose
+## Counted and saved views
+
+For the `leads-01` pattern (Open, My leads, Won, Lost, All), use `ViewSwitcher` from `@keystoneui/react/view-switcher` or the local `@/components/ui/view-switcher`. Use `FilterChips` for one field and `Tabs` for distinct panels. The switcher already includes a Reel, horizontal overflow arrows, small secondary and ghost buttons and accessible pressed state.
+
+```tsx
+<ViewSwitcher
+  aria-label="Episode views"
+  className="flex-1"
+  items={views.map((view) => ({
+    value: view.id,
+    label: view.name,
+    count: view.count,
+  }))}
+  value={activeView}
+  onValueChange={setActiveView}
+/>
+```
+
+Use a stable value across renames. Supply an optional decorative `icon` for saved views. Compute counts before pagination from each view's rules or server totals. Keep zero visible. Changing views must change the displayed records. Test a narrow row, arrows, touch scrolling and keyboard activation. Keep search and Filter beside the switcher in a single flex row.
+
+## Choosing a filter layout
+
+**Searchable menu.** For a reference like `leads-01`, a compact list or counted views, use `FilterMenu` from `@keystoneui/react/filter-menu` or the local `@/components/ui/filter-menu`. Keep one Filter trigger beside search. Its active count corresponds to the Applied section. Search for a field, open its page, pick a value and go Back to add another. Reopen an applied field to edit or delete it. Clear all removes the set. Below `sm` the same pages open in a Drawer. Keep focus on the list on touch screens.
+
+Use `createFilterModel<Row>(fields)` from the same module. Keep `useState<AppliedFilter[]>([])` and filter rows with `filters.every((filter) => model.matches(row, filter))`. Keep drafts in the menu state and pass the model, controlled `filters` and `onChange` to `FilterMenu`. The app owns the counted views, row search, routing and requests. Filter before pagination, ignore incomplete drafts and reset to page one on a filter change. Reserve count space during loading, including zero. Verify keyboard dismissal and focus return, a long option, no matches, and a delayed response at phone width.
+
+For other layouts, compare these options.
 
 **Inline pills** — every filter a control on the toolbar, each naming its own
 dimension. **Drawer and applied-filter chips** — all filters behind one `Filters`
@@ -68,7 +94,7 @@ underneath.
 | see what is filterable | open the drawer | already on screen |
 | desktop vs mobile | one surface | two, kept in step by a shared descriptor |
 
-**Default to pills.** An admin table is one someone sits in front of, flipping a
+**For frequent edits to visible fields, use pills.** An admin table is one someone sits in front of, flipping a
 filter at a time while they work, and pills make that two clicks with nothing to
 open. Start the row with the two most common filters and offer the rest from
 `+ Add filter`, so six filters do not wrap before anyone has used one; a filter
@@ -195,7 +221,9 @@ An applied-filter chip is not `FilterChips` either. `FilterChips` is itself a
 visible control: one row of values for one dimension that filters the list in
 place, one value at a time, with result counts.
 
-When filters are added on demand, derive which controls show:
+With the searchable `FilterMenu` component, keep the count on the trigger and the editable summaries under Applied. The following visibility rule applies only to inline pills.
+
+When pills are added on demand, derive which controls show:
 
 ```ts
 visible = PERMANENT ∪ addedByHand ∪ { key | value(key) !== null }
@@ -404,6 +432,8 @@ A wide table that keeps its identifying column in view (a name, a record number,
 ```
 
 ## The mobile fold
+
+The `leads-01` filter menu already switches to its own drawer below `sm`. Keep its search, field pages, Back and Clear all filters actions. Do not wrap it in another drawer. The following Stepper recipe applies to a toolbar of inline pills.
 
 Below `md` (phones and portrait tablets, where a row of pills does not fit),
 collapse the toolbar to search plus a `Filters` button opening a

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "view-switcher-with-filters",
+  "title": "View Switcher With Filters",
+  "description": "View Switcher example: With Filters.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/filter-menu.json",
+    "https://keystoneui.io/r/input.json",
+    "https://keystoneui.io/r/view-switcher.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/view-switcher/with-filters.tsx",
+      "content": "\"use client\";\n\nimport {\n  type AppliedFilter,\n  createFilterModel,\n  FilterMenu,\n} from \"@keystoneui/react/filter-menu\";\nimport { Input } from \"@keystoneui/react/input\";\nimport { ViewSwitcher } from \"@keystoneui/react/view-switcher\";\nimport { Radio } from \"lucide-react\";\nimport { useState } from \"react\";\n\nconst episodes = [\n  { title: \"City briefing\", channel: \"News\", status: \"Draft\" },\n  { title: \"The final whistle\", channel: \"Sports\", status: \"Published\" },\n  { title: \"Evening headlines\", channel: \"News\", status: \"Published\" },\n];\nconst model = createFilterModel<(typeof episodes)[number]>([\n  {\n    key: \"channel\",\n    label: \"Channel\",\n    kind: \"many\",\n    icon: Radio,\n    operators: [{ value: \"is\", label: \"is\" }],\n    options: [\n      { value: \"News\", label: \"News\" },\n      { value: \"Sports\", label: \"Sports\" },\n    ],\n    read: (episode) => episode.channel,\n  },\n]);\n\nexport default function Toolbar() {\n  const [view, setView] = useState(\"All\");\n  const [query, setQuery] = useState(\"\");\n  const [filters, setFilters] = useState<AppliedFilter[]>([]);\n  const matches = episodes.filter(\n    (episode) =>\n      episode.title.toLowerCase().includes(query.trim().toLowerCase()) &&\n      filters.every((filter) => model.matches(episode, filter))\n  );\n  const rowsFor = (status: string) =>\n    matches.filter((episode) => status === \"All\" || episode.status === status);\n  const views = [\"All\", \"Draft\", \"Published\"].map((status) => ({\n    value: status,\n    label: status,\n    count: rowsFor(status).length,\n  }));\n  const visible = rowsFor(view);\n\n  return (\n    <section className=\"@container/filter-toolbar w-full max-w-2xl rounded-xl border bg-card text-card-foreground text-sm\">\n      <div className=\"flex items-center gap-2 border-b p-2\">\n        <ViewSwitcher\n          aria-label=\"Episode views\"\n          className=\"flex-1\"\n          items={views}\n          value={view}\n          onValueChange={setView}\n        />\n        <Input\n          aria-label=\"Search episodes\"\n          className=\"w-24 shrink-0 sm:w-36\"\n          size=\"sm\"\n          placeholder=\"Search…\"\n          value={query}\n          onChange={(event) => setQuery(event.target.value)}\n        />\n        <FilterMenu model={model} filters={filters} onChange={setFilters} />\n      </div>\n      <ul className=\"min-h-32 divide-y\">\n        {visible.map((row) => (\n          <li className=\"flex justify-between gap-2 px-4 py-3\" key={row.title}>\n            {row.title}\n            <span className=\"text-muted-foreground\">{row.channel}</span>\n          </li>\n        ))}\n        {visible.length === 0 && (\n          <li className=\"px-4 py-3 text-muted-foreground\">\n            No matching episodes\n          </li>\n        )}\n      </ul>\n    </section>\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

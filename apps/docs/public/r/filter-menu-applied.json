@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "filter-menu-applied",
+  "title": "Filter Menu Applied",
+  "description": "Filter Menu example: Applied.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/filter-menu.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/filter-menu/applied.tsx",
+      "content": "\"use client\";\nimport {\n  type AppliedFilter,\n  createFilterModel,\n  FilterMenu,\n} from \"@keystoneui/react/filter-menu\";\nimport { Clock, Headphones } from \"lucide-react\";\nimport { useState } from \"react\";\n\nconst model = createFilterModel<{ minutes: number; audio: boolean }>([\n  {\n    key: \"minutes\",\n    label: \"Duration\",\n    icon: Clock,\n    kind: \"number\",\n    read: (row) => row.minutes,\n    format: (value) => `${value} min`,\n    operators: [\n      { label: \"between\", value: \"between\" },\n      { label: \"greater than\", value: \"gt\" },\n      { label: \"less than\", value: \"lt\" },\n    ],\n  },\n  {\n    key: \"audio\",\n    label: \"Audio only\",\n    icon: Headphones,\n    kind: \"check\",\n    read: (row) => row.audio,\n    operators: [{ label: \"is\", value: \"is\" }],\n  },\n]);\nexport default function FilterMenuApplied() {\n  const [filters, setFilters] = useState<AppliedFilter[]>([\n    { key: \"minutes\", operator: \"between\", values: [\"5\", \"30\"] },\n    model.emptyFilter(\"audio\"),\n  ]);\n  return <FilterMenu model={model} filters={filters} onChange={setFilters} />;\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

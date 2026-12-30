@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "filter-menu-disabled",
+  "title": "Filter Menu Disabled",
+  "description": "Filter Menu example: Disabled.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/filter-menu.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/filter-menu/disabled.tsx",
+      "content": "\"use client\";\nimport { createFilterModel, FilterMenu } from \"@keystoneui/react/filter-menu\";\nimport { Radio } from \"lucide-react\";\n\nconst model = createFilterModel<{ live: boolean }>([\n  {\n    key: \"live\",\n    label: \"Live\",\n    kind: \"check\",\n    icon: Radio,\n    operators: [{ value: \"is\", label: \"is\" }],\n    read: (row) => row.live,\n  },\n]);\nexport default function FilterMenuDisabled() {\n  return (\n    <FilterMenu\n      model={model}\n      disabled\n      filters={[]}\n      onChange={() => undefined}\n    />\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

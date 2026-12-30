@@ -25,7 +25,7 @@ export async function GET(
 
   // No try/catch: this runs at build time, so a missing MDX file must fail
   // the build rather than ship a placeholder body.
-  const content = await getLLMText(page.slugs);
+  const content = await getLLMText(page.slugs, true);
 
   return new NextResponse(content, { headers: LLMS_TEXT_HEADERS });
 }

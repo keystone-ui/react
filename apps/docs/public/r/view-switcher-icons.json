@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "view-switcher-icons",
+  "title": "View Switcher Icons",
+  "description": "View Switcher example: Icons.",
+  "registryDependencies": [
+    "https://keystoneui.io/r/view-switcher.json"
+  ],
+  "files": [
+    {
+      "path": "apps/docs/demos/view-switcher/icons.tsx",
+      "content": "\"use client\";\n\nimport { ViewSwitcher } from \"@keystoneui/react/view-switcher\";\nimport { Star } from \"lucide-react\";\nimport { useState } from \"react\";\n\nconst items = [\n  { value: \"open\", label: \"Open\", count: 26 },\n  { value: \"starred\", label: \"Starred\", icon: <Star aria-hidden />, count: 0 },\n  { value: \"archived\", label: \"Archived\", disabled: true },\n];\n\nexport default function ViewSwitcherIcons() {\n  const [view, setView] = useState(\"open\");\n  return (\n    <ViewSwitcher\n      aria-label=\"Saved views\"\n      items={items}\n      value={view}\n      onValueChange={setView}\n    />\n  );\n}\n",
+      "type": "registry:example"
+    }
+  ],
+  "type": "registry:example"
+}

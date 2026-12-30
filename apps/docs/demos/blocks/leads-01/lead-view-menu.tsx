@@ -17,6 +17,15 @@ import {
   DropdownMenuTrigger,
 } from "@keystoneui/react/dropdown-menu";
 import {
+  FilterMenuIndicator,
+  FilterMenuPage,
+  FilterMenuPageHeader,
+  FilterMenuPanel,
+  FilterMenuSurface,
+  pruneFilters,
+  useFilterMenuPages,
+} from "@keystoneui/react/filter-menu";
+import {
   IconPicker,
   type IconPickerChangeReason,
   IconPickerValue,
@@ -41,17 +50,7 @@ import {
   SlidersHorizontal as ViewIcon,
 } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
-import { FilterPanel, pruneFilters } from "./lead-filter-menu";
-import { type AppliedFilter, isComplete } from "./lead-filters";
-import {
-  ChangedDot,
-  FLUSH_COMMAND,
-  MenuPage,
-  MenuPageHeader,
-  MenuSurface,
-  NO_CHECK,
-  useMenuPages,
-} from "./lead-menu-pages";
+import { type AppliedFilter, isComplete, leadFilters } from "./lead-filters";
 import {
   GROUP_FIELDS,
   type GroupKey,
@@ -65,6 +64,9 @@ import {
   type SortKey,
   TOGGLEABLE_COLUMNS,
 } from "./leads-table";
+
+const FLUSH_COMMAND = "rounded-none bg-transparent p-0";
+const NO_CHECK = "[&>svg:last-child]:hidden";
 
 /** Each sortable field, with its directions in words that fit it. */
 const SORT_FIELDS: {
@@ -212,7 +214,7 @@ export function ViewMenu({
   view,
 }: ViewMenuProps) {
   const [open, setOpen] = useState(false);
-  const pages = useMenuPages<Page>();
+  const pages = useFilterMenuPages<Page>();
   // A close is settled once the menu has faded out, not while: settling
   // earlier jumped it back to its first page and dropped unfinished filter
   // rows mid-fade. A reopen during the fade cancels the close, and Base UI
@@ -222,7 +224,7 @@ export function ViewMenu({
   const settleClose = () => {
     closing.current = false;
     pages.reset();
-    pruneFilters(filters, onFiltersChange);
+    pruneFilters(leadFilters, filters, onFiltersChange);
   };
   const changeOpen = (next: boolean) => {
     if (next && closing.current) {
@@ -262,7 +264,7 @@ export function ViewMenu({
   const summaries = summariesOf({ applied, group, hidden, size, sort });
 
   return (
-    <MenuSurface
+    <FilterMenuSurface
       label="View settings"
       onOpenChange={changeOpen}
       onOpenChangeComplete={(next) => {
@@ -275,7 +277,7 @@ export function ViewMenu({
         <Button
           // In a narrow view, the icon alone: the toolbar shares the views row. No
           // gap, or the dot's empty wrapper would push the icon off center.
-          className="relative @max-2xl/leads:w-8 @max-2xl/leads:gap-0 @max-2xl/leads:px-0"
+          className="relative @max-2xl/filter-toolbar:w-8 @max-2xl/filter-toolbar:gap-0 @max-2xl/filter-toolbar:px-0"
           size="sm"
           variant="outline"
         />
@@ -285,9 +287,9 @@ export function ViewMenu({
           <ViewIcon aria-hidden />
           {/* Filters have their own button and dot; this one is for the
               rest of the view. */}
-          <ChangedDot changed={layoutChanged}>
-            <span className="@max-2xl/leads:sr-only">View</span>
-          </ChangedDot>
+          <FilterMenuIndicator changed={layoutChanged}>
+            <span className="@max-2xl/filter-toolbar:sr-only">View</span>
+          </FilterMenuIndicator>
         </>
       }
       className={
@@ -299,9 +301,13 @@ export function ViewMenu({
           : "w-72 overflow-hidden p-1"
       }
     >
-      <MenuPage direction={pages.direction} pageKey={pages.page ?? "root"}>
+      <FilterMenuPage
+        direction={pages.direction}
+        pageKey={pages.page ?? "root"}
+      >
         {pages.page === "filters" ? (
-          <FilterPanel
+          <FilterMenuPanel
+            model={leadFilters}
             changed={changes.filters}
             filters={filters}
             onChange={onFiltersChange}
@@ -436,8 +442,8 @@ export function ViewMenu({
             </Command>
           </>
         ) : null}
-      </MenuPage>
-    </MenuSurface>
+      </FilterMenuPage>
+    </FilterMenuSurface>
   );
 }
 
@@ -453,7 +459,7 @@ function SortPage({
   const field = SORT_FIELDS.find((entry) => entry.key === sort?.key);
   return (
     <>
-      <MenuPageHeader onBack={onBack} title="Sort">
+      <FilterMenuPageHeader onBack={onBack} title="Sort">
         {sort && field ? (
           <>
             <DropdownMenu>
@@ -514,7 +520,7 @@ function SortPage({
             </DropdownMenu>
           </>
         ) : null}
-      </MenuPageHeader>
+      </FilterMenuPageHeader>
       <Command className={FLUSH_COMMAND} loop>
         <CommandList label="Sort by">
           <CommandGroup>
@@ -564,7 +570,7 @@ function ColumnsPage({
   };
   return (
     <>
-      <MenuPageHeader onBack={onBack} title="Columns">
+      <FilterMenuPageHeader onBack={onBack} title="Columns">
         {hidden.size > 0 ? (
           <Button
             className="ms-auto font-normal text-muted-foreground"
@@ -575,7 +581,7 @@ function ColumnsPage({
             Show all
           </Button>
         ) : null}
-      </MenuPageHeader>
+      </FilterMenuPageHeader>
       <Command className={FLUSH_COMMAND} loop>
         <CommandList label="Columns">
           <CommandGroup>
@@ -623,7 +629,7 @@ function GroupPage({
   ];
   return (
     <>
-      <MenuPageHeader onBack={onBack} title="Group" />
+      <FilterMenuPageHeader onBack={onBack} title="Group" />
       <Command className={FLUSH_COMMAND} loop>
         <CommandList label="Group">
           <CommandGroup>
@@ -655,7 +661,7 @@ function RowsPage({
 }) {
   return (
     <>
-      <MenuPageHeader onBack={onBack} title="Row height" />
+      <FilterMenuPageHeader onBack={onBack} title="Row height" />
       <Command className={FLUSH_COMMAND} loop>
         <CommandList label="Row height">
           <CommandGroup>
@@ -757,7 +763,7 @@ function IconPage({
 }) {
   return (
     <>
-      <MenuPageHeader onBack={onBack} title="Icon" />
+      <FilterMenuPageHeader onBack={onBack} title="Icon" />
       <IconPicker
         className="bg-transparent"
         onValueChange={onValueChange}
@@ -796,7 +802,7 @@ function NewViewPage({
   };
   return (
     <>
-      <MenuPageHeader
+      <FilterMenuPageHeader
         onBack={onBack}
         title={duplicate ? "Duplicate view" : "New view"}
       />

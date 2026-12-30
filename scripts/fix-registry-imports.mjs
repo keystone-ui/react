@@ -131,10 +131,13 @@ function inlineUtilsSymbols(content, inlinables) {
 export function rewriteContent(content, inlinables) {
   // Inline first: it rewrites the same import statement, and needs to see
   // the `./utils` specifier before the alias replaces it.
-  return inlineUtilsSymbols(content, inlinables).replace(
-    UTILS_IMPORT_RE,
-    UTILS_ALIAS
-  );
+  // Hooks install under the consumer's hooks alias, outside components/ui.
+  return inlineUtilsSymbols(content, inlinables)
+    .replace(UTILS_IMPORT_RE, UTILS_ALIAS)
+    .replace(
+      /(from\s*["'])\.\/hooks\/use-media-query(["'])/g,
+      "$1@/hooks/use-media-query$2"
+    );
 }
 
 function rewriteItem(json, inlinables) {

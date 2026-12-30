@@ -303,6 +303,8 @@ own vertical padding, so add `py-*` yourself only when the body stands alone.
 
 ## A row that scrolls sideways — `Reel`, not `Carousel`
 
+For counted or saved views use `ViewSwitcher`. It includes a Reel and handles selection. See [Counted and saved views](./data-tables.md#counted-and-saved-views).
+
 A row of controls that can be wider than its container (category links, a
 FilterChips row that should stay on one line) goes in a `Reel`: native
 scrolling, edge fades where there is more, and arrows only for mouse and
