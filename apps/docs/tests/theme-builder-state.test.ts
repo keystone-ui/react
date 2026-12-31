@@ -35,12 +35,12 @@ describe("theme builder state", () => {
     );
   });
 
-  it("emits k2 once a heading font or compact density is set", () => {
+  it("uses k2 for a heading font and k4 for Compact", () => {
     expect(codeFor("?heading=source-serif")).toBe(
       "k2_zinc_0.21_0.006_285.885_default_geist_source-serif_default"
     );
     expect(codeFor("?density=compact")).toBe(
-      "k2_zinc_0.21_0.006_285.885_default_geist_geist_compact"
+      "k4_zinc_0.21_0.006_285.885_default_geist_geist_compact_default_default"
     );
   });
 
@@ -62,7 +62,7 @@ describe("theme builder state", () => {
   // Density and style are separate settings: a link can carry both.
   it("keeps compact density alongside a style", () => {
     expect(codeFor("?density=compact&style=soft")).toBe(
-      "k3_zinc_0.21_0.006_285.885_default_geist_geist_compact_soft_default"
+      "k4_zinc_0.21_0.006_285.885_default_geist_geist_compact_soft_default"
     );
   });
 
@@ -73,7 +73,7 @@ describe("theme builder state", () => {
   });
 
   // `keystoneui theme <code>` prints an Edit link into the builder; opening
-  // it must show the theme the code describes, k1, k2 or k3.
+  // it must show the theme the code describes, from k1 through k4.
   it("reopens every code from the CLI's builder link", () => {
     const mismatched: string[] = [];
     for (const font of fontIds) {

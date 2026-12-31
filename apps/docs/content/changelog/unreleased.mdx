@@ -1,7 +1,21 @@
 ---
-date: "2026-12-30"
+date: "2026-12-31"
 description: "What's coming in the next release"
 excerpt: "No changes since the last release."
 ---
 
-No changes merged since v1.0.0-beta.34.
+No `@keystoneui/react` changes merged since v1.0.0-beta.34.
+
+### MCP server
+
+#### Read Compact theme codes with 32px controls
+
+The CLI accepts the theme builder’s new `k4_` codes. Existing theme install links keep their original control heights.
+
+### Blocks and registry
+
+Blocks and registry items are copied into your app, so a change reaches one you installed only when you add it again.
+
+#### Keep small controls at 32px in Compact density
+
+Compact now aligns small controls, regular controls and standard menu rows at 32px. To update an existing app, reinstall `density/compact` or change `--ks-control-sm` from `1.75rem` to `2rem`. Older theme install links keep their original sizes.

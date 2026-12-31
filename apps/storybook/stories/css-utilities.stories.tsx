@@ -229,7 +229,7 @@ export const Shimmer: Story = {
  * control together, and the default ladder is untouched outside it.
  */
 const COMPACT =
-  "[--ks-control-xs:calc(var(--spacing)*6)] [--ks-control-sm:calc(var(--spacing)*7)] [--ks-control-md:calc(var(--spacing)*8)] [--ks-control-lg:calc(var(--spacing)*10)]";
+  "[--ks-control-xs:calc(var(--spacing)*6)] [--ks-control-sm:calc(var(--spacing)*8)] [--ks-control-md:calc(var(--spacing)*8)] [--ks-control-lg:calc(var(--spacing)*10)]";
 
 export const Density: Story = {
   render: () => (
@@ -259,6 +259,6 @@ export const Density: Story = {
 
     await expect(heights("default")).toEqual([40, 40, 32]);
     // Input and default Button stay level with each other at every density.
-    await expect(heights("compact")).toEqual([32, 32, 28, 24]);
+    await expect(heights("compact")).toEqual([32, 32, 32, 24]);
   },
 };

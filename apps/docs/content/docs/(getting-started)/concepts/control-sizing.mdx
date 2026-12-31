@@ -1,6 +1,6 @@
 ---
 title: Control sizing and density
-description: Why Keystone UI controls share one height ladder, why popup rows and filter chips sit off it, and how density moves every rung at once.
+description: Why Keystone UI controls share one height ladder, why popup rows and filter chips sit off it, and how density changes the scale.
 contentType: Conceptual
 ---
 
@@ -87,14 +87,15 @@ family stops at `default`, so a 48px row cannot contain a text field.
 
 ### Popup rows sit on the `sm` rung
 
-Popup rows are 32px by default. This matches a `size="sm"` toolbar at the
-default density. Popup rows have their own size setting. For example,
-`density/compact` makes the [FilterMenu](/docs/components/filter-menu) trigger
-and search 28px high while its field list keeps 32px rows. Pass `size="compact"` to `SelectContent`, `DropdownMenuContent` or
-`ComboboxContent` for 28px rows, for a long list in a dense popup such as a
-filter's values. Compact sits off the ladder on purpose: a menu row is not
-something you place beside a button. A unit test fails if anything in the
-library declares 36px, the old popup height, so no control drifts onto it.
+Standard popup rows, the [FilterMenu](/docs/components/filter-menu) trigger
+and its search field all measure 32px in Default, Cozy and Compact. Use
+`size="sm"` for the other controls on a [Leads 01](/docs/blocks/leads-01)
+toolbar. This keeps them aligned when you change density.
+
+Popup size is a separate choice. Only pass `size="compact"` to
+`SelectContent`, `DropdownMenuContent` or `ComboboxContent` when you
+specifically want 28px rows in a long list. Leave that prop unset for
+standard menus, including when the app uses Compact.
 
 ### Filter chips sit one rung below
 
@@ -112,9 +113,11 @@ of values rather than a fork of each component. The `density/cozy` and
 | Variable | Default | `density/cozy` | `density/compact` |
 | --- | --- | --- | --- |
 | `--ks-control-xs` | 24px | 24px | 24px |
-| `--ks-control-sm` | 32px | 32px | 28px |
+| `--ks-control-sm` | 32px | 32px | 32px |
 | `--ks-control-md` | 40px | 36px | 32px |
 | `--ks-control-lg` | 48px | 44px | 40px |
+
+Compact keeps standard controls at least 32px high. Small and regular controls share that height, but their padding can differ. The explicit `xs` size stays at 24px for small actions.
 
 Start with the defaults in `base.css`. Apply a density preset only when the design calls for it. To change table row height alone, set the table’s `size`. Before overriding a control, inspect its computed height and check `--ks-control-sm` on the root, any scoped theme and the popup. A popup rendered in a portal can inherit different values from its trigger.
 
@@ -122,14 +125,14 @@ Cozy puts the default button at 36px, shadcn's height. Card padding follows
 `--ks-control-md`: 24px at the default, 20px at cozy and 16px at compact, and
 `size="sm"` cards 16px, 12px and 12px.
 
-A [theme builder](/theme-builder) code with a density sets the same values, so
-an app installs that code or the density item, not both.
+New [theme builder](/theme-builder) codes use these values. Older Compact
+installs can still set `--ks-control-sm` to 28px. [Update the preset](/docs/guides/customize-the-theme#change-the-control-density) to restore 32px controls.
 
 The same variables work on one container, which gives a dense data screen
 inside an otherwise default app:
 
 ```tsx
-<section className="[--ks-control-sm:1.75rem] [--ks-control-md:2rem]">
+<section className="[--ks-control-sm:2rem] [--ks-control-md:2rem] [--ks-control-lg:2.5rem]">
   {children}
 </section>
 ```

@@ -170,8 +170,8 @@ export const densityIds = ["default", "cozy", "compact"] as const;
 export type DensityId = (typeof densityIds)[number];
 
 /**
- * The densities a k2 code can carry. Cozy came with k3, so a cozy theme is
- * always a k3 code and each theme keeps one spelling.
+ * Only these densities existed when k2 codes were issued. New Compact
+ * installs use k4 so previously shared k2 and k3 URLs stay immutable.
  */
 export const k2DensityIds = ["default", "compact"] as const;
 
@@ -207,12 +207,7 @@ function ladderOf(item: { cssVars: { light: Record<string, string> } }) {
 export const compactDensityVars: Record<string, string> =
   ladderOf(compactDensity);
 
-/**
- * The `:root` variables each density sets. Compact is exactly the
- * density/compact item: the /r/theme body of every k2 code is frozen
- * (tests/theme-route-k2.test.ts), so it can't grow without changing what a
- * shared code installs.
- */
+/** Current presets for the preview, CSS output and new theme installs. */
 export const densityVars: Record<DensityId, Record<string, string>> = {
   default: {},
   // Read from the density/cozy item, as compact is, so the builder and

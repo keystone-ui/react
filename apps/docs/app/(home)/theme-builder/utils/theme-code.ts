@@ -39,8 +39,8 @@ import { type BaseColorId, baseColorIds } from "../theme-data";
  *                                                  └ density
  *
  * k3 adds a style (corners and elevation), chart colours and the cozy
- * density to k2. A theme that k2 can spell still encodes as k1 or k2, so no
- * code shared before k3 changes its spelling.
+ * density to k2. k4 uses the k3 fields for new Compact themes, where
+ * small controls stay at 32px. Older Compact install URLs remain immutable.
  */
 
 export interface ThemeSettings {
@@ -77,15 +77,15 @@ export function encodeThemeCode(settings: ThemeSettings): string {
   if (
     settings.chart === "default" &&
     settings.style === "default" &&
-    isOneOf(k2DensityIds, settings.density)
+    settings.density === "default"
   ) {
-    if (settings.heading === settings.font && settings.density === "default") {
+    if (settings.heading === settings.font) {
       return ["k1", ...k1].join(SEPARATOR);
     }
     return ["k2", ...k1, settings.heading, settings.density].join(SEPARATOR);
   }
   return [
-    "k3",
+    settings.density === "compact" ? "k4" : "k3",
     ...k1,
     settings.heading,
     settings.density,
@@ -145,9 +145,12 @@ function fieldsOf(code: string) {
       chart: "default",
     };
   }
-  if (version === "k3" && fields.length === 10) {
+  if ((version === "k3" || version === "k4") && fields.length === 10) {
     const [base, l, c, h, radius, font, heading, density, style, chart] =
       fields;
+    if (version === "k4" && density !== "compact") {
+      return null;
+    }
     return { base, l, c, h, radius, font, heading, density, style, chart };
   }
   return null;

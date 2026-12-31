@@ -4,7 +4,7 @@ description: Manages Keystone UI components and projects — adding, searching, 
 user-invocable: false
 metadata:
   author: keystoneui
-  version: "4.3.1"
+  version: "4.3.2"
 ---
 
 # Keystone UI
@@ -99,7 +99,7 @@ These are always enforced. Each links to a file with code pairs.
 ### Styling → [rules/styling.md](./rules/styling.md)
 
 - **Semantic colors only.** `bg-primary`, `text-muted-foreground` — never raw Tailwind colors.
-- **Keep the default density** unless the user or an existing preference calls for another. Check computed heights and `--ks-control-*` overrides in the theme, root and scoped CSS. A dense table can use its own `size` without changing the app.
+- **Keep the default density** unless the user or an existing preference calls for another. Small controls and standard popup rows stay 32px across presets. Compact also brings regular controls to 32px. If a toolbar measures 28px, update the old `--ks-control-sm` override to eight spacing units. Check the root, scoped theme and portal. A dense table can use its own `size` without changing the app.
 - **Built-in variants before custom styles.** `<Button variant="outline">`, not `className="border ..."`.
 - **`className` for layout, not styling.** Don't override component colors or typography.
 - **No `space-x-*` / `space-y-*`.** Use `flex` + `gap-*`.
@@ -253,9 +253,9 @@ flavour instead: `npx shadcn@latest add https://keystoneui.io/r/npm/sidebar.json
    `registryDependencies` resolve to *shadcn's* registry, so a block that says
    `"button"` when it means Keystone's will quietly do this — see
    [registry.md](./registry.md).
-2. **The control ladders differ.** Keystone's default control height is 40px;
-   shadcn's is 36px (`new-york-v4`) and 32px in its newer presets. A shadcn
-   component in a Keystone toolbar is visibly short, and nothing errors.
+2. **Check the active style.** Keystone's regular controls measure 40px in Default,
+   36px in Cozy and 32px in Compact. shadcn sizes vary by preset. Check the
+   rendered controls together before mixing libraries in one toolbar.
 
 Full guidance, including which tokens the shadcn sidebar reads:
 `https://keystoneui.io/docs/concepts/keystone-and-shadcn`.

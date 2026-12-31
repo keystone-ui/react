@@ -61,15 +61,19 @@ describe("theme codes", () => {
     ).toBe("cozy");
   });
 
-  it("links a k3 code with every setting it carries", () => {
-    const url = new URL(themeBuilderUrl(K3, SITE) ?? "");
-    expect(url.searchParams.get("style")).toBe("soft");
-    expect(url.searchParams.get("chart")).toBe("teal");
-    expect(url.searchParams.get("heading")).toBe("source-serif");
-    expect(url.searchParams.get("density")).toBe("compact");
-  });
+  it.each([K3, K3.replace("k3_", "k4_")])(
+    "links every setting in %s",
+    (code) => {
+      const url = new URL(themeBuilderUrl(code, SITE) ?? "");
+      expect(url.searchParams.get("style")).toBe("soft");
+      expect(url.searchParams.get("chart")).toBe("teal");
+      expect(url.searchParams.get("heading")).toBe("source-serif");
+      expect(url.searchParams.get("density")).toBe("compact");
+    }
+  );
 
   it.each([
+    "k4_slate_0.55_0.2_262.5_large_inter_inter_cozy_default_default",
     // A k2 prefix on k1's fields, and k1's prefix on k2's fields.
     "k2_slate_0.55_0.2_262.5_large_inter",
     "k1_slate_0.55_0.2_262.5_large_inter_inter_compact",

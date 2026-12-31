@@ -72,6 +72,14 @@ function buildThemeItem(
   only: Set<Part>
 ) {
   const { darkVars, lightVars } = resolveThemeVars(settings);
+  // Shared install URLs are immutable. Only new Compact codes use the
+  // current registry preset. k2 and k3 shipped with 28px small controls.
+  if (
+    settings.density === "compact" &&
+    (code.startsWith("k2_") || code.startsWith("k3_"))
+  ) {
+    lightVars["--ks-control-sm"] = "calc(var(--spacing) * 7)";
+  }
   // The font part of a code is its font items, never variables: a theme
   // item's `:root` value would override the `@theme inline` variable a font
   // item sets, and it names a family neither Fontsource (`Inter Variable`)
@@ -103,7 +111,7 @@ function buildThemeItem(
  * `registryDependencies` on the `font-<id>` and `font-heading-<id>` items,
  * which shadcn installs with the theme.
  *
- * Both versions are frozen: tests/theme-route-k1.test.ts and
+ * The original versions are frozen: tests/theme-route-k1.test.ts and
  * tests/theme-route-k2.test.ts pin their bodies byte for byte for every
  * `?only`. A change to either is a shared code changing meaning; a new
  * behaviour needs a new code version.

@@ -86,7 +86,7 @@ export const Sizes: Story = {
     await expect(groups.map((group) => group.offsetHeight)).toEqual([
       32, 40, 48,
     ]);
-    // Compact density lowers the small rung to 28px.
+    // A custom override can still change the small control height.
     const small = groups[0];
     small.style.setProperty("--ks-control-sm", "1.75rem");
     try {

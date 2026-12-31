@@ -91,8 +91,6 @@ describe("theme codes", () => {
 
   it.each([
     [{ heading: "source-serif" }, "geist_source-serif_default"],
-    [{ density: "compact" }, "geist_geist_compact"],
-    [{ heading: "inter", density: "compact" }, "geist_inter_compact"],
   ] as const)("emits and round-trips k2 for %o", (change, tail) => {
     const settings: ThemeSettings = { ...DEFAULT, ...change };
     const code = encodeThemeCode(settings);
@@ -358,13 +356,16 @@ describe("k2 codes on /r/theme", () => {
     }
   });
 
-  it("adds the density/compact ladder to :root only for compact density", async () => {
+  it("preserves the original Compact ladder for k2 links", async () => {
     const compact = await item(`${COMPACT}.json`);
     const light = Object.keys(compact.cssVars.light).filter(isDensity);
     expect(light).toEqual(RUNGS);
-    for (const rung of RUNGS) {
-      expect(compact.cssVars.light[rung]).toBe(compactDensityVars[`--${rung}`]);
-    }
+    expect(compact.cssVars.light).toMatchObject({
+      "ks-control-xs": "calc(var(--spacing) * 6)",
+      "ks-control-sm": "calc(var(--spacing) * 7)",
+      "ks-control-md": "calc(var(--spacing) * 8)",
+      "ks-control-lg": "calc(var(--spacing) * 10)",
+    });
     expect(Object.keys(compact.cssVars.dark).some(isDensity)).toBe(false);
     expect(compact.title).toBe("Keystone theme (zinc, Geist, compact density)");
 

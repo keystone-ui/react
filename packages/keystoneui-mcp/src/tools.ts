@@ -599,12 +599,12 @@ ${commandBlock(defaultStyleUrl)}
 
 The theme builder (${shown(config.docsUrl)}/theme-builder) encodes a theme as a code,
 \`k1_<base>_<L>_<C>_<H>_<radius>_<font>\`, served as a \`registry:theme\` item.
-A theme with a heading font (\`--font-heading\`) or compact density gets a k2 code,
+A theme with a heading font (\`--font-heading\`) gets a k2 code,
 \`k2_<base>_<L>_<C>_<H>_<radius>_<font>_<heading>_<density>\`.
-A Soft or Sharp style, or non-default chart colors, gets a k3 code,
+Cozy density, a Soft or Sharp style or custom chart colors use k3,
 \`k3_<base>_<L>_<C>_<H>_<radius>_<font>_<heading>_<density>_<style>_<chart>\`.
-Install one, or only its colours (\`?only=theme\`), fonts (\`?only=font\`) or
-density (\`?only=density\`, the same \`--ks-control-*\` values as \`density/compact\`):
+Compact uses k4 with the same fields as k3. Small and regular controls are 32px. Install a theme or only its colours (\`?only=theme\`), fonts (\`?only=font\`) or
+density (\`?only=density\`, the control heights saved in the code):
 ${commandBlock(themeUrl, themeProbeUrl)}
 \`keystoneui theme <code>\` prints the decoded settings and this command.`;
 }

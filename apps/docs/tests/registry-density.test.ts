@@ -31,6 +31,14 @@ const densityItems = readRegistry().items.filter((i) =>
 );
 
 describe("density items", () => {
+  it("aligns small and default Compact controls with 32px popup rows", () => {
+    const item = readJson<RegistryItem>(builtItemPath("density/compact"));
+    for (const key of ["ks-control-sm", "ks-control-md"]) {
+      const match = SPACING_STEPS.exec(item.cssVars?.light?.[key] ?? "");
+      expect(Number(match?.[1]) * SPACING_PX, key).toBe(32);
+    }
+  });
+
   it("ships cozy and compact", () => {
     const names = densityItems.map((i) => i.name);
     expect(names).toContain("density/cozy");

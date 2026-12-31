@@ -14,7 +14,8 @@ const TITLE = `${PREVIEW} [data-slot="card-title"]`;
 const THEME_STYLE = "style#theme-builder-css";
 const SOURCE_SERIF = /Source Serif 4/;
 const DEFAULT_K1 = "k1_zinc_0.21_0.006_285.885_default_geist";
-const K2 = "k2_zinc_0.21_0.006_285.885_default_geist_source-serif_compact";
+const COMPACT_CODE =
+  "k4_zinc_0.21_0.006_285.885_default_geist_source-serif_compact_default_default";
 const HEADING_PARAM = /[?&]heading=source-serif/;
 const DENSITY_PARAM = /[?&]density=compact/;
 const ANY_HEADING_PARAM = /[?&]heading=/;
@@ -324,7 +325,7 @@ test("the selects set the k2 settings and clear them again", async ({
   await choose(page, "Density", "Compact");
   await expect(page).toHaveURL(DENSITY_PARAM);
   await expect(install).toHaveText(
-    `npx shadcn@latest add https://keystoneui.io/r/theme/${K2}.json`
+    `npx shadcn@latest add https://keystoneui.io/r/theme/${COMPACT_CODE}.json`
   );
   await expect(fonts).toHaveText(
     "npx shadcn@latest add https://keystoneui.io/r/font-geist.json https://keystoneui.io/r/font-heading-source-serif.json"

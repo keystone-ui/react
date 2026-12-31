@@ -28,12 +28,12 @@ const DEFAULT: ThemeSettings = {
 const R = "https://keystoneui.io/r";
 
 describe("theme install command", () => {
-  it("is the bare theme URL for a k2 code", () => {
+  it("uses the bare theme URL for a heading font or Compact density", () => {
     expect(themeInstallCommand({ ...DEFAULT, heading: "source-serif" })).toBe(
       `npx shadcn@latest add ${R}/theme/k2_zinc_0.21_0.006_285.885_default_geist_source-serif_default.json`
     );
     expect(themeInstallCommand({ ...DEFAULT, density: "compact" })).toBe(
-      `npx shadcn@latest add ${R}/theme/k2_zinc_0.21_0.006_285.885_default_geist_geist_compact.json`
+      `npx shadcn@latest add ${R}/theme/k4_zinc_0.21_0.006_285.885_default_geist_geist_compact_default_default.json`
     );
   });
 

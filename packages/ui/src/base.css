@@ -1204,7 +1204,7 @@
  * TableHead read their height from these instead of a literal h-10, so a
  * density is one set of four values rather than a fork of eight components:
  *
- *   :root { --ks-control-sm: 1.75rem; --ks-control-md: 2rem; ... }  app-wide
+ *   :root { --ks-control-sm: 2rem; --ks-control-md: 2rem; ... }  app-wide
  *   <section class="[--ks-control-md:2rem]">                         one area
  *
  * The `compact` registry item is the first such set. Defined from --spacing,

@@ -30,8 +30,8 @@ npx shadcn@latest add https://keystoneui.io/r/table-with-pagination.json
 keystoneui audit                   # post-install checklist
 keystoneui audit --theme           # WCAG contrast of the theme tokens in your CSS (--strict exits 1)
 
-# Theme — a code from the theme builder's Code panel (k1_…; k2_… with a
-# heading font or compact density; k3_… adding a soft/sharp style or chart colors);
+# The theme builder emits k1 for defaults, k2 for a heading font, k3 for
+# Cozy, style or chart colors, and k4 for Compact with 32px small controls.
 # --only takes theme, font and/or density
 keystoneui theme k1_slate_0.55_0.2_262.5_large_inter --only theme
 

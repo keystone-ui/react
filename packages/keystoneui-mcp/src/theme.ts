@@ -5,10 +5,9 @@
  *   k2_<base>_<L>_<C>_<H>_<radius>_<font>_<heading>_<density>
  *   k3_<base>_<L>_<C>_<H>_<radius>_<font>_<heading>_<density>_<style>_<chart>
  *
- * k2 adds a heading font and a density; the builder emits it only when one
- * of them is not the default. k3 adds a style (corners and elevation) and
- * chart colours to k2; the builder emits it only for a theme k2 can't
- * spell. The docs site owns the codec and serves each
+ * k2 adds a heading font and density. k3 adds style and chart colours.
+ * k4 uses the k3 fields for Compact themes with 32px small controls.
+ * The docs site owns the codec and serves each
  * code as a shadcn `registry:theme` item at /r/theme/<code>.json; this side
  * only checks the shape and builds the commands, so the CLI never drifts
  * from the site's theme data.
@@ -23,8 +22,8 @@ const K1_CODE_RE =
 const K2_CODE_RE =
   /^k2_([a-z]+)_(\d+(?:\.\d+)?)_(\d+(?:\.\d+)?)_(\d+(?:\.\d+)?)_([a-z]+)_([a-z-]+)_([a-z-]+)_(default|compact)$/;
 
-const K3_CODE_RE =
-  /^k3_([a-z]+)_(\d+(?:\.\d+)?)_(\d+(?:\.\d+)?)_(\d+(?:\.\d+)?)_([a-z]+)_([a-z-]+)_([a-z-]+)_([a-z]+)_([a-z]+)_([a-z]+)$/;
+const STYLED_CODE_RE =
+  /^k[34]_([a-z]+)_(\d+(?:\.\d+)?)_(\d+(?:\.\d+)?)_(\d+(?:\.\d+)?)_([a-z]+)_([a-z-]+)_([a-z-]+)_([a-z]+)_([a-z]+)_([a-z]+)$/;
 
 export type ThemePart = "density" | "font" | "theme";
 const THEME_PARTS: readonly ThemePart[] = ["theme", "font", "density"];
@@ -100,8 +99,8 @@ function matchThemeCode(code: string): RawFields | null {
       style: "default",
     };
   }
-  const k3 = K3_CODE_RE.exec(code);
-  if (k3) {
+  const styled = STYLED_CODE_RE.exec(code);
+  if (styled) {
     const [
       ,
       base,
@@ -114,7 +113,10 @@ function matchThemeCode(code: string): RawFields | null {
       density,
       style,
       chart,
-    ] = k3;
+    ] = styled;
+    if (code.startsWith("k4_") && density !== "compact") {
+      return null;
+    }
     return {
       base,
       chart,
@@ -171,9 +173,9 @@ export function themeInstallCommand(
 
 /**
  * Re-open the theme in the builder, whose URL state uses these keys. A k1
- * link carries exactly the keys it always did; a k2 link adds `heading` and
- * `density`, which the builder encodes back to the same code; a k3 link adds
- * `heading`, `style` and `chart`.
+ * link carries the original keys, k2 adds heading and density, and k3
+ * and k4 include style and chart. Editing an older Compact theme upgrades
+ * the newly generated code while its original install URL stays unchanged.
  */
 export function themeBuilderUrl(code: string, siteUrl: string): string | null {
   const fields = matchThemeCode(code);
@@ -193,7 +195,7 @@ export function themeBuilderUrl(code: string, siteUrl: string): string | null {
     params.set("heading", fields.heading);
     params.set("density", fields.density);
   }
-  if (K3_CODE_RE.test(code)) {
+  if (STYLED_CODE_RE.test(code)) {
     params.set("heading", fields.heading);
     params.set("density", fields.density);
     params.set("style", fields.style);

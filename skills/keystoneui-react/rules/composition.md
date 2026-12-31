@@ -189,7 +189,7 @@ For the `morphing` variant on `TabsList`, wrap each trigger's text in `<TabsTrig
 
 ## Popup rows are 32px; compact is for long lists
 
-Menu, select, combobox and command rows are 32px by default, the `sm` rung, so they match the `size="sm"` controls of a dense screen without any prop. Leave every popup on a screen at the default so menus opened side by side read as one set. `size="compact"` (28px rows) is only for a long list inside a dense popup, such as a filter's values; don't add it to ordinary menus.
+App density and popup size are separate. Menu, select, combobox and command rows are 32px by default in every preset, the `sm` rung, so they match the `size="sm"` controls of a dense screen without any prop. Leave every popup on a screen at the default so menus opened side by side read as one set. `size="compact"` (28px rows) is only for a long list inside a dense popup, such as a filter's values; don't add it to ordinary menus.
 
 ```tsx
 <DropdownMenuContent>…</DropdownMenuContent>

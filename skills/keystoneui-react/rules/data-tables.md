@@ -279,8 +279,11 @@ meant to change was identical to an unset control's.
   exceptions carry it legitimately: a `font-mono text-muted-foreground text-xs`
   id cell, and `Badge`, which ships `text-xs` itself.
 - **One visual row, one height tier.** A data-table toolbar uses `size="sm"`
-  (32px at default density) on every control, search field included, matching the
-  `TablePagination` in the same card. If the trigger and menu search are 28px beside 32px popup rows, check the computed `--ks-control-sm` and the selected app density before changing the component. Mixing `sm` with `default` in one row is
+  (32px in Default, Cozy and Compact) on every control, search field included, matching the
+  `TablePagination` in the same card. If the trigger or menu search measures
+  28px beside 32px rows, update the old Compact preset at the root or scoped
+  theme. Check the rendered height of the search, trigger, saved views and
+  portal rows together. Leave popup size unset for standard 32px rows. Mixing `sm` with `default` in one row is
   the most common visual defect in a toolbar. See [styling.md](./styling.md).
 - **Header and body rows share one rung.** `size` sets both: `sm` 32px,
   `default` 40px, `lg` 48px. The rung is a minimum, so a cell that wraps still

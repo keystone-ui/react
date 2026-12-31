@@ -2020,7 +2020,7 @@ export const Heights: Story = {
         ["default", ""],
         [
           "compact",
-          "[--ks-control-md:calc(var(--spacing)*8)] [--ks-control-sm:calc(var(--spacing)*7)] [--ks-control-xs:calc(var(--spacing)*6)]",
+          "[--ks-control-md:calc(var(--spacing)*8)] [--ks-control-sm:calc(var(--spacing)*8)] [--ks-control-xs:calc(var(--spacing)*6)]",
         ],
       ].map(([density, vars]) => (
         <div
@@ -2071,7 +2071,7 @@ export const Heights: Story = {
   play: async ({ canvasElement }) => {
     const expected = {
       default: { sm: 24, default: 32, lg: 40 },
-      compact: { sm: 24, default: 28, lg: 32 },
+      compact: { sm: 24, default: 32, lg: 32 },
     } as const;
     for (const density of ["default", "compact"] as const) {
       const scope = within(canvasElement).getByTestId(density);

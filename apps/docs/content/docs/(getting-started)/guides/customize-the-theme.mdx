@@ -23,14 +23,14 @@ The [theme builder](/theme-builder) turns your choices into a short code (style,
 The command installs the theme the code describes, with its fonts:
 
 ```bash
-npx shadcn@latest add https://keystoneui.io/r/theme/k2_slate_0.55_0.2_262.5_large_inter_source-serif_compact.json
+npx shadcn@latest add https://keystoneui.io/r/theme/k4_slate_0.55_0.2_262.5_large_inter_source-serif_compact_default_default.json
 ```
 
 </Steps>
 
-A theme that leaves headings on the body font and the density, style and chart colors at Default gets a `k1_` code. Pick a heading font or compact density and the code starts with `k2_` and carries both settings, as the command above shows. Pick the Soft or Sharp style, or other chart colors, and it starts with `k3_`, which adds the style and the chart colors to those two. Codes you already shared keep working and install exactly what they did.
+The code records the settings. A default theme uses `k1_`. A separate heading font uses `k2_`. Cozy density, custom chart colors or a Soft or Sharp style use `k3_`. Compact uses `k4_` with the same fields as `k3_`. Existing install links keep their original values.
 
-Density and style are separate settings, so any density goes with any style. Density sets the control heights. Default buttons are 40px, Cozy buttons are 36px (shadcn's default) and Compact buttons are 32px. Cozy and Compact use the same values as the `density/cozy` and `density/compact` items. Cozy keeps small controls at 32px, so its ladder is xs 24, sm 32, md 36 and lg 44. Card padding follows the density too: 24px, 20px and 16px. Cozy came with k3, so a Cozy theme always gets a `k3_` code. The style changes shape, never size or color:
+Density sets the height of regular controls to 40px in Default, 36px in Cozy and 32px in Compact. Small controls stay at 32px. Card padding changes from 24px to 20px to 16px. You can combine any density with any style.
 
 | Style | What it sets |
 | --- | --- |
@@ -48,11 +48,11 @@ To keep the rest of your setup, add `?only=` to the URL with one or more parts, 
 | --- | --- |
 | `theme` | The colors and radius |
 | `font` | The font items for the body font, and for the heading font when it differs |
-| `density` | The `--ks-control-*` heights of a compact theme. A `k1_` code has no density to install |
+| `density` | The `--ks-control-*` heights of the selected density. A `k1_` code has no density to install |
 
 The `theme` part also carries a Soft or Sharp style's tokens and non-default chart colors.
 
-The theme sets the compact heights in `:root` only when you pick compact density, and installs a heading font only when you pick one. A theme without them leaves both as your CSS already has them.
+The theme sets heights in `:root` when you pick Cozy or Compact, and installs a heading font only when you pick one. A theme without them leaves both as your CSS already has them.
 
 The code is the whole theme, so it's also what to paste into an issue or hand to an agent. `keystoneui theme <code>` prints the decoded settings, this command and a link back into the builder. Its `--only` flag takes the same parts as the URL, such as `--only density`, and prints the partial command.
 
@@ -117,13 +117,15 @@ Install the compact ladder app-wide:
 npx shadcn@latest add https://keystoneui.io/r/density/compact.json
 ```
 
-A theme-builder code with compact density sets the same 4 variables to the same values, so install one or the other. To take only the density from a code, add `?only=density` to its URL.
+New Compact themes already include these values. To install only the density from a code, add `?only=density` to its URL.
+
+If small controls still measure 28px, check for an older Compact preset or a `k2_` or `k3_` Compact theme. Reinstall the density item or set `--ks-control-sm` to `calc(var(--spacing) * 8)` wherever the old preset set it to seven spacing units. Keep `--ks-control-md` at eight units too.
 
 Or set the variables on one container, such as a dense data screen inside an otherwise default app:
 
 ```tsx
-<section className="[--ks-control-sm:1.75rem] [--ks-control-md:2rem]">
-  {/* every control in here is one step denser */}
+<section className="[--ks-control-sm:2rem] [--ks-control-md:2rem] [--ks-control-lg:2.5rem]">
+  {/* small and regular controls share the same height */}
 </section>
 ```
 

@@ -1,8 +1,8 @@
 /**
  * k3: the Style and Chart colours settings, on top of k2's density.
  *
- * What must not move: every k1 and k2 code keeps its spelling and its
- * /r/theme body (the k1/k2 route tests pin those byte for byte). What k3
+ * Existing k1 and k2 install URLs keep their /r/theme bodies (the route
+ * tests pin those byte for byte). New Compact themes use k4. What k3
  * adds: a style's shape tokens in `:root`, chart ramps in both modes, and a
  * radius Sharp forces to 0. Density and style are independent settings, so
  * every pair of them must combine.
@@ -53,10 +53,10 @@ async function item(code: string) {
 }
 
 describe("k3 codes", () => {
-  it("keeps the k1 and k2 spelling for every theme they can say", () => {
+  it("uses k1 for defaults and k4 for new Compact themes", () => {
     expect(encodeThemeCode(DEFAULT)).toBe(K1);
     expect(encodeThemeCode({ ...DEFAULT, density: "compact" })).toBe(
-      "k2_zinc_0.21_0.006_285.885_default_geist_geist_compact"
+      "k4_zinc_0.21_0.006_285.885_default_geist_geist_compact_default_default"
     );
   });
 
@@ -64,8 +64,8 @@ describe("k3 codes", () => {
     [{ style: "soft" }, "geist_default_soft_default"],
     [{ style: "sharp" }, "geist_default_sharp_default"],
     [{ chart: "teal" }, "geist_default_default_teal"],
-    [{ chart: "green", density: "compact" }, "geist_compact_default_green"],
-    [{ density: "compact", style: "soft" }, "geist_compact_soft_default"],
+    [{ chart: "green", density: "cozy" }, "geist_cozy_default_green"],
+    [{ density: "cozy", style: "soft" }, "geist_cozy_soft_default"],
     [{ density: "cozy" }, "geist_cozy_default_default"],
   ] as const)("spells %o as k3", (change, tail) => {
     expect(encodeThemeCode({ ...DEFAULT, ...change })).toBe(
@@ -177,7 +177,7 @@ describe("style tokens", () => {
     expect(body.title).toContain("cozy density");
   });
 
-  it("keeps every density's ladder rising, and at 24px or more", () => {
+  it("allows only Compact small and default controls to share a height", () => {
     const px = (v: string) => Number(SPACING_UNITS.exec(v)?.[1]) * 4;
     for (const density of densityIds) {
       if (density === "default") {
@@ -189,11 +189,31 @@ describe("style tokens", () => {
       );
       expect(ladder[0], density).toBeGreaterThanOrEqual(24);
       for (let i = 1; i < ladder.length; i++) {
+        if (density === "compact" && i === 2) {
+          expect(ladder.slice(1, 3)).toEqual([32, 32]);
+          continue;
+        }
         expect(ladder[i], `${density} ${ladder}`).toBeGreaterThan(
           ladder[i - 1]
         );
       }
     }
+  });
+
+  it("keeps shared compact links stable and aligns new ones at 32px", async () => {
+    const old = await item(
+      "k3_zinc_0.21_0.006_285.885_default_geist_geist_compact_soft_default"
+    );
+    expect(old.cssVars.light["ks-control-sm"]).toBe("calc(var(--spacing) * 7)");
+    const current = await item(
+      encodeThemeCode({ ...DEFAULT, density: "compact" })
+    );
+    expect(current.cssVars.light["ks-control-sm"]).toBe(
+      "calc(var(--spacing) * 8)"
+    );
+    expect(current.cssVars.light["ks-control-md"]).toBe(
+      "calc(var(--spacing) * 8)"
+    );
   });
 
   it("serves compact density and a style together", async () => {

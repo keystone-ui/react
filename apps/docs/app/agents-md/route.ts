@@ -71,7 +71,7 @@ Dark mode: add the \`dark\` class to a parent element.
 
 ## List toolbars
 
-Follow [Leads 01](${SITE_URL}/docs/blocks/leads-01). Use \`ViewSwitcher\` with \`className="flex-1"\`, a small search field and \`FilterMenu\`. Keep the default 32px small controls unless a different density is requested. Check existing \`--ks-control-sm\` overrides first. Let counts and filter triggers fit their content. Retain the previous counts through a refresh, including zero.
+Follow [Leads 01](${SITE_URL}/docs/blocks/leads-01). Use \`ViewSwitcher\` with \`className="flex-1"\`, a small search field and \`FilterMenu\`. Small controls and standard popup rows stay 32px in Default, Cozy and Compact. If they measure 28px, check for an old Compact override of \`--ks-control-sm\`. Keep popup size unset for standard rows. Let counts and filter triggers fit their content. Retain the previous counts through a refresh, including zero.
 
 ## Key Constraints
 
