@@ -1,10 +1,15 @@
 import { expect, type Page, test } from "@playwright/test";
+import { delayStreamedReveal } from "./streaming";
 
 // The docs center each demo in a flex row. The standalone preview stretches
 // it as a block, which hides both collapsed widths and clipped edges.
 async function openExamples(page: Page, component: string, width: number) {
   await page.setViewportSize({ height: 900, width });
   await page.goto(`/docs/components/${component}`);
+  // React can stream the whole page into a hidden container. Fonts can be
+  // ready there while every box still measures zero.
+  const previews = page.locator(`[data-name^="${component}-"] > [data-demo]`);
+  await expect(previews.first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   return (example: string) =>
     page.locator(`[data-name="${component}-${example}"] > [data-demo]`);
@@ -31,16 +36,20 @@ for (const [component, examples] of [
   test(`${component} examples reach their maximum width on desktop`, async ({
     page,
   }) => {
+    // Exercise the reveal race even on a fast local server.
+    if (component === "carousel") {
+      await delayStreamedReveal(page);
+    }
     const demo = await openExamples(page, component, 1500);
     await Promise.all(
       examples.map(async (name) => {
-        const unused = await demo(name)
-          .locator(":scope > :first-child")
-          .evaluate(
-            (el) =>
-              Number.parseFloat(getComputedStyle(el).maxWidth) -
-              el.getBoundingClientRect().width
-          );
+        const example = demo(name).locator(":scope > :first-child");
+        await expect(example).toBeVisible();
+        const unused = await example.evaluate(
+          (el) =>
+            Number.parseFloat(getComputedStyle(el).maxWidth) -
+            el.getBoundingClientRect().width
+        );
         expect(unused, name).toBeLessThanOrEqual(1);
       })
     );
