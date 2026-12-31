@@ -1,12 +1,6 @@
 import type { SeriesDef } from "./series-legend";
 
-/**
- * Fixture data.
- *
- * Deterministic on purpose — no `Math.random()`. Chromatic diffs this block on
- * every commit, and the overflow test measures its layout; either would be
- * unusable against output that changes on each render.
- */
+// Keep the chart data deterministic so the overflow test measures the same layout on every run.
 
 export interface RevenuePoint {
   direct: number;

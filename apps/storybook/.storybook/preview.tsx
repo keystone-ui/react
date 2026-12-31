@@ -21,12 +21,6 @@ const preview: Preview = {
     docs: {
       theme: themes.dark,
     },
-    // Chromatic pauses CSS animations by default but not JS-driven ones;
-    // snapshotting at the end state keeps popups, toasts and drawers from
-    // producing a diff that depends on frame timing.
-    chromatic: {
-      pauseAnimationAtEnd: true,
-    },
     a11y: {
       // Axe runs against every story in the Vitest run. "todo" reports
       // violations without failing the suite; flip to "error" once the

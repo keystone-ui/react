@@ -660,9 +660,7 @@ export const RemovableKeyboard: Story = {
   play: async ({ canvasElement }) => {
     const user = realUser();
     if (!user) {
-      // Storybook's own runner and Chromatic run plays without Vitest, and
-      // their browsers may be automated: skip the real-input checks there.
-      // Under Vitest `vitest.setup.ts` always provides it.
+      // Only the Vitest runner provides real input through vitest.setup.ts.
       return;
     }
     const focused = () => {

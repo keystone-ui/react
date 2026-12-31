@@ -1,6 +1,5 @@
 /**
- * Fixture users. Deterministic — no `Math.random()`, so Chromatic and the
- * layout tests get stable output.
+ * Fixture users. Keep the data deterministic so layout checks are repeatable.
  *
  * One file, read in two places: `use-users-table.ts` hands `users` to the
  * table, and `users-view.tsx` (or admin-01's `admin-page.tsx`) looks up the

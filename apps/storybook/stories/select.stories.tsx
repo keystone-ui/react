@@ -173,10 +173,7 @@ export const Default: Story = {
 
     await userEvent.click(trigger);
 
-    // Wait until the popup is mounted *and* fully revealed (past enter
-    // animation). Chromatic CI runners are slower than dev, so a fixed
-    // setTimeout(500) was racing the animation and the popup item was
-    // still at opacity:0 when toBeVisible() ran.
+    // The popup mounts before its enter animation makes the item visible.
     const body = within(document.body);
     await waitFor(
       async () => {

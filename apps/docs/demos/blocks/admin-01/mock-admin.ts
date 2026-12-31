@@ -1,8 +1,7 @@
 import type { SeriesDef } from "./series-legend";
 
 /**
- * Fixture data. Deterministic — no `Math.random()`, so Chromatic and the
- * layout tests get stable output.
+ * Fixture data. Keep the data deterministic so layout checks are repeatable.
  *
  * Deliberately not shared with `dashboard-01`: only the four chart
  * infrastructure files are duplicated between blocks, and duplicating the

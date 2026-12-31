@@ -1,6 +1,5 @@
 /**
- * Payments fixture. Deterministic — no `Math.random()`, so Chromatic and the
- * layout tests get stable output.
+ * Payments fixture. Keep the data deterministic so layout checks are repeatable.
  *
  * Ids are full UUIDs rather than the short `usr_*` form the users fixture
  * uses. A payment id is the thing you paste into a provider's dashboard, so it

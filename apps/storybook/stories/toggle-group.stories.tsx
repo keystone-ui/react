@@ -927,12 +927,6 @@ function PressFeedbackScene() {
 }
 
 /**
- * For an export the press-story split added: its scene is already
- * snapshotted by the export it was split from.
- */
-const NO_SNAPSHOT = { chromatic: { disableSnapshot: true } };
-
-/**
  * Holds a real pointer down on an item without letting go. In a joined group
  * (`spacing` 0) the held item must not shrink, so no gap opens beside its
  * neighbour; the press shows as the variant's hover fill instead, also
@@ -942,7 +936,7 @@ const NO_SNAPSHOT = { chromatic: { disableSnapshot: true } };
  * One export per case (spaced and standalone share one), so that each play
  * has the per-test time limit to itself.
  */
-const pressFeedbackStory = (cases: PressCase[], snapshot = true): Story => ({
+const pressFeedbackStory = (cases: PressCase[]): Story => ({
   render: () => <PressFeedbackScene />,
   play: async ({ canvasElement }) => {
     const commands = realCommands();
@@ -1065,7 +1059,6 @@ const pressFeedbackStory = (cases: PressCase[], snapshot = true): Story => ({
     }
   },
   parameters: {
-    ...(snapshot ? {} : NO_SNAPSHOT),
     docs: {
       description: {
         story:
@@ -1080,23 +1073,23 @@ export const PressFeedback: Story = {
   name: "Press Feedback",
 };
 export const PressFeedbackJoinedOutline: Story = {
-  ...pressFeedbackStory(PRESS_CASES.slice(1, 2), false),
+  ...pressFeedbackStory(PRESS_CASES.slice(1, 2)),
   name: "Press Feedback Joined Outline",
 };
 export const PressFeedbackJoinedSecondary: Story = {
-  ...pressFeedbackStory(PRESS_CASES.slice(2, 3), false),
+  ...pressFeedbackStory(PRESS_CASES.slice(2, 3)),
   name: "Press Feedback Joined Secondary",
 };
 export const PressFeedbackJoinedOutlineDark: Story = {
-  ...pressFeedbackStory(PRESS_CASES.slice(3, 4), false),
+  ...pressFeedbackStory(PRESS_CASES.slice(3, 4)),
   name: "Press Feedback Joined Outline Dark",
 };
 export const PressFeedbackJoinedVertical: Story = {
-  ...pressFeedbackStory(PRESS_CASES.slice(4, 5), false),
+  ...pressFeedbackStory(PRESS_CASES.slice(4, 5)),
   name: "Press Feedback Joined Vertical",
 };
 export const PressFeedbackSpacedStandalone: Story = {
-  ...pressFeedbackStory(PRESS_CASES.slice(5), false),
+  ...pressFeedbackStory(PRESS_CASES.slice(5)),
   name: "Press Feedback Spaced Standalone",
 };
 
@@ -1354,7 +1347,6 @@ const matrixStory = (
     }
     await measureMatrix(commands, canvasElement, variant, theme, [noHover]);
   },
-  ...(noHover ? { parameters: NO_SNAPSHOT } : {}),
 });
 
 export const PressMatrixDefaultLight: Story = {
