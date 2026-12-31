@@ -1,5 +1,13 @@
 # @keystoneui/mcp
 
+## 0.2.0-beta.12
+
+### Patch Changes
+
+- c192daf: **Read Compact theme codes with 32px controls**
+  
+  The CLI accepts the theme builder’s new `k4_` codes. Existing theme install links keep their original control heights.
+
 ## 0.2.0-beta.11
 
 ### Patch Changes
